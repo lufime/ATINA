@@ -22,7 +22,7 @@ test('game report supports optional uploaded or directly captured screenshots', 
 
 test('successful Solo report automatically resumes the paused clock', () => {
   assert.match(game, /Report enviado com sucesso\. O relógio foi retomado automaticamente/);
-  assert.match(game, /atinaSoloReportResume\(\)/);
+  assert.match(game, /atinaSoloReportResume\(true\)/);
   assert.match(game, /atinaSoloReportRemaining/);
 });
 
@@ -75,7 +75,7 @@ test('clock resumes only after successful report and failed submission keeps des
   assert.ok(start>=0&&end>start);
   const submitFlow=game.slice(start,end);
   assert.match(submitFlow,/if\(!response\.ok\|\|!data\.success\)throw/);
-  assert.match(submitFlow,/atinaSoloReportResume\(\)/);
+  assert.match(submitFlow,/atinaSoloReportResume\(true\)/);
   assert.match(submitFlow,/catch\(error\)/);
   assert.doesNotMatch(submitFlow,/catch\(error\)[\s\S]*atinaSoloReportResume\(\)/);
   assert.match(submitFlow,/finally\{submit\.disabled=false;/);
