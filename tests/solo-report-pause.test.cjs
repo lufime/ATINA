@@ -116,6 +116,23 @@ test('resuming Solo rebuilds the deadline from preserved time, not elapsed pause
   assert.equal(c.timeLeft, 48);
 });
 
+test('cancelling a report consumes the time elapsed while the form was open', () => {
+  const h = harness(), c = h.context;
+  c.timeLeft = 60;
+  c.timerDeadline = 100000 + 60000;
+  c.timerInterval = c.setInterval(c.timerTick);
+  h.advance(12000);
+  c.timerTick();
+  c.atinaSoloReportOpen();
+  assert.equal(c.atinaSoloReportRemaining, 48);
+  h.advance(30000);
+  c.atinaSoloReportResume(false);
+  assert.equal(c.atinaSoloReportPaused, false);
+  assert.equal(c.timeLeft, 18);
+  assert.equal(c.timerDeadline, 142000 + 18000);
+  assert.equal(h.intervals.size, 1);
+});
+
 test('untimed Solo can open and close report without starting a timer', () => {
   const h = harness(), c = h.context;
   c.timedMode = 0;
