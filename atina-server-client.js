@@ -708,6 +708,7 @@ function atinaServerRenderTimer() {
   // Antes da primeira pista, mostrar a contagem decrescente de 10 segundos.
   // Ao chegar a zero, pedir ao servidor a revelação da primeira pista.
   if (cluesRevealed === 0) {
+    if (atinaServerState?.challenge_started_at) atinaServerAutoRevealAt = Date.parse(atinaServerState.challenge_started_at) + 10000;
     if (!atinaServerAutoRevealAt) atinaServerAutoRevealAt = Date.now() + 10000;
     const remaining = Math.max(0, Math.ceil((atinaServerAutoRevealAt - Date.now()) / 1000));
     timeLeft = remaining;
