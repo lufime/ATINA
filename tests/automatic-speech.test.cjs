@@ -158,13 +158,33 @@ test('ativar voz na sala desbloqueia speechSynthesis durante o gesto do jogador'
     'A frase curta de ativação confirma que a voz ficou desbloqueada');
 });
 
-test('o botão manual da sala limpa uma utterance suspensa antes de reproduzir a pista', () => {
+test('o botão manual da sala chama a leitura direta no próprio evento de clique', () => {
   const handlerStart = html.indexOf("$('listenCurrentClue')?.addEventListener");
   const handlerEnd = html.indexOf("$('pass').addEventListener", handlerStart);
   assert.ok(handlerStart >= 0 && handlerEnd > handlerStart, 'Handler manual da pista encontrado');
   const handler = html.slice(handlerStart, handlerEnd);
-  assert.ok(handler.includes("synth.cancel();atinaSpeechQueue=[];atinaSpeechBusy=false;atinaSpeechUtterance=null;synth.resume();"),
-    'O botão manual deve recuperar o motor de voz antes de voltar a falar');
+  assert.ok(handler.includes('const ok=atinaSpeakClueDirect(clueText,lifecycle);'),
+    'O clique deve chamar diretamente a função de síntese, sem passar pela fila');
+  assert.ok(!handler.includes('atinaSpeechPump()') && !handler.includes('atinaSpeakClue('),
+    'O caminho manual não pode depender do pump/fila assíncrona');
+});
+
+test('a leitura direta chama speechSynthesis.speak imediatamente e conclui o ciclo de vida', () => {
+  const c = createClient('participante');
+  const events = [];
+  assert.equal(c.context.atinaSpeakClueDirect('Pista atual da sala', {
+    onStart: () => events.push('start'),
+    onEnd: () => events.push('end'),
+    onError: () => events.push('error')
+  }), true);
+  assert.equal(c.synth.calls.length, 1, 'speak deve ser chamado antes de a função devolver o controlo');
+  assert.equal(c.synth.calls[0].text, 'Pista atual da sala');
+  assert.equal(c.synth.calls[0].lang, 'pt-PT');
+  assert.equal(c.synth.calls[0].rate, 0.9);
+  c.utterances[0].onstart();
+  c.utterances[0].onend();
+  assert.deepEqual(events, ['start', 'end']);
+  assert.equal(vm.runInContext('atinaSpeechBusy', c.context), false);
 });
 
 

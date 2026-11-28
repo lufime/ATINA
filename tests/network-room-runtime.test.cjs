@@ -454,10 +454,15 @@ test('room team ranking uses authoritative server team scores and never renders 
 });
 
 
-test('manual room clue playback speaks the clue text already resolved from visible UI or room state', () => {
+test('manual room clue playback speaks the resolved clue directly from the click handler', () => {
  const html=fs.readFileSync('index.html','utf8');
- assert.ok(html.includes("const ok=atinaSpeakClue(clueText,true,lifecycle);"));
- assert.ok(!html.includes("const ok=atinaSpeakVisibleCurrentClue(true,lifecycle);"));
+ const start=html.indexOf("$('listenCurrentClue')?.addEventListener");
+ const end=html.indexOf("$('pass').addEventListener",start);
+ assert.ok(start>=0&&end>start,'manual room clue handler exists');
+ const handler=html.slice(start,end);
+ assert.ok(handler.includes("const ok=atinaSpeakClueDirect(clueText,lifecycle);"));
+ assert.ok(!handler.includes("atinaSpeakClue(clueText,true,lifecycle);"));
+ assert.ok(!handler.includes("atinaSpeakVisibleCurrentClue(true,lifecycle);"));
 });
 test('automatic room speech selects the last revealed clue, not the last item in the full clue array', () => {
  const html=fs.readFileSync('index.html','utf8');
