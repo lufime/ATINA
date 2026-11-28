@@ -23,7 +23,7 @@ jobs:
 
       - name: Atualizar versão, data e aviso de publicação
         env:
-          COMMIT_MESSAGE: \${{ github.event.head_commit.message }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           python3 - <<'PY'
           import json
@@ -103,14 +103,14 @@ jobs:
 
       - name: Aguardar confirmação da publicação no GitHub Pages
         env:
-          EXPECTED_COMMIT: \${{ github.sha }}
+          EXPECTED_COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
           release_url="https://lufime.github.io/ATINA/atina-release.json"
           for attempt in $(seq 1 90); do
             payload="$(curl --connect-timeout 10 --max-time 20 --fail --silent --show-error \
               --header 'Cache-Control: no-cache' \
-              "\${release_url}?deploy-check=\${GITHUB_RUN_ID}-\${attempt}" 2>/dev/null || true)"
+              "${release_url}?deploy-check=${GITHUB_RUN_ID}-${attempt}" 2>/dev/null || true)"
             published_commit="$(printf '%s' "$payload" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit_sha", ""))' 2>/dev/null || true)"
             if [ "$published_commit" = "$EXPECTED_COMMIT" ]; then
               echo "GitHub Pages confirmou a publicação do commit $EXPECTED_COMMIT."
