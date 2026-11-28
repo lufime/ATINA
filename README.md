@@ -32,7 +32,7 @@ Ver [SECURITY-DESIGN.md](SECURITY-DESIGN.md) para a arquitetura, decisões e lim
 
 ## Versionamento e atualização visível
 
-A página principal apresenta no rodapé a versão da aplicação e a data/hora da última atualização, em hora de Portugal continental. O número segue `MAJOR.MINOR.PATCH`: alteração pequena incrementa `PATCH` (ex.: `1.0.0` → `1.0.1`), alteração média incrementa `MINOR` e repõe `PATCH` a zero (ex.: `1.0.0` → `1.1.0`), e alteração grande incrementa `MAJOR` e repõe os restantes números a zero (ex.: `1.0.0` → `2.0.0`). A versão também é publicada em `meta[name="atina-game-version"]` para inclusão automática nos relatórios de erro.
+A página principal apresenta no rodapé a versão da aplicação e a data/hora da última atualização, em hora de Portugal continental. O número segue `MAJOR.MINOR.PATCH`: alteração pequena incrementa `PATCH` (ex.: `1.0.0` → `1.0.1`), alteração média incrementa `MINOR` e repõe `PATCH` a zero (ex.: `1.0.0` → `1.1.0`), e alteração grande incrementa `MAJOR` e repõe os restantes números a zero (ex.: `1.0.0` → `2.0.0`). A versão também é publicada em `meta[name="atina-game-version"]` para inclusão automática nos relatórios de erro. A cada alteração integrada na `main`, o workflow atualiza automaticamente a versão e a data/hora, publica os metadados em `atina-release.json` e atualiza o metadado HTML. Por omissão, a alteração é pequena (PATCH); incluir `[minor]` na mensagem do commit para uma alteração média ou `[major]` para uma alteração grande. A página consulta os metadados sem cache e verifica a cada minuto se existe uma publicação nova; quando deteta uma, recarrega automaticamente para apresentar a versão atual.
 
 ## Estado e publicação
 
