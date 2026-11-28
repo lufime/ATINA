@@ -72,8 +72,14 @@ try {
     networkSetReady = ready => { window.__roomSpeechEvents.push('ready:' + ready); };
   });
   await page.locator('#networkReady').evaluate(button => {
-    button.closest('section')?.classList.remove('hidden');
-    button.hidden = false;
+    // O botão pertence ao lobby, que por sua vez pode estar dentro de painéis
+    // de navegação ocultos. Abrir o caminho completo até ao botão no teste.
+    for (let node = button; node; node = node.parentElement) {
+      node.classList?.remove('hidden');
+      if (node.tagName === 'DETAILS') node.open = true;
+      if (node.hidden) node.hidden = false;
+    }
+    button.scrollIntoView({block:'center'});
   });
   await page.locator('#networkReady').click();
   assert.deepEqual(await page.evaluate(() => window.__roomSpeechEvents),
