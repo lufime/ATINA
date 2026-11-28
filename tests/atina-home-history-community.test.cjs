@@ -12,7 +12,7 @@ const social = fs.readFileSync(path.join(root, 'assets/atina-social.js'), 'utf8'
 test('historical entries have valid date keys and original text without source links', () => {
   assert.ok(Object.keys(history).length > 0, 'history dataset must not be empty');
   for (const [date, events] of Object.entries(history)) {
-    assert.match(date, /^(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$/, 'invalid month-day key: ' + date);
+    assert.match(date, /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'invalid month-day key: ' + date);
     assert.ok(Array.isArray(events), 'events must be an array for ' + date);
     assert.ok(events.length <= 2, 'footer supports at most two entries per day');
     for (const event of events) {
