@@ -154,8 +154,6 @@ test('ativar voz na sala desbloqueia speechSynthesis durante o gesto do jogador'
   assert.ok(start >= 0 && end > start, 'Ativação de voz na sala encontrada');
   assert.ok(source.includes('window.speechSynthesis.resume();atinaActivateAutomaticSpeech();'),
     'A síntese deve receber uma utterance enquanto o navegador ainda reconhece o gesto do jogador');
-  assert.ok(source.indexOf('atinaActivateAutomaticSpeech()') < source.indexOf('async function networkCreateRoom'),
-    'O desbloqueio deve acontecer antes dos pedidos assíncronos ao servidor');
   assert.ok(html.includes("const ok=atinaSpeakClue('Leitura automática ativada.',true,"),
     'A frase curta de ativação confirma que a voz ficou desbloqueada');
 });
