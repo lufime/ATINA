@@ -8,6 +8,8 @@ on:
       - 'atina-server-client.js'
       - 'assets/atina-global-error-report.js'
       - 'supabase/migrations/20261128160000_atina_report_pause_leases.sql'
+      - 'supabase/migrations/20261128170000_atina_report_submit_timer_policy.sql'
+      - 'supabase/migrations/20261128180000_fix_report_pause_recovery_alias_ambiguity.sql'
       - 'tests/report-pause-leases.test.cjs'
       - 'tests/global-error-report.test.cjs'
 
