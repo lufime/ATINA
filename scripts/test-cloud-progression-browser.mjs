@@ -78,6 +78,14 @@ try {
       node.classList?.remove('hidden');
       if (node.tagName === 'DETAILS') node.open = true;
       if (node.hidden) node.hidden = false;
+      // screen() também aplica display:none!important inline; removê-lo
+      // explicitamente é necessário para simular o lobby visível.
+      if (node.style?.getPropertyValue('display') === 'none') {
+        node.style.setProperty('display', 'block', 'important');
+      }
+      if (node.style?.getPropertyValue('visibility') === 'hidden') {
+        node.style.setProperty('visibility', 'visible', 'important');
+      }
     }
     button.scrollIntoView({block:'center'});
   });
