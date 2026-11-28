@@ -1,0 +1,45 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const history = JSON.parse(fs.readFileSync(path.join(root, 'assets/atina-history.json'), 'utf8'));
+const historyClient = fs.readFileSync(path.join(root, 'assets/atina-history.js'), 'utf8');
+const serverClient = fs.readFileSync(path.join(root, 'atina-server-client.js'), 'utf8');
+const social = fs.readFileSync(path.join(root, 'assets/atina-social.js'), 'utf8');
+
+test('historical entries have valid date keys, fields and source links', () => {
+  assert.ok(Object.keys(history).length > 0, 'history dataset must not be empty');
+  for (const [date, events] of Object.entries(history)) {
+    assert.match(date, /^(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$/, 'invalid month-day key: ' + date);
+    assert.ok(Array.isArray(events), 'events must be an array for ' + date);
+    assert.ok(events.length <= 2, 'dashboard supports at most two entries per day');
+    for (const event of events) {
+      assert.ok(Number.isInteger(event.year) && event.year > 0, 'event year must be a positive integer');
+      for (const field of ['title', 'description', 'source']) {
+        assert.equal(typeof event[field], 'string', field + ' must be text');
+        assert.ok(event[field].trim(), field + ' must not be empty');
+      }
+      assert.match(event.source, /^https:\\/\\//, 'source must use HTTPS');
+    }
+  }
+});
+
+test('daily history covers uncurated dates with a date-specific Library of Congress archive link', () => {
+  assert.match(historyClient, /const MONTHS=\\['january'/);
+  assert.match(historyClient, /timeZone:'Europe\\/Lisbon'/);
+  assert.match(historyClient, /today-in-history\\/\'\+MONTHS\\[month-1\\]\+'-/);
+  assert.match(historyClient, /Explorar esta data na Biblioteca do Congresso/);
+  assert.match(historyClient, /rel='noopener noreferrer'/);
+  assert.doesNotMatch(historyClient, /innerHTML\\s*=/);
+});
+
+test('community count is a keyboard-operable button that opens friends and combines friend presence', () => {
+  assert.match(serverClient, /createElement\\('button'\\)/);
+  assert.match(serverClient, /counter\\.id\\s*=\\s*'atinaOnlinePlayerCount'/);
+  assert.match(serverClient, /counter\\.addEventListener\\('click',[\\s\\S]*showHomePage\\('friends'\\)/);
+  assert.match(social, /const onlineCount=\\$\\('atinaOnlinePlayerCount'\\)/);
+  assert.match(social, /dataset\\.friendsCount/);
+  assert.match(social, /onlineCount\\.textContent=/);
+});
