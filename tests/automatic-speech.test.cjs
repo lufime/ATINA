@@ -145,3 +145,18 @@ test('o relógio de tempo ativo pausa antes da transição entre desafios', () =
   assert.ok(revealSource.includes('raceStart();startTimer();'),
     'Relógio de tempo ativo e cronómetro do desafio devem arrancar na primeira pista');
 });
+
+
+test('ativar voz na sala não ocupa a fila com uma frase de teste', () => {
+  assert.ok(html.includes("function atinaEnableRoomAutomaticSpeech(){atinaClueSpeechEnabled=true;try{localStorage.setItem('atinaClueSpeechConsent','true');localStorage.setItem('atinaClueSpeechEnabled','true');}catch(e){}syncClueSpeechToggle();/* Desbloqueia a síntese no gesto do utilizador sem ocupar a fila com uma frase de teste. */try{if(atinaSpeechSupported())window.speechSynthesis.resume();}catch(e){}}"));
+  assert.ok(!html.includes("function atinaEnableRoomAutomaticSpeech(){atinaClueSpeechEnabled=true;try{localStorage.setItem('atinaClueSpeechConsent','true');localStorage.setItem('atinaClueSpeechEnabled','true');}catch(e){}syncClueSpeechToggle();atinaActivateAutomaticSpeech();}"));
+});
+
+test('o botão manual da sala limpa uma utterance suspensa antes de reproduzir a pista', () => {
+  const handlerStart = html.indexOf("$('listenCurrentClue')?.addEventListener");
+  const handlerEnd = html.indexOf("$('pass').addEventListener", handlerStart);
+  assert.ok(handlerStart >= 0 && handlerEnd > handlerStart, 'Handler manual da pista encontrado');
+  const handler = html.slice(handlerStart, handlerEnd);
+  assert.ok(handler.includes("synth.cancel();atinaSpeechQueue=[];atinaSpeechBusy=false;atinaSpeechUtterance=null;synth.resume();"),
+    'O botão manual deve recuperar o motor de voz antes de voltar a falar');
+});
