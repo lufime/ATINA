@@ -2,7 +2,7 @@
 ALTER TABLE private.atina_v2_local_sessions
   ADD COLUMN IF NOT EXISTS report_paused_at timestamptz,
   ADD COLUMN IF NOT EXISTS report_remaining_ms integer,
-  ADD COLUMN IF NOT EXISTS report_was_prepare boolean NOT NULL DEFAULT false;
+  ADD COLUMN IF NOT EXISTS report_was_prepare boolean NOT NULL DEFAULT false, was_timed boolean NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS private.atina_v2_room_report_pause_state(
  room_id uuid PRIMARY KEY REFERENCES public.atina_v2_rooms(id) ON DELETE CASCADE,
@@ -102,7 +102,7 @@ BEGIN
  IF FOUND THEN
   IF s.was_prepare THEN
    UPDATE private.atina_v2_room_game_state SET created_at=n-make_interval(secs=>greatest(0,10-s.remaining_ms/1000.0)),updated_at=n WHERE room_id=p_room_id;
-  ELSIF s.remaining_ms>0 THEN
+  ELSIF s.was_timed THEN
    UPDATE private.atina_v2_room_game_state SET deadline_at=n+make_interval(secs=>s.remaining_ms/1000.0),updated_at=n WHERE room_id=p_room_id;
   END IF;
  END IF;
@@ -131,11 +131,11 @@ BEGIN
    VALUES(p_room_id,p.id,n+interval '35 seconds')
    ON CONFLICT(room_id,player_id) DO UPDATE SET expires_at=excluded.expires_at;
   IF first_lease AND FOUND AND g.status='active' THEN
-   INSERT INTO private.atina_v2_room_report_pause_state(room_id,paused_at,remaining_ms,was_prepare)
+   INSERT INTO private.atina_v2_room_report_pause_state(room_id,paused_at,remaining_ms,was_prepare,was_timed)
    VALUES(p_room_id,n,
     CASE WHEN g.deadline_at IS NOT NULL THEN greatest(0,ceil(extract(epoch FROM(g.deadline_at-n))*1000)::integer)
          WHEN g.revealed_clues=0 THEN greatest(0,ceil(extract(epoch FROM(g.created_at+interval '10 seconds'-n))*1000)::integer)
-         ELSE 0 END,g.deadline_at IS NULL AND g.revealed_clues=0)
+         ELSE 0 END,g.deadline_at IS NULL AND g.revealed_clues=0,g.deadline_at IS NOT NULL)
    ON CONFLICT(room_id) DO NOTHING;
    UPDATE private.atina_v2_room_game_state SET deadline_at=NULL,updated_at=n WHERE room_id=p_room_id;
    UPDATE public.atina_v2_rooms SET game_state=jsonb_set(game_state,'{deadline}',to_jsonb(0::bigint),true)||jsonb_build_object('report_paused',true),state_version=state_version+1,updated_at=n WHERE id=p_room_id;
@@ -147,7 +147,7 @@ BEGIN
    IF FOUND THEN
     IF s.was_prepare THEN
      UPDATE private.atina_v2_room_game_state SET created_at=n-make_interval(secs=>greatest(0,10-s.remaining_ms/1000.0)),updated_at=n WHERE room_id=p_room_id;
-    ELSIF s.remaining_ms>0 THEN
+    ELSIF s.was_timed THEN
      UPDATE private.atina_v2_room_game_state SET deadline_at=n+make_interval(secs=>s.remaining_ms/1000.0),updated_at=n WHERE room_id=p_room_id;
     END IF;
     DELETE FROM private.atina_v2_room_report_pause_state WHERE room_id=p_room_id;
