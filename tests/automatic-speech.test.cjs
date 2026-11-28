@@ -178,3 +178,34 @@ test('a recuperação da sala não depende de ser anfitrião ou participante', (
   assert.ok(restore.includes("screen(networkLobbyData.status==='playing'||networkLobbyData.status==='completed'?'game':'networkLobby')"));
   assert.ok(!restore.includes('networkLobbyData.is_host'), 'A recuperação não deve depender do papel na sala');
 });
+
+test('o botão Encontrar adversário chama diretamente a função de procura', () => {
+  const button = html.match(/<button[^>]*id="quickMatchStart"[^>]*>/)?.[0] || '';
+  assert.match(button, /onclick="quickMatchStart\(\)"/,
+    'O botão deve ter um fallback direto para não depender apenas da associação tardia de eventos');
+  assert.ok(html.includes('async function quickMatchStart()'),
+    'A função de procura rápida deve estar definida no script principal');
+});
+
+test('o botão Criar sala chama diretamente a função de criação', () => {
+  const button = html.match(/<button[^>]*id="createNetworkRoom"[^>]*>/)?.[0] || '';
+  assert.match(button, /onclick="networkCreateRoom\(\)"/,
+    'O botão deve chamar diretamente networkCreateRoom() como fallback');
+  assert.ok(html.includes('async function networkCreateRoom()'),
+    'A função de criação da sala deve estar definida no script principal');
+});
+
+test('uma nova procura recupera o pedido anterior guardado antes de criar outro', () => {
+  const start = html.indexOf('async function quickMatchStart()');
+  const end = html.indexOf('async function quickMatchCancel()', start);
+  const source = html.slice(start, end);
+  assert.ok(start >= 0 && end > start, 'Função de procura rápida encontrada');
+  assert.ok(source.includes("localStorage.getItem('atinaQuickMatchTicket')"),
+    'A procura anterior guardada deve ser recuperada');
+  assert.ok(source.includes("rpc('atina_v2_matchmake_status',{p_ticket:savedTicket})"),
+    'O estado do pedido anterior deve ser verificado antes de o cancelar');
+  assert.ok(source.includes("previous.data?.status==='matched'"),
+    'Uma partida já encontrada deve ser retomada, nunca cancelada');
+  assert.ok(source.includes("previous.data?.status==='waiting'"),
+    'Só um pedido ainda à espera pode ser cancelado antes de iniciar outro');
+});
