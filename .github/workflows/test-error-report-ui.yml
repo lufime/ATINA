@@ -27,6 +27,11 @@ on:
       - supabase/migrations/20261125120000_atina_challenge_geographic_scope.sql
       - administrator.html
       - tests/error-report-ui.test.cjs
+      - tests/atina-home-history-community.test.cjs
+      - assets/atina-history.js
+      - assets/atina-history.json
+      - assets/atina-social.js
+      - atina-server-client.js
       - tests/error-report-backend.integration.test.cjs
       - .github/workflows/test-error-report-ui.yml
 jobs:
