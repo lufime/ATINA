@@ -397,6 +397,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <div><label for="reportStatusFilter">Estado</label><select id="reportStatusFilter"><option value="">Todos os estados</option><option value="new">Novo</option><option value="in_review">Em análise</option><option value="fixing">Em correção</option><option value="resolved">Resolvido</option><option value="archived">Arquivado</option></select></div>
       <div><label for="reportCategoryFilter">Categoria</label><select id="reportCategoryFilter"><option value="">Todas as categorias</option><option value="visual">Visual</option><option value="game">Jogo</option><option value="points_xp">Pontuação / XP</option><option value="technical">Técnico</option><option value="other">Outro</option></select></div>
     </div>
+    <div class="form-grid" style="margin-top:10px">
+<label><input id="reportsSelectVisible" type="checkbox"> Selecionar todos os reports deste filtro</label>
+<span id="reportsSelectedCount" class="note">0 selecionados</span>
+<button id="shareSelectedReports" class="secondary" type="button" disabled>Partilhar selecionados com ChatGPT</button>
+</div>
     <p class="note" id="reportsStatus" role="status" aria-live="polite">Reports ainda não carregados.</p>
     <p class="note" id="reportsAdminDiagnostic" aria-live="polite">Diagnóstico de autenticação: sessão não iniciada.</p>
     <div id="reportsList"></div>
@@ -1226,6 +1231,46 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       message.textContent = "Falha ao atualizar reports: " + (error instanceof TypeError ? "não foi possível contactar a API (verifica ligação/CORS)." : error.message) + " Os reports existentes foram preservados.";
     }
   }
+  const selectedReportIds = new Set();
+  async function shareReportsWithChatGPT(reports) {
+    if (!reports.length) return;
+    const blocks = reports.map((r, i) => [
+      "REPORT " + (i + 1) + "/" + reports.length,
+      "ID: " + (r.report_id || "Não indicado"),
+      "Categoria: " + (reportCategoryLabels[r.category] || r.category || "Não indicada"),
+      "Pseudónimo: " + (r.nickname || "Não indicado"),
+      "Data: " + (r.created_at ? new Date(r.created_at).toLocaleString("pt-PT") : "Não indicada"),
+      "Estado: " + (reportLabels[r.status] || r.status || "Não indicado"),
+      r.game_version ? "Versão: " + r.game_version : "",
+      r.game_area ? "Área: " + r.game_area : "",
+      "Descrição: " + (r.description || "(sem descrição)"),
+      "Screenshot: " + (r.screenshot_url || "Não anexada")
+    ].filter(Boolean).join("\n"));
+    const context = [
+      "Análise conjunta de " + reports.length + " report(s) de erro do ATINA.",
+      blocks.join("\n\n--------------------\n\n"),
+      "Administração: https://lufime.github.io/ATINA/administrator.html?utm_source=chatgpt.com#home",
+      "Jogo: https://lufime.github.io/ATINA/#dashboard",
+      "GitHub: https://github.com/lufime/ATINA",
+      "Analisa os reports em conjunto, identifica causas comuns e prioridades e sugere diagnóstico/correções. Distingue cada report."
+    ].join("\n\n");
+    if (typeof navigator.share === "function") {
+      try { await navigator.share({title: "Reports de erro ATINA (" + reports.length + ")", text: context}); return; }
+      catch (error) { if (error.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(context); }
+    catch (error) { alert("Não foi possível copiar automaticamente. Copia o texto manualmente."); return; }
+    const opened = window.open("https://chatgpt.com/", "_blank", "noopener,noreferrer");
+    messageStatus(reports.length + " report(s) copiados. Cola o contexto no ChatGPT." + (opened ? "" : " Abre o ChatGPT para continuar."));
+  }
+  function updateReportSelectionUI(rows) {
+    const ids = rows.map(r => String(r.report_id));
+    const n = ids.filter(id => selectedReportIds.has(id)).length;
+    const all = $("reportsSelectVisible"), count = $("reportsSelectedCount"), share = $("shareSelectedReports");
+    if (all) { all.checked = ids.length > 0 && n === ids.length; all.indeterminate = n > 0 && n < ids.length; all.disabled = !ids.length; }
+    if (count) count.textContent = selectedReportIds.size + " selecionado(s)";
+    if (share) share.disabled = selectedReportIds.size === 0;
+  }
   function renderReports() {
     const list=$("reportsList"), statusFilter=$("reportStatusFilter").value, categoryFilter=$("reportCategoryFilter").value;
     const nicknameFilter=$("reportNicknameFilter").value.trim().toLocaleLowerCase("pt-PT");
@@ -1234,61 +1279,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     reportCache.forEach(r=>{if(counts[r.status]!==undefined)counts[r.status]++;});
     $("reportStats").innerHTML=Object.entries(counts).map(([key,count])=>'<div class="stat"><strong>'+count+'</strong><span>'+reportLabels[key]+'</span></div>').join("");
     list.replaceChildren();
+    updateReportSelectionUI(rows);
     if(!rows.length){list.textContent="Não existem reports para este filtro.";return;}
     rows.forEach(report=>{
       const card=document.createElement("article");card.className="challenge-item";
+      const selectLabel=document.createElement("label");selectLabel.style.cssText="display:flex;gap:8px;align-items:center;margin-bottom:8px";
+      const selectBox=document.createElement("input");selectBox.type="checkbox";selectBox.checked=selectedReportIds.has(String(report.report_id));
+      selectBox.addEventListener("change",()=>{const id=String(report.report_id);if(selectBox.checked)selectedReportIds.add(id);else selectedReportIds.delete(id);updateReportSelectionUI(rows);});
+      selectLabel.append(selectBox,document.createTextNode("Selecionar este report"));card.appendChild(selectLabel);
       const title=document.createElement("strong");title.textContent=(reportCategoryLabels[report.category]||report.category)+" · "+(report.nickname||"Pseudónimo não indicado");card.appendChild(title);
       const meta=document.createElement("div");meta.className="challenge-meta";meta.textContent=(report.created_at?new Date(report.created_at).toLocaleString("pt-PT"):"Data não indicada")+" · Estado: "+(reportLabels[report.status]||report.status);card.appendChild(meta);
       const desc=document.createElement("p");desc.style.whiteSpace="pre-wrap";desc.textContent=report.description||"";card.appendChild(desc);
       const shareButton=document.createElement("button");
-      shareButton.type="button";
-      shareButton.className="secondary";
-      shareButton.textContent="Partilhar com ChatGPT";
-      shareButton.setAttribute("aria-label","Partilhar report, imagem e contexto com ChatGPT");
-      shareButton.addEventListener("click",async()=>{
-        const adminUrl="https://lufime.github.io/ATINA/administrator.html?utm_source=chatgpt.com#home";
-        const gameUrl="https://lufime.github.io/ATINA/#dashboard";
-        const githubUrl="https://github.com/lufime/ATINA";
-        const screenshotUrl=report.screenshot_url||"";
-        const context=[
-          "Análise de report de erro do ATINA (contexto da administração).",
-          "Categoria: "+(reportCategoryLabels[report.category]||report.category||"Não indicada"),
-          "Pseudónimo: "+(report.nickname||"Não indicado"),
-          "Data: "+(report.created_at?new Date(report.created_at).toLocaleString("pt-PT"):"Não indicada"),
-          "Estado: "+(reportLabels[report.status]||report.status||"Não indicado"),
-          report.game_version?"Versão: "+report.game_version:"",
-          report.game_area?"Área: "+report.game_area:"",
-          "Descrição do report:",
-          report.description||"(sem descrição)",
-          screenshotUrl?"Imagem do erro: a imagem segue anexada quando o dispositivo suporta partilha de ficheiros. Link de acesso: "+screenshotUrl:"Imagem do erro: não foi anexada nenhuma screenshot ao report.",
-          "Página de administração: "+adminUrl,
-          "Jogo ATINA: "+gameUrl,
-          "Repositório GitHub: "+githubUrl,
-          "Analisa a causa provável e sugere passos de diagnóstico/correção. Usa os links acima como referências do projeto."
-        ].filter(Boolean).join("\n");
-        let screenshotFile=null;
-        if(screenshotUrl){
-          try{
-            const imageResponse=await fetch(screenshotUrl,{mode:"cors",credentials:"omit",cache:"no-store"});
-            if(!imageResponse.ok)throw new Error("HTTP "+imageResponse.status);
-            const blob=await imageResponse.blob();
-            if(!blob.type.startsWith("image/"))throw new Error("O ficheiro obtido não é uma imagem.");
-            const extension=blob.type==="image/png"?"png":blob.type==="image/webp"?"webp":blob.type==="image/gif"?"gif":"jpg";
-            screenshotFile=new File([blob],"ATINA-erro-"+String(report.report_id||"report")+"."+extension,{type:blob.type,lastModified:Date.now()});
-          }catch(error){
-            console.warn("Não foi possível preparar a screenshot para partilha; o link da imagem permanece no texto.",error);
-          }
-        }
-        if(typeof navigator.share==="function"&&(!screenshotFile||(typeof navigator.canShare==="function"&&navigator.canShare({files:[screenshotFile]})))){
-          try{
-            await navigator.share({title:"Report de erro ATINA",text:context,...(screenshotFile?{files:[screenshotFile]}:{})});
-            return;
-          }catch(error){if(error.name==="AbortError")return;console.warn("Partilha nativa indisponível; a preparar alternativa.",error);}
-        }
-        try{await navigator.clipboard.writeText(context);}catch(error){alert("Não foi possível copiar automaticamente o contexto. O texto inclui os links e o endereço da imagem; copia-o manualmente.");return;}
-        const opened=window.open("https://chatgpt.com/","_blank","noopener,noreferrer");
-        messageStatus(screenshotFile?"Contexto copiado. A imagem está preparada, mas este navegador não permite anexá-la automaticamente nesta partilha. Cola o texto no ChatGPT e anexa o ficheiro ATINA-erro-"+String(report.report_id||"report")+".":"Contexto copiado. O link da imagem e os três links do projeto estão incluídos. Cola o texto no ChatGPT."+ (opened?"":" Abre o ChatGPT para continuar."));
-      });
+      shareButton.type="button";shareButton.className="secondary";shareButton.textContent="Partilhar com ChatGPT";
+      shareButton.addEventListener("click",()=>shareReportsWithChatGPT([report]));
       card.appendChild(shareButton);
             {
         const screenshotBox=document.createElement("div");screenshotBox.style.cssText="margin:12px 0;padding:12px;border:1px solid #36516e;border-radius:12px;background:#0b1d2d";
@@ -1321,6 +1325,16 @@ const statusLabel=document.createElement("label");statusLabel.textContent="Estad
   }
   function messageStatus(text){const target=$("reportsStatus");if(target)target.textContent=text;}
   $("refreshReports").addEventListener("click",loadReports);
+  $("reportsSelectVisible").addEventListener("change",event=>{
+    const status=$("reportStatusFilter").value,category=$("reportCategoryFilter").value,nickname=$("reportNicknameFilter").value.trim().toLocaleLowerCase("pt-PT");
+    const visible=reportCache.filter(r=>(!status||r.status===status)&&(!category||r.category===category)&&(!nickname||String(r.nickname||"").toLocaleLowerCase("pt-PT").includes(nickname)));
+    visible.forEach(r=>{const id=String(r.report_id);if(event.target.checked)selectedReportIds.add(id);else selectedReportIds.delete(id);});
+    renderReports();
+  });
+  $("shareSelectedReports").addEventListener("click",()=>{
+    const reports=reportCache.filter(r=>selectedReportIds.has(String(r.report_id)));
+    shareReportsWithChatGPT(reports);
+  });
   $("reportStatusFilter").addEventListener("change",renderReports);
   $("reportCategoryFilter").addEventListener("change",renderReports);
   $("reportNicknameFilter").addEventListener("input",renderReports);
