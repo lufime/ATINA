@@ -15,6 +15,7 @@
    const history=await response.json();
    const today=localDate();
    const events=Array.isArray(history[today.key])?history[today.key]:[];
+   card.replaceChildren();
    const heading=document.createElement('h3');
    heading.textContent='📜 Neste dia na História · '+today.label;
    card.append(heading);
@@ -31,8 +32,8 @@
     item.append(title,description);card.append(item);
    });
   }catch(error){
-   card.textContent='O episódio histórico de hoje não está disponível neste momento.';
-   console.warn('ATINA: não foi possível carregar a história diária.',error);
+   // Mantém o conteúdo HTML de fallback visível se o ficheiro de dados não carregar.
+   console.warn('ATINA: não foi possível atualizar a história diária; mantém-se o conteúdo de fallback.',error);
   }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
