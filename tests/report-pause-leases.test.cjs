@@ -28,6 +28,8 @@ test('room pause uses one lease per player and resumes only after the last lease
   assert.match(migration, /atina_v2_room_report_pause_reconcile/);
   assert.match(migration, /atina_v2_room_report_pause_guard/);
   assert.match(migration, /atina_v2_room_json_report_pause_guard/);
+  for (const rpc of ['atina_v2_reveal_room_clue','atina_v2_pass_room_challenge','atina_v2_submit_room_answer','atina_v2_next_room_challenge','atina_v2_submit_team_proposal','atina_v2_vote_team_proposal']) assert.ok(migration.includes(`public.${rpc}`), `server guard covers ${rpc}`);
+  assert.match(migration, /A sala está pausada enquanto existe um reporte aberto/);
   assert.match(html, /p_action:'heartbeat'/);
   assert.match(html, /p_action:'resume'/);
   assert.match(html, /PAUSA · REPORTE/);
