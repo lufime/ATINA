@@ -30,6 +30,10 @@ A validação automática não substitui testes funcionais completos em browser 
 
 Ver [SECURITY-DESIGN.md](SECURITY-DESIGN.md) para a arquitetura, decisões e limitações conhecidas.
 
+## Versionamento e atualização visível
+
+A página principal apresenta no rodapé a versão da aplicação e a data/hora da última atualização, em hora de Portugal continental. O número segue `MAJOR.MINOR.PATCH`: alteração pequena incrementa `PATCH` (ex.: `1.0.0` → `1.0.1`), alteração média incrementa `MINOR` e repõe `PATCH` a zero (ex.: `1.0.0` → `1.1.0`), e alteração grande incrementa `MAJOR` e repõe os restantes números a zero (ex.: `1.0.0` → `2.0.0`). A versão também é publicada em `meta[name="atina-game-version"]` para inclusão automática nos relatórios de erro.
+
 ## Estado e publicação
 
 O código de validação server-side e a adaptação/rotação de desafios estão integrados na branch `main`. A publicação é feita através do GitHub Pages e as alterações à base de dados devem seguir migrations versionadas.
