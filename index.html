@@ -2841,10 +2841,12 @@ window.atinaReportBridge={
  getSoloRemaining:function(){return atinaSoloReportRemaining;},
  pauseReportGame:async function(){
   if(typeof networkRoom!=='undefined'&&networkRoom&&networkGameActive){
+   window.atinaReportPauseLease={kind:'room',room_id:networkRoom.room_id,token:networkRoom.token};
    const {data,error}=await supabaseClient.rpc('atina_v2_room_report_pause',{p_room_id:networkRoom.room_id,p_token:networkRoom.token,p_action:'pause'});
    if(error)throw error;return {kind:'room',paused:!!data?.report_paused};
   }
   if(typeof atinaServerSession!=='undefined'&&atinaServerSession){
+   window.atinaReportPauseLease={kind:'local',session_id:atinaServerSession.session_id,token:atinaServerSession.token};
    const {data,error}=await supabaseClient.rpc('atina_v2_local_report_pause',{p_session_id:atinaServerSession.session_id,p_token:atinaServerSession.token,p_action:'pause'});
    if(error)throw error;if(typeof atinaServerApplyState==='function')atinaServerApplyState(data);return {kind:'local',paused:!!data?.report_paused};
   }
@@ -2852,19 +2854,21 @@ window.atinaReportBridge={
   return {kind:'none',paused:false};
  },
  heartbeatReportGame:async function(){
-  if(typeof networkRoom!=='undefined'&&networkRoom&&networkGameActive){
-   const {error}=await supabaseClient.rpc('atina_v2_room_report_pause',{p_room_id:networkRoom.room_id,p_token:networkRoom.token,p_action:'heartbeat'});
+  const lease=window.atinaReportPauseLease;
+  if(lease?.kind==='room'){
+   const {error}=await supabaseClient.rpc('atina_v2_room_report_pause',{p_room_id:lease.room_id,p_token:lease.token,p_action:'heartbeat'});
    if(error)throw error;
   }
  },
  resumeReportGame:async function(kind){
-  if(kind==='room'&&typeof networkRoom!=='undefined'&&networkRoom){
-   const {error}=await supabaseClient.rpc('atina_v2_room_report_pause',{p_room_id:networkRoom.room_id,p_token:networkRoom.token,p_action:'resume'});
-   if(error)throw error;await networkRefreshRoom();return;
+  const lease=window.atinaReportPauseLease;
+  if(kind==='room'&&lease?.kind==='room'){
+   const {error}=await supabaseClient.rpc('atina_v2_room_report_pause',{p_room_id:lease.room_id,p_token:lease.token,p_action:'resume'});
+   if(error)throw error;window.atinaReportPauseLease=null;if(typeof networkRefreshRoom==='function')await networkRefreshRoom();return;
   }
-  if(kind==='local'&&typeof atinaServerSession!=='undefined'&&atinaServerSession){
-   const {data,error}=await supabaseClient.rpc('atina_v2_local_report_pause',{p_session_id:atinaServerSession.session_id,p_token:atinaServerSession.token,p_action:'resume'});
-   if(error)throw error;if(typeof atinaServerApplyState==='function')atinaServerApplyState(data);return;
+  if(kind==='local'&&lease?.kind==='local'){
+   const {data,error}=await supabaseClient.rpc('atina_v2_local_report_pause',{p_session_id:lease.session_id,p_token:lease.token,p_action:'resume'});
+   if(error)throw error;window.atinaReportPauseLease=null;if(typeof atinaServerApplyState==='function')atinaServerApplyState(data);return;
   }
   if(kind==='legacy-solo')this.resumeSolo();
  }
