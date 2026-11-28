@@ -63,7 +63,7 @@ try {
     assert.equal(await page.evaluate(()=>atinaSoloReportPaused),false,'Solo timer should resume when the global report is closed');
     for (const target of ['home','result','rankingPage','networkLobby']) {
       await page.evaluate(id => {
-        const ids=['home','game','mimicaGame','result','rankingPage','networkLobby'];
+        const ids=['home','game','result','rankingPage','networkLobby'];
         ids.forEach(name=>{const el=document.getElementById(name);if(!el)return;el.classList.add('hidden');el.hidden=true;el.setAttribute('aria-hidden','true');el.style.setProperty('display','none','important');});
         const el=document.getElementById(id);if(el){el.classList.remove('hidden');el.hidden=false;el.setAttribute('aria-hidden','false');el.style.setProperty('display','block','important');}
       },target);
