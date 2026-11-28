@@ -77,7 +77,7 @@ test('clock resumes only after successful report and failed submission keeps des
   assert.match(submitFlow,/if\(!response\.ok\|\|!data\.success\)throw/);
   assert.match(submitFlow,/atinaSoloReportResume\(true\)/);
   assert.match(submitFlow,/catch\(error\)/);
-  assert.doesNotMatch(submitFlow,/catch\(error\)[\s\S]*atinaSoloReportResume\(\)/);
+  assert.doesNotMatch(submitFlow,/catch\(error\)[\s\S]*atinaSoloReportResume\(true\)/);
   assert.match(submitFlow,/finally\{submit\.disabled=false;/);
 });
 test('embedded JavaScript scripts parse without syntax errors', () => {
