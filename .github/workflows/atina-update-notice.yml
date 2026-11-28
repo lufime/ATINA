@@ -87,7 +87,7 @@ jobs:
         run: sleep 180
 
       - name: Desativar aviso após a atualização
-        if: success()
+        if: always()
         run: |
           cat > atina-update-status.json <<JSON
           {
