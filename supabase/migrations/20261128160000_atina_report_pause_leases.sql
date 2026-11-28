@@ -19,13 +19,14 @@ REVOKE ALL ON private.atina_v2_room_report_pause_state,private.atina_v2_room_rep
 
 -- Track the start of each preparation window on the authoritative session.
 CREATE OR REPLACE FUNCTION private.atina_v2_local_challenge_started_at()
-RETURNS trigger LANGUAGE plpgsql SET search_path='' AS $
+RETURNS trigger LANGUAGE plpgsql SET search_path='' AS $$
 BEGIN
  IF NEW.position IS DISTINCT FROM OLD.position THEN
   NEW.challenge_started_at := clock_timestamp();
  END IF;
  RETURN NEW;
-END $;
+END
+$$;
 DROP TRIGGER IF EXISTS atina_v2_local_challenge_started_at ON private.atina_v2_local_sessions;
 CREATE TRIGGER atina_v2_local_challenge_started_at
 BEFORE UPDATE OF position ON private.atina_v2_local_sessions
