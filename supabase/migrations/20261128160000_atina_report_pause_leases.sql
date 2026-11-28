@@ -1,5 +1,6 @@
 -- Authoritative report pauses for local sessions and V2 rooms.
 ALTER TABLE private.atina_v2_local_sessions
+  ADD COLUMN IF NOT EXISTS challenge_started_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   ADD COLUMN IF NOT EXISTS report_paused_at timestamptz,
   ADD COLUMN IF NOT EXISTS report_remaining_ms integer,
   ADD COLUMN IF NOT EXISTS report_was_prepare boolean NOT NULL DEFAULT false;
@@ -15,6 +16,20 @@ CREATE TABLE IF NOT EXISTS private.atina_v2_room_report_pause_leases(
  expires_at timestamptz NOT NULL, PRIMARY KEY(room_id,player_id)
 );
 REVOKE ALL ON private.atina_v2_room_report_pause_state,private.atina_v2_room_report_pause_leases FROM PUBLIC,anon,authenticated;
+
+-- Track the start of each preparation window on the authoritative session.
+CREATE OR REPLACE FUNCTION private.atina_v2_local_challenge_started_at()
+RETURNS trigger LANGUAGE plpgsql SET search_path='' AS $
+BEGIN
+ IF NEW.position IS DISTINCT FROM OLD.position THEN
+  NEW.challenge_started_at := clock_timestamp();
+ END IF;
+ RETURN NEW;
+END $;
+DROP TRIGGER IF EXISTS atina_v2_local_challenge_started_at ON private.atina_v2_local_sessions;
+CREATE TRIGGER atina_v2_local_challenge_started_at
+BEFORE UPDATE OF position ON private.atina_v2_local_sessions
+FOR EACH ROW EXECUTE FUNCTION private.atina_v2_local_challenge_started_at();
 
 -- A trigger guard means every existing gameplay RPC is covered, including less common
 -- actions (proposal voting, reveal, pass and next round), without trusting the browser.
