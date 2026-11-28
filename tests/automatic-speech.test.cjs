@@ -178,3 +178,11 @@ test('a recuperação da sala não depende de ser anfitrião ou participante', (
   assert.ok(restore.includes("screen(networkLobbyData.status==='playing'||networkLobbyData.status==='completed'?'game':'networkLobby')"));
   assert.ok(!restore.includes('networkLobbyData.is_host'), 'A recuperação não deve depender do papel na sala');
 });
+
+test('o botão Encontrar adversário chama diretamente a função de procura', () => {
+  const button = html.match(/<button[^>]*id="quickMatchStart"[^>]*>/)?.[0] || '';
+  assert.match(button, /onclick="quickMatchStart\(\)"/,
+    'O botão deve ter um fallback direto para não depender apenas da associação tardia de eventos');
+  assert.ok(html.includes('async function quickMatchStart()'),
+    'A função de procura rápida deve estar definida no script principal');
+});
