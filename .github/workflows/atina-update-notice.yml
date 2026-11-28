@@ -66,6 +66,9 @@ jobs:
               html = re.sub(r'<meta name="atina-game-version" content="[^"]*">', meta, html, count=1)
           else:
               html = html.replace("</head>", meta + "\n</head>", 1)
+          script_pattern = r'(<script src="./assets/atina-release-info\.js\?v=)[^"]*(" defer></script>)'
+          html = re.sub(script_pattern, lambda m: m.group(1) + version + m.group(2), html, count=1)
+
           html_path.write_text(html, encoding="utf-8")
 
           release = {
