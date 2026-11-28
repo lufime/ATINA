@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const migration = fs.readFileSync('supabase/migrations/20261128160000_atina_report_pause_leases.sql', 'utf8');
+const timerPolicyMigration = fs.readFileSync('supabase/migrations/20261128170000_atina_report_submit_timer_policy.sql', 'utf8');
 const client = fs.readFileSync('assets/atina-global-error-report.js', 'utf8');
 const serverClient = fs.readFileSync('atina-server-client.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
@@ -31,16 +32,29 @@ test('room pause uses one lease per player and resumes only after the last lease
   for (const rpc of ['atina_v2_reveal_room_clue','atina_v2_pass_room_challenge','atina_v2_submit_room_answer','atina_v2_next_room_challenge','atina_v2_submit_team_proposal','atina_v2_vote_team_proposal']) assert.ok(migration.includes(`public.${rpc}`), `server guard covers ${rpc}`);
   assert.match(migration, /A sala está pausada enquanto existe um reporte aberto/);
   assert.match(html, /p_action:'heartbeat'/);
-  assert.match(html, /p_action:'resume'/);
+  assert.match(html, /p_action:action/);
   assert.match(html, /PAUSA · REPORTE/);
 });
 
 test('report modal does not open until pause succeeds and keeps room lease alive', () => {
   assert.match(client, /await bridge\?\.pauseReportGame\?\.\(\)/);
   assert.match(client, /pauseHeartbeat=setInterval/);
-  assert.match(client, /await bridge\?\.resumeReportGame\?\.\(pauseKind\)/);
+  assert.match(client, /await bridge\?\.resumeReportGame\?\.\(pauseKind,reportSubmitted\)/);
   assert.match(client, /Não foi possível confirmar a pausa da partida/);
   assert.doesNotThrow(() => new vm.Script(client, {filename:'atina-global-error-report.js'}));
   assert.doesNotThrow(() => new vm.Script(serverClient, {filename:'atina-server-client.js'}));
   assert.doesNotThrow(() => new vm.Script(html.match(/<script>([\s\S]*?)<\/script>/)?.[1] || ''));
+});
+
+test('only a confirmed report submission restores saved time; cancellation consumes elapsed time', () => {
+  assert.match(timerPolicyMigration, /p_action NOT IN \('pause','resume','discard'\)/);
+  assert.match(timerPolicyMigration, /p_action='resume' THEN v\.report_remaining_ms/);
+  assert.match(timerPolicyMigration, /v\.report_remaining_ms-v_elapsed_ms/);
+  assert.match(timerPolicyMigration, /discarded_ms integer NOT NULL DEFAULT 0/);
+  assert.match(timerPolicyMigration, /opened_at timestamptz NOT NULL/);
+  assert.match(timerPolicyMigration, /p_action='discard'/);
+  assert.match(timerPolicyMigration, /s\.remaining_ms-s\.discarded_ms/);
+  assert.match(html, /const action=reportSubmitted\?'resume':'discard'/);
+  assert.match(html, /atinaSoloReportResume\(false\)/);
+  assert.match(html, /atinaSoloReportResume\(true\)/);
 });
