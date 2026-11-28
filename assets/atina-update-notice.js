@@ -21,4 +21,5 @@
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadUpdateNotice,{once:true});
  else loadUpdateNotice();
+ window.setInterval(loadUpdateNotice,15000);
 })();
