@@ -73,12 +73,13 @@ try {
     // A API nativa de voz e a emissão de áudio são cobertas noutros testes.
     const readyButton = document.querySelector('#networkReady');
     const originalReadyHandler = readyButton?.onclick;
-    assert.ok(originalReadyHandler, 'O botão Confirmar entrada deve ter um handler registado.');
+    if (!originalReadyHandler) throw new Error('O botão Confirmar entrada deve ter um handler registado.');
     const handlerSource = String(originalReadyHandler);
     const activationCall = handlerSource.indexOf('atinaEnableRoomAutomaticSpeech');
     const readyCall = handlerSource.indexOf('networkSetReady');
-    assert.ok(activationCall >= 0 && readyCall > activationCall,
-      'O handler deve pedir a ativação da leitura antes de atualizar a prontidão.');
+    if (!(activationCall >= 0 && readyCall > activationCall)) {
+      throw new Error('O handler deve pedir a ativação da leitura antes de atualizar a prontidão.');
+    }
     // A função global declarada no script mantém uma binding lexical própria;
     // substituí-la por window.atinaEnableRoomAutomaticSpeech não é um seam fiável.
     // Instrumentar o handler efetivamente registado e verificar a sua ordem.
