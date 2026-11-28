@@ -114,7 +114,7 @@ BEGIN
     UPDATE private.atina_v2_room_report_pause_state AS pause_state
     SET discarded_ms=least(
      greatest(0,ceil(extract(epoch FROM(n-pause_state.paused_at))*1000)::integer),
-     v_pause.discarded_ms+greatest(0,ceil(extract(epoch FROM(n-v_lease_opened_at))*1000)::integer)
+     pause_state.discarded_ms+greatest(0,ceil(extract(epoch FROM(n-v_lease_opened_at))*1000)::integer)
     )
     WHERE pause_state.room_id=p_room_id;
    END IF;
