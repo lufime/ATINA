@@ -275,6 +275,41 @@ label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}input,butto
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* Reports: checkboxes compactas e alinhadas com os cartões */
+#reportsPanel label:has(input[type="checkbox"]){
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:8px;
+  width:auto;
+  min-width:0;
+  margin:6px 0;
+  font-size:12px;
+  line-height:1.35;
+}
+#reportsPanel input[type="checkbox"]{
+  appearance:auto;
+  -webkit-appearance:checkbox;
+  display:inline-block;
+  flex:0 0 16px;
+  width:16px !important;
+  min-width:16px;
+  max-width:16px;
+  height:16px !important;
+  min-height:16px !important;
+  margin:0;
+  padding:0 !important;
+  border:0;
+  border-radius:3px;
+  accent-color:#d3ad68;
+  vertical-align:middle;
+}
+@media(max-width:600px){
+  #reportsPanel label:has(input[type="checkbox"]){gap:7px;font-size:12px}
+  #reportsPanel input[type="checkbox"]{flex-basis:16px;width:16px !important;height:16px !important}
+}
+
 </style>
 <link rel="stylesheet" href="assets/atina-ui-system.css?v=1"> 
 </head>
