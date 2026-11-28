@@ -53,7 +53,7 @@
  document.body.appendChild(root);
  const $=id=>document.getElementById(id);
  const overlay=$('atinaGlobalReportOverlay'),form=$('atinaGlobalReportForm'),status=$('atinaGlobalReportStatus'),submit=$('atinaGlobalReportSubmit');
- const MAX=3*1024*1024;let screenshot=null,pauseKind=null,pauseHeartbeat=null,opening=false,previewDataUrl=null,sending=false;const capture=$('atinaGlobalReportCapture'),captureHint=$('atinaGlobalReportCaptureHint');if(!navigator.mediaDevices?.getDisplayMedia){capture.hidden=true;captureHint.hidden=false;captureHint.textContent='A captura direta do ecrã não é suportada neste navegador móvel. Tira uma screenshot com os botões do iPhone/Android e anexa-a através de Escolher ficheiro.';}
+ const MAX=3*1024*1024;let screenshot=null,pauseKind=null,pauseHeartbeat=null,opening=false,previewDataUrl=null,sending=false,reportWasSubmitted=false;const capture=$('atinaGlobalReportCapture'),captureHint=$('atinaGlobalReportCaptureHint');if(!navigator.mediaDevices?.getDisplayMedia){capture.hidden=true;captureHint.hidden=false;captureHint.textContent='A captura direta do ecrã não é suportada neste navegador móvel. Tira uma screenshot com os botões do iPhone/Android e anexa-a através de Escolher ficheiro.';}
  const safe=(v,max=120)=>String(v??'').replace(/[\r\n]+/g,' ').trim().slice(0,max);
  function visibleScreen(){const ids=['home','game','mimicaGame','result','rankingPage','networkLobby'];return ids.find(id=>{const el=document.getElementById(id);return el&&!el.hidden&&!el.classList.contains('hidden')&&getComputedStyle(el).display!=='none'})||'unknown';}
  function gameContext(){
@@ -62,7 +62,7 @@
  }
  function contextText(ctx){return ['Contexto automático do jogo:', 'Ecrã: '+ctx.screen,'Modo: '+ctx.mode,ctx.room?'Sala: '+ctx.room:'',ctx.round?'Ronda: '+ctx.round:'',ctx.category?'Categoria: '+ctx.category:'',ctx.timer?'Tempo visível: '+ctx.timer:'',ctx.question?'Desafio: '+ctx.question:'',ctx.clues?'Pistas visíveis: '+ctx.clues:'',ctx.score?'Pontuação: '+ctx.score:'',ctx.streak?'Sequência: '+ctx.streak:'',ctx.version?'Versão: '+ctx.version:''].filter(Boolean).join('\n');}
  async function open(){
-  if(opening||overlay.classList.contains('open'))return;opening=true;status.textContent='A confirmar a pausa da partida…';
+  if(opening||overlay.classList.contains('open'))return;reportWasSubmitted=false;opening=true;status.textContent='A confirmar a pausa da partida…';
   try{
    const bridge=window.atinaReportBridge,ctx=gameContext();
    const result=await bridge?.pauseReportGame?.();
@@ -77,11 +77,12 @@
  }
  async function close(reportSubmitted=false){
   if(sending)return;
+  reportSubmitted=reportSubmitted||reportWasSubmitted;
   const bridge=window.atinaReportBridge;
   try{
    if(pauseHeartbeat){clearInterval(pauseHeartbeat);pauseHeartbeat=null;}
    if(pauseKind)await bridge?.resumeReportGame?.(pauseKind,reportSubmitted);
-   pauseKind=null;overlay.classList.remove('open');
+   pauseKind=null;reportWasSubmitted=false;overlay.classList.remove('open');
   }catch(err){if(pauseKind==='room')pauseHeartbeat=setInterval(()=>bridge.heartbeatReportGame?.().catch(()=>{}),10000);status.textContent='Não foi possível retomar a partida com segurança: '+(err?.message||'erro')+'. Mantém o reporte aberto e tenta novamente.';}
  }
  function clearImage(){screenshot=null;previewDataUrl=null;$('atinaGlobalReportScreenshot').value='';$('atinaGlobalReportPreview').removeAttribute('src');$('atinaGlobalReportPreview').hidden=true;$('atinaGlobalReportRemoveScreenshot').hidden=true;}
@@ -92,5 +93,5 @@
  
  $('atinaGlobalReportButton').addEventListener('click',()=>{open();});$('atinaGlobalReportClose').addEventListener('click',()=>{close(false);});$('atinaGlobalReportResume').addEventListener('click',()=>{close(false);});
  overlay.addEventListener('click',e=>{if(e.target===overlay)close(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))close(false)});
- form.addEventListener('submit',async e=>{e.preventDefault();const user=$('atinaGlobalReportDescription').value.trim();if(user.length<20){status.textContent='A descrição deve ter pelo menos 20 caracteres.';return}if($('atinaGlobalReportCategory').value==='visual'&&!screenshot){status.textContent='Para reportar um problema Visual, anexa uma screenshot antes de enviar.';$('atinaGlobalReportScreenshot').focus();return}submit.disabled=true;sending=true;status.textContent='A enviar reporte…';try{const ctx=gameContext(),details=contextText(ctx),description=(user.slice(0,1450)+'\n\n'+details).slice(0,2000);const endpoint=typeof ATINA_GAME_SUPABASE_URL!=='undefined'?ATINA_GAME_SUPABASE_URL+'/functions/v1/atina-error-reports-submit':'';const key=typeof ATINA_GAME_SUPABASE_KEY!=='undefined'?ATINA_GAME_SUPABASE_KEY:'';if(!endpoint||!key)throw new Error('Serviço de reporte indisponível.');const response=await fetch(endpoint,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({nickname:(localStorage.getItem('atinaProgressNicknameV1')||'Visitante').trim().slice(0,40)||'Visitante',category:$('atinaGlobalReportCategory').value,description,game_area:ctx.screen+' · '+ctx.mode,game_version:ctx.version||null,screenshot})});const result=await response.json().catch(()=>({}));if(!response.ok||!result.success)throw new Error(result.error||'Não foi possível enviar o reporte.');status.textContent='Reporte enviado com sucesso. Obrigado!';$('atinaGlobalReportDescription').value='';clearImage();setTimeout(()=>close(true),500)}catch(err){status.textContent=err?.message||'Falha no envio. A descrição foi mantida para tentares novamente.'}finally{submit.disabled=false;sending=false}});
+ form.addEventListener('submit',async e=>{e.preventDefault();const user=$('atinaGlobalReportDescription').value.trim();if(user.length<20){status.textContent='A descrição deve ter pelo menos 20 caracteres.';return}if($('atinaGlobalReportCategory').value==='visual'&&!screenshot){status.textContent='Para reportar um problema Visual, anexa uma screenshot antes de enviar.';$('atinaGlobalReportScreenshot').focus();return}submit.disabled=true;sending=true;status.textContent='A enviar reporte…';try{const ctx=gameContext(),details=contextText(ctx),description=(user.slice(0,1450)+'\n\n'+details).slice(0,2000);const endpoint=typeof ATINA_GAME_SUPABASE_URL!=='undefined'?ATINA_GAME_SUPABASE_URL+'/functions/v1/atina-error-reports-submit':'';const key=typeof ATINA_GAME_SUPABASE_KEY!=='undefined'?ATINA_GAME_SUPABASE_KEY:'';if(!endpoint||!key)throw new Error('Serviço de reporte indisponível.');const response=await fetch(endpoint,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({nickname:(localStorage.getItem('atinaProgressNicknameV1')||'Visitante').trim().slice(0,40)||'Visitante',category:$('atinaGlobalReportCategory').value,description,game_area:ctx.screen+' · '+ctx.mode,game_version:ctx.version||null,screenshot})});const result=await response.json().catch(()=>({}));if(!response.ok||!result.success)throw new Error(result.error||'Não foi possível enviar o reporte.');reportWasSubmitted=true;status.textContent='Reporte enviado com sucesso. Obrigado!';$('atinaGlobalReportDescription').value='';clearImage();setTimeout(()=>close(true),500)}catch(err){status.textContent=err?.message||'Falha no envio. A descrição foi mantida para tentares novamente.'}finally{submit.disabled=false;sending=false}});
 })();
