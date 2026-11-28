@@ -121,16 +121,25 @@ test('global report explains native screenshot attachment on mobile browsers', (
   assert.match(globalReport, /anexa-a através de Escolher ficheiro/i);
 });
 
-test('ChatGPT report sharing is available only in the administration', () => {
+test('ChatGPT report sharing supports individual and multiple reports only in administration', () => {
   assert.doesNotMatch(globalReport, /atinaGlobalReportShare|Partilhar com o ChatGPT|navigator\.share|shareData\.files/);
   const start = admin.indexOf('function renderReports()');
   const end = admin.indexOf('function messageStatus', start);
   assert.ok(start >= 0 && end > start);
   const render = admin.slice(start, end);
+  const shareStart = admin.indexOf('async function shareReportsWithChatGPT');
+  const shareEnd = admin.indexOf('function updateReportSelectionUI', shareStart);
+  assert.ok(shareStart >= 0 && shareEnd > shareStart);
+  const share = admin.slice(shareStart, shareEnd);
   assert.match(render, /Partilhar com ChatGPT/);
-  assert.match(render, /navigator\.share/);
-  assert.match(render, /navigator\.clipboard\.writeText/);
-  assert.match(render, /chatgpt\.com/);
+  assert.match(share, /navigator\.share/);
+  assert.match(share, /navigator\.clipboard\.writeText/);
+  assert.match(share, /chatgpt\.com/);
+  assert.match(admin, /id="reportsSelectVisible"/);
+  assert.match(admin, /id="shareSelectedReports"/);
+  assert.match(admin, /Selecionar este report/);
+  assert.match(share, /Análise conjunta de/);
+  assert.match(share, /navigator\.canShare\(\{files\}\)/);
   assert.match(render, /Apagar report/);
   assert.match(render, /card\.appendChild\(desc\)/);
 });
