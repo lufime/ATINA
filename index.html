@@ -2929,7 +2929,7 @@ let screenshotPayload=null;
    else browser='Não identificado';
   }
   const platform=String(uaData?.platform||navigator.platform||'').trim()||(/Android/i.test(ua)?'Android':/(iPhone|iPad|iPod)/i.test(ua)?'iOS':/Win/i.test(ua)?'Windows':/Mac/i.test(ua)?'macOS':/Linux/i.test(ua)?'Linux':'Não identificada');
-  const versionMatch=ua.match(browser==='Microsoft Edge'?/Edg\\/([\\d.]+)/i:browser==='Opera'?/OPR\\/([\\d.]+)/i:browser.includes('Firefox')?/Firefox\\/([\\d.]+)/i:browser.includes('Safari')&&!browser.includes('Chrome')?/Version\\/([\\d.]+)/i:/Chrome\\/([\\d.]+)/i);
+  const versionMatch=ua.match(browser==='Microsoft Edge'?/Edg\/([\d.]+)/i:browser==='Opera'?/OPR\/([\d.]+)/i:browser.includes('Firefox')?/Firefox\/([\d.]+)/i:browser.includes('Safari')&&!browser.includes('Chrome')?/Version\/([\d.]+)/i:/Chrome\/([\d.]+)/i);
   const speech=window.speechSynthesis||null;
   const speechSupported=!!(speech&&'SpeechSynthesisUtterance' in window);
   let voiceCount=0,portugueseVoice=false;
