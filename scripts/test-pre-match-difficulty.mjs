@@ -56,6 +56,6 @@ assert(html.includes('showHomePage("play");'),'quick-play shortcuts route to mod
 assert(html.includes('data-atina-launch')&&html.includes('showHomePage("play")'),'quick-play selection entry exists');
 assert(html.includes("$('solo').onclick=()=>openConfig('solo',null)"),'Solo opens configuration and selection directly');
 assert(!html.includes("$('solo').onclick=()=>showHomePage('categories')"),'Solo bypasses the intermediate categories page');
-assert(html.includes("start('solo',b.dataset.category)"),'category selection starts Solo with the chosen category');
+assert(html.includes("start(mode,category,scopeSelect.value||'Todos')"),'pre-match configuration starts Solo with the selected category and geographic scope');
 
 console.log('Pre-match selection regression checks passed.');
