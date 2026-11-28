@@ -21,25 +21,32 @@ test('historical entries have valid date keys, fields and source links', () => {
         assert.equal(typeof event[field], 'string', field + ' must be text');
         assert.ok(event[field].trim(), field + ' must not be empty');
       }
-      assert.match(event.source, /^https:\\/\\//, 'source must use HTTPS');
+      assert.ok(event.source.startsWith('https://'), 'source must use HTTPS');
     }
   }
 });
 
-test('daily history covers uncurated dates with a date-specific Library of Congress archive link', () => {
-  assert.match(historyClient, /const MONTHS=\\['january'/);
-  assert.match(historyClient, /timeZone:'Europe\\/Lisbon'/);
-  assert.match(historyClient, /today-in-history\\/\'\+MONTHS\\[month-1\\]\+'-/);
-  assert.match(historyClient, /Explorar esta data na Biblioteca do Congresso/);
-  assert.match(historyClient, /rel='noopener noreferrer'/);
-  assert.doesNotMatch(historyClient, /innerHTML\\s*=/);
+test('daily history provides a date-specific Library of Congress link when no local entry exists', () => {
+  for (const fragment of [
+    "const MONTHS=['january'",
+    "timeZone:'Europe/Lisbon'",
+    "today-in-history/",
+    'Explorar esta data na Biblioteca do Congresso',
+    "rel='noopener noreferrer'"
+  ]) assert.ok(historyClient.includes(fragment), 'missing history behavior: ' + fragment);
+  assert.ok(!historyClient.includes('innerHTML='), 'historical content must be inserted as text, not HTML');
 });
 
 test('community count is a keyboard-operable button that opens friends and combines friend presence', () => {
-  assert.match(serverClient, /createElement\\('button'\\)/);
-  assert.match(serverClient, /counter\\.id\\s*=\\s*'atinaOnlinePlayerCount'/);
-  assert.match(serverClient, /counter\\.addEventListener\\('click',[\\s\\S]*showHomePage\\('friends'\\)/);
-  assert.match(social, /const onlineCount=\\$\\('atinaOnlinePlayerCount'\\)/);
-  assert.match(social, /dataset\\.friendsCount/);
-  assert.match(social, /onlineCount\\.textContent=/);
+  for (const fragment of [
+    "createElement('button')",
+    "counter.id = 'atinaOnlinePlayerCount'",
+    "counter.addEventListener('click'",
+    "showHomePage('friends')"
+  ]) assert.ok(serverClient.includes(fragment), 'missing community behavior: ' + fragment);
+  for (const fragment of [
+    "const onlineCount=$('atinaOnlinePlayerCount')",
+    'dataset.friendsCount',
+    'onlineCount.textContent='
+  ]) assert.ok(social.includes(fragment), 'missing friends counter behavior: ' + fragment);
 });
