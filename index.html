@@ -1805,7 +1805,12 @@ button.btn:not(.full),.btn:not(.full){
  <div class="online-ranking"><h3>✨ Ranking de XP</h3><p class="muted small">Progressão acumulada dos jogadores.</p><ol id="menuXpRankingList"></ol></div>
  <button type="button" class="btn full" id="rankingBack" style="margin-top:12px">Voltar ao menu</button></section>
 <section class="card" id="atinaSocialShare" style="margin:18px 0;padding:16px;text-align:center"><h3 style="margin:0 0 8px">📣 Partilha o ATINA</h3><p class="muted small" style="margin:0 0 12px">Convida amigos para jogar e descobrir o ATINA.</p><div class="actions" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><button type="button" class="btn secondary" id="shareFacebook">Facebook</button><button type="button" class="btn secondary" id="shareWhatsApp">WhatsApp</button><button type="button" class="btn secondary" id="shareInstagram">Instagram</button></div><p class="feedback" id="socialShareStatus" aria-live="polite"></p></section>
-<div class="footer">ATINA · Pensa. Descobre. Atina. · Ranking online disponível no fim de cada jogo.</div>
+<div class="footer" id="atinaFooter">
+ <img class="atina-footer-logo" src="assets/atina-logo-alentejo.svg" alt="ATINA" loading="lazy" decoding="async">
+ <div>ATINA · Pensa. Descobre. Atina.</div>
+ <section id="atinaDailyHistory" class="atina-history-card" aria-live="polite" aria-label="Neste dia na História"></section>
+ <div>Ranking online disponível no fim de cada jogo.</div>
+</div>
 <section id="screenShareHelp" class="card hidden" role="dialog" aria-labelledby="screenShareTitle" aria-modal="true" style="margin:14px 0">
  <div class="row"><h2 id="screenShareTitle" style="margin:0;font-size:20px">📺 Mostrar ATINA na TV ou monitor</h2><button class="btn secondary" id="closeScreenShare" type="button" aria-label="Fechar">✕</button></div>
  <p class="muted">A transmissão/espelhamento é iniciada pelo dispositivo. Mantém o ATINA aberto e segue o método compatível com o teu equipamento:</p>
@@ -5696,6 +5701,13 @@ input::placeholder,textarea::placeholder{color:#91a7ba!important}
  button.btn,.btn{transition:background .18s ease,border-color .18s ease,transform .12s ease}
 }
 </style>
+/* História diária integrada no rodapé, imediatamente abaixo do logótipo. */
+.atina-footer-logo{display:block;width:min(58%,220px);max-height:66px;object-fit:contain;margin:0 auto 10px}
+#atinaFooter .atina-history-card{max-width:620px;margin:12px auto 10px;text-align:left}
+#atinaFooter .atina-history-card h3{margin:0 0 7px}
+#atinaFooter .atina-history-event{padding:8px 0}
+#atinaFooter .atina-history-event strong{display:block;color:#f5dfac;font-size:13px}
+#atinaFooter .atina-history-event p{margin:4px 0;color:#d4e0eb;font-size:12px;line-height:1.5}
 
 </body>
 </html>
