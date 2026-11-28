@@ -2,7 +2,10 @@
 -- Closing, cancelling, failed submission, or abandoning the report consumes elapsed time.
 
 ALTER TABLE private.atina_v2_room_report_pause_state
-  ADD COLUMN IF NOT EXISTS successful boolean NOT NULL DEFAULT false;
+  ADD COLUMN IF NOT EXISTS discarded_ms integer NOT NULL DEFAULT 0;
+
+ALTER TABLE private.atina_v2_room_report_pause_leases
+  ADD COLUMN IF NOT EXISTS opened_at timestamptz NOT NULL DEFAULT clock_timestamp();
 
 CREATE OR REPLACE FUNCTION public.atina_v2_local_report_pause(p_session_id uuid,p_token text,p_action text)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
@@ -68,14 +71,23 @@ BEGIN
   RETURN EXISTS(SELECT 1 FROM private.atina_v2_room_report_pause_state WHERE room_id=p_room_id);
  END IF;
  PERFORM 1 FROM public.atina_v2_rooms WHERE id=p_room_id FOR UPDATE;
+ UPDATE private.atina_v2_room_report_pause_state s
+ SET discarded_ms=least(
+  greatest(0,ceil(extract(epoch FROM(n-s.paused_at))*1000)::integer),
+  s.discarded_ms+coalesce((
+   SELECT sum(greatest(0,ceil(extract(epoch FROM(n-l.opened_at))*1000)::bigint))
+   FROM private.atina_v2_room_report_pause_leases l
+   WHERE l.room_id=p_room_id AND l.expires_at<=n
+  ),0)::integer
+ )
+ WHERE s.room_id=p_room_id;
  DELETE FROM private.atina_v2_room_report_pause_leases WHERE room_id=p_room_id AND expires_at<=n;
  IF EXISTS(SELECT 1 FROM private.atina_v2_room_report_pause_leases WHERE room_id=p_room_id) THEN
   RETURN true;
  END IF;
  SELECT * INTO s FROM private.atina_v2_room_report_pause_state WHERE room_id=p_room_id FOR UPDATE;
  IF NOT FOUND THEN RETURN false; END IF;
- v_remaining_ms:=CASE WHEN s.successful THEN s.remaining_ms
-  ELSE greatest(0,s.remaining_ms-ceil(extract(epoch FROM(n-s.paused_at))*1000)::integer) END;
+ v_remaining_ms:=greatest(0,s.remaining_ms-s.discarded_ms);
  SELECT * INTO g FROM private.atina_v2_room_game_state WHERE room_id=p_room_id FOR UPDATE;
  IF FOUND THEN
   IF s.was_prepare THEN
@@ -110,6 +122,7 @@ DECLARE
  first_lease boolean;
  active_pause boolean;
  v_remaining_ms integer;
+ v_lease_opened_at timestamptz;
 BEGIN
  IF p_action IS NULL OR p_action NOT IN ('pause','heartbeat','resume','discard') THEN
   RAISE EXCEPTION 'Ação inválida.' USING ERRCODE='22023';
@@ -128,18 +141,18 @@ BEGIN
   first_lease:=NOT EXISTS(
    SELECT 1 FROM private.atina_v2_room_report_pause_leases WHERE room_id=p_room_id
   );
-  INSERT INTO private.atina_v2_room_report_pause_leases(room_id,player_id,expires_at)
-  VALUES(p_room_id,p.id,n+interval '35 seconds')
+  INSERT INTO private.atina_v2_room_report_pause_leases(room_id,player_id,opened_at,expires_at)
+  VALUES(p_room_id,p.id,n,n+interval '35 seconds')
   ON CONFLICT(room_id,player_id) DO UPDATE SET expires_at=excluded.expires_at;
   IF first_lease AND FOUND AND g.status='active' THEN
-   INSERT INTO private.atina_v2_room_report_pause_state(room_id,paused_at,remaining_ms,was_prepare,was_timed,successful)
+   INSERT INTO private.atina_v2_room_report_pause_state(room_id,paused_at,remaining_ms,was_prepare,was_timed)
    VALUES(p_room_id,n,
     CASE
      WHEN g.deadline_at IS NOT NULL THEN greatest(0,ceil(extract(epoch FROM(g.deadline_at-n))*1000)::integer)
      WHEN g.revealed_clues=0 THEN greatest(0,ceil(extract(epoch FROM(g.created_at+interval '10 seconds'-n))*1000)::integer)
      ELSE 0 END,
     g.deadline_at IS NULL AND g.revealed_clues=0,
-    g.deadline_at IS NOT NULL,false)
+    g.deadline_at IS NOT NULL)
    ON CONFLICT(room_id) DO NOTHING;
    UPDATE private.atina_v2_room_game_state SET deadline_at=NULL,updated_at=n WHERE room_id=p_room_id;
    UPDATE public.atina_v2_rooms
@@ -148,9 +161,19 @@ BEGIN
    WHERE id=p_room_id;
   END IF;
  ELSE
-  -- Any confirmed submission wins over cancellations in the same shared pause window.
-  IF p_action='resume' THEN
-   UPDATE private.atina_v2_room_report_pause_state SET successful=true WHERE room_id=p_room_id;
+  -- A cancelled/closed report consumes the elapsed time for that player's lease.
+  IF p_action='discard' THEN
+   SELECT opened_at INTO v_lease_opened_at
+   FROM private.atina_v2_room_report_pause_leases
+   WHERE room_id=p_room_id AND player_id=p.id FOR UPDATE;
+   IF FOUND THEN
+    UPDATE private.atina_v2_room_report_pause_state s
+    SET discarded_ms=least(
+     greatest(0,ceil(extract(epoch FROM(n-s.paused_at))*1000)::integer),
+     s.discarded_ms+greatest(0,ceil(extract(epoch FROM(n-v_lease_opened_at))*1000)::integer)
+    )
+    WHERE s.room_id=p_room_id;
+   END IF;
   END IF;
   DELETE FROM private.atina_v2_room_report_pause_leases
   WHERE room_id=p_room_id AND player_id=p.id;
@@ -159,8 +182,7 @@ BEGIN
   ) THEN
    SELECT * INTO s FROM private.atina_v2_room_report_pause_state WHERE room_id=p_room_id FOR UPDATE;
    IF FOUND THEN
-    v_remaining_ms:=CASE WHEN s.successful OR p_action='resume' THEN s.remaining_ms
-     ELSE greatest(0,s.remaining_ms-ceil(extract(epoch FROM(n-s.paused_at))*1000)::integer) END;
+    v_remaining_ms:=greatest(0,s.remaining_ms-s.discarded_ms);
     IF s.was_prepare THEN
      UPDATE private.atina_v2_room_game_state
      SET created_at=n-make_interval(secs=>greatest(0,10-v_remaining_ms/1000.0)),updated_at=n
