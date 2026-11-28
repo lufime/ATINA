@@ -45,7 +45,10 @@ jobs:
 
           major, minor, patch = map(int, current.split("."))
           message = os.environ.get("COMMIT_MESSAGE", "").lower()
-          if re.search(r'(^|[\s\[])major([\s\]:!]|$)|breaking change|grande', message):
+          first_release = release_path.exists() and release.get("commit_sha") == "initial"
+          if first_release:
+              change_size = "inicial"
+          elif re.search(r'(^|[\s\[])major([\s\]:!]|$)|breaking change|grande', message):
               major, minor, patch = major + 1, 0, 0
               change_size = "grande"
           elif re.search(r'(^|[\s\[])minor([\s\]:!]|$)|média|media', message):
