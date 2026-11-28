@@ -1,0 +1,23 @@
+name: Testar atualização segura da página
+on:
+  pull_request:
+    paths:
+      - 'assets/atina-release-info.js'
+      - 'tests/atina-release-info.test.cjs'
+      - '.github/workflows/test-release-refresh.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'assets/atina-release-info.js'
+      - 'tests/atina-release-info.test.cjs'
+      - '.github/workflows/test-release-refresh.yml'
+jobs:
+  test-release-refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testar proteção de partidas e diálogos
+        run: node --test tests/atina-release-info.test.cjs
