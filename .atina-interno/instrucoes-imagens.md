@@ -688,3 +688,21 @@ Estas regras aplicam-se a todas as sessões de geração de imagens, incluindo p
 - Não afirmar que uma imagem está pronta para o jogo até concluir as verificações e etapas técnicas aplicáveis; distinguir sempre «gerada», «revista», «convertida», «validada», «entregue» e «associada/publicada».
 - Regra essencial: **cada imagem deve corresponder a um desafio real e elegível, e cada geração consecutiva deve procurar uma modalidade e uma composição visual claramente diferentes, sem sacrificar a fidelidade à solução.**
 
+## 51. Prioridade máxima: concluir a resolução de reports de erro
+
+Esta regra aplica-se a todas as conversas, tarefas e sessões de trabalho do ChatGPT relacionadas com o ATINA.
+
+- **Um report de erro do ATINA que tenha sido identificado e cuja resolução ainda não esteja confirmada mantém-se como prioridade máxima até ficar efetivamente resolvido.**
+- Uma nova pergunta, pedido, funcionalidade, melhoria, alteração de imagem, tarefa documental ou assunto diferente **não cancela, substitui nem faz esquecer** a resolução do report de erro que esteja em curso.
+- É permitido executar um novo pedido quando estiver claramente definido e for seguro, mas o trabalho do report pendente deve permanecer registado como prioridade e ser retomado assim que a tarefa adicional estiver concluída ou interrompida.
+- Antes de iniciar uma nova tarefa, verificar se existe algum report de erro anteriormente identificado, aberto, em diagnóstico, em correção, em validação ou à espera de publicação. Se existir, preservar o respetivo contexto, causa provável, evidências, ficheiros, branch, commit, PR, testes, bloqueios e próximo passo confirmado.
+- **Nunca abandonar uma correção a meio apenas porque a conversa mudou de assunto.** Não perder o diagnóstico, não reiniciar desnecessariamente a investigação e não voltar a pedir ao responsável informações que já estejam disponíveis no contexto ou nos registos do trabalho.
+- Se houver vários reports pendentes, manter uma lista separada por ID, gravidade, estado, dependências e próximo passo. Resolver e validar cada um sem misturar sintomas, causas ou resultados.
+- A conclusão exige evidência: reproduzir ou confirmar o problema, identificar a causa, implementar a correção mínima, executar testes relevantes, verificar regressões e confirmar o comportamento no ambiente de destino. Quando aplicável, concluir também merge e deploy apenas com a autorização exigida pelas regras do projeto.
+- Distinguir claramente «em diagnóstico», «correção preparada», «testes aprovados», «integrado», «publicado» e «resolvido». Um PR aberto, um commit criado ou um deploy iniciado não significam que o report esteja resolvido.
+- Se existir um bloqueio real (por exemplo, teste falhado, acesso indisponível ou autorização necessária), manter o report como pendente, registar o bloqueio e indicar o passo concreto para o desbloquear. Nunca o marcar como concluído por conveniência.
+- Ao responder a um novo pedido enquanto existir um report pendente, não desviar a resposta nem o plano de trabalho: reconhecer brevemente a tarefa adicional, preservar o estado do report e retomar a sua resolução no seguimento.
+- **Só considerar esta prioridade terminada quando todos os reports abrangidos estiverem verificados como resolvidos ou quando o responsável decidir explicitamente cancelar/adiar um report específico.**
+- Esta regra não autoriza alterações fora do âmbito pedido, escritas em produção, merge ou deploy sem a autorização aplicável. Mantêm-se todas as regras de segurança, produção, CI e publicação deste documento.
+
+**Regra essencial: uma mudança de assunto nunca apaga um report de erro pendente. Continuar a resolução, preservar o progresso e só encerrar quando a correção estiver comprovada.**
