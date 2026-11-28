@@ -85,5 +85,12 @@ jobs:
       - name: Run the complete pgTAP suite on the clean database
         run: |
           mkdir -p supabase/tests
-          cp supabase/archive/proposals/*.test.sql supabase/tests/
+          # These legacy suites exercise starting and playing Mímicas. Keep them
+          # archived for historical reference, but do not run them after retirement.
+          for test_file in supabase/archive/proposals/*.test.sql; do
+            case "$(basename "$test_file")" in
+              016-secure-mimicas-server-authority.test.sql|017-mimicas-server-clock-guards.test.sql) continue ;;
+            esac
+            cp "$test_file" supabase/tests/
+          done
           supabase test db --local

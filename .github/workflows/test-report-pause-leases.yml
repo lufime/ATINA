@@ -1,0 +1,35 @@
+name: Testar pausas sincronizadas de reportes
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'atina-server-client.js'
+      - 'assets/atina-global-error-report.js'
+      - 'supabase/migrations/20261128160000_atina_report_pause_leases.sql'
+      - 'tests/report-pause-leases.test.cjs'
+      - 'tests/global-error-report.test.cjs'
+
+permissions:
+  contents: read
+
+jobs:
+  report-pause-leases:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar sintaxe dos testes
+        run: |
+          node --check tests/report-pause-leases.test.cjs
+          node --check tests/global-error-report.test.cjs
+      - name: Executar testes de pausa
+        run: |
+          node --test tests/report-pause-leases.test.cjs
+          node --test tests/global-error-report.test.cjs
+          node --test tests/solo-report-pause.test.cjs

@@ -33,10 +33,12 @@ test('visual reports require an attached screenshot before submission', () => {
   assert.match(source, /Para reportar um problema Visual, anexa uma screenshot antes de enviar/);
 });
 
-test('Solo clock pauses via existing pause routine and resumes on modal close/success', () => {
-  assert.match(source, /bridge\?\.pauseSolo\?\.\(\)/);
-  assert.match(source, /bridge\?\.resumeSolo\?\.\(\)/);
-  assert.match(source, /function close\(\).*resumeSolo/s);
+test('report modal waits for the authoritative pause and releases only its own lease', () => {
+  assert.match(source, /await bridge\?\.pauseReportGame\?\.\(\)/);
+  assert.match(source, /await bridge\?\.resumeReportGame\?\.\(pauseKind\)/);
+  assert.match(source, /pauseHeartbeat=setInterval/);
+  assert.match(source, /heartbeatReportGame/);
+  assert.match(source, /Mantém o reporte aberto e tenta novamente/);
   assert.match(source, /setTimeout\(close,500\)/);
 });
 
