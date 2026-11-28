@@ -184,7 +184,7 @@ test('a leitura direta chama speechSynthesis.speak imediatamente e conclui o cic
   c.utterances[0].onstart();
   c.utterances[0].onend();
   assert.deepEqual(events, ['start', 'end']);
-  assert.equal(c.context.atinaSpeechBusy, false);
+  assert.equal(vm.runInContext('atinaSpeechBusy', c.context), false);
 });
 
 
