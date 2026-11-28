@@ -29,7 +29,7 @@ test('historical entries have valid date keys and original text without source l
 test('daily history renders in the footer below the ATINA logo with no external links', () => {
   for (const fragment of [
     "timeZone:'Europe/Lisbon'",
-    "id='atinaDailyHistory'",
+    "getElementById('atinaDailyHistory')",
     "Neste dia na História",
     "document.createElement('article')"
   ]) assert.ok(historyClient.includes(fragment), 'missing history behavior: ' + fragment);
