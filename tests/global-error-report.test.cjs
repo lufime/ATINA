@@ -35,11 +35,11 @@ test('visual reports require an attached screenshot before submission', () => {
 
 test('report modal waits for the authoritative pause and releases only its own lease', () => {
   assert.match(source, /await bridge\?\.pauseReportGame\?\.\(\)/);
-  assert.match(source, /await bridge\?\.resumeReportGame\?\.\(pauseKind\)/);
+  assert.match(source, /await bridge\?\.resumeReportGame\?\.\(pauseKind,reportSubmitted\)/);
   assert.match(source, /pauseHeartbeat=setInterval/);
   assert.match(source, /heartbeatReportGame/);
   assert.match(source, /Mantém o reporte aberto e tenta novamente/);
-  assert.match(source, /setTimeout\(close,500\)/);
+  assert.match(source, /setTimeout\(\(\)=>close\(true\),500\)/);\n  assert.match(source, /close\(false\)/);\n  assert.match(source, /reportWasSubmitted=true/);
 });
 
 test('submission preserves text on failure and uses the existing report endpoint', () => {
