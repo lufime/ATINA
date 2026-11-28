@@ -22,7 +22,7 @@ CREATE OR REPLACE FUNCTION private.atina_v2_local_report_pause_guard()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 BEGIN
  IF OLD.report_paused_at IS NOT NULL AND
-   (to_jsonb(NEW)-ARRAY['deadline_at','report_paused_at','report_remaining_ms','updated_at'])
+   (to_jsonb(NEW)-ARRAY['deadline_at','challenge_started_at','report_paused_at','report_remaining_ms','report_was_prepare','updated_at'])
    IS DISTINCT FROM
    (to_jsonb(OLD)-ARRAY['deadline_at','report_paused_at','report_remaining_ms','updated_at']) THEN
    RAISE EXCEPTION 'A partida está pausada enquanto o reporte está aberto.' USING ERRCODE='55000';
@@ -170,6 +170,10 @@ BEGIN
   '''game_state'',v_room.game_state,''team_proposal'',v_team_proposal,',
   '''game_state'',v_room.game_state,''report_paused'',EXISTS(SELECT 1 FROM private.atina_v2_room_report_pause_state s WHERE s.room_id=p_room_id),''team_proposal'',v_team_proposal,');
  IF d NOT LIKE '%report_paused%' THEN RAISE EXCEPTION 'Não foi possível integrar a pausa em atina_v2_room_state.'; END IF;
+ EXECUTE d;
+ SELECT pg_get_functiondef('private.atina_v2_local_public_state(private.atina_v2_local_sessions)'::regprocedure) INTO d;
+ d:=replace(d,'''session_id'', p_session.id,','''session_id'', p_session.id, ''challenge_started_at'', p_session.challenge_started_at,');
+ IF d NOT LIKE '%challenge_started_at%' THEN RAISE EXCEPTION 'Não foi possível expor o início da ronda ao cliente.'; END IF;
  EXECUTE d;
  SELECT pg_get_functiondef('public.atina_v2_local_game_state(uuid,text)'::regprocedure) INTO d;
  d:=replace(d,
