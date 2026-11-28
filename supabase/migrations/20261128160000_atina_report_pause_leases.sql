@@ -148,7 +148,7 @@ BEGIN
      UPDATE private.atina_v2_room_game_state SET deadline_at=n+make_interval(secs=>s.remaining_ms/1000.0),updated_at=n WHERE room_id=p_room_id;
     END IF;
     DELETE FROM private.atina_v2_room_report_pause_state WHERE room_id=p_room_id;
-    UPDATE public.atina_v2_rooms SET game_state=private.atina_v2_room_public_state(p_room_id)||jsonb_build_object('report_paused',false),state_version=state_version+1,updated_at=n WHERE id=p_room_id;
+    UPDATE public.atina_v2_rooms SET game_state=jsonb_set(game_state,'{deadline}',to_jsonb(coalesce((SELECT CASE WHEN deadline_at IS NULL THEN 0 ELSE floor(extract(epoch FROM deadline_at)*1000)::bigint END FROM private.atina_v2_room_game_state WHERE room_id=p_room_id),0)),true)||jsonb_build_object('report_paused',false),state_version=state_version+1,updated_at=n WHERE id=p_room_id;
    END IF;
   END IF;
  END IF;
