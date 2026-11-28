@@ -73,7 +73,8 @@ CREATE OR REPLACE FUNCTION private.atina_v2_room_json_report_pause_guard()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 BEGIN
  IF NEW.game_state IS DISTINCT FROM OLD.game_state
- AND EXISTS(SELECT 1 FROM private.atina_v2_room_report_pause_state WHERE room_id=OLD.id) THEN
+ AND EXISTS(SELECT 1 FROM private.atina_v2_room_report_pause_state WHERE room_id=OLD.id)
+ AND (NEW.game_state-ARRAY['deadline','report_paused','revision']) IS DISTINCT FROM (OLD.game_state-ARRAY['deadline','report_paused','revision']) THEN
   RAISE EXCEPTION 'A sala está pausada enquanto existe um reporte aberto.' USING ERRCODE='55000';
  END IF;
  RETURN NEW;
@@ -103,7 +104,7 @@ BEGIN
   END IF;
  END IF;
  DELETE FROM private.atina_v2_room_report_pause_state WHERE room_id=p_room_id;
- UPDATE public.atina_v2_rooms SET state_version=state_version+1,updated_at=n WHERE id=p_room_id;
+ UPDATE public.atina_v2_rooms SET game_state=private.atina_v2_room_public_state(p_room_id)||jsonb_build_object('report_paused',false),state_version=state_version+1,updated_at=n WHERE id=p_room_id;
  RETURN false;
 END $$;
 
@@ -134,6 +135,7 @@ BEGIN
          ELSE 0 END,g.deadline_at IS NULL AND g.revealed_clues=0)
    ON CONFLICT(room_id) DO NOTHING;
    UPDATE private.atina_v2_room_game_state SET deadline_at=NULL,updated_at=n WHERE room_id=p_room_id;
+   UPDATE public.atina_v2_rooms SET game_state=private.atina_v2_room_public_state(p_room_id)||jsonb_build_object('report_paused',true),state_version=state_version+1,updated_at=n WHERE id=p_room_id;
   END IF;
  ELSE
   DELETE FROM private.atina_v2_room_report_pause_leases WHERE room_id=p_room_id AND player_id=p.id;
@@ -146,7 +148,7 @@ BEGIN
      UPDATE private.atina_v2_room_game_state SET deadline_at=n+make_interval(secs=>s.remaining_ms/1000.0),updated_at=n WHERE room_id=p_room_id;
     END IF;
     DELETE FROM private.atina_v2_room_report_pause_state WHERE room_id=p_room_id;
-    UPDATE public.atina_v2_rooms SET state_version=state_version+1,updated_at=n WHERE id=p_room_id;
+    UPDATE public.atina_v2_rooms SET game_state=private.atina_v2_room_public_state(p_room_id)||jsonb_build_object('report_paused',false),state_version=state_version+1,updated_at=n WHERE id=p_room_id;
    END IF;
   END IF;
  END IF;
