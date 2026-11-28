@@ -7,7 +7,8 @@
    const response=await fetch('./assets/atina-history.json',{cache:'no-cache'});
    if(!response.ok)throw new Error('Histórico diário indisponível');
    const history=await response.json();
-   const date=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',month:'2-digit',day:'2-digit'}).format(new Date()).replace('/','-');
+   const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Lisbon',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+   const date=parts.find(part=>part.type==='month').value+'-'+parts.find(part=>part.type==='day').value;
    const events=Array.isArray(history[date])?history[date]:[];
    if(!events.length)return;
    const card=document.createElement('section');card.id='atinaDailyHistory';card.className='atina-history-card';
