@@ -2906,11 +2906,33 @@ let screenshotPayload=null;
  const form=$('atinaSoloReportForm'),nickname=$('atinaSoloReportNickname'),status=$('atinaSoloReportStatus'),submit=$('atinaSoloReportSubmit');
  if(!form)return;
  const getNickname=()=>{try{return (localStorage.getItem('atinaProgressNicknameV1')||'Visitante').trim().slice(0,40)||'Visitante';}catch{return 'Visitante';}};
+ const getGameEnvironment=()=>{
+  const ua=String(navigator.userAgent||'');
+  const uaData=navigator.userAgentData||null;
+  const brands=Array.isArray(uaData?.brands)?uaData.brands.map(item=>item.brand).filter(Boolean):[];
+  let browser=brands.find(name=>!/Not.A.Brand/i.test(name))||'';
+  if(!browser){
+   if(/Edg\//i.test(ua))browser='Microsoft Edge';
+   else if(/OPR\//i.test(ua))browser='Opera';
+   else if(/SamsungBrowser\//i.test(ua))browser='Samsung Internet';
+   else if(/Firefox\//i.test(ua))browser='Mozilla Firefox';
+   else if(/CriOS\//i.test(ua))browser='Google Chrome (iOS)';
+   else if(/FxiOS\//i.test(ua))browser='Firefox (iOS)';
+   else if(/Chrome\//i.test(ua))browser='Google Chrome';
+   else if(/Safari\//i.test(ua))browser='Safari';
+   else browser='Não identificado';
+  }
+  const platform=String(uaData?.platform||navigator.platform||'').trim()||(/Android/i.test(ua)?'Android':/(iPhone|iPad|iPod)/i.test(ua)?'iOS':/Win/i.test(ua)?'Windows':/Mac/i.test(ua)?'macOS':/Linux/i.test(ua)?'Linux':'Não identificada');
+  const versionMatch=ua.match(browser==='Microsoft Edge'?/Edg\/([\\d.]+)/i:browser==='Opera'?/OPR\/([\\d.]+)/i:browser.includes('Firefox')?/Firefox\/([\\d.]+)/i:browser.includes('Safari')&&!browser.includes('Chrome')?/Version\/([\\d.]+)/i:/Chrome\/([\\d.]+)/i);
+  return {platform:platform.slice(0,80),browser:(browser+(versionMatch?' '+versionMatch[1]:'')).slice(0,100)};
+ };
  const refreshNickname=()=>{nickname.value=getNickname();};
  refreshNickname();
  form.addEventListener('submit',async event=>{
-  event.preventDefault();const description=$('atinaSoloReportDescription').value.trim();
-  if(description.length<20){status.textContent='A descrição deve ter pelo menos 20 caracteres.';return;}
+  event.preventDefault();const userDescription=$('atinaSoloReportDescription').value.trim();
+  if(userDescription.length<20){status.textContent='A descrição deve ter pelo menos 20 caracteres.';return;}
+  const environment=getGameEnvironment();
+  const description=userDescription+'\\n\\n--- Ambiente de execução ---\\nPlataforma: '+environment.platform+'\\nBrowser: '+environment.browser;
   submit.disabled=true;status.textContent='A enviar report…';
   try{
    const response=await fetch(ATINA_GAME_SUPABASE_URL+'/functions/v1/atina-error-reports-submit',{method:'POST',headers:{apikey:ATINA_GAME_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({nickname:getNickname(),category:$('atinaSoloReportCategory').value.toLocaleLowerCase('pt-PT').replace('pontuação/xp','points_xp').replace('técnico','technical').replace('visual','visual').replace('jogo','game').replace('outro','other'),description,screenshot:screenshotPayload})});
