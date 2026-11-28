@@ -59,6 +59,22 @@ await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =
 }));
 try {
   await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
+
+  // Confirmar que o clique real no botão da sala desbloqueia a voz antes de
+  // atualizar o estado de prontidão. A API de voz é instrumentada: não há áudio
+  // físico neste teste headless, mas o evento DOM e a ordem das chamadas são reais.
+  await page.evaluate(() => {
+    window.__roomSpeechEvents = [];
+    const synth = window.speechSynthesis;
+    if (synth) synth.resume = () => { window.__roomSpeechEvents.push('resume'); };
+    atinaActivateAutomaticSpeech = () => { window.__roomSpeechEvents.push('activate'); };
+    networkLobbyData = { ready: false };
+    networkSetReady = ready => { window.__roomSpeechEvents.push('ready:' + ready); };
+  });
+  await page.locator('#networkReady').click({force:true});
+  assert.deepEqual(await page.evaluate(() => window.__roomSpeechEvents),
+    ['resume', 'activate', 'ready:true'],
+    'O clique em Confirmar entrada deve desbloquear a síntese antes de marcar o jogador como pronto.');
   await page.evaluate(() => showHomePage('profile'));
   await page.locator('#atinaAccountRegister').waitFor({state:'visible'});
   // Cumprir o fluxo real de leitura e aceitação dos termos antes de testar o registo.
