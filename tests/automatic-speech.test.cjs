@@ -186,3 +186,11 @@ test('o botão Encontrar adversário chama diretamente a função de procura', (
   assert.ok(html.includes('async function quickMatchStart()'),
     'A função de procura rápida deve estar definida no script principal');
 });
+
+test('o botão Criar sala chama diretamente a função de criação', () => {
+  const button = html.match(/<button[^>]*id="createNetworkRoom"[^>]*>/)?.[0] || '';
+  assert.match(button, /onclick="networkCreateRoom\(\)"/,
+    'O botão deve chamar diretamente networkCreateRoom() como fallback');
+  assert.ok(html.includes('async function networkCreateRoom()'),
+    'A função de criação da sala deve estar definida no script principal');
+});
