@@ -24,7 +24,7 @@ BEGIN
  IF OLD.report_paused_at IS NOT NULL AND
    (to_jsonb(NEW)-ARRAY['deadline_at','challenge_started_at','report_paused_at','report_remaining_ms','report_was_prepare','updated_at'])
    IS DISTINCT FROM
-   (to_jsonb(OLD)-ARRAY['deadline_at','report_paused_at','report_remaining_ms','updated_at']) THEN
+   (to_jsonb(OLD)-ARRAY['deadline_at','challenge_started_at','report_paused_at','report_remaining_ms','report_was_prepare','updated_at']) THEN
    RAISE EXCEPTION 'A partida está pausada enquanto o reporte está aberto.' USING ERRCODE='55000';
  END IF;
  RETURN NEW;
@@ -43,7 +43,10 @@ BEGIN
  IF NOT FOUND OR v.expires_at<=n THEN RAISE EXCEPTION 'Sessão inválida ou expirada.' USING ERRCODE='28000'; END IF;
  IF p_action='pause' AND v.report_paused_at IS NULL THEN
   UPDATE private.atina_v2_local_sessions SET report_paused_at=n,
-   report_remaining_ms=CASE WHEN deadline_at IS NULL THEN NULL ELSE greatest(0,ceil(extract(epoch FROM(deadline_at-n))*1000)::integer) END,
+   report_remaining_ms=CASE WHEN deadline_at IS NOT NULL THEN greatest(0,ceil(extract(epoch FROM(deadline_at-n))*1000)::integer)
+    WHEN revealed_clues=0 AND challenge_started_at IS NOT NULL THEN greatest(0,ceil(extract(epoch FROM(challenge_started_at+interval '10 seconds'-n))*1000)::integer)
+    ELSE NULL END,
+   report_was_prepare=(deadline_at IS NULL AND revealed_clues=0 AND challenge_started_at IS NOT NULL),
    deadline_at=NULL,updated_at=n WHERE id=v.id RETURNING * INTO v;
  ELSIF p_action='resume' AND v.report_paused_at IS NOT NULL THEN
   UPDATE private.atina_v2_local_sessions SET
