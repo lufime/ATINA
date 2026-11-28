@@ -69,8 +69,10 @@ jobs:
               html = re.sub(r'<meta name="atina-game-version" content="[^"]*">', meta, html, count=1)
           else:
               html = html.replace("</head>", meta + "\n</head>", 1)
-          script_pattern = r'(<script src="./assets/atina-release-info\.js\?v=)[^"]*(" defer></script>)'
-          html = re.sub(script_pattern, lambda m: m.group(1) + version + m.group(2), html, count=1)
+          release_pattern = r'(<script src="./assets/atina-release-info\.js\?v=)[^"]*(" defer></script>)'
+          html = re.sub(release_pattern, lambda m: m.group(1) + version + m.group(2), html, count=1)
+          notice_pattern = r'(<script src="./assets/atina-update-notice\.js\?v=)[^"]*(" defer></script>)'
+          html = re.sub(notice_pattern, lambda m: m.group(1) + version + m.group(2), html, count=1)
 
           html_path.write_text(html, encoding="utf-8")
 
@@ -99,11 +101,29 @@ jobs:
             git push
           fi
 
-      - name: Aguardar a publicação do GitHub Pages
-        run: sleep 180
+      - name: Aguardar confirmação da publicação no GitHub Pages
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          release_url="https://lufime.github.io/ATINA/atina-release.json"
+          for attempt in $(seq 1 90); do
+            payload="$(curl --connect-timeout 10 --max-time 20 --fail --silent --show-error \
+              --header 'Cache-Control: no-cache' \
+              "${release_url}?deploy-check=${GITHUB_RUN_ID}-${attempt}" 2>/dev/null || true)"
+            published_commit="$(printf '%s' "$payload" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit_sha", ""))' 2>/dev/null || true)"
+            if [ "$published_commit" = "$EXPECTED_COMMIT" ]; then
+              echo "GitHub Pages confirmou a publicação do commit $EXPECTED_COMMIT."
+              exit 0
+            fi
+            echo "À espera da publicação no GitHub Pages ($attempt/90)."
+            sleep 10
+          done
+          echo "::error::O GitHub Pages não confirmou a versão esperada dentro de 15 minutos. O aviso de atualização será mantido ativo."
+          exit 1
 
-      - name: Desativar o aviso de atualização
-        if: always()
+      - name: Desativar o aviso após publicação confirmada
+        if: success()
         run: |
           python3 - <<'PY'
           import json
@@ -120,5 +140,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add atina-update-status.json
-          git commit -m "Conclui atualização do ATINA [skip ci]" || true
+          git commit -m "Conclui atualização do ATINA [skip ci]"
           git push

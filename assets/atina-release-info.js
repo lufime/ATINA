@@ -1,11 +1,13 @@
 (()=> {
  'use strict';
  const endpoint='./atina-release.json';
- const interval=60000;
+ const interval=30000;
  const label=document.getElementById('atinaVersionInfo');
  if(!label)return;
  let currentRelease=null;
+ let pendingRelease=null;
  let reloading=false;
+
  async function readRelease(){
   const response=await fetch(endpoint+'?ts='+Date.now(),{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
   if(!response.ok)throw new Error('Informação da versão indisponível');
@@ -18,22 +20,56 @@
   const meta=document.querySelector('meta[name="atina-game-version"]');
   if(meta)meta.content=version;
  }
- async function refresh(initial){
+ function isVisible(element){
+  if(!element||element.hidden||(element.classList&&element.classList.contains('hidden'))||element.getAttribute('aria-hidden')==='true')return false;
+  const style=window.getComputedStyle?window.getComputedStyle(element):null;
+  return !style||(style.display!=='none'&&style.visibility!=='hidden');
+ }
+ function isGameInProgress(){
+  if(document.body&&document.body.classList&&document.body.classList.contains('atina-screen-game'))return true;
+  if(['#game','#result','#networkLobby'].some(selector=>isVisible(document.querySelector(selector))))return true;
+  if(isVisible(document.querySelector('[aria-modal="true"], dialog[open], [role="dialog"]:not([hidden])')))return true;
+  const active=document.activeElement;
+  return !!(active&&active.matches&&active.matches('input,textarea,select,[contenteditable="true"]'));
+ }
+ function applyPendingUpdate(){
+  if(!pendingRelease||reloading)return;
+  if(document.visibilityState&&document.visibilityState!=='visible')return;
+  if(isGameInProgress()){
+   label.textContent='Nova atualização disponível. Será aplicada automaticamente quando terminares a partida.';
+   return;
+  }
+  reloading=true;
+  label.textContent='Nova atualização confirmada. A atualizar…';
+  location.reload();
+ }
+ async function refresh(){
   try{
    const release=await readRelease();
-   render(release);
    const identity=String(release.commit_sha||release.updated_at||release.version||'');
-   if(currentRelease===null){currentRelease=identity;return;}
-   if(!initial&&identity&&identity!==currentRelease&&!reloading){
-    reloading=true;
-    label.textContent='Nova atualização disponível. A atualizar…';
-    location.reload();
+   if(currentRelease===null){
+    currentRelease=identity;
+    render(release);
+    return;
    }
+   if(identity&&identity!==currentRelease){
+    pendingRelease=release;
+    applyPendingUpdate();
+    return;
+   }
+   if(pendingRelease)applyPendingUpdate();
+   else render(release);
   }catch(error){
    if(!label.textContent||label.textContent.includes('A carregar'))label.textContent='Versão e data de atualização temporariamente indisponíveis.';
    console.warn('ATINA: não foi possível atualizar a informação da versão.',error);
   }
  }
- refresh(true);
- window.setInterval(()=>refresh(false),interval);
+ refresh();
+ window.setInterval(refresh,interval);
+ document.addEventListener('visibilitychange',applyPendingUpdate);
+ window.addEventListener('focus',applyPendingUpdate);
+ if(typeof MutationObserver==='function'&&document.body){
+  const observer=new MutationObserver(applyPendingUpdate);
+  observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','hidden','aria-hidden','open']});
+ }
 })();
