@@ -2387,8 +2387,9 @@ async function networkHostReveal(){
  const clueIndex=Number(networkGameState.revealed||0),challenge=games[networkGameState.queue[networkGameState.pos]],nextClue=String(challenge?.[2]?.[clueIndex]||networkGameState.clues?.[clueIndex]||'').trim();
  if(networkGameState.locked||clueIndex>=total)return;
  if(!nextClue){networkMessage('feedback','A pista foi pedida, mas o texto ainda não está disponível para leitura.');return;}
- // A leitura é iniciada após confirmação do servidor, no render comum a todos os participantes.
- // A ativação de áudio foi feita no gesto de criar/entrar na sala; não cancelar a fila aqui.
+ // Reativa a síntese no próprio gesto do jogador antes do pedido assíncrono ao servidor.
+ // Isto ajuda navegadores que suspendem a fila de voz entre a entrada na sala e a revelação.
+ try{if(atinaSpeechSupported())window.speechSynthesis.resume();}catch(e){}
  const button=$('nextClue');if(button)button.disabled=true;
  try{
   const result=await networkCall('atina_v2_reveal_room_clue',{p_room_id:networkRoom.room_id,p_token:networkRoom.token});
@@ -2833,7 +2834,7 @@ window.atinaReportBridge={
   const screenId=['home','game','result','rankingPage','networkLobby'].find(id=>{const el=$(id);return el&&!el.hidden&&!el.classList.contains('hidden')&&getComputedStyle(el).display!=='none';})||'unknown';
   const roomId=networkRoom&&networkRoom.room_id?String(networkRoom.room_id).slice(0,80):'';
   const timer=screenId==='game'?(atinaSoloReportPaused?atinaSoloReportRemaining:timerDeadline?Math.max(0,Math.ceil((timerDeadline-Date.now())/1000)):timeLeft):'';
-  return {screen:screenId,mode:String(mode||'unknown'),room:roomId||undefined,round:screenId==='game'?String(pos+1):undefined,category:screenId==='game' ? $('category')?.textContent : undefined,timer:timer||undefined,question:screenId==='game' ? $('question')?.textContent : undefined,clues:screenId==='game' ? $('clues')?.textContent : undefined,score:screenId==='game'&&Array.isArray(scores)?scores.join(' / '):undefined,streak:screenId==='game'?String(correctStreak):undefined,version:document.querySelector('meta[name="atina-game-version"]')?.content,paused:atinaSoloReportPaused};
+  return {screen:screenId,mode:roomId?'network':String(mode||'unknown'),room:roomId||undefined,round:screenId==='game'?String(pos+1):undefined,category:screenId==='game' ? $('category')?.textContent : undefined,timer:timer||undefined,question:screenId==='game' ? $('question')?.textContent : undefined,clues:screenId==='game' ? $('clues')?.textContent : undefined,score:screenId==='game'&&Array.isArray(scores)?scores.join(' / '):undefined,streak:screenId==='game'?String(correctStreak):undefined,version:document.querySelector('meta[name="atina-game-version"]')?.content,paused:atinaSoloReportPaused};
  },
  pauseSolo:function(){const c=this.getContext();if(c.screen!=='game'||networkRoom||atinaSoloReportPaused)return false;atinaSoloReportOpen();return atinaSoloReportPaused;},
  resumeSolo:function(restoreTime){if(atinaSoloReportPaused)atinaSoloReportResume(!!restoreTime);},
