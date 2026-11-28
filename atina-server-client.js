@@ -693,6 +693,11 @@ function atinaServerStopTimers() {
   timerInterval = null;
 }
 function atinaServerRenderTimer() {
+  if (atinaServerState?.report_paused) {
+    $('timerDisplay').textContent = 'PAUSA · REPORTE';
+    $('timerDisplay').classList.remove('urgent');
+    return;
+  }
   const deadline = atinaServerState?.deadline_at ? Date.parse(atinaServerState.deadline_at) : 0;
   const cluesRevealed = (atinaServerState?.challenge?.clues || []).length;
   if (atinaServerState?.round_locked) {
