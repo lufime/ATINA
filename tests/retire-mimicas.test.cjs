@@ -7,11 +7,18 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261128150000_retire_mimicas_mode.sql'), 'utf8');
 
-test('Mímicas is absent from player-facing mode selectors', () => {
-  assert.doesNotMatch(html, /data-category="Mímicas"/);
-  assert.doesNotMatch(html, /id="networkStartMimicas"/);
-  assert.doesNotMatch(html, /openConfig\('mime'/);
-  assert.match(html, /function openConfig\(m,c\)\{if\(m==='mime'\)return;/);
+test('Mímicas markup, styles, local and online game runtime are removed', () => {
+  for (const pattern of [
+    /id=["']mimicaGame["']/i,
+    /id=["'](?:mimeNext|mimeReveal|mimeCorrect|mimeSkip|mimicaBack|networkStartMimicas)["']/i,
+    /#mimicaGame|#mime(?:Timer|Word|Reveal|Next|Correct|Skip|Draw)/i,
+    /networkRenderMimeState|networkStartMimicas|networkMime(?:StartClock|Reveal|ResolveRound|Next)/,
+    /function mime(?:Stop|StartGame|Advance|RevealClue|RaceStart)/,
+    /const mimeCards\s*=/,
+    /networkGameState\.mode\s*===?\s*['"]mimicas['"]/,
+    /function openConfig\(m,c\)\{if\(m===['"]mime['"]\)return;/,
+    /data-category=["']Mímicas["']/i
+  ]) assert.doesNotMatch(html, pattern, String(pattern));
 });
 
 test('server rejects new Mímicas games in legacy and V2 rooms', () => {
