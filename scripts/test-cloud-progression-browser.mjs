@@ -65,8 +65,13 @@ try {
   // físico neste teste headless, mas o evento DOM e a ordem das chamadas são reais.
   await page.evaluate(() => {
     window.__roomSpeechEvents = [];
-    const synth = window.speechSynthesis;
-    if (synth) synth.resume = () => { window.__roomSpeechEvents.push('resume'); };
+    // O Chromium headless pode não expor SpeechSynthesisUtterance. Fornecer
+    // a API mínima simulada garante que o teste percorre o mesmo ramo suportado
+    // que um browser com síntese de voz, sem tentar produzir áudio físico.
+    const synth = window.speechSynthesis || {};
+    synth.resume = () => { window.__roomSpeechEvents.push('resume'); };
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: synth });
+    window.SpeechSynthesisUtterance = function SpeechSynthesisUtterance() {};
     atinaActivateAutomaticSpeech = () => { window.__roomSpeechEvents.push('activate'); };
     networkLobbyData = { ready: false };
     networkSetReady = ready => { window.__roomSpeechEvents.push('ready:' + ready); };
