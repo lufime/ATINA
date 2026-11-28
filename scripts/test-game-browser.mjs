@@ -319,11 +319,14 @@ assert.ok(categories.every(name => gameCategories.has(name)), 'Solo não deve mo
   await page.locator('#party').click();
   await confirmPregame();
   await page.locator('#networkModeHint').getByText(/Modo Equipas/).waitFor();
-  // Mímicas encaminha para o fluxo de sala online.
+  // A modalidade removida não pode reaparecer nem iniciar uma partida.
   await page.evaluate(() => showHomePage('categories'));
-  await page.locator('#categories [data-category="Mímicas"]').click();
-  await confirmPregame();
-  await page.locator('#networkModeHint').getByText(/Mímicas selecionado/).waitFor();
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('#categories');
+    return panel && !panel.querySelector('[data-category="Mímicas"]');
+  }, null, {timeout:5000});
+  assert.equal(await page.locator('#categories [data-category="Mímicas"]').count(), 0,
+    'A modalidade Mímicas não deve estar disponível no seletor.');
 
   // Navegação principal, definições e páginas de perfil/classificação sem erros JS.
   for (const target of ['howto','profile','ranking','settings','online','dashboard']) {
