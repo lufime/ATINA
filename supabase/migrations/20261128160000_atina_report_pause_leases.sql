@@ -194,3 +194,29 @@ BEGIN
  IF d NOT LIKE '%report_paused%' THEN RAISE EXCEPTION 'Não foi possível integrar a pausa em atina_v2_local_game_state.'; END IF;
  EXECUTE d;
 END $patch$;
+
+ -- Explicit guards cover RPC branches that can return or write votes/answers
+ -- without updating the game-state row (for example wrong answers and pending votes).
+ DO $actions$
+ DECLARE fn text; d text; needle text; replacement text;
+ BEGIN
+  FOREACH fn IN ARRAY ARRAY[
+   'public.atina_v2_reveal_room_clue(uuid,text)',
+   'public.atina_v2_pass_room_challenge(uuid,text)',
+   'public.atina_v2_submit_room_answer(uuid,text,text)',
+   'public.atina_v2_next_room_challenge(uuid,text)',
+   'public.atina_v2_submit_team_proposal(uuid,text,integer,text,boolean,integer)',
+   'public.atina_v2_vote_team_proposal(uuid,text,uuid,boolean)'
+  ] LOOP
+   SELECT pg_get_functiondef(fn::regprocedure) INTO d;
+   needle := 'select * into v_room from public.atina_v2_rooms where id=p_room_id for update;';
+   replacement := needle || E'\n if exists(select 1 from private.atina_v2_room_report_pause_state where room_id=p_room_id) then raise exception ''A sala está pausada enquanto existe um reporte aberto.'' using errcode=''55000''; end if;';
+   IF position(needle in d)=0 THEN
+    needle := 'SELECT * INTO v_room FROM public.atina_v2_rooms WHERE id=p_room_id FOR UPDATE;';
+    replacement := needle || E'\n IF EXISTS(SELECT 1 FROM private.atina_v2_room_report_pause_state WHERE room_id=p_room_id) THEN RAISE EXCEPTION ''A sala está pausada enquanto existe um reporte aberto.'' USING ERRCODE=''55000''; END IF;';
+   END IF;
+   IF position(needle in d)=0 THEN RAISE EXCEPTION 'Não foi possível proteger a RPC % contra pausa de reporte.',fn; END IF;
+   d:=replace(d,needle,replacement);
+   EXECUTE d;
+  END LOOP;
+ END; $actions$;
