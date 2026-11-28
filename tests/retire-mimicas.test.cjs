@@ -6,6 +6,8 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261128150000_retire_mimicas_mode.sql'), 'utf8');
+const serverClient = fs.readFileSync(path.join(root, 'atina-server-client.js'), 'utf8');
+const roomRuntime = fs.readFileSync(path.join(root, 'assets/network-room-runtime.js'), 'utf8');
 
 test('Mímicas markup, styles, local and online game runtime are removed', () => {
   for (const pattern of [
@@ -19,6 +21,9 @@ test('Mímicas markup, styles, local and online game runtime are removed', () =>
     /function openConfig\(m,c\)\{if\(m===['"]mime['"]\)return;/,
     /data-category=["']Mímicas["']/i
   ]) assert.doesNotMatch(html, pattern, String(pattern));
+  for (const runtime of [serverClient, roomRuntime]) {
+    assert.doesNotMatch(runtime, /networkStartMimicas|networkRenderMimeState|networkMimeResolveRound|mimeTimer|mode\s*===?\s*['\"]mimicas['\"]/i);
+  }
 });
 
 test('server rejects new Mímicas games in legacy and V2 rooms', () => {
