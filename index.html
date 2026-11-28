@@ -1777,7 +1777,7 @@ button.btn:not(.full),.btn:not(.full){
 </div>
 <details class="network-room-options"><summary>🏠 Criar uma sala ou entrar com código</summary><label class="section" for="networkMaxPlayers">Limite de jogadores</label>
 <select id="networkMaxPlayers" class="answer"><option value="12">Até 12 jogadores</option><option value="10">Até 10 jogadores</option><option value="8">Até 8 jogadores</option><option value="6">Até 6 jogadores</option><option value="4">Até 4 jogadores</option><option value="2">Até 2 jogadores</option></select>
-<button type="button" class="btn full" id="createNetworkRoom">Criar sala</button>
+<button type="button" class="btn full" id="createNetworkRoom" onclick="networkCreateRoom()">Criar sala</button>
 <div class="divider"></div>
 <label class="section" for="networkRoomCode">Código da sala</label>
 <input id="networkRoomCode" class="answer" maxlength="10" autocapitalize="characters" placeholder="Ex.: A7K9P2M4X8">
