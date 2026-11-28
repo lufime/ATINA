@@ -2814,7 +2814,7 @@ function atinaActivateAutomaticSpeech(){if(!atinaClueSpeechEnabled||!('speechSyn
 function atinaSpeakClues(clues){if(!atinaClueSpeechEnabled||!Array.isArray(clues)||!clues.length)return;const text=clues.map((clue,i)=>'Pista '+(i+1)+'. '+String(clue||'')).join('. ');atinaSpeakClue(text);}
 function timerTick(){if(atinaSoloReportPaused)return;if(locked){stopTimer();return;}if(!timedMode||!timerDeadline)return;const remaining=Math.max(0,Math.ceil((timerDeadline-Date.now())/1000));const changed=remaining!==timeLeft;timeLeft=remaining;drawTimer();if(changed)saveLocalProgress();if(remaining>0&&remaining<=5&&remaining!==lastTimerBeepAt){lastTimerBeepAt=remaining;timerBeep(remaining);}if(remaining===0&&!timePenaltyApplied){timePenaltyApplied=true;correctStreak=0;if(timerInterval!==null){clearInterval(timerInterval);timerInterval=null;}timerDeadline=0;playAtinaSound('timeout');scores[player]-=10;answeredCount++;update();board();end('⏰ Tempo esgotado! Conta como resposta errada: −10 pontos. A resposta correta era: '+games[queue[pos]][3]+'. Próximo desafio em 5 segundos…');autoNextTimeout=setTimeout(()=>{autoNextTimeout=null;next();},5000);}}
 function startTimer(resume=false){if(atinaSoloReportPaused)return;stopTimer();if(document.getElementById('atinaSpecialCardPopup'))return;if(!resume)timeLeft=timedMode;timePenaltyApplied=false;lastTimerBeepAt=0;drawTimer();if(!timedMode||locked)return;unlockTimerAudio();timerDeadline=Date.now()+Math.max(0,timeLeft)*1000;timerInterval=setInterval(timerTick,250);timerTick();}
-let atinaSoloReportPaused=false,atinaSoloReportRemaining=0;function atinaSoloReportOpen(){if(networkRoom||mode!=='solo'||locked||atinaSoloReportPaused||document.getElementById('atinaSpecialCardPopup'))return;atinaSoloReportRemaining=timerDeadline?Math.max(0,Math.ceil((timerDeadline-Date.now())/1000)):Math.max(0,timeLeft);if(timerInterval!==null){clearInterval(timerInterval);timerInterval=null;}if(autoNextTimeout!==null){clearTimeout(autoNextTimeout);autoNextTimeout=null;}if(autoRevealTimeout!==null){clearTimeout(autoRevealTimeout);autoRevealTimeout=null;}if(autoRevealInterval!==null){clearInterval(autoRevealInterval);autoRevealInterval=null;}timerDeadline=0;timeLeft=atinaSoloReportRemaining;atinaSoloReportPaused=true;$('atinaSoloReportPanel')?.classList.remove('hidden');$('atinaSoloReportOpen')?.setAttribute('aria-expanded','true');if($('timerDisplay'))$('timerDisplay').innerHTML='PAUSA<br>'+String(Math.floor(atinaSoloReportRemaining/60)).padStart(2,'0')+':'+String(atinaSoloReportRemaining%60).padStart(2,'0');}function atinaSoloReportResume(){if(!atinaSoloReportPaused)return;atinaSoloReportPaused=false;timeLeft=atinaSoloReportRemaining;atinaSoloReportRemaining=0;$('atinaSoloReportPanel')?.classList.add('hidden');$('atinaSoloReportOpen')?.setAttribute('aria-expanded','false');drawTimer();if(timedMode&&!locked){timerDeadline=Date.now()+Math.max(0,timeLeft)*1000;timerInterval=setInterval(timerTick,250);timerTick();}}
+let atinaSoloReportPaused=false,atinaSoloReportRemaining=0,atinaSoloReportOpenedAt=0;function atinaSoloReportOpen(){if(networkRoom||mode!=='solo'||locked||atinaSoloReportPaused||document.getElementById('atinaSpecialCardPopup'))return;atinaSoloReportRemaining=timerDeadline?Math.max(0,Math.ceil((timerDeadline-Date.now())/1000)):Math.max(0,timeLeft);atinaSoloReportOpenedAt=Date.now();if(timerInterval!==null){clearInterval(timerInterval);timerInterval=null;}if(autoNextTimeout!==null){clearTimeout(autoNextTimeout);autoNextTimeout=null;}if(autoRevealTimeout!==null){clearTimeout(autoRevealTimeout);autoRevealTimeout=null;}if(autoRevealInterval!==null){clearInterval(autoRevealInterval);autoRevealInterval=null;}timerDeadline=0;timeLeft=atinaSoloReportRemaining;atinaSoloReportPaused=true;$('atinaSoloReportPanel')?.classList.remove('hidden');$('atinaSoloReportOpen')?.setAttribute('aria-expanded','true');if($('timerDisplay'))$('timerDisplay').innerHTML='PAUSA<br>'+String(Math.floor(atinaSoloReportRemaining/60)).padStart(2,'0')+':'+String(atinaSoloReportRemaining%60).padStart(2,'0');}function atinaSoloReportResume(restoreTime=false){if(!atinaSoloReportPaused)return;const elapsedSeconds=restoreTime?0:Math.max(0,Math.ceil((Date.now()-atinaSoloReportOpenedAt)/1000));atinaSoloReportPaused=false;timeLeft=Math.max(0,atinaSoloReportRemaining-elapsedSeconds);atinaSoloReportRemaining=0;atinaSoloReportOpenedAt=0;$('atinaSoloReportPanel')?.classList.add('hidden');$('atinaSoloReportOpen')?.setAttribute('aria-expanded','false');drawTimer();if(timedMode&&!locked){timerDeadline=Date.now()+Math.max(0,timeLeft)*1000;timerInterval=setInterval(timerTick,250);timerTick();}}
 window.atinaReportBridge={
  getContext:function(){
   const screenId=['home','game','result','rankingPage','networkLobby'].find(id=>{const el=$(id);return el&&!el.hidden&&!el.classList.contains('hidden')&&getComputedStyle(el).display!=='none';})||'unknown';
@@ -2823,7 +2823,7 @@ window.atinaReportBridge={
   return {screen:screenId,mode:String(mode||'unknown'),room:roomId||undefined,round:screenId==='game'?String(pos+1):undefined,category:screenId==='game' ? $('category')?.textContent : undefined,timer:timer||undefined,question:screenId==='game' ? $('question')?.textContent : undefined,clues:screenId==='game' ? $('clues')?.textContent : undefined,score:screenId==='game'&&Array.isArray(scores)?scores.join(' / '):undefined,streak:screenId==='game'?String(correctStreak):undefined,version:document.querySelector('meta[name="atina-game-version"]')?.content,paused:atinaSoloReportPaused};
  },
  pauseSolo:function(){const c=this.getContext();if(c.screen!=='game'||mode!=='solo'||atinaSoloReportPaused)return false;atinaSoloReportOpen();return atinaSoloReportPaused;},
- resumeSolo:function(){if(atinaSoloReportPaused)atinaSoloReportResume();},
+ resumeSolo:function(restoreTime){if(atinaSoloReportPaused)atinaSoloReportResume(!!restoreTime);},
  isSoloPaused:function(){return atinaSoloReportPaused;},
  getSoloRemaining:function(){return atinaSoloReportRemaining;},
  pauseReportGame:async function(){
@@ -2847,20 +2847,20 @@ window.atinaReportBridge={
    if(error)throw error;
   }
  },
- resumeReportGame:async function(kind){
+ resumeReportGame:async function(kind,reportSubmitted){const action=reportSubmitted?'resume':'discard';
   const lease=window.atinaReportPauseLease;
   if(kind==='room'&&lease?.kind==='room'){
-   const {error}=await supabaseClient.rpc('atina_v2_room_report_pause',{p_room_id:lease.room_id,p_token:lease.token,p_action:'resume'});
+   const {error}=await supabaseClient.rpc('atina_v2_room_report_pause',{p_room_id:lease.room_id,p_token:lease.token,p_action:action});
    if(error)throw error;window.atinaReportPauseLease=null;if(typeof networkRefreshRoom==='function')await networkRefreshRoom();return;
   }
   if(kind==='local'&&lease?.kind==='local'){
-   const {data,error}=await supabaseClient.rpc('atina_v2_local_report_pause',{p_session_id:lease.session_id,p_token:lease.token,p_action:'resume'});
+   const {data,error}=await supabaseClient.rpc('atina_v2_local_report_pause',{p_session_id:lease.session_id,p_token:lease.token,p_action:action});
    if(error)throw error;window.atinaReportPauseLease=null;if(typeof atinaServerApplyState==='function')atinaServerApplyState(data);return;
   }
-  if(kind==='legacy-solo')this.resumeSolo();
+  if(kind==='legacy-solo')this.resumeSolo(!!reportSubmitted);
  }
 };
-$('atinaSoloReportOpen')?.addEventListener('click',atinaSoloReportOpen);$('atinaSoloReportResume')?.addEventListener('click',atinaSoloReportResume);
+$('atinaSoloReportOpen')?.addEventListener('click',atinaSoloReportOpen);$('atinaSoloReportResume')?.addEventListener('click',()=>atinaSoloReportResume(false));
 const ATINA_REPORT_SCREENSHOT_MAX_BYTES=3*1024*1024;
 let screenshotPayload=null;
 (function setupSoloReportScreenshot(){
@@ -2902,7 +2902,7 @@ let screenshotPayload=null;
    const response=await fetch(ATINA_GAME_SUPABASE_URL+'/functions/v1/atina-error-reports-submit',{method:'POST',headers:{apikey:ATINA_GAME_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({nickname:getNickname(),category:$('atinaSoloReportCategory').value.toLocaleLowerCase('pt-PT').replace('pontuação/xp','points_xp').replace('técnico','technical').replace('visual','visual').replace('jogo','game').replace('outro','other'),description,screenshot:screenshotPayload})});
    const data=await response.json().catch(()=>({}));
    if(!response.ok||!data.success)throw new Error(data.error||'Não foi possível enviar o report.');
-   $('atinaSoloReportDescription').value='';status.textContent='Report enviado com sucesso. O relógio foi retomado automaticamente.';atinaSoloReportResume();screenshotPayload=null;const screenshotInput=$('atinaSoloReportScreenshot');if(screenshotInput)screenshotInput.value='';$('atinaSoloReportScreenshotPreview')?.classList.add('hidden');$('atinaSoloReportScreenshotImage')?.removeAttribute('src');
+   $('atinaSoloReportDescription').value='';status.textContent='Report enviado com sucesso. O relógio foi retomado automaticamente.';atinaSoloReportResume(true);screenshotPayload=null;const screenshotInput=$('atinaSoloReportScreenshot');if(screenshotInput)screenshotInput.value='';$('atinaSoloReportScreenshotPreview')?.classList.add('hidden');$('atinaSoloReportScreenshotImage')?.removeAttribute('src');
   }catch(error){status.textContent=error.message||'Falha no envio. A descrição foi mantida para tentares novamente.';}
   finally{submit.disabled=false;}
  });
