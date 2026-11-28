@@ -1810,6 +1810,7 @@ button.btn:not(.full),.btn:not(.full){
 <div class="footer" id="atinaFooter">
  <img class="atina-footer-logo" src="assets/atina-logo-alentejo.svg" alt="ATINA" loading="lazy" decoding="async">
  <div>ATINA · Pensa. Descobre. Atina.</div>
+ <div class="atina-version-info" aria-label="Informação da versão">Versão 1.0.0 · Última atualização: 28/11/2026 às 20:09 (Portugal continental)</div>
  <section id="atinaDailyHistory" class="atina-history-card" aria-live="polite" aria-label="Neste dia na História">
   <h3>📜 Neste dia na História · 28 de novembro</h3>
   <article class="atina-history-event"><strong>1520 · A expedição de Magalhães chega ao Pacífico</strong><p>Depois de atravessar a passagem que hoje conhecemos como Estreito de Magalhães, a expedição entrou num oceano imenso. A travessia abriu uma nova etapa na primeira viagem de circum-navegação do planeta.</p></article>
@@ -5734,7 +5735,7 @@ input::placeholder,textarea::placeholder{color:#91a7ba!important}
 @media(prefers-reduced-motion:no-preference){
  button.btn,.btn{transition:background .18s ease,border-color .18s ease,transform .12s ease}
 }
-/* História diária integrada no rodapé, imediatamente abaixo do logótipo. */
+\n#atinaFooter .atina-version-info{margin:8px auto 0;color:var(--muted);font-size:11px;line-height:1.5}\n/* História diária integrada no rodapé, imediatamente abaixo do logótipo. */
 .atina-footer-logo{display:block;width:min(58%,220px);max-height:66px;object-fit:contain;margin:0 auto 10px}
 #atinaFooter .atina-history-card{max-width:620px;margin:12px auto 10px;text-align:left}
 #atinaFooter .atina-history-card h3{margin:0 0 7px}
