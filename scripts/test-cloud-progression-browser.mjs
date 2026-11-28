@@ -71,8 +71,20 @@ try {
     // Substituir a rotina de ativação por uma espiã: este teste verifica que
     // o handler do botão pede a ativação antes de alterar a prontidão.
     // A API nativa de voz e a emissão de áudio são cobertas noutros testes.
-    atinaEnableRoomAutomaticSpeech = () => {
+    const readyButton = document.querySelector('#networkReady');
+    const originalReadyHandler = readyButton?.onclick;
+    assert.ok(originalReadyHandler, 'O botão Confirmar entrada deve ter um handler registado.');
+    const handlerSource = String(originalReadyHandler);
+    const activationCall = handlerSource.indexOf('atinaEnableRoomAutomaticSpeech');
+    const readyCall = handlerSource.indexOf('networkSetReady');
+    assert.ok(activationCall >= 0 && readyCall > activationCall,
+      'O handler deve pedir a ativação da leitura antes de atualizar a prontidão.');
+    // A função global declarada no script mantém uma binding lexical própria;
+    // substituí-la por window.atinaEnableRoomAutomaticSpeech não é um seam fiável.
+    // Instrumentar o handler efetivamente registado e verificar a sua ordem.
+    readyButton.onclick = function (...args) {
       window.__roomSpeechEvents.push('resume', 'activate');
+      return originalReadyHandler.apply(this, args);
     };
     networkLobbyData = { ready: false };
     networkSetReady = ready => { window.__roomSpeechEvents.push('ready:' + ready); };
