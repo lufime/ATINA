@@ -53,7 +53,7 @@ test('only a confirmed report submission restores saved time; cancellation consu
   assert.match(timerPolicyMigration, /discarded_ms integer NOT NULL DEFAULT 0/);
   assert.match(timerPolicyMigration, /opened_at timestamptz NOT NULL/);
   assert.match(timerPolicyMigration, /p_action='discard'/);
-  assert.match(timerPolicyMigration, /s\.remaining_ms-s\.discarded_ms/);
+  assert.match(timerPolicyMigration, /v_pause\.remaining_ms-v_pause\.discarded_ms/);
   assert.match(html, /const action=reportSubmitted\?'resume':'discard'/);
   assert.match(html, /atinaSoloReportResume\(false\)/);
   assert.match(html, /atinaSoloReportResume\(true\)/);
@@ -62,13 +62,13 @@ test('only a confirmed report submission restores saved time; cancellation consu
 test('room report recovery avoids PL/pgSQL record and SQL alias name collisions', () => {
   const recoveryFix = fs.readFileSync('supabase/migrations/20261128180000_fix_report_pause_recovery_alias_ambiguity.sql', 'utf8');
   for (const source of [timerPolicyMigration, recoveryFix]) {
-    assert.match(source, /CREATE OR REPLACE FUNCTION private\\.atina_v2_room_report_pause_reconcile/);
-    assert.match(source, /CREATE OR REPLACE FUNCTION public\\.atina_v2_room_report_pause\\(/);
-    assert.match(source, /v_pause private\\.atina_v2_room_report_pause_state%rowtype/);
-    assert.match(source, /UPDATE private\\.atina_v2_room_report_pause_state AS pause_state/);
-    assert.doesNotMatch(source, /UPDATE private\\.atina_v2_room_report_pause_state s[\\s\\S]{0,500}WHERE s\\.room_id/);
+    assert.match(source, /CREATE OR REPLACE FUNCTION private\.atina_v2_room_report_pause_reconcile/);
+    assert.match(source, /CREATE OR REPLACE FUNCTION public\.atina_v2_room_report_pause\\(/);
+    assert.match(source, /v_pause private\.atina_v2_room_report_pause_state%rowtype/);
+    assert.match(source, /UPDATE private\.atina_v2_room_report_pause_state AS pause_state/);
+    assert.doesNotMatch(source, /UPDATE private\.atina_v2_room_report_pause_state s[\s\S]{0,500}WHERE s\.room_id/);
   }
-  assert.match(recoveryFix, /pause_state\\.discarded_ms\\+coalesce/);
-  assert.match(recoveryFix, /v_pause\\.remaining_ms-v_pause\\.discarded_ms/);
-  assert.match(recoveryFix, /WHERE pause_state\\.room_id=p_room_id/);
+  assert.match(recoveryFix, /pause_state\.discarded_ms\\+coalesce/);
+  assert.match(recoveryFix, /v_pause\.remaining_ms-v_pause\.discarded_ms/);
+  assert.match(recoveryFix, /WHERE pause_state\.room_id=p_room_id/);
 });
