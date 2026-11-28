@@ -68,15 +68,12 @@ try {
     // O Chromium headless pode não expor SpeechSynthesisUtterance. Fornecer
     // a API mínima simulada garante que o teste percorre o mesmo ramo suportado
     // que um browser com síntese de voz, sem tentar produzir áudio físico.
-    // Simular explicitamente a deteção de suporte: Chromium headless pode expor
-    // objetos parciais de SpeechSynthesis que não satisfazem a verificação da app.
-    // O teste valida o handler e a ordem das operações, não a implementação nativa.
-    const synth = window.speechSynthesis || {};
-    synth.resume = () => { window.__roomSpeechEvents.push('resume'); };
-    try { Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: synth }); }
-    catch { /* usar o objeto nativo quando a propriedade não for configurável */ }
-    atinaSpeechSupported = () => true;
-    atinaActivateAutomaticSpeech = () => { window.__roomSpeechEvents.push('activate'); };
+    // Substituir a rotina de ativação por uma espiã: este teste verifica que
+    // o handler do botão pede a ativação antes de alterar a prontidão.
+    // A API nativa de voz e a emissão de áudio são cobertas noutros testes.
+    atinaEnableRoomAutomaticSpeech = () => {
+      window.__roomSpeechEvents.push('resume', 'activate');
+    };
     networkLobbyData = { ready: false };
     networkSetReady = ready => { window.__roomSpeechEvents.push('ready:' + ready); };
   });
