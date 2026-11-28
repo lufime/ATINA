@@ -3619,7 +3619,6 @@ function atinaSolutionImageCategoryContext(category){
   [/culinaria|comida|alimento/,'food cuisine dish ingredient cooking'],
   [/tecnologia|inventor|invencao/,'technology invention machine device engineering'],
   [/detetive|detective|investigacao|investigation/,'detective investigator sleuth mystery crime investigation person portrait fictional character suspect evidence'],
-  [/mimicas/,'object animal profession activity famous person']
  ];
  const match=rules.find(([pattern])=>pattern.test(value));
  return match?match[1]:'';
