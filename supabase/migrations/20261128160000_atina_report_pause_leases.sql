@@ -77,7 +77,7 @@ RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 BEGIN
  IF NEW.game_state IS DISTINCT FROM OLD.game_state
  AND EXISTS(SELECT 1 FROM private.atina_v2_room_report_pause_state WHERE room_id=OLD.id)
- AND (NEW.game_state-ARRAY['deadline','report_paused','revision']) IS DISTINCT FROM (OLD.game_state-ARRAY['deadline','report_paused','revision']) THEN
+ AND (NEW.game_state-ARRAY['deadline','report_paused','revision','pause']) IS DISTINCT FROM (OLD.game_state-ARRAY['deadline','report_paused','revision','pause']) THEN
   RAISE EXCEPTION 'A sala está pausada enquanto existe um reporte aberto.' USING ERRCODE='55000';
  END IF;
  RETURN NEW;
