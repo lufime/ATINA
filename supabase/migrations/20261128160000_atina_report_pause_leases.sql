@@ -179,7 +179,10 @@ BEGIN
  IF d NOT LIKE '%report_paused%' THEN RAISE EXCEPTION 'Não foi possível integrar a pausa em atina_v2_room_state.'; END IF;
  EXECUTE d;
  SELECT pg_get_functiondef('private.atina_v2_local_public_state(private.atina_v2_local_sessions)'::regprocedure) INTO d;
- d:=replace(d,'''session_id'', p_session.id,','''session_id'', p_session.id, ''challenge_started_at'', p_session.challenge_started_at,');
+ -- SQL functions must dereference composite arguments as (p_session).field.
+ -- Normalize every field before re-creating the SQL-language function.
+ d:=replace(d,'p_session.','(p_session).');
+ d:=replace(d,'''session_id'', (p_session).id,','''session_id'', (p_session).id, ''challenge_started_at'', (p_session).challenge_started_at,');
  IF d NOT LIKE '%challenge_started_at%' THEN RAISE EXCEPTION 'Não foi possível expor o início da ronda ao cliente.'; END IF;
  EXECUTE d;
  SELECT pg_get_functiondef('public.atina_v2_local_game_state(uuid,text)'::regprocedure) INTO d;
