@@ -160,3 +160,21 @@ test('o botão manual da sala limpa uma utterance suspensa antes de reproduzir a
   assert.ok(handler.includes("synth.cancel();atinaSpeechQueue=[];atinaSpeechBusy=false;atinaSpeechUtterance=null;synth.resume();"),
     'O botão manual deve recuperar o motor de voz antes de voltar a falar');
 });
+
+
+test('uma sala online guardada é recuperada depois de atualizar a página', () => {
+  assert.ok(html.includes("const savedRoom=JSON.parse(localStorage.getItem('atinaNetworkRoom')||'null');if(savedRoom?.room_id&&savedRoom?.token)return;"),
+    'A navegação não deve limpar o ecrã/sessão de uma sala online ao atualizar');
+  assert.ok(html.includes("try{if(JSON.parse(localStorage.getItem('atinaNetworkRoom')||'null')?.room_id)void networkRestoreSession();}catch(e){}"),
+    'O arranque deve chamar a recuperação da sala guardada');
+});
+
+test('a recuperação da sala não depende de ser anfitrião ou participante', () => {
+  const start = html.indexOf('async function networkRestoreSession(){');
+  const end = html.indexOf("atinaFillNetworkNickname(window.atinaCloudProfile?.nickname)", start);
+  const restore = html.slice(start, end);
+  assert.ok(start >= 0 && end > start, 'Função de recuperação encontrada');
+  assert.ok(restore.includes('networkRefreshRoom()'));
+  assert.ok(restore.includes("screen(networkLobbyData.status==='playing'||networkLobbyData.status==='completed'?'game':'networkLobby')"));
+  assert.ok(!restore.includes('networkLobbyData.is_host'), 'A recuperação não deve depender do papel na sala');
+});
