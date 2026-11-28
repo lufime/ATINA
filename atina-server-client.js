@@ -1593,13 +1593,17 @@ $('answer').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('answ
 function atinaOnlineCountBoot() {
   const header = document.querySelector('.brand');
   if (!header || document.getElementById('atinaOnlinePlayerCount')) return;
-  const counter = document.createElement('div');
+  const counter = document.createElement('button');
+  counter.type = 'button';
   counter.id = 'atinaOnlinePlayerCount';
-  counter.setAttribute('role', 'status');
-  counter.setAttribute('aria-live', 'polite');
-  counter.style.cssText = 'display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:7px 11px;border:1px solid #39896c;border-radius:999px;background:#123c35;color:#b6f3d0;font-size:12px;font-weight:800;line-height:1.35';
-  counter.textContent = '● A ligar presença…';
-  counter.title = 'Pessoas com o ATINA aberto neste momento; não significa que estejam numa sala de jogo.';
+  counter.className = 'atina-community-button';
+  counter.setAttribute('aria-label', 'Abrir comunidade: jogadores e amigos online');
+  counter.setAttribute('aria-haspopup', 'true');
+  counter.textContent = '● A ligar comunidade…';
+  counter.title = 'Consultar jogadores e amigos online.';
+  counter.addEventListener('click', () => {
+    if (typeof showHomePage === 'function') showHomePage('friends');
+  });
   const adminButton = document.getElementById('adminOnlineButton');
   if (adminButton) header.insertBefore(counter, adminButton);
   else header.appendChild(counter);
@@ -1661,13 +1665,14 @@ function atinaOnlineCountBoot() {
       });
       const stats = await presenceRpc('atina_online_player_stats', {});
       const total = Math.max(0, Number(stats?.counts?.total) || 0);
-      counter.textContent = '● ' + total + ' jogadores online';
-      counter.title = 'Total de jogadores online, sem duplicações.';
       counter.dataset.count = String(total);
+      const friendsCount = counter.dataset.friendsCount;
+      counter.textContent = '● ' + total + ' jogadores' + (friendsCount === undefined ? ' online' : ' · ' + friendsCount + ' amigos');
+      counter.title = 'Abrir a comunidade para consultar jogadores e amigos online.';
       delete counter.dataset.humans;
     } catch (error) {
       console.warn('ATINA: não foi possível atualizar a presença online.', error);
-      counter.textContent = '● Presença online indisponível';
+      counter.textContent = '● Comunidade online indisponível';
       delete counter.dataset.count;
     } finally {
       inFlight = false;
@@ -1713,7 +1718,9 @@ async function atinaNoticeRefresh() {
       const response = await fetch('https://raw.githubusercontent.com/lufime/ATINA/main/atina-update-status.json?ts=' + Date.now(), { cache: 'no-store' });
       if (!response.ok) throw new Error('Não foi possível consultar o estado da atualização.');
       const data = await response.json();
-      if (data?.active && String(data.message || '').trim()) {
+      const updatedAt = Date.parse(data?.updated_at || '');
+      const fresh = Number.isFinite(updatedAt) && Date.now() - updatedAt <= 30 * 60 * 1000;
+      if (data?.active && fresh && String(data.message || '').trim()) {
         active = true;
         noticeMessage = String(data.message).trim();
       }
