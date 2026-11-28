@@ -194,3 +194,18 @@ test('o botão Criar sala chama diretamente a função de criação', () => {
   assert.ok(html.includes('async function networkCreateRoom()'),
     'A função de criação da sala deve estar definida no script principal');
 });
+
+test('uma nova procura recupera o pedido anterior guardado antes de criar outro', () => {
+  const start = html.indexOf('async function quickMatchStart()');
+  const end = html.indexOf('async function quickMatchCancel()', start);
+  const source = html.slice(start, end);
+  assert.ok(start >= 0 && end > start, 'Função de procura rápida encontrada');
+  assert.ok(source.includes("localStorage.getItem('atinaQuickMatchTicket')"),
+    'A procura anterior guardada deve ser recuperada');
+  assert.ok(source.includes("rpc('atina_v2_matchmake_status',{p_ticket:savedTicket})"),
+    'O estado do pedido anterior deve ser verificado antes de o cancelar');
+  assert.ok(source.includes("previous.data?.status==='matched'"),
+    'Uma partida já encontrada deve ser retomada, nunca cancelada');
+  assert.ok(source.includes("previous.data?.status==='waiting'"),
+    'Só um pedido ainda à espera pode ser cancelado antes de iniciar outro');
+});
