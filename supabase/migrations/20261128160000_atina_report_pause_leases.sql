@@ -104,7 +104,7 @@ BEGIN
   END IF;
  END IF;
  DELETE FROM private.atina_v2_room_report_pause_state WHERE room_id=p_room_id;
- UPDATE public.atina_v2_rooms SET game_state=private.atina_v2_room_public_state(p_room_id)||jsonb_build_object('report_paused',false),state_version=state_version+1,updated_at=n WHERE id=p_room_id;
+ UPDATE public.atina_v2_rooms SET game_state=jsonb_set(game_state,'{deadline}',to_jsonb(coalesce((SELECT CASE WHEN deadline_at IS NULL THEN 0 ELSE floor(extract(epoch FROM deadline_at)*1000)::bigint END FROM private.atina_v2_room_game_state WHERE room_id=p_room_id),0)),true)||jsonb_build_object('report_paused',false),state_version=state_version+1,updated_at=n WHERE id=p_room_id;
  RETURN false;
 END $$;
 
@@ -135,7 +135,7 @@ BEGIN
          ELSE 0 END,g.deadline_at IS NULL AND g.revealed_clues=0)
    ON CONFLICT(room_id) DO NOTHING;
    UPDATE private.atina_v2_room_game_state SET deadline_at=NULL,updated_at=n WHERE room_id=p_room_id;
-   UPDATE public.atina_v2_rooms SET game_state=private.atina_v2_room_public_state(p_room_id)||jsonb_build_object('report_paused',true),state_version=state_version+1,updated_at=n WHERE id=p_room_id;
+   UPDATE public.atina_v2_rooms SET game_state=jsonb_set(game_state,'{deadline}',to_jsonb(0::bigint),true)||jsonb_build_object('report_paused',true),state_version=state_version+1,updated_at=n WHERE id=p_room_id;
   END IF;
  ELSE
   DELETE FROM private.atina_v2_room_report_pause_leases WHERE room_id=p_room_id AND player_id=p.id;
