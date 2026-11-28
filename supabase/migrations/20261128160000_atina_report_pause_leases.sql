@@ -1,7 +1,8 @@
 -- Authoritative report pauses for local sessions and V2 rooms.
 ALTER TABLE private.atina_v2_local_sessions
   ADD COLUMN IF NOT EXISTS report_paused_at timestamptz,
-  ADD COLUMN IF NOT EXISTS report_remaining_ms integer;
+  ADD COLUMN IF NOT EXISTS report_remaining_ms integer,
+  ADD COLUMN IF NOT EXISTS report_was_prepare boolean NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS private.atina_v2_room_report_pause_state(
  room_id uuid PRIMARY KEY REFERENCES public.atina_v2_rooms(id) ON DELETE CASCADE,
@@ -46,8 +47,9 @@ BEGIN
    deadline_at=NULL,updated_at=n WHERE id=v.id RETURNING * INTO v;
  ELSIF p_action='resume' AND v.report_paused_at IS NOT NULL THEN
   UPDATE private.atina_v2_local_sessions SET
-   deadline_at=CASE WHEN report_remaining_ms IS NULL THEN NULL ELSE n+make_interval(secs=>report_remaining_ms/1000.0) END,
-   report_paused_at=NULL,report_remaining_ms=NULL,updated_at=n WHERE id=v.id RETURNING * INTO v;
+   deadline_at=CASE WHEN report_remaining_ms IS NULL OR report_was_prepare THEN NULL ELSE n+make_interval(secs=>report_remaining_ms/1000.0) END,
+   challenge_started_at=CASE WHEN report_was_prepare THEN n-make_interval(secs=>greatest(0,10-report_remaining_ms/1000.0)) ELSE challenge_started_at END,
+   report_paused_at=NULL,report_remaining_ms=NULL,report_was_prepare=false,updated_at=n WHERE id=v.id RETURNING * INTO v;
  END IF;
  RETURN private.atina_v2_local_public_state(v)||jsonb_build_object('report_paused',v.report_paused_at IS NOT NULL);
 END $$;
