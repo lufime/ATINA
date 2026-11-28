@@ -2843,12 +2843,12 @@ window.atinaReportBridge={
   if(typeof networkRoom!=='undefined'&&networkRoom&&networkGameActive){
    window.atinaReportPauseLease={kind:'room',room_id:networkRoom.room_id,token:networkRoom.token};
    const {data,error}=await supabaseClient.rpc('atina_v2_room_report_pause',{p_room_id:networkRoom.room_id,p_token:networkRoom.token,p_action:'pause'});
-   if(error)throw error;return {kind:'room',paused:!!data?.report_paused};
+   if(error){window.atinaReportPauseLease=null;throw error;}if(networkGameState){networkGameState={...networkGameState,report_paused:true};networkDrawClock();}return {kind:'room',paused:!!data?.report_paused};
   }
   if(typeof atinaServerSession!=='undefined'&&atinaServerSession){
    window.atinaReportPauseLease={kind:'local',session_id:atinaServerSession.session_id,token:atinaServerSession.token};
    const {data,error}=await supabaseClient.rpc('atina_v2_local_report_pause',{p_session_id:atinaServerSession.session_id,p_token:atinaServerSession.token,p_action:'pause'});
-   if(error)throw error;if(typeof atinaServerApplyState==='function')atinaServerApplyState(data);return {kind:'local',paused:!!data?.report_paused};
+   if(error){window.atinaReportPauseLease=null;throw error;}if(typeof atinaServerApplyState==='function')atinaServerApplyState(data);return {kind:'local',paused:!!data?.report_paused};
   }
   if(this.pauseSolo())return {kind:'legacy-solo',paused:true};
   return {kind:'none',paused:false};
