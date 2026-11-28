@@ -39,7 +39,9 @@ test('report modal waits for the authoritative pause and releases only its own l
   assert.match(source, /pauseHeartbeat=setInterval/);
   assert.match(source, /heartbeatReportGame/);
   assert.match(source, /Mantém o reporte aberto e tenta novamente/);
-  assert.match(source, /setTimeout\(\(\)=>close\(true\),500\)/);\n  assert.match(source, /close\(false\)/);\n  assert.match(source, /reportWasSubmitted=true/);
+  assert.match(source, /setTimeout\(\(\)=>close\(true\),500\)/);
+  assert.match(source, /close\(false\)/);
+  assert.match(source, /reportWasSubmitted=true/);
 });
 
 test('submission preserves text on failure and uses the existing report endpoint', () => {
