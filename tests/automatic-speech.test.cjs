@@ -209,3 +209,20 @@ test('uma nova procura recupera o pedido anterior guardado antes de criar outro'
   assert.ok(source.includes("previous.data?.status==='waiting'"),
     'Só um pedido ainda à espera pode ser cancelado antes de iniciar outro');
 });
+
+
+test('a recuperação de uma sala reativa a leitura automática no dispositivo', () => {
+  const start = html.indexOf('async function networkRestoreSession(){');
+  const end = html.indexOf("atinaFillNetworkNickname(window.atinaCloudProfile?.nickname)", start);
+  const source = html.slice(start, end);
+  assert.ok(source.startsWith('async function networkRestoreSession(){atinaEnableRoomAutomaticSpeech();'),
+    'A recuperação deve ativar a leitura automática mesmo após atualizar a página');
+});
+
+test('a partida rápida ativa a leitura automática antes dos pedidos assíncronos', () => {
+  const start = html.indexOf('async function quickMatchStart(){');
+  const end = html.indexOf('async function quickMatchCancel()', start);
+  const source = html.slice(start, end);
+  assert.ok(source.startsWith('async function quickMatchStart(){atinaEnableRoomAutomaticSpeech();'),
+    'A ativação deve ocorrer no gesto de iniciar a procura');
+});
