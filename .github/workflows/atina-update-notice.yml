@@ -40,7 +40,7 @@ jobs:
               release = json.loads(release_path.read_text(encoding="utf-8"))
               current = str(release.get("version", "v0.1.0")).removeprefix("v")
           else:
-              match = re.search(r'<meta name="atina-game-version" content="v?(\d+)\.(\d+)\.(\d+)"', html)
+              match = re.search(r'<meta name="atina-game-version" content="v?(\\d+)\\.(\\d+)\\.(\\d+)"', html)
               current = ".".join(match.groups()) if match else "0.1.0"
 
           major, minor, patch = map(int, current.split("."))
@@ -48,10 +48,10 @@ jobs:
           first_release = release_path.exists() and release.get("commit_sha") == "initial"
           if first_release:
               change_size = "inicial"
-          elif re.search(r'(^|[\s\[])major([\s\]:!]|$)|breaking change|grande', message):
+          elif re.search(r'(^|[\\s\\[])major([\\s\\]:!]|$)|breaking change|grande', message):
               major, minor, patch = major + 1, 0, 0
               change_size = "grande"
-          elif re.search(r'(^|[\s\[])minor([\s\]:!]|$)|média|media', message):
+          elif re.search(r'(^|[\\s\\[])minor([\\s\\]:!]|$)|média|media', message):
               minor, patch = minor + 1, 0
               change_size = "média"
           else:
@@ -68,8 +68,8 @@ jobs:
           if re.search(r'<meta name="atina-game-version" content="[^"]*">', html):
               html = re.sub(r'<meta name="atina-game-version" content="[^"]*">', meta, html, count=1)
           else:
-              html = html.replace("</head>", meta + "\n</head>", 1)
-          script_pattern = r'(<script src="./assets/atina-release-info\.js\?v=)[^"]*(" defer></script>)'
+              html = html.replace("</head>", meta + "\\n</head>", 1)
+          script_pattern = r'(<script src="./assets/atina-release-info\\.js\\?v=)[^"]*(" defer></script>)'
           html = re.sub(script_pattern, lambda m: m.group(1) + version + m.group(2), html, count=1)
 
           html_path.write_text(html, encoding="utf-8")
@@ -81,14 +81,14 @@ jobs:
               "updated_at_display": updated_display,
               "commit_sha": commit_sha
           }
-          release_path.write_text(json.dumps(release, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          release_path.write_text(json.dumps(release, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
 
           status = {
               "active": True,
               "message": "O ATINA está a receber uma atualização. A página será atualizada automaticamente.",
               "updated_at": updated_at
           }
-          Path("atina-update-status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          Path("atina-update-status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
           print(f"Versão {version} ({change_size}) — {updated_display}")
           PY
           git config user.name "github-actions[bot]"
@@ -99,11 +99,29 @@ jobs:
             git push
           fi
 
-      - name: Aguardar a publicação do GitHub Pages
-        run: sleep 180
+      - name: Aguardar confirmação da publicação no GitHub Pages
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          release_url="https://lufime.github.io/ATINA/atina-release.json"
+          for attempt in $(seq 1 90); do
+            payload="$(curl --connect-timeout 10 --max-time 20 --fail --silent --show-error \
+              --header 'Cache-Control: no-cache' \
+              "${release_url}?deploy-check=${GITHUB_RUN_ID}-${attempt}" 2>/dev/null || true)"
+            published_commit="$(printf '%s' "$payload" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit_sha", ""))' 2>/dev/null || true)"
+            if [ "$published_commit" = "$EXPECTED_COMMIT" ]; then
+              echo "GitHub Pages confirmou a publicação do commit $EXPECTED_COMMIT."
+              exit 0
+            fi
+            echo "À espera da publicação no GitHub Pages ($attempt/90)."
+            sleep 10
+          done
+          echo "::error::O GitHub Pages não confirmou a versão esperada dentro de 15 minutos. O aviso de atualização será mantido ativo."
+          exit 1
 
-      - name: Desativar o aviso de atualização
-        if: always()
+      - name: Desativar o aviso após publicação confirmada
+        if: success()
         run: |
           python3 - <<'PY'
           import json
@@ -115,10 +133,10 @@ jobs:
               "active": False,
               "message": "",
               "updated_at": now.isoformat(timespec="seconds")
-          }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          }, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add atina-update-status.json
-          git commit -m "Conclui atualização do ATINA [skip ci]" || true
+          git commit -m "Conclui atualização do ATINA [skip ci]"
           git push
