@@ -147,9 +147,17 @@ test('o relógio de tempo ativo pausa antes da transição entre desafios', () =
 });
 
 
-test('ativar voz na sala não ocupa a fila com uma frase de teste', () => {
-  assert.ok(html.includes("function atinaEnableRoomAutomaticSpeech(){atinaClueSpeechEnabled=true;try{localStorage.setItem('atinaClueSpeechConsent','true');localStorage.setItem('atinaClueSpeechEnabled','true');}catch(e){}syncClueSpeechToggle();/* Desbloqueia a síntese no gesto do utilizador sem ocupar a fila com uma frase de teste. */try{if(atinaSpeechSupported())window.speechSynthesis.resume();}catch(e){}}"));
-  assert.ok(!html.includes("function atinaEnableRoomAutomaticSpeech(){atinaClueSpeechEnabled=true;try{localStorage.setItem('atinaClueSpeechConsent','true');localStorage.setItem('atinaClueSpeechEnabled','true');}catch(e){}syncClueSpeechToggle();atinaActivateAutomaticSpeech();}"));
+test('ativar voz na sala desbloqueia speechSynthesis durante o gesto do jogador', () => {
+  const start = html.indexOf('function atinaEnableRoomAutomaticSpeech(){');
+  const end = html.indexOf('async function networkCreateRoom()', start);
+  const source = html.slice(start, end);
+  assert.ok(start >= 0 && end > start, 'Ativação de voz na sala encontrada');
+  assert.ok(source.includes('window.speechSynthesis.resume();atinaActivateAutomaticSpeech();'),
+    'A síntese deve receber uma utterance enquanto o navegador ainda reconhece o gesto do jogador');
+  assert.ok(source.indexOf('atinaActivateAutomaticSpeech()') < source.indexOf('async function networkCreateRoom'),
+    'O desbloqueio deve acontecer antes dos pedidos assíncronos ao servidor');
+  assert.ok(html.includes("const ok=atinaSpeakClue('Leitura automática ativada.',true,"),
+    'A frase curta de ativação confirma que a voz ficou desbloqueada');
 });
 
 test('o botão manual da sala limpa uma utterance suspensa antes de reproduzir a pista', () => {
