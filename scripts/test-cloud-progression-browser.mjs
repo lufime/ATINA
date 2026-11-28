@@ -71,7 +71,11 @@ try {
     networkLobbyData = { ready: false };
     networkSetReady = ready => { window.__roomSpeechEvents.push('ready:' + ready); };
   });
-  await page.locator('#networkReady').click({force:true});
+  await page.locator('#networkReady').evaluate(button => {
+    button.closest('section')?.classList.remove('hidden');
+    button.hidden = false;
+  });
+  await page.locator('#networkReady').click();
   assert.deepEqual(await page.evaluate(() => window.__roomSpeechEvents),
     ['resume', 'activate', 'ready:true'],
     'O clique em Confirmar entrada deve desbloquear a síntese antes de marcar o jogador como pronto.');
