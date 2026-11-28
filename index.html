@@ -5130,6 +5130,7 @@ body.atina-logged-out .atina-legal-inline{margin:0!important;padding:15px!import
 <script src="./assets/atina-notifications.js?v=20261120-1" defer></script>
 <script src="./assets/atina-push.js?v=20261120-1" defer></script>
 <script src="./assets/atina-social.js?v=20261120-19" defer></script>
+<script src="./assets/atina-history.js?v=20261128-1" defer></script>
 <style id="atina-ui-layer-10">
 /* Bloco original: atina-pregame-configuration-v1 */
 #atinaPregameOverlay{position:fixed;inset:0;z-index:99999;display:none;overflow:auto;background:#07101ddd;padding:14px;align-items:center;justify-content:center}
@@ -5600,6 +5601,36 @@ body.atina-logged-out .atina-legal-inline{margin:0!important;padding:15px!import
 </style>
 
 
+<style id="atina-home-feedback-and-community-20261128">
+/* A pontuação e o progresso pertencem ao contexto de jogo, não ao dashboard. */
+body:not(.atina-screen-game) .brand .stats{display:none!important}
+body.atina-screen-game .brand .stats{display:flex!important}
+/* O único controlo de presença reúne jogadores e amigos. */
+#atinaOnlinePlayerCount.atina-community-button{
+ display:inline-flex!important;align-items:center;justify-content:center;gap:7px;
+ min-height:42px;margin:10px auto 0;padding:9px 15px;border:1px solid #438c78;
+ border-radius:999px;background:linear-gradient(135deg,#164c43,#12372f);
+ color:#c7f6df;font:800 13px/1.25 inherit;cursor:pointer;
+}
+#atinaOnlinePlayerCount.atina-community-button:hover{filter:brightness(1.1)}
+#atinaOnlinePlayerCount.atina-community-button:focus-visible{outline:3px solid var(--atina-gold);outline-offset:3px}
+#atinaUpdateNotice:not(.hidden){
+ border:2px solid #e1b64f!important;
+ background:linear-gradient(135deg,#57451f,#342d20)!important;
+ box-shadow:0 0 0 2px #e1b64f22,0 10px 28px #0006!important;
+}
+#atinaUpdateNotice summary{min-height:58px!important;font-size:clamp(15px,3vw,19px)!important}
+#atinaUpdateNotice summary strong{font-size:inherit!important;letter-spacing:.04em}
+#atinaUpdateNotice .atina-notice-hint{font-weight:800!important}
+.atina-history-card{margin:18px 0 8px;padding:15px;border:1px solid #42627a;border-radius:16px;background:linear-gradient(145deg,#142f47,#10243a);box-shadow:0 8px 22px #020b14aa}
+.atina-history-card h3{margin:0 0 10px;color:#f0d69b;font-size:16px}
+.atina-history-event{padding:10px 0;border-top:1px solid #ffffff1b}
+.atina-history-event:first-of-type{border-top:0}
+.atina-history-event strong{display:block;color:#f5dfac;font-size:13px}
+.atina-history-event p{margin:4px 0;color:#d4e0eb;font-size:12px;line-height:1.5}
+.atina-history-event a{font-size:11px;color:#75d8d2}
+@media(max-width:600px){.atina-history-card{margin:10px 0 5px;padding:12px}.atina-history-card h3{font-size:14px}}
+</style>
 <style id="atina-global-palette-unification-20261127">
 /* ATINA — paleta global unificada em todas as páginas e modos. */
 :root{
