@@ -221,8 +221,8 @@ test('a recuperação de uma sala reativa a leitura automática no dispositivo',
   const start = html.indexOf('async function networkRestoreSession(){');
   const end = html.indexOf("atinaFillNetworkNickname(window.atinaCloudProfile?.nickname)", start);
   const source = html.slice(start, end);
-  assert.ok(source.startsWith('async function networkRestoreSession(){atinaEnableRoomAutomaticSpeech();'),
-    'A recuperação deve ativar a leitura automática mesmo após atualizar a página');
+  assert.ok(source.includes("if(!saved?.room_id||!saved?.token)return;atinaEnableRoomAutomaticSpeech();"),
+    'A recuperação deve ativar a leitura automática apenas quando existe uma sala válida guardada');
 });
 
 test('a partida rápida ativa a leitura automática antes dos pedidos assíncronos', () => {
