@@ -1234,18 +1234,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   const selectedReportIds = new Set();
   async function shareReportsWithChatGPT(reports) {
     if (!reports.length) return;
-    const blocks = reports.map((r, i) => [
-      "REPORT " + (i + 1) + "/" + reports.length,
-      "ID: " + (r.report_id || "Não indicado"),
-      "Categoria: " + (reportCategoryLabels[r.category] || r.category || "Não indicada"),
-      "Pseudónimo: " + (r.nickname || "Não indicado"),
-      "Data: " + (r.created_at ? new Date(r.created_at).toLocaleString("pt-PT") : "Não indicada"),
-      "Estado: " + (reportLabels[r.status] || r.status || "Não indicado"),
-      r.game_version ? "Versão: " + r.game_version : "",
-      r.game_area ? "Área: " + r.game_area : "",
-      "Descrição: " + (r.description || "(sem descrição)"),
-      "Screenshot: " + (r.screenshot_url || "Não anexada")
-    ].filter(Boolean).join("\n"));
+    const files = [];
+    const blocks = [];
+    for (let i = 0; i < reports.length; i++) {
+      const r = reports[i], screenshot = r.screenshot_url || "";
+      blocks.push([
+        "REPORT " + (i + 1) + "/" + reports.length,
+        "ID: " + (r.report_id || "Não indicado"),
+        "Categoria: " + (reportCategoryLabels[r.category] || r.category || "Não indicada"),
+        "Pseudónimo: " + (r.nickname || "Não indicado"),
+        "Data: " + (r.created_at ? new Date(r.created_at).toLocaleString("pt-PT") : "Não indicada"),
+        "Estado: " + (reportLabels[r.status] || r.status || "Não indicado"),
+        r.game_version ? "Versão: " + r.game_version : "",
+        r.game_area ? "Área: " + r.game_area : "",
+        "Descrição: " + (r.description || "(sem descrição)"),
+        "Screenshot: " + (screenshot || "Não anexada")
+      ].filter(Boolean).join("\n"));
+      if (screenshot) {
+        try {
+          const response = await fetch(screenshot, {mode:"cors", credentials:"omit", cache:"no-store"});
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          const blob = await response.blob();
+          if (!blob.type.startsWith("image/")) throw new Error("O ficheiro obtido não é uma imagem.");
+          const ext = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : blob.type === "image/gif" ? "gif" : "jpg";
+          files.push(new File([blob], "ATINA-report-" + String(r.report_id || i + 1) + "." + ext, {type:blob.type, lastModified:Date.now()}));
+        } catch (error) {
+          console.warn("Não foi possível preparar a screenshot do report " + r.report_id + "; o link permanece no texto.", error);
+        }
+      }
+    }
     const context = [
       "Análise conjunta de " + reports.length + " report(s) de erro do ATINA.",
       blocks.join("\n\n--------------------\n\n"),
@@ -1254,14 +1271,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       "GitHub: https://github.com/lufime/ATINA",
       "Analisa os reports em conjunto, identifica causas comuns e prioridades e sugere diagnóstico/correções. Distingue cada report."
     ].join("\n\n");
-    if (typeof navigator.share === "function") {
-      try { await navigator.share({title: "Reports de erro ATINA (" + reports.length + ")", text: context}); return; }
+    if (typeof navigator.share === "function" && (!files.length || (typeof navigator.canShare === "function" && navigator.canShare({files})))) {
+      try { await navigator.share({title:"Reports de erro ATINA (" + reports.length + ")", text:context, ...(files.length ? {files} : {})}); return; }
       catch (error) { if (error.name === "AbortError") return; }
     }
     try { await navigator.clipboard.writeText(context); }
-    catch (error) { alert("Não foi possível copiar automaticamente. Copia o texto manualmente."); return; }
+    catch (error) { alert("Não foi possível copiar automaticamente. Os links das imagens estão incluídos; copia o texto manualmente."); return; }
     const opened = window.open("https://chatgpt.com/", "_blank", "noopener,noreferrer");
-    messageStatus(reports.length + " report(s) copiados. Cola o contexto no ChatGPT." + (opened ? "" : " Abre o ChatGPT para continuar."));
+    messageStatus(reports.length + " report(s) copiados. " + files.length + " screenshot(s) preparadas quando o navegador permitiu; anexa-as manualmente se necessário. Cola o contexto no ChatGPT." + (opened ? "" : " Abre o ChatGPT para continuar."));
   }
   function updateReportSelectionUI(rows) {
     const ids = rows.map(r => String(r.report_id));
