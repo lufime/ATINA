@@ -1,6 +1,8 @@
 <!doctype html>
-<html lang="pt-PT">
+<html lang="pt-PT" class="atina-booting">
 <head>
+<style id="atina-boot-transition">html.atina-booting body>.wrap{visibility:hidden!important}html.atina-ready body>.wrap{visibility:visible!important}</style>
+<script id="atina-boot-transition-failsafe">(function(){setTimeout(function(){document.documentElement.classList.remove("atina-booting");document.documentElement.classList.add("atina-ready");},4500);})();</script>
 <script id="atina-runtime-diagnostic-recorder">
 (function(){
  'use strict';
@@ -2690,6 +2692,7 @@ try{
  atinaInitialPage=atinaHomePageIsValid(candidate)?candidate:'access';
 }catch(e){atinaInitialPage='access';}
 showHomePage(atinaInitialPage,true);
+document.documentElement.classList.remove("atina-booting");document.documentElement.classList.add("atina-ready");
 let raceElapsed=[0,0],raceStartedAt=0,raceTickHandle=null,raceFinished=false;const ATINA_DIFFICULTY_KEY='atinaDifficultyMode';function atinaReadDifficulty(){try{const value=localStorage.getItem(ATINA_DIFFICULTY_KEY);return ['easy','medium','hard','mixed'].includes(value)?value:'medium';}catch(e){return 'medium';}}let difficultyMode=atinaReadDifficulty(),correctStreak=0;const difficultyPoints={easy:10,medium:15,hard:20};const atinaDifficultySelect=$('difficultyMode');if(atinaDifficultySelect){atinaDifficultySelect.value=difficultyMode;atinaDifficultySelect.addEventListener('change',()=>{const value=atinaDifficultySelect.value;if(!['easy','medium','hard','mixed'].includes(value))return;difficultyMode=value;try{localStorage.setItem(ATINA_DIFFICULTY_KEY,value);}catch(e){}});}const ATINA_CHALLENGE_COUNT_KEY='atinaChallengeCount';function atinaReadChallengeCount(){try{const v=Number(localStorage.getItem(ATINA_CHALLENGE_COUNT_KEY));return Number.isInteger(v)&&v>=1&&v<=1000?v:10;}catch(e){return 10;}}let atinaChallengeCount=atinaReadChallengeCount();const atinaChallengeCountInput=$('challengeCount');if(atinaChallengeCountInput){atinaChallengeCountInput.value=String(atinaChallengeCount);atinaChallengeCountInput.addEventListener('change',()=>{const v=Number(atinaChallengeCountInput.value);if(!Number.isInteger(v)||v<1||v>1000){atinaChallengeCountInput.value=String(atinaChallengeCount);return;}atinaChallengeCount=v;try{localStorage.setItem(ATINA_CHALLENGE_COUNT_KEY,String(v));}catch(e){}});}let atinaSoundEnabled=true;try{atinaSoundEnabled=localStorage.getItem('atinaSoundEnabled')!=='false';}catch(e){}let atinaClueSpeechEnabled=false;try{atinaClueSpeechEnabled=localStorage.getItem('atinaClueSpeechConsent')==='true'&&localStorage.getItem('atinaClueSpeechEnabled')!=='false';}catch(e){}let mode='solo',scores=[0,0],player=0,queue=[],pos=0,revealed=0,locked=false,answeredCount=0,timedMode=60,timeLeft=60,timerInterval=null,timerDeadline=0,lastTimerBeepAt=0,timePenaltyApplied=false,autoNextTimeout=null,autoRevealTimeout=null,autoRevealInterval=null,autoRevealSeconds=10;
 let activeSpecialCard=null,activeSurprise=null;
 const norm=s=>s.toLocaleLowerCase('pt-PT').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'').trim();
