@@ -2,12 +2,12 @@
 ALTER TABLE private.atina_v2_local_sessions
   ADD COLUMN IF NOT EXISTS report_paused_at timestamptz,
   ADD COLUMN IF NOT EXISTS report_remaining_ms integer,
-  ADD COLUMN IF NOT EXISTS report_was_prepare boolean NOT NULL DEFAULT false, was_timed boolean NOT NULL DEFAULT false;
+  ADD COLUMN IF NOT EXISTS report_was_prepare boolean NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS private.atina_v2_room_report_pause_state(
  room_id uuid PRIMARY KEY REFERENCES public.atina_v2_rooms(id) ON DELETE CASCADE,
  paused_at timestamptz NOT NULL, remaining_ms integer NOT NULL DEFAULT 0,
- was_prepare boolean NOT NULL DEFAULT false
+ was_prepare boolean NOT NULL DEFAULT false, was_timed boolean NOT NULL DEFAULT false
 );
 CREATE TABLE IF NOT EXISTS private.atina_v2_room_report_pause_leases(
  room_id uuid NOT NULL REFERENCES public.atina_v2_rooms(id) ON DELETE CASCADE,
