@@ -21,10 +21,12 @@ REVOKE ALL ON private.atina_v2_room_report_pause_state,private.atina_v2_room_rep
 CREATE OR REPLACE FUNCTION private.atina_v2_local_report_pause_guard()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 BEGIN
- IF OLD.report_paused_at IS NOT NULL AND
+ IF OLD.report_paused_at IS NOT NULL AND (
    (to_jsonb(NEW)-ARRAY['deadline_at','challenge_started_at','report_paused_at','report_remaining_ms','report_was_prepare','updated_at'])
-   IS DISTINCT FROM
-   (to_jsonb(OLD)-ARRAY['deadline_at','challenge_started_at','report_paused_at','report_remaining_ms','report_was_prepare','updated_at']) THEN
+    IS DISTINCT FROM
+   (to_jsonb(OLD)-ARRAY['deadline_at','challenge_started_at','report_paused_at','report_remaining_ms','report_was_prepare','updated_at'])
+   OR (NEW.challenge_started_at IS DISTINCT FROM OLD.challenge_started_at AND NEW.report_paused_at IS NOT NULL)
+ ) THEN
    RAISE EXCEPTION 'A partida está pausada enquanto o reporte está aberto.' USING ERRCODE='55000';
  END IF;
  RETURN NEW;
