@@ -125,10 +125,6 @@ BEGIN
  IF NOT FOUND THEN RAISE EXCEPTION 'Sala não encontrada.'; END IF;
  PERFORM private.atina_v2_room_report_pause_reconcile(p_room_id);
  SELECT * INTO g FROM private.atina_v2_room_game_state WHERE room_id=p_room_id FOR UPDATE;
- IF p_action='heartbeat' THEN
-  UPDATE private.atina_v2_room_report_pause_leases SET expires_at=n+interval '35 seconds' WHERE room_id=p_room_id AND player_id=p.id;
-  RETURN jsonb_build_object('report_paused',EXISTS(SELECT 1 FROM private.atina_v2_room_report_pause_state WHERE room_id=p_room_id));
- END IF;
  IF p_action IN ('pause','heartbeat') THEN
   first_lease:=NOT EXISTS(SELECT 1 FROM private.atina_v2_room_report_pause_leases WHERE room_id=p_room_id);
   INSERT INTO private.atina_v2_room_report_pause_leases(room_id,player_id,expires_at)
