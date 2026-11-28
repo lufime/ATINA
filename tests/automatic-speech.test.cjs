@@ -147,9 +147,15 @@ test('o relógio de tempo ativo pausa antes da transição entre desafios', () =
 });
 
 
-test('ativar voz na sala não ocupa a fila com uma frase de teste', () => {
-  assert.ok(html.includes("function atinaEnableRoomAutomaticSpeech(){atinaClueSpeechEnabled=true;try{localStorage.setItem('atinaClueSpeechConsent','true');localStorage.setItem('atinaClueSpeechEnabled','true');}catch(e){}syncClueSpeechToggle();/* Desbloqueia a síntese no gesto do utilizador sem ocupar a fila com uma frase de teste. */try{if(atinaSpeechSupported())window.speechSynthesis.resume();}catch(e){}}"));
-  assert.ok(!html.includes("function atinaEnableRoomAutomaticSpeech(){atinaClueSpeechEnabled=true;try{localStorage.setItem('atinaClueSpeechConsent','true');localStorage.setItem('atinaClueSpeechEnabled','true');}catch(e){}syncClueSpeechToggle();atinaActivateAutomaticSpeech();}"));
+test('ativar voz na sala desbloqueia speechSynthesis durante o gesto do jogador', () => {
+  const start = html.indexOf('function atinaEnableRoomAutomaticSpeech(){');
+  const end = html.indexOf('async function networkCreateRoom()', start);
+  const source = html.slice(start, end);
+  assert.ok(start >= 0 && end > start, 'Ativação de voz na sala encontrada');
+  assert.ok(source.includes('window.speechSynthesis.resume();atinaActivateAutomaticSpeech();'),
+    'A síntese deve receber uma utterance enquanto o navegador ainda reconhece o gesto do jogador');
+  assert.ok(html.includes("const ok=atinaSpeakClue('Leitura automática ativada.',true,"),
+    'A frase curta de ativação confirma que a voz ficou desbloqueada');
 });
 
 test('o botão manual da sala limpa uma utterance suspensa antes de reproduzir a pista', () => {
@@ -208,4 +214,21 @@ test('uma nova procura recupera o pedido anterior guardado antes de criar outro'
     'Uma partida já encontrada deve ser retomada, nunca cancelada');
   assert.ok(source.includes("previous.data?.status==='waiting'"),
     'Só um pedido ainda à espera pode ser cancelado antes de iniciar outro');
+});
+
+
+test('a recuperação de uma sala reativa a leitura automática no dispositivo', () => {
+  const start = html.indexOf('async function networkRestoreSession(){');
+  const end = html.indexOf("atinaFillNetworkNickname(window.atinaCloudProfile?.nickname)", start);
+  const source = html.slice(start, end);
+  assert.ok(source.includes("if(!saved?.room_id||!saved?.token)return;atinaEnableRoomAutomaticSpeech();"),
+    'A recuperação deve ativar a leitura automática apenas quando existe uma sala válida guardada');
+});
+
+test('a partida rápida ativa a leitura automática antes dos pedidos assíncronos', () => {
+  const start = html.indexOf('async function quickMatchStart(){');
+  const end = html.indexOf('async function quickMatchCancel()', start);
+  const source = html.slice(start, end);
+  assert.ok(source.startsWith('async function quickMatchStart(){atinaEnableRoomAutomaticSpeech();'),
+    'A ativação deve ocorrer no gesto de iniciar a procura');
 });
