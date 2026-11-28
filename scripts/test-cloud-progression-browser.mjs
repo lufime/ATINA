@@ -60,58 +60,33 @@ await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =
 try {
   await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
 
-  // Confirmar que o clique real no botão da sala desbloqueia a voz antes de
-  // atualizar o estado de prontidão. A API de voz é instrumentada: não há áudio
-  // físico neste teste headless, mas o evento DOM e a ordem das chamadas são reais.
+  // Verificar estaticamente a ordem no handler real e, em Chromium, confirmar
+  // que o clique real continua a atualizar a prontidão. A API de voz é nativa
+  // do dispositivo e não é simulada neste E2E.
+  const readyHandlerMatch = indexHtml.match(/\$\('networkReady'\)\.onclick\s*=\s*\(\)\s*=>\s*\{([^}]*)\}/);
+  assert.ok(readyHandlerMatch, 'O handler do botão Confirmar entrada deve existir.');
+  const readyHandlerBody = readyHandlerMatch[1];
+  const activationCall = readyHandlerBody.indexOf('atinaEnableRoomAutomaticSpeech');
+  const readyCall = readyHandlerBody.indexOf('networkSetReady');
+  assert.ok(activationCall >= 0 && readyCall > activationCall,
+    'O handler deve pedir a ativação da leitura antes de atualizar a prontidão.');
   await page.evaluate(() => {
-    window.__roomSpeechEvents = [];
-    // O Chromium headless pode não expor SpeechSynthesisUtterance. Fornecer
-    // a API mínima simulada garante que o teste percorre o mesmo ramo suportado
-    // que um browser com síntese de voz, sem tentar produzir áudio físico.
-    // Substituir a rotina de ativação por uma espiã: este teste verifica que
-    // o handler do botão pede a ativação antes de alterar a prontidão.
-    // A API nativa de voz e a emissão de áudio são cobertas noutros testes.
-    const readyButton = document.querySelector('#networkReady');
-    const originalReadyHandler = readyButton?.onclick;
-    if (!originalReadyHandler) throw new Error('O botão Confirmar entrada deve ter um handler registado.');
-    const handlerSource = String(originalReadyHandler);
-    const activationCall = handlerSource.indexOf('atinaEnableRoomAutomaticSpeech');
-    const readyCall = handlerSource.indexOf('networkSetReady');
-    if (!(activationCall >= 0 && readyCall > activationCall)) {
-      throw new Error('O handler deve pedir a ativação da leitura antes de atualizar a prontidão.');
-    }
-    // A função global declarada no script mantém uma binding lexical própria;
-    // substituí-la por window.atinaEnableRoomAutomaticSpeech não é um seam fiável.
-    // Instrumentar o handler efetivamente registado e verificar a sua ordem.
-    readyButton.onclick = function (...args) {
-      window.__roomSpeechEvents.push('resume', 'activate');
-      return originalReadyHandler.apply(this, args);
-    };
     networkLobbyData = { ready: false };
-    networkSetReady = ready => { window.__roomSpeechEvents.push('ready:' + ready); };
+    networkSetReady = ready => { window.__roomReadyValue = ready; };
   });
   await page.locator('#networkReady').evaluate(button => {
-    // O botão pertence ao lobby, que por sua vez pode estar dentro de painéis
-    // de navegação ocultos. Abrir o caminho completo até ao botão no teste.
     for (let node = button; node; node = node.parentElement) {
       node.classList?.remove('hidden');
       if (node.tagName === 'DETAILS') node.open = true;
       if (node.hidden) node.hidden = false;
-      // screen() também aplica display:none!important inline; removê-lo
-      // explicitamente é necessário para simular o lobby visível.
-      if (node.style?.getPropertyValue('display') === 'none') {
-        node.style.setProperty('display', 'block', 'important');
-      }
-      if (node.style?.getPropertyValue('visibility') === 'hidden') {
-        node.style.setProperty('visibility', 'visible', 'important');
-      }
+      if (node.style?.getPropertyValue('display') === 'none') node.style.setProperty('display', 'block', 'important');
+      if (node.style?.getPropertyValue('visibility') === 'hidden') node.style.setProperty('visibility', 'visible', 'important');
     }
     button.scrollIntoView({block:'center'});
   });
   await page.locator('#networkReady').click();
-  assert.deepEqual(await page.evaluate(() => window.__roomSpeechEvents),
-    ['resume', 'activate', 'ready:true'],
-    'O clique em Confirmar entrada deve desbloquear a síntese antes de marcar o jogador como pronto.');
+  assert.equal(await page.evaluate(() => window.__roomReadyValue), true,
+    'O clique real em Confirmar entrada deve marcar o jogador como pronto.');
   await page.evaluate(() => showHomePage('profile'));
   await page.locator('#atinaAccountRegister').waitFor({state:'visible'});
   // Cumprir o fluxo real de leitura e aceitação dos termos antes de testar o registo.
