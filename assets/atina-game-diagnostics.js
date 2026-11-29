@@ -1,34 +1,43 @@
-/* ATINA runtime diagnostics — opt-in via ?atina_runtime_diag=1 */
+/* ATINA — diagnóstico móvel e de arranque.
+ * Ativar com ?atina_runtime_diag=1. Só leitura: não inicia partidas nem altera dados.
+ */
 (function () {
   'use strict';
-  const PARAM = 'atina_runtime_diag';
-  if (new URLSearchParams(location.search).get(PARAM) !== '1') return;
+  const params = new URLSearchParams(location.search);
+  if (params.get('atina_runtime_diag') !== '1') return;
+
   const KEY = 'atinaRuntimeDiagnosticV1';
   const entries = [];
-  const started = Date.now();
-  const $ = (id) => document.getElementById(id);
-  const clean = (value, max = 700) => String(value == null ? '' : value)
-    .replace(/[\\r\\n]+/g, ' ').replace(/(bearer\\s+)[a-z0-9._~+\\/-]+/ig, '$1[redigido]')
-    .replace(/((?:token|apikey|api_key|secret|password|authorization)=)[^&\\s]+/ig, '$1[redigido]').slice(0, max);
-  function record(type, label, detail, status) {
+  const startedAt = performance.now();
+  let panel, results, summary, hint;
+  const $ = id => document.getElementById(id);
+  const clean = (value, max = 900) => String(value == null ? '' : value)
+    .replace(/[\\r\\n]+/g, ' ')
+    .replace(/(bearer\\s+)[a-z0-9._~+\\/-]+/ig, '$1[redigido]')
+    .replace(/((?:token|apikey|api_key|secret|password|authorization)=)[^&\\s]+/ig, '$1[redigido]')
+    .slice(0, max);
+
+  function record(type, label, detail, status = 'INFO') {
     entries.push({ time: new Date().toISOString(), type, label, detail: clean(detail), status });
-    try { localStorage.setItem(KEY, JSON.stringify(entries.slice(-30))); } catch (_) {}
+    try { localStorage.setItem(KEY, JSON.stringify(entries.slice(-80))); } catch (_) {}
     render();
   }
-  function addRow(parent, item) {
+  function addRow(item) {
     const row = document.createElement('div');
-    row.style.cssText = 'display:grid;grid-template-columns:minmax(110px, .8fr) 2fr auto;gap:8px;padding:8px 0;border-bottom:1px solid #34485d;font:12px/1.4 system-ui;color:#e8eef5;overflow-wrap:anywhere';
-    const name = document.createElement('strong'); name.textContent = item.label;
-    const detail = document.createElement('span'); detail.textContent = item.detail || '—';
-    const state = document.createElement('b'); state.textContent = item.status;
-    state.style.color = item.status === 'OK' ? '#70d6a2' : item.status === 'AVISO' ? '#f0c36b' : '#ff8e8e';
-    row.append(name, detail, state); parent.append(row);
+    row.style.cssText = 'display:grid;grid-template-columns:minmax(105px,.8fr) minmax(0,2fr) auto;gap:8px;padding:8px 0;border-bottom:1px solid #34485d;font:12px/1.45 system-ui;color:#e8eef5;overflow-wrap:anywhere';
+    const name = document.createElement('strong');
+    const detail = document.createElement('span');
+    const state = document.createElement('b');
+    name.textContent = item.label;
+    detail.textContent = item.detail || '—';
+    state.textContent = item.status;
+    state.style.color = item.status === 'OK' ? '#70d6a2' : item.status === 'AVISO' ? '#f0c36b' : item.status === 'ERRO' ? '#ff8e8e' : '#aebfd1';
+    row.append(name, detail, state);
+    return row;
   }
-  let panel, results, summary;
   function render() {
     if (!results) return;
-    results.replaceChildren();
-    entries.forEach(item => addRow(results, item));
+    results.replaceChildren(...entries.map(addRow));
     const bad = entries.filter(x => x.status === 'ERRO').length;
     const warn = entries.filter(x => x.status === 'AVISO').length;
     summary.textContent = bad ? bad + ' erro(s) · ' + warn + ' aviso(s)' : warn ? warn + ' aviso(s) · sem erros críticos detetados' : 'Verificações concluídas';
@@ -37,85 +46,133 @@
   function setup() {
     if ($('atinaDiagPanel')) return;
     const style = document.createElement('style');
-    style.textContent = '#atinaDiagPanel{position:fixed;z-index:20000;inset:12px;max-width:760px;margin:auto;max-height:calc(100dvh - 24px);overflow:auto;background:#101f30;color:#f4f7fb;border:1px solid #60758a;border-radius:16px;padding:16px;box-shadow:0 16px 60px #000b;font:14px system-ui}#atinaDiagPanel button{border:1px solid #60758a;border-radius:9px;padding:9px 12px;background:#203b55;color:white;font-weight:700}#atinaDiagPanel .diag-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#atinaDiagPanel h2{margin:0 0 6px;font-size:20px}#atinaDiagPanel p{font-size:12px;color:#bdcbd8;line-height:1.45}';
+    style.textContent = '#atinaDiagPanel{position:fixed;z-index:2147483000;inset:10px;max-width:780px;margin:auto;max-height:calc(100dvh - 20px);overflow:auto;background:#101f30;color:#f4f7fb;border:1px solid #60758a;border-radius:16px;padding:15px;box-shadow:0 16px 60px #000b;font:14px system-ui}#atinaDiagPanel button{border:1px solid #60758a;border-radius:9px;padding:10px 12px;background:#203b55;color:white;font-weight:700}#atinaDiagPanel .diag-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#atinaDiagPanel h2{margin:0 0 6px;font-size:20px}#atinaDiagPanel p{font-size:12px;color:#bdcbd8;line-height:1.45}#atinaDiagPanel .diag-actions button{min-height:42px}';
     document.head.append(style);
-    panel = document.createElement('section'); panel.id = 'atinaDiagPanel';
-    panel.innerHTML = '<h2>Diagnóstico do jogo ATINA</h2><p>Verificações locais e ligação de leitura ao servidor. Não altera pontuações, sessões ou dados da conta.</p><div id="atinaDiagSummary" style="font-weight:800;margin:10px 0">A preparar…</div><div class="diag-actions"><button id="atinaDiagRun">Executar novamente</button><button id="atinaDiagCopy">Copiar relatório</button><button id="atinaDiagClose">Fechar</button></div><div id="atinaDiagResults"></div><p id="atinaDiagHint">Se o jogo não carregar, copia o relatório e envia-o. Os tokens e parâmetros privados são ocultados.</p>';
+    panel = document.createElement('section');
+    panel.id = 'atinaDiagPanel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Diagnóstico do ATINA');
+    const title = document.createElement('h2');
+    title.textContent = 'Diagnóstico do ATINA';
+    const intro = document.createElement('p');
+    intro.textContent = 'Verificação local do ecrã, scripts, visibilidade e erros de arranque. Não inicia partidas nem altera dados, sessões ou pontuações.';
+    summary = document.createElement('div');
+    summary.style.cssText = 'font-weight:800;margin:10px 0';
+    const actions = document.createElement('div');
+    actions.className = 'diag-actions';
+    const runButton = document.createElement('button');
+    runButton.textContent = 'Executar novamente';
+    runButton.onclick = run;
+    const copyButton = document.createElement('button');
+    copyButton.textContent = 'Copiar relatório';
+    copyButton.onclick = copyReport;
+    const closeButton = document.createElement('button');
+    closeButton.textContent = 'Fechar';
+    closeButton.onclick = () => panel.remove();
+    actions.append(runButton, copyButton, closeButton);
+    results = document.createElement('div');
+    hint = document.createElement('p');
+    hint.textContent = 'Envia o relatório copiado para analisar o problema. Valores de tokens e palavras-passe são ocultados.';
+    panel.append(title, intro, summary, actions, results, hint);
     document.body.append(panel);
-    results = $('atinaDiagResults'); summary = $('atinaDiagSummary');
-    $('atinaDiagRun').onclick = run;
-    $('atinaDiagCopy').onclick = copyReport;
-    $('atinaDiagClose').onclick = () => panel.remove();
   }
-  function check(label, condition, detail, fail = 'Falha detetada') {
-    record('check', label, condition ? detail : (detail || fail), condition ? 'OK' : 'ERRO');
+  function check(label, condition, detail, warning = false) {
+    record('check', label, detail, condition ? 'OK' : warning ? 'AVISO' : 'ERRO');
   }
-  async function run() {
-    entries.length = 0; render();
-    record('info', 'Página', location.origin + location.pathname, 'OK');
-    record('info', 'Navegador', navigator.userAgent, 'AVISO');
-    check('Documento', document.readyState === 'complete' || document.readyState === 'interactive', 'readyState=' + document.readyState);
-    check('Biblioteca Supabase', !!window.supabase?.createClient, 'window.supabase.createClient');
-    check('Cliente Supabase', !!window.supabaseClient, 'supabaseClient disponível');
+  function inspectElement(id) {
+    const el = $(id);
+    if (!el) {
+      check('Elemento #' + id, false, 'Não existe no documento');
+      return;
+    }
+    const css = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    const visible = !el.hidden && !el.classList.contains('hidden') && css.display !== 'none' && css.visibility !== 'hidden' && Number(css.opacity) > 0 && rect.width > 0 && rect.height > 0;
+    check('Visibilidade #' + id, visible,
+      'hidden=' + el.hidden + '; display=' + css.display + '; visibility=' + css.visibility +
+      '; opacity=' + css.opacity + '; área=' + Math.round(rect.width) + '×' + Math.round(rect.height) +
+      '; posição=' + Math.round(rect.left) + ',' + Math.round(rect.top) +
+      '; texto=' + clean(el.innerText || el.textContent || '', 180), true);
+    if (id === 'home' || id === 'game') {
+      const children = Array.from(el.children);
+      const shown = children.filter(child => {
+        const c = getComputedStyle(child), r = child.getBoundingClientRect();
+        return !child.hidden && !child.classList.contains('hidden') && c.display !== 'none' && c.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+      }).length;
+      record('layout', 'Filhos visíveis de #' + id, shown + '/' + children.length + '; scrollHeight=' + el.scrollHeight + '; clientHeight=' + el.clientHeight, shown ? 'OK' : 'AVISO');
+    }
+  }
+  function run() {
+    entries.length = 0;
+    record('info', 'URL analisado', location.href);
+    record('info', 'Navegador', navigator.userAgent);
+    record('info', 'Viewport', innerWidth + '×' + innerHeight + '; DPR=' + devicePixelRatio + '; orientação=' + (innerWidth > innerHeight ? 'horizontal' : 'vertical'));
+    record('info', 'Estado do documento', document.readyState + '; tempo desde início do diagnóstico=' + Math.round(performance.now() - startedAt) + ' ms');
+    record('info', 'Hash pedido', location.hash || '(sem hash)');
+    record('info', 'Release pedida', params.get('atina-release') || '(não indicada)');
+    check('Biblioteca Supabase', !!window.supabase?.createClient, 'window.supabase.createClient carregada', true);
     ['screen','showHomePage','start','submit','atinaServerRpc','networkRestoreSession'].forEach(name =>
-      check('Função ' + name, typeof window[name] === 'function', typeof window[name]));
-    ['home','game','result','networkLobby'].forEach(id => {
-      const el = $(id); check('Ecrã ' + id, !!el, el ? 'elemento encontrado' : 'elemento ausente');
-    });
-    const scripts = Array.from(document.scripts).filter(s => s.src);
-    scripts.forEach(s => {
-      const url = new URL(s.src, location.href);
-      const loaded = performance.getEntriesByName(url.href).length > 0;
-      record('resource', url.pathname, loaded ? 'Pedido observado pelo navegador' : 'Sem entrada de desempenho; pode estar em cache ou não ter carregado', loaded ? 'OK' : 'AVISO');
-    });
-    try {
-      const testKey = '__atina_diag_storage_test__';
-      localStorage.setItem(testKey, '1'); localStorage.removeItem(testKey);
-      check('Armazenamento local', true, 'leitura/escrita permitida');
-    } catch (e) { check('Armazenamento local', false, e.message); }
-    check('Ligação de rede', navigator.onLine, navigator.onLine ? 'navigator.onLine=true' : 'Navegador indica offline');
-    if (window.supabaseClient) {
-      try {
-        const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('Tempo limite de 8 segundos')), 8000));
-        const request = window.supabaseClient.rpc('atina_online_player_stats');
-        const result = await Promise.race([request, timeout]);
-        if (result.error) throw result.error;
-        check('Supabase RPC', true, 'atina_online_player_stats respondeu com sucesso');
-      } catch (e) { check('Supabase RPC', false, e.message); }
-    } else check('Supabase RPC', false, 'Cliente Supabase indisponível');
+      check('Função ' + name, typeof window[name] === 'function', 'typeof window.' + name + '=' + typeof window[name], true));
+    ['home','game','result','rankingPage','networkLobby'].forEach(inspectElement);
+    const root = document.querySelector('body > .wrap');
+    if (root) {
+      const c = getComputedStyle(root), r = root.getBoundingClientRect();
+      check('Contentor principal .wrap', c.visibility === 'visible' && c.display !== 'none' && r.width > 0 && r.height > 0,
+        'visibility=' + c.visibility + '; display=' + c.display + '; dimensão=' + Math.round(r.width) + '×' + Math.round(r.height) +
+        '; html classes=' + document.documentElement.className, true);
+    } else check('Contentor principal .wrap', false, 'body > .wrap não encontrado');
+    check('Transição de arranque', document.documentElement.classList.contains('atina-ready') && !document.documentElement.classList.contains('atina-booting'),
+      'html.class=' + document.documentElement.className, true);
     const active = ['home','game','result','rankingPage','networkLobby'].filter(id => {
       const el = $(id); return el && !el.hidden && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
     });
-    record('state', 'Ecrã visível', active.join(', ') || 'Nenhum ecrã principal visível', active.length ? 'OK' : 'ERRO');
-    record('info', 'Duração', (Date.now() - started) + ' ms', 'OK');
+    record('state', 'Ecrãs ativos', active.join(', ') || 'Nenhum', active.length ? 'OK' : 'ERRO');
+    const scripts = Array.from(document.scripts).filter(s => s.src);
+    scripts.forEach(s => {
+      const url = new URL(s.src, location.href);
+      const resource = performance.getEntriesByName(url.href).at(-1);
+      record('resource', url.pathname, resource ? 'transferido=' + (resource.transferSize || 0) + ' bytes; duração=' + Math.round(resource.duration) + ' ms' : 'Sem entrada de desempenho (cache ou recurso não observado)', resource ? 'OK' : 'AVISO');
+    });
+    try {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+      record('storage', 'Armazenamento local', 'Acesso permitido; ' + keys.length + ' chaves. Valores não são recolhidos.', 'OK');
+    } catch (e) { record('storage', 'Armazenamento local', e.message, 'ERRO'); }
+    try {
+      const early = JSON.parse(localStorage.getItem(KEY) || '[]');
+      const captured = Array.isArray(early) ? early.filter(x => x && (x.type === 'javascript-error' || x.type === 'unhandled-rejection' || x.type === 'resource-error')) : [];
+      if (captured.length) captured.forEach(x => record('early-error', x.type, [x.message, x.file, x.line, x.stack].filter(Boolean).join(' · '), 'ERRO'));
+      else record('early-error', 'Erros antes do diagnóstico', 'Nenhum erro registado pelo monitor inicial do documento', 'OK');
+    } catch (_) {}
+    record('info', 'Duração da análise', Math.round(performance.now() - startedAt) + ' ms');
   }
-  function copyReport() {
-    const report = {
-      generated_at: new Date().toISOString(),
-      page: location.origin + location.pathname,
-      user_agent: navigator.userAgent,
-      checks: entries
-    };
-    const text = JSON.stringify(report, null, 2);
-    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => {
-      $('atinaDiagHint').textContent = 'Relatório copiado. Podes colá-lo na conversa.';
-    }).catch(() => fallbackCopy(text));
-    else fallbackCopy(text);
+  function reportObject() {
+    return { generated_at: new Date().toISOString(), page: location.href, user_agent: navigator.userAgent, viewport: { width: innerWidth, height: innerHeight, device_pixel_ratio: devicePixelRatio }, checks: entries };
   }
-  function fallbackCopy(text) {
-    const area = document.createElement('textarea'); area.value = text; panel.append(area); area.select();
-    try { document.execCommand('copy'); $('atinaDiagHint').textContent = 'Relatório copiado.'; }
-    catch (_) { $('atinaDiagHint').textContent = 'Não foi possível copiar automaticamente. Seleciona o texto e copia.'; }
-    area.remove();
+  async function copyReport() {
+    const text = JSON.stringify(reportObject(), null, 2);
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+      else throw new Error('Clipboard API indisponível');
+      hint.textContent = 'Relatório copiado. Cola-o na conversa.';
+    } catch (_) {
+      const area = document.createElement('textarea');
+      area.value = text; panel.append(area); area.select();
+      try { document.execCommand('copy'); hint.textContent = 'Relatório copiado. Cola-o na conversa.'; }
+      catch (e) { hint.textContent = 'Não foi possível copiar automaticamente. Seleciona o texto e copia.'; }
+      area.remove();
+    }
   }
+  // O listener é instalado assim que este script começa; o monitor inline do head
+  // também guarda os erros ocorridos antes de os scripts deferidos serem executados.
   window.addEventListener('error', event => {
     const target = event.target;
     if (target && target !== window) record('resource-error', target.tagName || 'Recurso', target.src || target.href || 'Falha ao carregar recurso', 'ERRO');
-    else record('javascript-error', 'JavaScript', (event.message || 'Erro sem mensagem') + ' · ' + (event.filename || '') + ':' + (event.lineno || 0), 'ERRO');
+    else record('javascript-error', 'JavaScript', (event.message || event.error?.message || 'Erro sem detalhe') + ' · ' + (event.filename || '') + ':' + (event.lineno || 0) + ':' + (event.colno || 0) + ' · ' + (event.error?.stack || ''), 'ERRO');
   }, true);
   window.addEventListener('unhandledrejection', event => {
     const reason = event.reason;
-    record('promise-error', 'Promise rejeitada', reason?.message || reason || 'Sem detalhe', 'ERRO');
+    record('unhandled-rejection', 'Promise rejeitada', reason?.stack || reason?.message || reason || 'Sem detalhe', 'ERRO');
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { setup(); run(); }, { once: true });
   else { setup(); run(); }
