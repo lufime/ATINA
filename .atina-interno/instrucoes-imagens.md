@@ -76,8 +76,8 @@ Estas regras aplicam-se a todos os trabalhos, funcionalidades, conteúdos, image
 - Criar commits com mensagens claras, específicas e fiéis ao conteúdo efetivamente alterado.
 - Em pull requests, manter título, descrição, lista de ficheiros, resultados dos testes e estado real sempre atualizados.
 - Não declarar testes aprovados sem os executar. Registar os comandos executados e os resultados relevantes.
-- Não fazer merge, publicar, lançar versões ou iniciar deploy sem autorização explícita do responsável, mesmo que os checks estejam aprovados.
-- Quando o trabalho for pedido apenas para preparação ou revisão, deixá-lo nesse estado e identificar claramente o que falta para a integração.
+- Não deixar alterações de código concluídas numa branch isolada quando o merge e o deploy forem a continuação normal, segura e recomendada da tarefa. Se o responsável pedir para implementar/corrigir/concluir uma alteração, considerar essa instrução autorização para executar também o merge e o deploy, desde que os critérios de segurança e validação estejam satisfeitos.
+- Quando o responsável pedir apenas preparação, revisão, auditoria, proposta ou abertura de PR, não fazer merge nem deploy; respeitar também qualquer pedido explícito para manter a alteração numa branch ou não publicar.
 - Nunca incluir segredos, tokens, palavras-passe, chaves privadas ou dados pessoais em commits, logs, exemplos ou documentação.
 
 ## 8. Merge e deploy
@@ -85,7 +85,7 @@ Estas regras aplicam-se a todos os trabalhos, funcionalidades, conteúdos, image
 - Antes do merge, executar e validar os checks/CI e testes relevantes; corrigir falhas primeiro.
 - Fazer merge apenas quando os checks estiverem aprovados e não existirem riscos conhecidos que impeçam a integração.
 - Após o merge, fazer deploy quando aplicável e confirmar o resultado/estado do deploy antes de declarar concluído.
-- Respeitar pedidos explícitos para não fazer merge ou deploy, bem como instruções de trabalhar apenas numa branch isolada.
+- Respeitar pedidos explícitos para não fazer merge ou deploy, bem como instruções de trabalhar apenas numa branch isolada. Um pedido para implementar, corrigir ou concluir uma tarefa inclui, por defeito, autorização para integrar e publicar quando isso for seguro e recomendado; não pedir confirmação repetida para cada etapa rotineira.
 - O Supabase `atina-development` é produção: não executar migrations, alterações de dados, operações destrutivas ou alterações de configuração em produção sem autorização explícita.
 - Não utilizar Render, em nenhuma circunstância.
 - Não comprometer a segurança, estabilidade ou integridade do ATINA para acelerar merge/deploy.
@@ -93,7 +93,7 @@ Estas regras aplicam-se a todos os trabalhos, funcionalidades, conteúdos, image
 ## 9. Autorizações e limites de publicação
 - Uma autorização para consultar ou auditar não equivale a autorização para alterar dados.
 - Uma autorização para editar documentação não equivale a autorização para alterar código, dados de produção ou configurações.
-- Uma autorização para preparar um pull request não equivale a autorização para fazer merge ou publicar.
+- Um pedido limitado expressamente a preparar um pull request não equivale a autorização para fazer merge ou publicar. Porém, um pedido para implementar/corrigir/concluir a tarefa inclui a autorização operacional para merge e deploy, desde que os critérios de segurança desta secção sejam cumpridos.
 - Uma autorização para gerar imagens não equivale a autorização para as carregar, aprovar ou publicar.
 - Respeitar sempre o âmbito exato do pedido e interromper antes de qualquer ação que ultrapasse esse âmbito.
 - Quando uma tarefa exigir várias etapas, executar as etapas preparatórias autorizadas e pedir autorização apenas para a etapa protegida que ainda não esteja autorizada.
@@ -146,7 +146,7 @@ Estas regras aplicam-se a todos os trabalhos, funcionalidades, conteúdos, image
 - Após a alteração, pesquisar no repositório referências antigas, nomes, navegação, instruções e exemplos relacionados; corrigir inconsistências e links desatualizados.
 - Rever os documentos alterados e validar que correspondem à implementação atual antes de concluir o PR
 - Sempre que possível, incluir a atualização documental no mesmo PR da alteração funcional, para evitar divergências entre o jogo e a documentação.
-- Não fazer merge nem deploy sem autorização explícita.
+- Fazer merge e deploy automaticamente quando a alteração documental fizer parte de uma tarefa de implementação/conclusão e os critérios da secção 8 estiverem satisfeitos; não publicar quando o pedido estiver limitado a preparação/revisão ou existir instrução explícita em contrário.
 
 ## 15. Documentação sempre conforme a versão online atual do jogo
 - Toda a documentação do ATINA deve estar alinhada com a versão atual publicada online e com as funcionalidades online que estão realmente disponíveis.
