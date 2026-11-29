@@ -48,7 +48,7 @@ assert(html.includes('queue=atinaBuildRoundQueue(eligible,requestedCount)'),'con
 assert(html.includes("['easy','medium','hard']"),'random difficulty uses existing score-supported levels');
 assert(html.includes("Object.entries(p.atinaMixedDifficultyCache).filter(([k,v])=>Number.isInteger(Number(k))&&['easy','medium','hard'].includes(v))"),'restored cache filters invalid indexes and difficulty values');
 
-assert(html.includes("!['solo','duel','mix'].includes(p.mode)"),'local progress restore accepts the Mix mode');
+assert(html.includes("!['solo','mix'].includes(p.mode)"),'local progress restore accepts the Mix mode');
 
 // Regression guard: quick-play Solo/Mix shortcuts must enter mode selection, not start directly.
 const quickPlayLauncher=html.match(/document\.addEventListener\('click',function\(event\)\{[\s\S]*?\},false\);/)?.[0]||html.match(/document\.addEventListener\("click",function\(event\)\{[\s\S]*?\},false\);/)?.[0];
