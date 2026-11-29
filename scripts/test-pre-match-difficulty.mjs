@@ -41,6 +41,21 @@ for(const value of ['0','1001','1.5','NaN','abc',''])assert.equal(readCount(valu
 assert.equal(readCount(null),10,'missing setting uses default');
 assert.equal(readCount('500',true),10,'storage errors use default');
 
+// Availability fallback must enforce the same filters as local game startup.
+const fallbackFn=html.match(/function localAvailableChallengeCount\(\)\{[\s\S]*?\n \}/)?.[0];
+assert(fallbackFn,'local filtered availability fallback exists');
+const fallbackRuntime=new Function('games','mode','category','difficulty','scopeSelect','atinaReadCorrectChallenges','classifyChallenge','atinaGeographicScopesReady','atinaGeographicScopeById',
+  fallbackFn+';return localAvailableChallengeCount;');
+const sampleGames=[['Animais'],['Animais'],['Ciência'],['Ciência']];
+const scopes=new Map([[0,'Portugal'],[1,'Portugal'],[2,'Internacional'],[3,'Portugal']]);
+const localCount=fallbackRuntime(sampleGames,'solo','Animais',{value:'easy'},{value:'Todos'},()=>new Set([0]),i=>i===1?'hard':'easy',true,scopes);
+assert.equal(localCount(),1,'Solo count excludes completed challenges and other difficulties');
+const mixCount=fallbackRuntime(sampleGames,'mix',null,{value:'easy'},{value:'Portugal'},()=>new Set(),i=>'easy',true,scopes);
+assert.equal(mixCount(),3,'Mix count applies difficulty and geographic scope');
+assert(html.includes("availableCount=localAvailableChallengeCount();availabilityFailed=true;"),'failed availability requests fall back to the filtered local count');
+assert(html.includes("count.max=server||max===null?'1000':String(max)"),'filter maximum follows available challenge count');
+assert(html.includes('Limite calculado pelo catálogo local'),'fallback limit is explained to the player');
+
 // Guard integration points: count applies to local queue, cache survives restore, and resets on new game.
 assert(html.includes('atinaMixedDifficultyCache,feedback:'),'random cache is serialized with local progress');
 assert(html.includes('atinaMixedDifficultyCache={};'),'random cache resets on a new game');
