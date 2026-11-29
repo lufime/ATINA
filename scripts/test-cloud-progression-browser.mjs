@@ -60,8 +60,6 @@ await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =
 try {
   await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
 
-  await page.waitForFunction(() => document.querySelector('#networkChallengeCategory')?.options.length > 1, null, {timeout:10000});
-
   // Regressão multiplayer: o refresh do lobby reconstrói os filtros,
   // mas a seleção feita pelo anfitrião tem de chegar intacta ao RPC.
   const roomFilterResult = await page.evaluate(async () => {
