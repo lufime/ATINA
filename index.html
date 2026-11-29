@@ -2575,17 +2575,16 @@ async function networkAutoTeams(){
  return pending;
 }
 async function networkStartGame(){
- atinaEnableRoomAutomaticSpeech();
- const button=$('networkStartGame');
- if(button)button.disabled=true;
- // Capturar os filtros antes de qualquer await: iniciar uma sala à espera
- // provoca um refresh do lobby, que pode reconstruir os controlos e perder
- // as escolhas feitas pelo anfitrião.
+ // Capturar todas as opções como primeira operação do clique, antes de
+ // desbloquear áudio, desativar botões ou atualizar o lobby.
  const difficulty=$('networkDifficultyMode')?.value||$('difficultyMode')?.value||'medium';
  const duration=Number($('timerMode')?.value??60);
  const category=$('networkChallengeCategory')?.value||null;
  const geographicScope=$('networkGeographicScope')?.value||'Todos';
  const challengeCount=Number($('challengeCount')?.value||atinaChallengeCount||10);
+ atinaEnableRoomAutomaticSpeech();
+ const button=$('networkStartGame');
+ if(button)button.disabled=true;
  try{
   if(!networkRoom||!networkLobbyData?.is_host)throw new Error('Só o anfitrião pode iniciar a partida.');
   if(!Number.isInteger(challengeCount)||challengeCount<1||challengeCount>1000)throw new Error('Escolhe entre 1 e 1000 desafios nas Definições.');
