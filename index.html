@@ -2167,7 +2167,7 @@ function networkRenderGameState(){
  // Igual ao modo Solo: cada pista recém-revelada entra na fila de voz
  // no momento em que passa a estar visível. O contador evita repetir a fala
  // quando chegam atualizações de estado sem novas pistas.
- if(revealed>networkLastObservedRevealCount){
+ if(!locked&&revealed>networkLastObservedRevealCount){
   for(let clueIndex=networkLastObservedRevealCount;clueIndex<revealed;clueIndex++){
    const spokenKey=String(networkRoom?.room_id||'')+':'+String(st.challenge_id??challengeIndex)+':'+String(st.pos)+':'+String(clueIndex+1);
    const currentClue=String(clueSource[clueIndex]||g[2]?.[clueIndex]||'').trim();
