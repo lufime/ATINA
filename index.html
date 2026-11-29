@@ -4062,6 +4062,23 @@ async function atinaShowSolutionImage(answer,category,targetId,hiddenTags=[],pre
 }
 
 </script><script src="./atina-server-client.js?v=20261124-1"></script>
+<script id="atina-rebind-server-actions">
+/* Os handlers iniciais podem ter capturado funções locais antes do carregamento
+   do cliente do servidor. Resolver as funções no momento do clique. */
+(function(){
+  const bind = (id, action) => {
+    const element = document.getElementById(id);
+    if (element) element.onclick = () => {
+      const fn = window[action];
+      if (typeof fn === 'function') return fn();
+    };
+  };
+  bind('submit', 'submit');
+  bind('nextClue', 'reveal');
+  bind('pass', 'pass');
+  bind('continue', 'next');
+})();
+</script>
 <script id="atina-confirm-home-navigation">
 /* Confirmar saída de uma partida antes de mudar de página */
 document.addEventListener('click',function(event){
