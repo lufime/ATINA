@@ -20,6 +20,25 @@
   const meta=document.querySelector('meta[name="atina-game-version"]');
   if(meta)meta.content=version;
  }
+ function requestedRelease(href){
+  const match=String(href||'').match(/[?&]atina-release=([^&#]*)/);
+  if(!match)return '';
+  try{return decodeURIComponent(match[1]);}catch(_){return match[1];}
+ }
+ function navigateToFreshHtml(identity){
+  const currentHref=String(location.href||'');
+  if(!currentHref){
+   if(typeof location.reload==='function')location.reload();
+   return;
+  }
+  if(requestedRelease(currentHref)===identity)return;
+  const hashIndex=currentHref.indexOf('#');
+  const hash=hashIndex>=0?currentHref.slice(hashIndex):'';
+  let base=hashIndex>=0?currentHref.slice(0,hashIndex):currentHref;
+  base=base.replace(/([?&])atina-release=[^&]*/,'$1').replace(/[?&]$/,'');
+  const separator=base.includes('?')?'&':'?';
+  location.href=base+separator+'atina-release='+encodeURIComponent(identity)+hash;
+ }
  function isVisible(element){
   if(!element||element.hidden||(element.classList&&element.classList.contains('hidden'))||element.getAttribute('aria-hidden')==='true')return false;
   const style=window.getComputedStyle?window.getComputedStyle(element):null;
@@ -41,25 +60,22 @@
   }
   reloading=true;
   label.textContent='Nova atualização confirmada. A atualizar…';
-  const identity=String(pendingRelease.commit_sha||pendingRelease.updated_at||pendingRelease.version||'');
-  const currentHref=String(location.href||'');
-  if(currentHref){
-   const hashIndex=currentHref.indexOf('#');
-   const hash=hashIndex>=0?currentHref.slice(hashIndex):'';
-   let base=hashIndex>=0?currentHref.slice(0,hashIndex):currentHref;
-   base=base.replace(/([?&])atina-release=[^&]*/,'$1').replace(/[?&]$/,'');
-   const separator=base.includes('?')?'&':'?';
-   location.href=base+separator+'atina-release='+encodeURIComponent(identity)+hash;
-  }else{
-   location.reload();
-  }
+  const identity=String(pendingRelease.version||pendingRelease.commit_sha||pendingRelease.updated_at||'');
+  navigateToFreshHtml(identity);
  }
  async function refresh(){
   try{
    const release=await readRelease();
-   const identity=String(release.commit_sha||release.updated_at||release.version||'');
+   const identity=String(release.version||release.commit_sha||release.updated_at||'');
    if(currentRelease===null){
     currentRelease=identity;
+    const meta=document.querySelector('meta[name="atina-game-version"]');
+    const htmlVersion=String(meta?.content||'').trim();
+    if(htmlVersion&&release.version&&htmlVersion!==String(release.version)){
+     pendingRelease=release;
+     applyPendingUpdate();
+     return;
+    }
     render(release);
     return;
    }
