@@ -2680,7 +2680,9 @@ async function atinaLoadOnlinePlayers(){
   if(topCount)topCount.textContent='● Não foi possível atualizar os jogadores online';
  }
 }
+function atinaHomePageFromHash(hash){const page=String(hash||'').replace(/^#/,'');return page==='screen-game'?'play':page;}
 function showHomePage(page,restore=false){
+ if(page==='screen-game')page='play';
  if(!atinaHomePageIsValid(page))page='access';
  let hasSession=false;
  try{hasSession=!!localStorage.getItem('atinaAccountSessionV1');}catch(e){}
@@ -2737,7 +2739,7 @@ document.addEventListener('click',function(event){
  event.preventDefault();event.stopImmediatePropagation();
  if(typeof showHomePage==='function')showHomePage(nav.dataset.homeTarget);
 },true);
-window.addEventListener('hashchange',()=>showHomePage(location.hash.slice(1),true));
+window.addEventListener('hashchange',()=>showHomePage(atinaHomePageFromHash(location.hash),true));
 // Atualiza automaticamente os rankings visíveis, sem exigir botões manuais.
 let atinaRankingRefreshInFlight=false;
 setInterval(async()=>{
@@ -2761,7 +2763,7 @@ setInterval(async()=>{
 },2000);
 let atinaInitialPage='access';
 try{
- const hashPage=String(location.hash||'').replace(/^#/,'');
+ const hashPage=atinaHomePageFromHash(location.hash);
  const savedPage=localStorage.getItem('atinaHomePage')||sessionStorage.getItem('atinaHomePage')||'access';
  const candidate=atinaHomePageIsValid(hashPage)?hashPage:savedPage;
  atinaInitialPage=atinaHomePageIsValid(candidate)?candidate:'access';
