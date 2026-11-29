@@ -2681,6 +2681,38 @@ async function atinaLoadOnlinePlayers(){
  }
 }
 function atinaHomePageFromHash(hash){const page=String(hash||'').replace(/^#/,'');return page==='screen-game'?'play':page;}
+// A progressão detalhada do catálogo pertence exclusivamente ao Perfil.
+(function atinaCatalogProgressProfileOnly(){
+ const headingText='Progresso do catálogo';
+ const profileSelector='#home [data-home-page="profile"]';
+ function findPanel(){
+  const headings=[...document.querySelectorAll('h1,h2,h3,h4,strong,b,[role="heading"]')];
+  const heading=headings.find(el=>(el.textContent||'').replace(/[📚📖]/g,'').trim().toLocaleLowerCase('pt-PT')===headingText.toLocaleLowerCase('pt-PT'));
+  if(!heading)return null;
+  return heading.closest('.card,section,[data-panel]')||heading.parentElement;
+ }
+ function keepOnProfile(){
+  const panel=findPanel();
+  if(!panel)return;
+  const profile=document.querySelector(profileSelector);
+  if(!profile)return;
+  if(profile.contains(panel)){
+   panel.classList.remove('atina-catalog-progress-hidden-outside-profile');
+   return;
+  }
+  // Transferir o cartão inteiro para o Perfil, sem apagar nem recalcular dados.
+  panel.classList.add('atina-catalog-progress-profile-panel');
+  profile.appendChild(panel);
+  panel.classList.remove('atina-catalog-progress-hidden-outside-profile');
+ }
+ const style=document.createElement('style');
+ style.textContent='.atina-catalog-progress-profile-panel{display:block!important}.atina-catalog-progress-hidden-outside-profile{display:none!important}';
+ document.head.appendChild(style);
+ keepOnProfile();
+ const observer=new MutationObserver(()=>keepOnProfile());
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ window.addEventListener('load',keepOnProfile,{once:true});
+})();
 function showHomePage(page,restore=false){
  if(page==='screen-game')page='play';
  if(!atinaHomePageIsValid(page))page='access';
