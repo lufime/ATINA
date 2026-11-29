@@ -41,9 +41,18 @@
   }
   reloading=true;
   label.textContent='Nova atualização confirmada. A atualizar…';
-  const refreshUrl=new URL(location.href);
-  refreshUrl.searchParams.set('atina-release',identity);
-  location.replace(refreshUrl.toString());
+  const identity=String(pendingRelease.commit_sha||pendingRelease.updated_at||pendingRelease.version||'');
+  const currentHref=String(location.href||'');
+  if(currentHref){
+   const hashIndex=currentHref.indexOf('#');
+   const hash=hashIndex>=0?currentHref.slice(hashIndex):'';
+   let base=hashIndex>=0?currentHref.slice(0,hashIndex):currentHref;
+   base=base.replace(/([?&])atina-release=[^&]*/,'$1').replace(/[?&]$/,'');
+   const separator=base.includes('?')?'&':'?';
+   location.href=base+separator+'atina-release='+encodeURIComponent(identity)+hash;
+  }else{
+   location.reload();
+  }
  }
  async function refresh(){
   try{
