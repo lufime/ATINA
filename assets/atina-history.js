@@ -3,7 +3,23 @@
  const PORTUGAL_TERMS=/\bportugal\b|\blisboa\b|\bporto\b(?!\s+alegre)|\bcoimbra\b|\balentejo\b|\balgarve\b|\ba[cç]ores\b|\bmadeira\b|aljubarrota|restaura[cç][aã]o da independ[eê]ncia|d\.?\s?jo[aã]o|egas moniz|magalh[aã]es|vasco da gama|afonso henriques|fernando pessoa|revolu[cç][aã]o dos cravos/i;
  const BRAZIL_TERMS=/\bbrasil\b|\bbrazil\b|\bbrasileir[oa]s?\b|porto alegre|flamengo|gr[eê]mio|palmeiras|libertadores|rio de janeiro|s[aã]o paulo|bras[ií]lia/i;
  const SPORTS_TERMS=/\b(futebol|football|soccer|club(e)?|clube|equipa|team|campeonato|championship|league|liga|taça|cup|libertadores|champions league|mundial de clubes|world cup|olimp[ií]ad(as|os)|olympic(s)?|corrida|race|grand prix|formula 1|f[oó]rmula 1|tenis|t[eê]nis|basquetebol|basketball|andebol|handball|rugby|cricket|baseball|h[oó]quei|hockey|golfe|golf|boxe|boxing|atleta|athlete|jogador|player|treinador|coach|golo|goal|partida|match|torneio|tournament|campe[aã]o|champion|vice-campe[aã]o)\b/i;
- const STORAGE_KEY='atina-history-last-good-v1',HOUR=60*60*1000;
+ // Só aceitar acontecimentos de grande relevância histórica ou cultural.
+ const MAJOR_EVENT_PATTERNS=[
+  /\b(independ[eê]ncia|independence|revolu[cç][aã]o|revolution|golpe de estado|coup d.?[eé]tat|unifica[cç][aã]o|unification|queda do|fall of|fim da|end of|in[ií]cio da|outbreak of|invas[aã]o|invasion|guerra|war|batalha|battle|tratado|treaty|armist[ií]cio|armistice|constitui[cç][aã]o|constitution|proclama[cç][aã]o|proclamation|aboli[cç][aã]o|abolition|fund[aã]o|founding|fundation|cria[cç][aã]o da onu|united nations|nato|uni[aã]o europeia|european union|imp[eé]rio|empire|dinastia|dynasty|monarquia|monarchy|rep[uú]blica|republic)\b/i,
+  /\b(descoberta|discovery|inven[cç][aã]o|invention|primeiro|first|primeira|first ever|lan[cç]amento|launch|publica[cç][aã]o|publication|teoria|theory|vacina|vaccine|penicilina|penicillin|transplante|transplant|explora[cç][aã]o espacial|space exploration|lua|moon landing|sat[eé]lite|satellite|internet|world wide web|computador|computer|eletricidade|electricity|relatividade|relativity|pr[eé]mio nobel|nobel prize)\b/i,
+  /\b(museu|museum|patrim[oó]nio mundial|world heritage|unesco|catedral|cathedral|monumento|monument|obra-prima|masterpiece|sinfonia|symphony|[oó]pera|opera|romance|novel|publicou|published|estreia|premiere|estreou|premiered|movimento art[ií]stico|art movement|renascimento|renaissance|impressionismo|impressionism|modernismo|modernism)\b/i,
+  /\b(massacre|genoc[ií]dio|holocausto|holocaust|cat[aá]strofe|disaster|terramoto|earthquake|tsunami|erup[cç][aã]o|eruption|acidente nuclear|nuclear accident|crise mundial|world crisis|pandemia|pandemic|epidemia|epidemic)\b/i
+ ];
+ function majorScore(event){
+  const text=(event.title+' '+event.text+' '+(event.searchable||'')).toLocaleLowerCase('pt-PT');
+  let score=0;
+  for(let i=0;i<MAJOR_EVENT_PATTERNS.length;i++)if(MAJOR_EVENT_PATTERNS[i].test(text))score+=([4,4,2,4][i]);
+  if(/\b(world war|segunda guerra mundial|primeira guerra mundial|guerra fria|cold war|revolu[cç][aã]o francesa|revolu[cç][aã]o industrial|queda do muro de berlim|berlin wall|9\/11|11 de setembro|descobrimentos portugueses|abolition of slavery|direitos humanos|human rights)\b/i.test(text))score+=5;
+  if(String(event.text).length>180)score+=1;
+  return score;
+ }
+ const MIN_MAJOR_SCORE=4;
+ const STORAGE_KEY='atina-history-major-last-good-v1',HOUR=60*60*1000;
  const localDate=()=>{
   const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const get=t=>parts.find(p=>p.type===t).value;
@@ -53,7 +69,7 @@
   try{
    const [pt,en]=await Promise.all([fetchLanguage('pt',today),fetchLanguage('en',today)]);
    const all=[...prepare(pt),...prepare(en)];
-   const portugal=all.filter(e=>e.portugal),international=all.filter(e=>!e.portugal);
+   const portugal=all.filter(e=>e.portugal).map(e=>({...e,score:majorScore(e)})).filter(e=>e.score>=MIN_MAJOR_SCORE).sort((a,b)=>b.score-a.score);\n   const international=all.filter(e=>!e.portugal).map(e=>({...e,score:majorScore(e)})).filter(e=>e.score>=MIN_MAJOR_SCORE).sort((a,b)=>b.score-a.score);
    const nextPT=nextDifferent(portugal,last&&last.selection&&last.selection.portugal);
    const nextWorld=nextDifferent(international,last&&last.selection&&last.selection.international);
    if(nextPT&&nextWorld){
