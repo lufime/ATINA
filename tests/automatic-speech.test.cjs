@@ -170,6 +170,9 @@ test('interface mantém apenas Solo e Mix, sem partidas em rede', () => {
   assert.ok(!html.includes('async function quickMatchStart'));
   assert.ok(!html.includes('async function networkRestoreSession'));
   assert.ok(!html.includes('id="networkLobby"'));
+  assert.ok(!html.includes('Partida rápida'));
+  assert.ok(!html.includes('Duelo online'));
+  assert.ok(!html.includes('Jogar em rede'));
   assert.ok(!html.includes('id="createNetworkRoom"'));
   assert.ok(!html.includes('id="joinNetworkRoom"'));
   assert.ok(!html.includes('id="duel"'));
