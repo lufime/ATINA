@@ -136,6 +136,36 @@ try {
     await page.locator('#atinaPregameStart').click();
   }
     await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
+
+  // Regressão crítica: iniciar uma partida Solo a partir da seleção de categorias.
+  await page.evaluate(() => showHomePage('categories'));
+  await page.locator('#categories [data-category]').first().click();
+  await confirmPregame();
+  await page.locator('#game').waitFor({state:'visible',timeout:5000});
+  await page.waitForFunction(() =>
+    document.querySelector('#category')?.textContent.trim().length > 0 &&
+    document.querySelectorAll('#clues .clue').length === 5
+  , null, {timeout:5000});
+  assert.equal(await page.locator('#answer').isEnabled(), true,
+    'A partida Solo deve abrir com os controlos de resposta ativos.');
+  assert.equal(await page.evaluate(() =>
+    window.__rpcCalls.filter(call => call.name === 'atina_v2_start_local_game').length
+  ), 1, 'Solo deve criar exatamente uma sessão no servidor.');
+
+  // Regressão crítica: Mix também tem de abrir uma partida renderizada.
+  await page.evaluate(() => showHomePage('play'));
+  await page.locator('#mix').click();
+  await confirmPregame();
+  await page.locator('#game').waitFor({state:'visible',timeout:5000});
+  await page.waitForFunction(() =>
+    document.querySelector('#category')?.textContent.trim().length > 0 &&
+    document.querySelectorAll('#clues .clue').length === 5
+  , null, {timeout:5000});
+  assert.equal(await page.evaluate(() => mode), 'mix',
+    'O início Mix deve preservar o modo selecionado.');
+  assert.equal(await page.evaluate(() =>
+    window.__rpcCalls.filter(call => call.name === 'atina_v2_start_local_game').length
+  ), 2, 'Mix deve criar uma sessão própria no servidor.');
   // A modalidade removida não pode reaparecer nem iniciar uma partida.
   await page.evaluate(() => showHomePage('categories'));
   await page.waitForFunction(() => {
