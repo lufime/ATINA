@@ -2,6 +2,8 @@
  'use strict';
  const PORTUGAL_TERMS=/\bportugal\b|\blisboa\b|\bporto\b(?!\s+alegre)|\bcoimbra\b|\balentejo\b|\balgarve\b|\ba[cç]ores\b|\bmadeira\b|aljubarrota|restaura[cç][aã]o da independ[eê]ncia|d\.?\s?jo[aã]o|egas moniz|magalh[aã]es|vasco da gama|afonso henriques|fernando pessoa|revolu[cç][aã]o dos cravos/i;
  const BRAZIL_TERMS=/\bbrasil\b|\bbrazil\b|\bbrasileir[oa]s?\b|porto alegre|flamengo|gr[eê]mio|palmeiras|libertadores|rio de janeiro|s[aã]o paulo|bras[ií]lia/i;
+ // O feed também inclui resultados desportivos; esta secção é de História e Cultura Geral.
+ const SPORTS_TERMS=/\b(futebol|football|soccer|club(e)?|clube|equipa|team|campeonato|championship|league|liga|taça|cup|libertadores|champions league|mundial de clubes|world cup|olimp[ií]ad(as|os)|olympic(s)?|corrida|race|grand prix|formula 1|f[oó]rmula 1|tenis|t[eê]nis|basquetebol|basketball|andebol|handball|rugby|cricket|baseball|h[oó]quei|hockey|golfe|golf|boxe|boxing|atleta|athlete|jogador|player|treinador|coach|golo|goal|partida|match|torneio|tournament|campe[aã]o|champion|vice-campe[aã]o)\b/i;
  const localDate=()=>{
   const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const get=t=>parts.find(p=>p.type===t).value;
@@ -13,8 +15,8 @@
   const rawTitle=String(page.title||page.displaytitle||'').replace(/_/g,' ');
   const title=rawTitle.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
   const searchable=text+' '+title+' '+String(page.description||'');
-  return {year:event.year,title,text,portugal:PORTUGAL_TERMS.test(searchable)&&!BRAZIL_TERMS.test(searchable)};
- }).filter(e=>e.text&&Number.isInteger(Number(e.year)));
+  return {year:event.year,title,text,searchable,portugal:PORTUGAL_TERMS.test(searchable)&&!BRAZIL_TERMS.test(searchable),sports:SPORTS_TERMS.test(searchable)};
+ }).filter(e=>e.text&&Number.isInteger(Number(e.year))&&!e.sports);
  const choose=(pt,en)=>{
   const all=[...prepare(pt),...prepare(en)];
   return {portugal:all.find(e=>e.portugal)||null,international:all.find(e=>!e.portugal)||null};
@@ -47,7 +49,7 @@
   const card=document.getElementById('atinaDailyHistory');
   if(!card||card.dataset.loaded==='true')return;
   card.dataset.loaded='true';
-  const today=localDate(),cacheKey='atina-daily-history-v7:'+today.key;
+  const today=localDate(),cacheKey='atina-daily-history-v8:'+today.key;
   const heading=()=>{const h=document.createElement('h3');h.textContent='📜 Neste dia na História · '+today.label;return h;};
   try{
    const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
