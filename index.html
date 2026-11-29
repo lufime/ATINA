@@ -2056,8 +2056,27 @@ function networkRenderGameState(){
  timedMode=st.timedMode;
  stopTimer();
  const challengeIndex=queue[pos];
- const g=games[challengeIndex];
- if(!g)return;
+ // A sessão pode chegar com a fila e os dados do desafio, mas sem o índice
+ // correspondente no catálogo local (por exemplo, após abrir noutro telemóvel).
+ // Nesse caso, hidratar o desafio a partir do estado recebido em vez de deixar
+ // o ecrã de jogo vazio.
+ let g=games[challengeIndex];
+ if(!g){
+  const clues=Array.isArray(st.clues)?st.clues:[];
+  const answer=String(st.answer||st.correct_answer||st.solution||'');
+  const category=String(st.category||st.category_name||'Desafio');
+  const image=String(st.image_url||'');
+  if(clues.length||answer||image){
+   g=[category,st.emoji||'🎯',clues,answer,[],image||null];
+   games[challengeIndex]=g;
+  }else{
+   $('question').textContent='Não foi possível carregar este desafio.';
+   $('feedback').textContent='Os dados do desafio não chegaram completos. Atualiza a página para voltar a tentar.';
+   $('clues').replaceChildren();
+   $('visualWrap').classList.add('hidden');
+   return;
+  }
+ }
  const total=Math.max(1,Number(st.total_clues)||(isImageChallenge(challengeIndex)?6:5));
  const challengeKey=String(networkRoom?.room_id||'')+':'+String(st.challenge_id??challengeIndex)+':'+String(st.pos);
  const isNewChallenge=challengeKey!==networkRenderedChallengeKey;
