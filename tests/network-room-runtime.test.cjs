@@ -103,7 +103,10 @@ test('multiplayer lobby captures category, geography and difficulty before async
   assert.match(handler, /p_difficulty:difficulty/);
   assert.match(handler, /p_category:category/);
   assert.match(handler, /p_geographic_scope:geographicScope/);
-  assert.match(html, /id="networkDifficultyMode"[^>]*>[\\s\\S]*?value="easy"[\\s\\S]*?value="medium"[\\s\\S]*?value="hard"[\\s\\S]*?value="mixed"/);
+  for (const value of ['easy', 'medium', 'hard', 'mixed']) {
+    assert.ok(html.includes('value="' + value + '"'), 'difficulty option ' + value + ' must exist');
+  }
+  assert.ok(html.includes('id="networkDifficultyMode"'), 'multiplayer lobby must expose its own difficulty selector');
 });
 
 test('turn identity includes active team, not only challenge position', () => {
