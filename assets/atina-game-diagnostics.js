@@ -6,7 +6,8 @@
   const params = new URLSearchParams(location.search);
   if (params.get('atina_runtime_diag') !== '1') return;
 
-  const KEY = 'atinaRuntimeDiagnosticV1';
+  const KEY = 'atinaRuntimeDiagnosticReportV2';
+  const EARLY_ERROR_KEY = 'atinaRuntimeDiagnosticV1';
   const entries = [];
   const startedAt = performance.now();
   let panel, results, summary, hint;
@@ -113,7 +114,7 @@
     check('Biblioteca Supabase', !!window.supabase?.createClient, 'window.supabase.createClient carregada', true);
     ['screen','showHomePage','start','submit','atinaServerRpc','networkRestoreSession'].forEach(name =>
       check('Função ' + name, typeof window[name] === 'function', 'typeof window.' + name + '=' + typeof window[name], true));
-    ['home','game','result','rankingPage','networkLobby'].forEach(inspectElement);
+    ['home','game','result','rankingPage'].forEach(inspectElement);
     const root = document.querySelector('body > .wrap');
     if (root) {
       const c = getComputedStyle(root), r = root.getBoundingClientRect();
@@ -123,7 +124,7 @@
     } else check('Contentor principal .wrap', false, 'body > .wrap não encontrado');
     check('Transição de arranque', document.documentElement.classList.contains('atina-ready') && !document.documentElement.classList.contains('atina-booting'),
       'html.class=' + document.documentElement.className, true);
-    const active = ['home','game','result','rankingPage','networkLobby'].filter(id => {
+    const active = ['home','game','result','rankingPage'].filter(id => {
       const el = $(id); return el && !el.hidden && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
     });
     record('state', 'Ecrãs ativos', active.join(', ') || 'Nenhum', active.length ? 'OK' : 'ERRO');
@@ -139,7 +140,7 @@
       record('storage', 'Armazenamento local', 'Acesso permitido; ' + keys.length + ' chaves. Valores não são recolhidos.', 'OK');
     } catch (e) { record('storage', 'Armazenamento local', e.message, 'ERRO'); }
     try {
-      const early = JSON.parse(localStorage.getItem(KEY) || '[]');
+      const early = JSON.parse(localStorage.getItem(EARLY_ERROR_KEY) || '[]');
       const captured = Array.isArray(early) ? early.filter(x => x && (x.type === 'javascript-error' || x.type === 'unhandled-rejection' || x.type === 'resource-error')) : [];
       if (captured.length) captured.forEach(x => record('early-error', x.type, [x.message, x.file, x.line, x.stack].filter(Boolean).join(' · '), 'ERRO'));
       else record('early-error', 'Erros antes do diagnóstico', 'Nenhum erro registado pelo monitor inicial do documento', 'OK');
