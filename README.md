@@ -1,44 +1,41 @@
 # ATINA — Pensa. Descobre. Atina.
 
-Jogo de desafios em português europeu (pt-PT), com 23 modalidades e 1.823 desafios ativos no catálogo de produção, identificados por IDs estáveis.
+Jogo de desafios em português europeu (pt-PT), com modalidades de conhecimento geral e desafios identificados por IDs estáveis.
 
-## Modos de jogo
+## Modos de jogo disponíveis na interface
 
-- **Individual** — uma pessoa, com pontuação e sequência geridas pelo servidor.
-- **Duelo** — partida online contra outra pessoa ou numa partida de treino, com participante de perfil, personalidade, conhecimento e ritmo de resposta próprios.
-- **Mix** — desafios de várias modalidades.
-- **Party** — duas equipas no mesmo dispositivo, até 10 desafios e bónus de pontos a dobrar na última ronda.
-- **Multiplayer** — salas online com código, jogadores, equipas, propostas e votação.
-- **Mímicas** — salas online, representante por ronda e palavra secreta visível apenas no dispositivo do representante.
+- **Individual (Solo)** — uma pessoa, com pontuação e sequência geridas pelo servidor.
+- **Mix** — desafios de várias modalidades numa única sequência.
+
+A interface do jogo não disponibiliza atualmente partidas online, criação/entrada em salas ou procura automática de adversários.
 
 ## Ligação e validação
 
-Todos os modos exigem ligação à Internet e validação pelo Supabase. Não existe modo offline nem fallback de validação no browser.
+O carregamento dos desafios e a validação das respostas dependem do Supabase. Não existe modo offline nem fallback de validação no browser.
 
-Nos modos com respostas textuais, o cliente envia a resposta e o servidor valida-a e calcula pontuação, penalizações, bónus, prazos, pistas reveladas e transições. Em Mímicas, a decisão de que o gesto foi corretamente adivinhado continua a ser humana e é registada pelo anfitrião; os pontos e o relógio são calculados pelo servidor.
+O cliente envia a resposta e o servidor valida-a e calcula pontuação, penalizações, bónus, prazos, pistas reveladas e transições.
 
 ## Segurança e testes
 
-- Dados privados de desafios e Mímicas não são disponibilizados como catálogo de respostas no cliente.
-- Sessões e salas usam tokens aleatórios; os fluxos server-side guardam hashes dos tokens.
-- RPCs específicas tratam submissões de respostas, pistas, propostas, votos e transições.
+- Dados privados de desafios não são disponibilizados como catálogo de respostas no cliente.
+- As sessões de conta usam mecanismos de autenticação e validação server-side.
 - Rate limiting está implementado no acesso RPC do ATINA.
-- A validação automática verifica o catálogo público, a sintaxe JavaScript e a ausência de respostas, alternativas, pistas não reveladas e palavras secretas no cliente.
+- A validação automática verifica o catálogo público, a sintaxe JavaScript e a ausência de respostas e pistas não reveladas no cliente.
 - O workflow de replay aplica as migrations numa instância Supabase local descartável e executa testes pgTAP.
 
-A validação automática não substitui testes funcionais completos em browser real. Continuam relevantes testes em telemóveis, reconexão, salas multiplayer, votação por equipa, prazos e Mímicas.
+A validação automática não substitui testes funcionais completos em browser real. Continuam relevantes testes em telemóveis, carregamento de desafios, validação, sincronização de progresso e recuperação após falhas de ligação.
 
 Ver [SECURITY-DESIGN.md](SECURITY-DESIGN.md) para a arquitetura, decisões e limitações conhecidas.
 
 ## Versionamento e atualização visível
 
-A versão inicial da aplicação é **v0.1.0**. A página principal apresenta no rodapé a versão e a data/hora da última atualização, em hora de Portugal continental. O número segue `vMAJOR.MINOR.PATCH`: alteração pequena incrementa `PATCH` (ex.: `v0.1.0` → `v0.1.1`), alteração média incrementa `MINOR` e repõe `PATCH` a zero (ex.: `v0.1.0` → `v0.2.0`), e alteração grande incrementa `MAJOR` e repõe os restantes números a zero (ex.: `v0.1.0` → `v1.0.0`). A versão também é publicada em `meta[name="atina-game-version"]` para inclusão automática nos relatórios de erro. A cada alteração integrada na `main`, o workflow atualiza automaticamente a versão e a data/hora, publica os metadados em `atina-release.json` e atualiza o metadado HTML. Por omissão, a alteração é pequena (PATCH); incluir `[minor]` na mensagem do commit para uma alteração média ou `[major]` para uma alteração grande. A página consulta os metadados sem cache e verifica a cada minuto se existe uma publicação nova; quando deteta uma, recarrega automaticamente para apresentar a versão atual.
+A página principal apresenta no rodapé a versão e a data/hora da última atualização, em hora de Portugal continental. O número segue `vMAJOR.MINOR.PATCH`: alteração pequena incrementa `PATCH`, alteração média incrementa `MINOR` e repõe `PATCH` a zero, e alteração grande incrementa `MAJOR` e repõe os restantes números a zero. A versão também é publicada em `atina-release.json` e no metadado HTML. A página consulta os metadados sem cache e verifica periodicamente se existe uma publicação nova.
 
 ## Estado e publicação
 
-O código de validação server-side e a adaptação/rotação de desafios estão integrados na branch `main`. A publicação é feita através do GitHub Pages e as alterações à base de dados devem seguir migrations versionadas.
+A publicação é feita através do GitHub Pages. As alterações à base de dados devem seguir migrations versionadas.
 
-Não assumir que uma alteração está em produção apenas por existir em `main`: confirmar sempre o resultado do workflow de deploy e, para alterações de base de dados, o estado das migrations no projeto Supabase.
+Não assumir que uma alteração está em produção apenas por existir numa branch ou em `main`: confirmar sempre o resultado do workflow de deploy e, para alterações de base de dados, o estado das migrations no projeto Supabase.
 
 ## Avisos automáticos de atualização
 
@@ -75,4 +72,4 @@ Quando houver impacto, atualizar **no mesmo PR** todas as secções de documenta
 - [ ] Sem contradições entre código, interface e documentação.
 - [ ] Testes e CI executados e resultados verificados.
 
-Um PR **não está pronto para merge** enquanto existirem discrepâncias relevantes entre o funcionamento real do ATINA e a documentação aplicável, ou documentação afetada por atualizar. Não alterar documentação para afirmar funcionalidades que ainda não existem ou que não tenham sido confirmadas. Registar no PR quais documentos foram atualizados ou justificar explicitamente por que Termos, Como Jogar e FAQ não são afetados.
+Um PR **não está pronto para merge** enquanto existirem discrepâncias relevantes entre o funcionamento real do ATINA e a documentação aplicável, ou documentação afetada por atualizar. Não alterar documentação para afirmar funcionalidades que ainda não existem ou que não tenham sido confirmadas.
