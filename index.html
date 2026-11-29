@@ -1142,7 +1142,7 @@ label.section{line-height:1.35!important}
 .atina-qi-ranking-table th:nth-child(1),.atina-qi-ranking-table td:nth-child(1){width:9%}.atina-qi-ranking-table th:nth-child(2),.atina-qi-ranking-table td:nth-child(2){width:34%;text-align:left;overflow-wrap:anywhere}.atina-qi-ranking-table th:nth-child(3),.atina-qi-ranking-table td:nth-child(3){width:15%;text-align:right;font-variant-numeric:tabular-nums}.atina-qi-ranking-table th:nth-child(4),.atina-qi-ranking-table td:nth-child(4){width:17%;text-align:right}.atina-qi-ranking-table th:nth-child(5),.atina-qi-ranking-table td:nth-child(5){width:25%;text-align:right}
 
 /* Bloco original: atina-room-layout-match-solo */
-/* A Sala conserva o mesmo ritmo visual do modo individual. */
+/* O painel de pausa mantém o ritmo visual do jogo individual. */
 #networkTimeoutPanel{padding:12px 13px!important;margin:10px 0 14px!important;border-radius:16px!important}
 #networkTimeoutPanel>strong{font-size:15px}
 #networkTimeoutPanel:not(.pause-active) #networkTimeoutInfo{display:none}
@@ -1160,7 +1160,7 @@ label.section{line-height:1.35!important}
 }
 
 /* Bloco original: atina-feedback-correct-parity */
-/* Feedback de acerto com destaque consistente no Solo e na Sala. */
+/* Feedback de acerto com destaque consistente no jogo individual e no duelo. */
 #game #feedback.is-correct{
  display:block!important;box-sizing:border-box!important;width:100%!important;min-height:0!important;
  margin:14px 0!important;padding:clamp(16px,3.5vw,26px)!important;
@@ -1774,24 +1774,7 @@ button.btn:not(.full),.btn:not(.full){
 <h2>⚔️ Duelo online</h2>
 <p class="muted small" id="networkLobbyInfo">A preparar a partida…</p>
 <h3>Participantes</h3><ol id="networkPlayers"></ol>
-<div id="networkHostTools" class="hidden">
-<h3>Equipas</h3>
-<p class="muted small">Distribui automaticamente por duas equipas ou escolhe manualmente a equipa de cada pessoa.</p>
-<button type="button" class="btn secondary full" id="networkAutoTeams">Distribuir automaticamente</button>
-<div class="card" id="networkChallengeSettings" style="margin:12px 0;padding:14px">
- <h3>⚙️ Configuração dos desafios</h3>
- <label class="section" for="networkChallengeCategory">Categoria</label>
- <select id="networkChallengeCategory" class="answer"><option value="">Todas as categorias</option></select>
- <label class="section" for="networkGeographicScope">Âmbito geográfico</label>
- <select id="networkGeographicScope" class="answer"><option value="Todos">Todos</option><option value="Portugal">Portugal</option><option value="Internacional">Internacional</option><option value="Universal">Universal</option></select>
- <label class="section" for="networkDifficultyMode">Dificuldade</label>
- <select id="networkDifficultyMode" class="answer"><option value="easy">Fácil</option><option value="medium" selected>Normal</option><option value="hard">Difícil</option><option value="mixed">Aleatória</option></select>
- <p class="muted small">O número de desafios e o tempo por desafio seguem as opções em Definições.</p>
- <p class="muted small" id="networkChallengeAvailability" aria-live="polite">A disponibilidade é confirmada ao iniciar.</p>
-</div>
-<button type="button" class="btn full" id="networkStartGame">Iniciar partida de desafios</button>
-
-</div>
+<div id="networkHostTools" class="hidden"><button type="button" class="btn full" id="networkStartGame">Iniciar duelo</button></div>
 <button type="button" class="btn full" id="networkReady">Confirmar entrada no jogo</button>
 <p class="feedback" id="networkLobbyStatus" aria-live="polite"></p>
 </section>
@@ -2518,7 +2501,7 @@ function networkAssignTeam(playerId,team){
    if((result?.team??null)!==selectedTeam)throw new Error('O servidor não confirmou a equipa escolhida.');
    await networkRefreshRoom();
    const player=(networkLobbyData?.players||[]).find(p=>p.id===playerId);
-   if(!player||(player.team??null)!==selectedTeam)throw new Error('A equipa escolhida não ficou guardada no servidor. Atualiza a sala e volta a escolher.');
+   if(!player||(player.team??null)!==selectedTeam)throw new Error('A configuração escolhida não ficou guardada no servidor. Atualiza e volta a tentar.');
    const nickname=atinaDisplayPlayerName(player);
    networkMessage('networkLobbyStatus',nickname+' atribuído a '+(selectedTeam||'sem equipa')+'. A alteração ficou guardada na sala.');
   }catch(e){
@@ -2585,12 +2568,12 @@ async function networkStartGame(){
     throw new Error('O servidor não confirmou a categoria selecionada. A partida não foi iniciada; volta ao lobby e tenta novamente.');
    }
   }
-  if(!state||state.mode!=='challenges')throw new Error('O servidor não devolveu o estado inicial dos desafios. Atualiza a sala e tenta novamente.');
+  if(!state||state.mode!=='challenges')throw new Error('O servidor não devolveu o estado inicial dos desafios. Atualiza e tenta novamente.');
   networkGameActive=true;networkGameHost=true;networkLastRevision=0;networkAnsweredThisChallenge=false;networkChallengeIndexById={};networkReceiveState(state);networkStartPolling();screen('game');networkRenderGameState();ensureNetworkClock();
  }catch(e){
   const detail=String(e?.message||e||'Erro desconhecido');
   await networkRefreshRoom();
-  networkMessage('networkLobbyStatus','⚠️ Não foi possível iniciar os desafios: '+detail+' A sala foi mantida. Carrega em «Retomar início dos desafios» para tentar novamente.');
+  networkMessage('networkLobbyStatus','⚠️ Não foi possível iniciar os desafios: '+detail+' Tenta novamente.');
  }finally{
   if(button)button.disabled=false;
  }
@@ -3338,7 +3321,7 @@ $('soundToggle').addEventListener('click',()=>{unlockTimerAudio();atinaSoundEnab
   try{lifecycle.onError?.(new Error('speech-not-started'));}catch(_){}
  }
 });$('pass').addEventListener('click',e=>{if(networkGameActive){e.stopImmediatePropagation();networkHostPass();}},true);$('continue').addEventListener('click',e=>{atinaStopSpeechForChallengeChange();if(networkGameActive){e.stopImmediatePropagation();networkHostNext();}},true);async function networkRestoreSession(){if(localStorage.getItem('atinaGameClosed')==='1'){try{localStorage.removeItem('atinaNetworkRoom');}catch(e){}return;}let saved;try{saved=JSON.parse(localStorage.getItem('atinaNetworkRoom')||'null');}catch(e){localStorage.removeItem('atinaNetworkRoom');return;}if(!saved?.room_id||!saved?.token)return;atinaEnableRoomAutomaticSpeech();networkRoom=saved;networkLastRefreshError=null;networkMessage('networkStatus','A recuperar o duelo…');await networkRefreshRoom();if(!networkLobbyData){const e=networkLastRefreshError;const invalid=e?.code==='28000'||/Sessão da sala inválida/i.test(e?.message||'');networkGameActive=false;if(invalid){networkRoom=null;localStorage.removeItem('atinaNetworkRoom');networkMessage('networkStatus','A sessão do duelo expirou ou deixou de ser válida. Inicia uma nova partida rápida.');}else{networkMessage('networkStatus','Não foi possível recuperar o duelo devido a uma falha de ligação. Verifica a Internet e tenta novamente.');}return;}screen(networkLobbyData.status==='playing'||networkLobbyData.status==='completed'?'game':'networkLobby');networkStartPolling();networkMessage('networkStatus','Ligação ao duelo recuperada.');}
-atinaFillNetworkNickname(window.atinaCloudProfile?.nickname);$('quickMatchStart').onclick=quickMatchStart;$('quickMatchCancel').onclick=quickMatchCancel;$('leaveNetworkRoom').onclick=networkLeaveRoom;$('networkReady').onclick=()=>{atinaEnableRoomAutomaticSpeech();networkSetReady(!networkLobbyData?.ready);};$('networkAutoTeams').onclick=networkAutoTeams;$('networkStartGame').onclick=networkStartGame;
+atinaFillNetworkNickname(window.atinaCloudProfile?.nickname);$('quickMatchStart').onclick=quickMatchStart;$('quickMatchCancel').onclick=quickMatchCancel;$('leaveNetworkRoom').onclick=networkLeaveRoom;$('networkReady').onclick=()=>{atinaEnableRoomAutomaticSpeech();networkSetReady(!networkLobbyData?.ready);};$('networkStartGame').onclick=networkStartGame;
 
 $('solo').onclick=()=>openConfig('solo',null);$('mix').onclick=()=>start('mix');$('duel').onclick=()=>{showHomePage('online');$('networkModeHint').textContent='⚔️ Duelo online: cada jogador entra com a sua própria conta e telemóvel. Usa Partida rápida para encontrar adversário.';};$('back').onclick=()=>{if(networkGameActive){networkLeaveRoom();return;}stopTimer();raceStop();locked=true;localStorage.removeItem(ATINA_PROGRESS_KEY);$('resultText').textContent='Partida interrompida. Pontos contabilizados até ao momento: '+scores[0]+' — '+scores[1]+'. Desafios concluídos: '+answeredCount+'.';screen('result');renderGrandFinal();};$('nextClue').onclick=reveal;$('submit').onclick=submit;
 $('voice').onclick=()=>{
@@ -4607,15 +4590,9 @@ label.section{display:block!important;margin:13px 0 6px!important;font-size:13px
 }
 #home .quick-match-panel h3{margin:0 0 6px!important;color:#f3d59a!important;font-size:17px!important}
 #home .quick-match-panel p{font-size:13px!important;line-height:1.45!important}
-.network-room-options{margin-top:12px!important;padding:12px!important;border:1px solid #36536d!important;border-radius:13px!important;background:#10263a!important}
-#home [data-home-page="online"] .network-room-options>summary{
- display:flex!important;align-items:center!important;justify-content:center!important;
- min-height:50px!important;padding:11px 14px!important;border:1px solid #456078!important;
- border-radius:11px!important;background:#1a344b!important;color:#f1d69f!important;
- font-size:14px!important;font-weight:800!important;line-height:1.3!important;text-align:center!important;
- box-shadow:none!important;
-}
-#home [data-home-page="online"] .network-room-options[open]>summary{margin-bottom:12px!important;padding-bottom:11px!important;border-bottom:1px solid #344c64!important}
+
+#home [data-home-page="online"] 
+#home [data-home-page="online"] 
 #home .network-block .divider{margin:14px 0!important}
 #home [data-home-page="profile"] .home-welcome,
 #home [data-home-page="ranking"] .home-welcome,
@@ -4652,7 +4629,7 @@ label.section{display:block!important;margin:13px 0 6px!important;font-size:13px
 #home [data-home-page="ranking"] ol li{padding:5px 0!important;border-bottom:1px solid #ffffff12!important}
 #home [data-home-page="settings"] .card p{font-size:13px!important;line-height:1.45!important}
 #home [data-home-page="settings"] .card h3:not(:first-child){margin-top:17px!important}
-#home [data-home-page="online"] .network-room-options .btn{margin:5px 0!important}
+#home [data-home-page="online"] 
 @media(max-width:700px){
  .wrap{width:calc(100% - 22px)!important;padding-top:9px!important}
  .brand{padding:13px 15px!important;border-radius:15px!important}
@@ -5459,10 +5436,10 @@ body.atina-logged-out .atina-legal-inline{margin:0!important;padding:15px!import
  #home [data-home-page="online"] .quick-match-panel{padding:12px!important;margin:9px 0!important;border-radius:12px!important}
  #home [data-home-page="online"] .quick-match-panel h3{font-size:16px!important}
  #home [data-home-page="online"] .quick-match-panel p{font-size:12px!important;line-height:1.35!important;margin:5px 0 8px!important}
- #home [data-home-page="online"] .quick-match-panel .btn,#home [data-home-page="online"] .network-room-options .btn{min-height:44px!important;margin:4px 0!important}
- #home [data-home-page="online"] .network-room-options{padding:10px!important;margin-top:9px!important;border-radius:12px!important}
- #home [data-home-page="online"] .network-room-options label.section{margin:10px 0 5px!important;font-size:12px!important}
- #home [data-home-page="online"] .network-room-options .answer{min-height:44px!important;font-size:14px!important}
+ #home [data-home-page="online"] .quick-match-panel .btn,#home [data-home-page="online"] 
+ #home [data-home-page="online"] 
+ #home [data-home-page="online"] 
+ #home [data-home-page="online"] 
  #home [data-home-page="online"] #networkStatus{font-size:12px!important;line-height:1.4!important}
  #atinaAccessPage{gap:8px!important}
  #atinaAccessPage .atina-entry-intro{padding:14px!important;margin:0 0 8px!important;border-radius:14px!important}
