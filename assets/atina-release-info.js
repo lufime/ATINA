@@ -41,7 +41,9 @@
   }
   reloading=true;
   label.textContent='Nova atualização confirmada. A atualizar…';
-  location.reload();
+  const refreshUrl=new URL(location.href);
+  refreshUrl.searchParams.set('atina-release',identity);
+  location.replace(refreshUrl.toString());
  }
  async function refresh(){
   try{
