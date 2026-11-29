@@ -1828,9 +1828,8 @@ button.btn:not(.full),.btn:not(.full){
  <div>ATINA · Pensa. Descobre. Atina.</div>
  <div class="atina-version-info" id="atinaVersionInfo" aria-label="Informação da versão">A carregar versão e data da atualização…</div>
  <section id="atinaDailyHistory" class="atina-history-card" aria-live="polite" aria-label="Neste dia na História">
-  <h3>📜 Neste dia na História · 28 de novembro</h3>
-  <article class="atina-history-event"><strong>1520 · A expedição de Magalhães chega ao Pacífico</strong><p>Depois de atravessar a passagem que hoje conhecemos como Estreito de Magalhães, a expedição entrou num oceano imenso. A travessia abriu uma nova etapa na primeira viagem de circum-navegação do planeta.</p></article>
-  <article class="atina-history-event"><strong>1895 · Uma corrida que ajudou a popularizar o automóvel</strong><p>Em Chicago, realizou-se uma das primeiras corridas de automóveis dos Estados Unidos. O percurso exigiu várias horas de condução e mostrou ao público uma tecnologia que ainda estava no início.</p></article>
+  <h3>📜 Neste dia na História</h3>
+  <p class="muted">A procurar um acontecimento histórico desta data…</p>
  </section>
  <div>Ranking online disponível no fim de cada jogo.</div>
 </div>
@@ -5787,5 +5786,71 @@ input::placeholder,textarea::placeholder{color:#91a7ba!important}
 
 <script src="./assets/atina-update-notice.js?v=v0.1.8" defer></script>
 <script src="./assets/atina-release-info.js?v=v0.1.8" defer></script>
+
+<script id="atina-daily-portuguese-history">
+(function(){
+ const card=document.getElementById('atinaDailyHistory');
+ if(!card||card.dataset.loaded==='1')return;
+ card.dataset.loaded='1';
+ const pad=value=>String(value).padStart(2,'0');
+ const month=pad(new Date().getMonth()+1),day=pad(new Date().getDate());
+ const dateLabel=new Intl.DateTimeFormat('pt-PT',{day:'numeric',month:'long'}).format(new Date());
+ const portugalTerms=/portugal|portugu[eê]s|lisboa|porto|coimbra|alentejo|algarve|a[cç]ores|madeira|brasil|d\.?\s?jo[aã]o|egas moniz|magalh[aã]es|vasco da gama|afonso henriques|fernando pessoa|revolu[cç][aã]o dos cravos/i;
+ const cacheKey='atina-daily-history-v1:'+month+':'+day;
+ function render(events,language){
+  if(!Array.isArray(events)||!events.length)return false;
+  const ranked=events.map(event=>{
+   const page=Array.isArray(event.pages)?event.pages.find(p=>p&&p.content_urls?.desktop?.page)||event.pages[0]:null;
+   const text=String(event.text||'').trim();
+   const title=String(page?.displaytitle||page?.title||'').replace(/_/g,' ');
+   const haystack=text+' '+title+' '+String(page?.description||'');
+   const score=(portugalTerms.test(haystack)?100:0)+(page?.lang==='pt'?10:0)+(page?.thumbnail?.source?1:0);
+   return {event,page,text,title,score};
+  }).filter(item=>item.text).sort((a,b)=>b.score-a.score);
+  const selected=ranked.slice(0,2);
+  if(!selected.length)return false;
+  card.replaceChildren();
+  const heading=document.createElement('h3');
+  heading.textContent='📜 Neste dia na História · '+dateLabel;
+  card.appendChild(heading);
+  selected.forEach(item=>{
+   const article=document.createElement('article');article.className='atina-history-event';
+   const strong=document.createElement('strong');
+   strong.textContent=(item.event.year?item.event.year+' · ':'')+(item.title||item.text);
+   article.appendChild(strong);
+   const paragraph=document.createElement('p');
+   paragraph.textContent=item.text;
+   article.appendChild(paragraph);
+   if(item.page?.content_urls?.desktop?.page){
+    const link=document.createElement('a');link.href=item.page.content_urls.desktop.page;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Ler mais na Wikipédia';article.appendChild(link);
+   }
+   card.appendChild(article);
+  });
+  const source=document.createElement('p');source.className='muted small';source.textContent='Fonte: Wikipédia ('+(language==='pt'?'edição portuguesa':'edição inglesa')+') · Conteúdo sujeito à disponibilidade da fonte.';
+  card.appendChild(source);
+  try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),language,events:selected.map(x=>x.event)}));}catch(_){}
+  return true;
+ }
+ async function load(){
+  try{
+   const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
+   if(cached&&Date.now()-cached.savedAt<86400000&&render(cached.events,cached.language))return;
+  }catch(_){}
+  const sources=[{language:'pt',url:'https://pt.wikipedia.org/api/rest_v1/feed/onthisday/events/'+month+'/'+day},{language:'en',url:'https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/'+month+'/'+day}];
+  for(const source of sources){
+   try{
+    const response=await fetch(source.url,{headers:{Accept:'application/json'}});
+    if(!response.ok)continue;
+    const data=await response.json();
+    if(render(data.events,source.language))return;
+   }catch(_){}
+  }
+  card.replaceChildren();
+  const heading=document.createElement('h3');heading.textContent='📜 Neste dia na História · '+dateLabel;card.appendChild(heading);
+  const message=document.createElement('p');message.textContent='Não foi possível obter efemérides neste momento. Tenta novamente mais tarde.';card.appendChild(message);
+ }
+ load();
+})();
+</script>
 </body>
 </html>
