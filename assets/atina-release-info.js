@@ -71,7 +71,7 @@
     currentRelease=identity;
     const meta=document.querySelector('meta[name="atina-game-version"]');
     const htmlVersion=String(meta?.content||'').trim();
-    if(htmlVersion&&release.version&&htmlVersion!==String(release.version)){
+    if(htmlVersion&&release.version&&htmlVersion!==String(release.version)&&requestedRelease(location.href)!==identity){
      pendingRelease=release;
      applyPendingUpdate();
      return;
