@@ -91,6 +91,38 @@
     forms.forEach((f, i) => add('Formulários', f.id || 'Formulário ' + (i + 1), 'INFO', f.method.toUpperCase() + ' ' + (f.action || location.href) + '; ' + f.elements.length + ' campos. Não submetido.'));
     draw();
   }
+  function scanModeFlows() {
+    const candidates = Array.from(document.querySelectorAll(
+      '.tile,[data-mode],[data-game-mode],[data-action*="game" i],button[id*="solo" i],button[id*="online" i],button[id*="network" i],button[id*="team" i]'
+    ));
+    const seen = new Set();
+    let count = 0;
+    candidates.forEach((el, i) => {
+      const label = (el.innerText || el.getAttribute('aria-label') || el.title || el.id || '').trim().replace(/\\s+/g, ' ').slice(0, 140);
+      const key = (el.id || '') + '|' + label;
+      if (seen.has(key)) return;
+      seen.add(key); count++;
+      const attrs = ['data-mode','data-game-mode','data-action','aria-controls','onclick','href']
+        .map(name => {
+          const value = el.getAttribute(name);
+          return value ? name + '=' + safe(value, 180) : '';
+        }).filter(Boolean).join('; ');
+      const status = el.disabled ? 'AVISO' : (attrs || el.id) ? 'INFO' : 'AVISO';
+      add('Modos de jogo', label || 'Entrada ' + (i + 1), status,
+        'elemento=' + el.tagName.toLowerCase() + '; id=' + (el.id || '(sem id)') +
+        '; visível=' + isVisible(el) + '; ligação/ação declarada=' + (attrs || 'não identificada') +
+        '; classe=' + safe(el.className || '', 180));
+    });
+    add('Modos de jogo', 'Inventário de entradas', count ? 'OK' : 'AVISO',
+      count + ' elementos candidatos encontrados. A presença de um botão não confirma que o fluxo completo funciona.');
+    const actions = Array.from(document.querySelectorAll('[onclick], [data-action], [data-target], [aria-controls]'));
+    add('Fluxos', 'Controlos com destino declarado', actions.length ? 'INFO' : 'AVISO',
+      actions.length + ' elementos declaram onclick/data-action/data-target/aria-controls. Listeners adicionados por JavaScript não são inspecionáveis com fiabilidade.');
+    const pages = Array.from(document.querySelectorAll('[id]'))
+      .filter(el => /page|screen|lobby|game|result|ranking|profile|friend|setting|category/i.test(el.id));
+    add('Fluxos', 'Regiões com nomes de página', pages.length ? 'INFO' : 'AVISO',
+      pages.map(el => '#' + el.id + (isVisible(el) ? ' (visível)' : ' (oculta)')).slice(0, 80).join(', ') || 'Nenhuma região identificada');
+  }
   function testAll() {
     clear();
     add('Ambiente', 'Página', 'INFO', location.origin + location.pathname + location.hash);
@@ -130,6 +162,7 @@
     const errs = Array.isArray(runtime) ? runtime.filter(x => /error|failure|rejection/i.test(x.type || '')) : [];
     add('Execução', 'Erros registados', errs.length ? 'ERRO' : 'OK', errs.length + ' eventos de erro guardados no registo ATINA; ' + (Array.isArray(runtime) ? runtime.length : 0) + ' eventos no total');
     errs.slice(-12).forEach(e => add('Execução', e.type || 'Erro', 'ERRO', [e.message,e.file,e.line].filter(Boolean).join(' · ')));
+    scanModeFlows();
     add('Limites', 'Testes que exigem interação', 'AVISO', 'Não foram testados logins, compras, submissões, criação de salas, partidas, permissões nem APIs que alterem dados. Esses fluxos exigem testes manuais controlados.');
     draw();
   }
