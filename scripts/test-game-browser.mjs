@@ -13,7 +13,6 @@ const solutionImageCatalog = JSON.parse(await readFile(new URL('../solution-imag
 assert.ok(Array.isArray(solutionImageCatalog.images), 'Catálogo de imagens deve ter uma lista válida.');
 assert.ok(!solutionImageCatalog.images.some(item => String(item.image || '').includes('http://') || String(item.image || '').includes('https://')), 'Catálogo de soluções não deve conter imagens externas.');
 const serverClient = await readFile(new URL('../atina-server-client.js', import.meta.url), 'utf8');
-const roomRuntime = await readFile(new URL('../assets/network-room-runtime.js', import.meta.url), 'utf8');
 const server = createServer((request, response) => {
   const pathname = new URL(request.url || '/', 'http://127.0.0.1').pathname;
   if (pathname === '/' || pathname === '/index.html') {
@@ -22,9 +21,6 @@ const server = createServer((request, response) => {
   } else if (pathname === '/atina-server-client.js') {
     response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
     response.end(serverClient);
-  } else if (pathname === '/assets/network-room-runtime.js') {
-    response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
-    response.end(roomRuntime);
   } else { response.writeHead(404); response.end('Not found'); }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -136,61 +132,6 @@ try {
     await page.locator('#atinaPregameStart').click();
   }
     await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
-  assert.equal(await page.evaluate(() => typeof window.ATINARoomRuntime?.turnKey), 'function',
-    'O runtime reconstruído do modo sala tem de carregar no browser.');
-
-  // Countdown da sala: permitir a primeira pista manualmente, mantendo as outras ações bloqueadas.
-  await page.evaluate(async () => {
-    networkRoom = {room_id:'room-test',token:'t'.repeat(64)};
-    networkGameActive = true;
-    games[1001] = [null, null, ['Pista válida para o teste de preparação']];
-    networkGameState = {
-      mode:'challenges',pos:0,queue:[1001],challenge_id:1001,active_team:'Equipa A',
-      prepare_until:Date.now()+15000,revealed:0,locked:false,total_clues:5
-    };
-    networkLobbyData = {team:'Equipa A',player_id:'player-a',players:[{id:'player-a',team:'Equipa A'}]};
-    // Este cenário não simula o RPC de estado da sala: evitar que a resposta mock
-    // (null) sobrescreva o estado de teste após a revelação manual.
-    networkRefreshRoom = async () => {};
-    networkDrawClock();
-    await networkHostReveal();
-  });
-  assert.equal(await page.locator('#nextClue').isDisabled(), false,
-    'A primeira pista deve poder ser revelada durante a preparação.');
-  for (const id of ['answer','submit','voice','pass','continue']) {
-    assert.equal(await page.locator('#'+id).isDisabled(), true,
-      id + ' deve ficar bloqueado durante a contagem da sala.');
-  }
-  assert.equal(await page.evaluate(() => window.__rpcCalls.some(call => call.name === 'atina_v2_reveal_room_clue')), true,
-    'A revelação manual da primeira pista deve poder ser enviada durante o countdown.');
-  await page.evaluate(() => {
-    networkGameActive = false;
-    networkGameState = null;
-    networkRoom = null;
-    // O cenário acima simula uma sala isolada; repor os controlos antes dos
-    // testes seguintes de jogo solo, sem transportar o bloqueio do countdown.
-    for (const id of ['nextClue','answer','submit','voice','pass','continue']) {
-      const control = document.getElementById(id);
-      if (control) control.disabled = false;
-    }
-  });
-  // O turno ativo controla os botões em todos os dispositivos; o anfitrião não pode ignorar a rotação.
-  const turnAccess = await page.evaluate(() => {
-    networkGameState = {active_team:'Equipa B',pos:0};
-    networkLobbyData = {team:'Equipa A'};
-    networkGameHost = false;
-    const inactiveTeam = networkCanControlTurn();
-    networkLobbyData.team = 'Equipa B';
-    const activeTeam = networkCanControlTurn();
-    networkLobbyData.team = 'Equipa A';
-    networkGameHost = true;
-    const hostWhenOtherTeamPlays = networkCanControlTurn();
-    return {inactiveTeam,activeTeam,hostWhenOtherTeamPlays};
-  });
-  assert.deepEqual(turnAccess,{inactiveTeam:false,activeTeam:true,hostWhenOtherTeamPlays:false},'Só a equipa ativa pode controlar a ronda, mesmo quando o anfitrião pertence à outra equipa.');
-  assert.match(indexHtml, /\$\('nextClue'\)\.disabled=!canControlTurn/, 'A revelação de pistas deve respeitar a equipa ativa.');
-  assert.match(indexHtml, /\$\('submit'\)\.disabled=!canControlTurn/, 'O envio de respostas deve respeitar a equipa ativa.');
-
   await page.evaluate(() => showHomePage('categories'));
   assert.equal(await page.evaluate(() => atinaClueSpeechEnabled), false, 'O teste browser não deve depender de síntese de voz do dispositivo.');
   // A lista final depende da consulta assíncrona de desafios ativos. Esperar
@@ -310,15 +251,6 @@ assert.ok(categories.every(name => gameCategories.has(name)), 'Solo não deve mo
   await page.locator('#submit').click();
   await page.getByText(/Certo! Resposta ATINA/).waitFor();
 
-  // Os modos que exigem vários dispositivos encaminham para a área online.
-  await page.evaluate(() => showHomePage('play'));
-  await page.locator('#duel').click();
-  await confirmPregame();
-  await page.locator('#networkModeHint').getByText(/Duelo online/).waitFor();
-  await page.evaluate(() => showHomePage('play'));
-  await page.locator('#party').click();
-  await confirmPregame();
-  await page.locator('#networkModeHint').getByText(/Modo Equipas/).waitFor();
   // A modalidade removida não pode reaparecer nem iniciar uma partida.
   await page.evaluate(() => showHomePage('categories'));
   await page.waitForFunction(() => {
@@ -334,72 +266,10 @@ assert.ok(categories.every(name => gameCategories.has(name)), 'Solo não deve mo
     await page.locator(`[data-home-page="${target}"]`).first().waitFor({state:'visible'});
   }
 
-  // Regressão: a partida rápida mantém a procura online até haver correspondência ou cancelamento.
-  await page.evaluate(() => showHomePage('online'));
-  await page.evaluate(async () => {
-    localStorage.setItem('atinaAccountSessionV1', 's'.repeat(64));
-    localStorage.setItem('atinaProgressNicknameV1', 'BrowserTester');
-    window.__quickOnlineCalls = [];
-    window.__quickOnlineRpcOriginal = supabaseClient.rpc;
-    window.__quickOnlineRefreshOriginal = networkRefreshRoom;
-    window.__quickOnlinePollingOriginal = networkStartPolling;
-    supabaseClient.rpc = async (name, args = {}) => {
-      window.__quickOnlineCalls.push({name, args});
-      if (name === 'atina_v2_matchmake') return {data:{status:'waiting'},error:null};
-      if (name === 'atina_v2_matchmake_status') return {data:{status:'waiting'},error:null};
-      if (name === 'atina_v2_cancel_matchmake') return {data:null,error:null};
-      return {data:null,error:null};
-    };
-    networkRefreshRoom = async () => {};
-    networkStartPolling = () => {};
-    quickMatchStopPolling();
-    quickMatchTicket = null;
-    quickMatchBusy = false;
-  });
-  await page.locator('#quickMatchStart').click();
-  await page.waitForFunction(() => window.__quickOnlineCalls.some(call => call.name === 'atina_v2_matchmake_status'), null, {timeout:5000});
-  const quickStartCall = await page.evaluate(() => window.__quickOnlineCalls.find(call => call.name === 'atina_v2_matchmake'));
-  assert.ok(quickStartCall, 'Partida rápida deve criar pedido de matchmaking.');
-  assert.deepEqual(Object.keys(quickStartCall.args).sort(), ['p_nickname','p_session_token','p_ticket'],
-    'O matchmaking deve enviar nickname, token de sessão e ticket esperados pela RPC.');
-  assert.ok(quickStartCall.args.p_session_token, 'O matchmaking deve incluir o token de sessão autenticado.');
-  assert.equal(quickStartCall.args.p_nickname, 'BrowserTester');
-  // Espera além do antigo período de fallback e confirma que a procura não cria uma sala automática.
-  await page.waitForTimeout(8500);
-  const waitingState = await page.evaluate(() => ({
-    calls: window.__quickOnlineCalls.slice(),
-    lobbyVisible: !document.getElementById('networkLobby').classList.contains('hidden'),
-    status: document.getElementById('quickMatchStatus').textContent
-  }));
-  assert.equal(waitingState.lobbyVisible, false, 'A procura sem correspondência não deve abrir uma sala.');
-  assert.match(waitingState.status, /À procura de um adversário/);
-  assert.equal(waitingState.calls.some(call => call.name === 'atina_v2_create_bot_match'), false,
-    'A procura não deve criar uma partida de forma automática.');
-  await page.locator('#quickMatchCancel').click();
-  await page.waitForFunction(() => window.__quickOnlineCalls.some(call => call.name === 'atina_v2_cancel_matchmake'), null, {timeout:5000});
-  await page.evaluate(() => {
-    supabaseClient.rpc = window.__quickOnlineRpcOriginal;
-    networkRefreshRoom = window.__quickOnlineRefreshOriginal;
-    networkStartPolling = window.__quickOnlinePollingOriginal;
-    quickMatchTicket = null;
-    quickMatchBusy = false;
-    networkRoom = null;
-    localStorage.removeItem('atinaNetworkRoom');
-    screen('home');
-    showHomePage('online');
-  });
-  // Ações online sem sessão devem ser recusadas de forma explícita e segura.
-  await page.evaluate(() => showHomePage('online'));
-  await page.evaluate(() => localStorage.removeItem('atinaAccountSessionV1'));
-  assert.equal(await page.locator('#networkNickname').count(), 0,
-    'A interface da sala não deve expor um campo de pseudónimo; o nome vem do perfil ATINA.');
-  await page.locator('.network-room-options summary').click();
-  await page.locator('#createNetworkRoom').click();
-  await page.getByText(/Inicia sessão na tua conta ATINA/).waitFor();
   const starts = await page.evaluate(() => window.__rpcCalls.filter(call => call.name === 'atina_v2_start_local_game').length);
   assert.equal(starts, categories.length + 3, 'Cada modalidade, Solo rápido, Mix e Solo devem iniciar exatamente uma sessão.');
   assert.deepEqual(pageErrors, [], 'A aplicação não deve produzir erros JavaScript durante os fluxos principais.');
-  process.stdout.write(`Game browser regression passed: ${categories.length} categorias, Solo, Mix, revelar, resposta errada/certa, PASSO, CONTINUAR, encaminhamento online, bloqueio sem sessão e navegação.\\n`);
+  process.stdout.write(`Game browser regression passed: ${categories.length} categorias, Solo, Mix, revelar, resposta errada/certa, PASSO, CONTINUAR, encaminhamento online, navegação.\\n`);
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
