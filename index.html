@@ -3051,23 +3051,24 @@ function screen(id){
   el.style.setProperty('display',visible?'block':'none','important');
  });
  const nav=$('atinaMainNav');if(nav){nav.classList.toggle('hidden',id!=='home');nav.style.setProperty('display',id==='home'?'':'none','important');}if(id==='result')loadOnlineRanking();
- // O HUD flutuante só é ativado no ecrã dos desafios.
- // O HUD pode já ter sido movido para o body. Procurar nos dois locais
- // impede que fique visível quando se regressa ao Início ou a outro ecrã.
- const gameHud=document.querySelector('body > .atina-timer-stack')||document.querySelector('#game .atina-timer-stack');
+ // Manter o relógio dentro do cartão da partida.
+ // Retirá-lo para o body separava o HUD do conteúdo e podia deixar o ecrã
+ // individual aparentemente vazio em navegadores móveis.
  const gameSection=$('game');
+ const gameHud=document.querySelector('body > .atina-timer-stack')||gameSection?.querySelector('.atina-timer-stack');
  if(gameHud&&gameSection){
-  if(id==='game'){
-   if(gameHud.parentElement!==document.body)document.body.appendChild(gameHud);
-   gameHud.hidden=false;
-   gameHud.removeAttribute('aria-hidden');
-   gameHud.style.setProperty('display','flex','important');
-   gameSection.classList.add('atina-hud-active');
-  }else{
-   gameHud.style.setProperty('display','none','important');
-   gameHud.hidden=true;
-   gameHud.setAttribute('aria-hidden','true');
-   gameSection.classList.remove('atina-hud-active');
+  const gameCard=gameSection.querySelector(':scope > .card');
+  if(gameCard&&gameHud.parentElement!==gameCard)gameCard.insertBefore(gameHud,gameCard.firstChild);
+  gameHud.hidden=false;
+  gameHud.removeAttribute('aria-hidden');
+  gameHud.style.setProperty('display','flex','important');
+  gameSection.classList.toggle('atina-hud-active',id==='game');
+  if(id==='game'&&gameCard){
+   gameCard.hidden=false;
+   gameCard.classList.remove('hidden');
+   gameCard.style.setProperty('display','block','important');
+   gameCard.style.setProperty('visibility','visible','important');
+   gameCard.style.setProperty('opacity','1','important');
   }
  }
  try{localStorage.setItem(ATINA_SCREEN_KEY,id);}catch(e){}

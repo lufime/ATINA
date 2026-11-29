@@ -1,0 +1,27 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const html = fs.readFileSync('index.html', 'utf8');
+
+test('the Solo game keeps its timer inside the challenge card', () => {
+  const start = html.indexOf('function screen(id){');
+  const end = html.indexOf('\nfunction atinaPrepareReloadToHome()', start);
+  assert.ok(start >= 0 && end > start, 'screen controller exists');
+  const screen = html.slice(start, end);
+  assert.match(screen, /gameCard=gameSection\.querySelector\(':scope > \.card'\)/);
+  assert.match(screen, /gameCard\.insertBefore\(gameHud,gameCard\.firstChild\)/);
+  assert.doesNotMatch(screen, /document\.body\.appendChild\(gameHud\)/,
+    'timer must not be detached from the game card');
+});
+
+test('opening Solo explicitly restores the challenge card visibility', () => {
+  const start = html.indexOf('function screen(id){');
+  const end = html.indexOf('\nfunction atinaPrepareReloadToHome()', start);
+  const screen = html.slice(start, end);
+  assert.match(screen, /gameCard\.hidden=false/);
+  assert.match(screen, /gameCard\.classList\.remove\('hidden'\)/);
+  assert.match(screen, /gameCard\.style\.setProperty\('display','block','important'\)/);
+  assert.match(screen, /gameCard\.style\.setProperty\('visibility','visible','important'\)/);
+  assert.match(screen, /gameCard\.style\.setProperty\('opacity','1','important'\)/);
+});
