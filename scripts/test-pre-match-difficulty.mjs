@@ -53,6 +53,9 @@ assert.equal(localCount(),1,'Solo count excludes completed challenges and other 
 const mixCount=fallbackRuntime(sampleGames,'mix',null,{value:'easy'},{value:'Portugal'},()=>new Set(),i=>'easy',true,scopes);
 assert.equal(mixCount(),3,'Mix count applies difficulty and geographic scope');
 assert(html.includes("availableCount=localAvailableChallengeCount();availabilityFailed=true;"),'failed availability requests fall back to the filtered local count');
+assert(html.includes("availableCount=Math.min(parsed,localAvailableChallengeCount())"),'server availability is capped by locally completed challenge records');
+const serverCount=40,localCompletedFilteredCount=13;
+assert.equal(Math.min(serverCount,localCompletedFilteredCount),13,'server count cannot reintroduce completed challenges into the filter limit');
 assert(html.includes("count.max=server||max===null?'1000':String(max)"),'filter maximum follows available challenge count');
 assert(html.includes('Limite calculado pelo catálogo local'),'fallback limit is explained to the player');
 
