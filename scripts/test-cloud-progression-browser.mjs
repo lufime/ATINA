@@ -60,6 +60,8 @@ await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =
 try {
   await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
 
+  await page.waitForFunction(() => document.querySelector('#networkChallengeCategory')?.options.length > 1, null, {timeout:10000});
+
   // Regressão multiplayer: o refresh do lobby reconstrói os filtros,
   // mas a seleção feita pelo anfitrião tem de chegar intacta ao RPC.
   const roomFilterResult = await page.evaluate(async () => {
@@ -71,8 +73,9 @@ try {
     if (!category || !scope || !difficulty || !duration || !count || typeof networkStartGame !== 'function') {
       throw new Error('Controlos ou função de início multiplayer indisponíveis.');
     }
-    category.add(new Option('Gastronomia','Gastronomia'));
+    if (![...category.options].some(option=>option.value==='Gastronomia')) category.add(new Option('Gastronomia','Gastronomia'));
     category.value='Gastronomia';
+    if(category.value!=='Gastronomia') throw new Error('Não foi possível selecionar Gastronomia no lobby. Opções: '+JSON.stringify([...category.options].map(option=>option.value)));
     scope.value='Portugal';
     difficulty.value='medium';
     duration.value='60';
