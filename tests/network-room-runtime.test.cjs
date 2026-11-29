@@ -88,8 +88,7 @@ test('multiplayer lobby captures category, geography and difficulty before async
   const end = html.indexOf('let networkLobbyPlayersSignature', start);
   assert.ok(start >= 0 && end > start, 'networkStartGame handler must exist');
   const handler = html.slice(start, end);
-  const firstAwaitMatch = handler.match(/await\\s/);
-  const firstAwait = firstAwaitMatch ? firstAwaitMatch.index : -1;
+  const firstAwait = handler.indexOf('await ');
   assert.ok(firstAwait > 0, 'handler must perform async room startup');
   for (const expression of [
     "$('networkDifficultyMode')?.value",
