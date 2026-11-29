@@ -67,7 +67,7 @@ try {
   const roomFilterResult = await page.evaluate(async () => {
     const category = document.querySelector('#networkChallengeCategory');
     const scope = document.querySelector('#networkGeographicScope');
-    const difficulty = document.querySelector('#difficultyMode');
+    const difficulty = document.querySelector('#networkDifficultyMode');
     const duration = document.querySelector('#timerMode');
     const count = document.querySelector('#challengeCount');
     if (!category || !scope || !difficulty || !duration || !count || typeof networkStartGame !== 'function') {
@@ -77,7 +77,7 @@ try {
     category.value='Gastronomia';
     if(category.value!=='Gastronomia') throw new Error('Não foi possível selecionar Gastronomia no lobby. Opções: '+JSON.stringify([...category.options].map(option=>option.value)));
     scope.value='Portugal';
-    difficulty.value='medium';
+    difficulty.value='hard';
     duration.value='60';
     count.value='10';
     window.__roomStartCalls=[];
@@ -92,6 +92,7 @@ try {
     networkRefreshRoom=async ()=>{
       category.value='';
       scope.value='Todos';
+      difficulty.value='easy';
       networkLobbyData={is_host:true,status:'playing',game_state:{mode:'pending'}};
     };
     networkReceiveState=()=>{};
@@ -108,6 +109,8 @@ try {
     'A categoria selecionada tem de sobreviver ao refresh do lobby.');
   assert.equal(roomStartRpc.args.p_geographic_scope,'Portugal',
     'O âmbito Portugal tem de sobreviver ao refresh do lobby.');
+  assert.equal(roomStartRpc.args.p_difficulty,'hard',
+    'A dificuldade selecionada tem de sobreviver ao refresh do lobby.');
   assert.equal(roomStartRpc.args.p_challenge_count,10,
     'A quantidade selecionada deve ser enviada ao servidor.');
 
