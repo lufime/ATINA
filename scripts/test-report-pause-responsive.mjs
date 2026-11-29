@@ -38,7 +38,7 @@ try {
       ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;el.classList.add('hidden');el.hidden=true;el.setAttribute('aria-hidden','true');el.style.setProperty('display','none','important');});
       const game=document.querySelector('#game');
       if(game){game.classList.remove('hidden');game.hidden=false;game.setAttribute('aria-hidden','false');game.style.setProperty('display','block','important');}
-      mode='solo'; networkRoom=false; locked=false; timePenaltyApplied=false;
+      mode='solo'; locked=false; timePenaltyApplied=false;
       autoNextTimeout=null; autoRevealTimeout=null; autoRevealInterval=null;
       timerDeadline=Date.now()+90000; timeLeft=90; timerInterval=null;
     });
@@ -63,7 +63,7 @@ try {
     assert.equal(await page.evaluate(()=>atinaSoloReportPaused),false,'Solo timer should resume when the global report is closed');
     for (const target of ['home','result','rankingPage']) {
       await page.evaluate(id => {
-        const ids=['home','game','result','rankingPage','networkLobby'];
+        const ids=['home','game','result','rankingPage'];
         ids.forEach(name=>{const el=document.getElementById(name);if(!el)return;el.classList.add('hidden');el.hidden=true;el.setAttribute('aria-hidden','true');el.style.setProperty('display','none','important');});
         const el=document.getElementById(id);if(el){el.classList.remove('hidden');el.hidden=false;el.setAttribute('aria-hidden','false');el.style.setProperty('display','block','important');}
       },target);
