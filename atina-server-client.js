@@ -1197,8 +1197,33 @@ async function atinaServerStart(gameMode, category = null, geographicScope = 'To
     screen('game');
     atinaServerApplyState(response.state);
   } catch (error) {
-    atinaServerMessage(error.message || 'Não foi possível iniciar a partida. É necessária ligação à Internet.');
-    screen('home');
+    // Keep the game screen visible on startup failures. Previously the message
+    // was written to the hidden game feedback and the player was sent home,
+    // which could leave mobile users with an apparently empty game screen.
+    atinaServerStopTimers();
+    atinaServerSession = null;
+    atinaServerState = null;
+    try { localStorage.removeItem(ATINA_SERVER_SESSION_KEY); } catch (_) {}
+    screen('game');
+    const category = $('category');
+    const level = $('level');
+    const player = $('player');
+    const question = $('question');
+    const clues = $('clues');
+    const clueProgress = $('clueProgress');
+    if (category) category.textContent = 'Partida';
+    if (level) level.textContent = '';
+    if (player) player.textContent = '';
+    if (question) question.textContent = 'Não foi possível carregar o desafio.';
+    if (clues) clues.replaceChildren();
+    if (clueProgress) clueProgress.textContent = 'Desafio indisponível';
+    ['nextClue', 'listenCurrentClue', 'answer', 'voice', 'submit', 'pass', 'continue'].forEach(id => {
+      const control = $(id);
+      if (control) control.disabled = true;
+    });
+    const visual = $('visualWrap');
+    if (visual) visual.classList.add('hidden');
+    atinaServerMessage(error?.message || 'Não foi possível iniciar a partida. Verifica a ligação à Internet e tenta novamente.');
   } finally {
     atinaServerBusy = false;
     atinaServerStartRequested = false;
