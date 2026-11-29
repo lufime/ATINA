@@ -82,35 +82,22 @@ function harness() {
   return { context, element };
 }
 
-test('online pregame difficulty is copied into the multiplayer lobby selector', () => {
+test('online lobby and matchmaking controls are not exposed in the game interface', () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.match(html, /difficulty\.value=document\.getElementById\('difficultyMode'\)\?\.value\|\|'medium';const networkDifficulty=document\.getElementById\('networkDifficultyMode'\);if\(isServerMode\(\)&&networkDifficulty\)networkDifficulty\.value=difficulty\.value;/);
-});
-
-test('multiplayer lobby captures category, geography and difficulty before async work', () => {
-  const html = fs.readFileSync('index.html', 'utf8');
-  const start = html.indexOf('async function networkStartGame(){');
-  const end = html.indexOf('let networkLobbyPlayersSignature', start);
-  assert.ok(start >= 0 && end > start, 'networkStartGame handler must exist');
-  const handler = html.slice(start, end);
-  const firstAwait = handler.indexOf('await ');
-  assert.ok(firstAwait > 0, 'handler must perform async room startup');
-  for (const expression of [
-    "$('networkDifficultyMode')?.value",
-    "$('networkChallengeCategory')?.value",
-    "$('networkGeographicScope')?.value"
+  for (const selector of [
+    'id="networkLobby"',
+    'class="home-block network-block',
+    'class="quick-match-panel"',
+    'id="networkDifficultyMode"',
+    'id="createNetworkRoom"',
+    'id="joinNetworkRoom"',
+    'id="quickMatchStart"',
+    'id="quickMatchCancel"'
   ]) {
-    const position = handler.indexOf(expression);
-    assert.ok(position >= 0 && position < firstAwait,
-      expression + ' must be captured before the first await');
+    assert.ok(!html.includes(selector), selector + ' must not be present in the player interface');
   }
-  assert.match(handler, /p_difficulty:difficulty/);
-  assert.match(handler, /p_category:category/);
-  assert.match(handler, /p_geographic_scope:geographicScope/);
-  for (const value of ['easy', 'medium', 'hard', 'mixed']) {
-    assert.ok(html.includes('value="' + value + '"'), 'difficulty option ' + value + ' must exist');
-  }
-  assert.ok(html.includes('id="networkDifficultyMode"'), 'multiplayer lobby must expose its own difficulty selector');
+  assert.ok(html.includes('id="solo"'), 'Solo remains available');
+  assert.ok(html.includes('id="mix"'), 'Mix remains available');
 });
 
 test('turn identity includes active team, not only challenge position', () => {
