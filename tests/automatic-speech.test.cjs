@@ -124,6 +124,17 @@ for (const client of ['anfitrião', 'participante']) {
 }
 
 
+test('a sala só avança o cursor de leitura quando a fila aceita a pista', () => {
+  const start = html.indexOf('if(!locked&&revealed>networkLastObservedRevealCount){');
+  const end = html.indexOf("$('clueProgress').textContent", start);
+  const source = html.slice(start, end);
+  assert.ok(start >= 0 && end > start, 'Bloco de leitura automática da sala encontrado');
+  assert.ok(source.includes('if(!currentClue)break;'), 'Uma pista sem texto não pode fazer avançar o cursor');
+  assert.ok(source.includes("if(!started){networkPendingSpokenClueState='';break;}"), 'Uma pista recusada pela síntese deve ser tentada novamente na próxima atualização');
+  assert.ok(source.includes('networkLastObservedRevealCount=clueIndex+1;'), 'O cursor só avança depois de a fila aceitar a pista');
+  assert.ok(!source.includes('networkLastObservedRevealCount=revealed;'), 'Não marcar como lidas pistas que não entraram na fila');
+});
+
 test('a leitura automática na sala respeita a opção de desligar', () => {
   assert.ok(html.includes("atinaSpeakClue('Pista '+(clueIndex+1)+'. '+currentClue,false,atinaNetworkClueSpeechLifecycle)"),
     'A leitura das pistas online deve respeitar a configuração de voz');
@@ -164,6 +175,7 @@ test('o botão manual da sala chama a leitura direta no próprio evento de cliqu
   const handlerEnd = html.indexOf("$('pass').addEventListener", handlerStart);
   assert.ok(handlerStart >= 0 && handlerEnd > handlerStart, 'Handler manual da pista encontrado');
   const handler = html.slice(handlerStart, handlerEnd);
+  assert.ok(handler.includes('Math.max(0,Number(st.revealed)||0,Number(revealed)||0,visible.length)'), 'O clique deve reconciliar o contador remoto, o contador local e as pistas visíveis');
   assert.ok(handler.includes('const ok=atinaSpeakClueDirect(clueText,lifecycle);'),
     'O clique deve chamar diretamente a função de síntese, sem passar pela fila');
   assert.ok(!handler.includes('atinaSpeechPump()') && !handler.includes('atinaSpeakClue('),
