@@ -69,7 +69,8 @@
   try{
    const [pt,en]=await Promise.all([fetchLanguage('pt',today),fetchLanguage('en',today)]);
    const all=[...prepare(pt),...prepare(en)];
-   const portugal=all.filter(e=>e.portugal).map(e=>({...e,score:majorScore(e)})).filter(e=>e.score>=MIN_MAJOR_SCORE).sort((a,b)=>b.score-a.score);\n   const international=all.filter(e=>!e.portugal).map(e=>({...e,score:majorScore(e)})).filter(e=>e.score>=MIN_MAJOR_SCORE).sort((a,b)=>b.score-a.score);
+   const portugal=all.filter(e=>e.portugal).map(e=>({...e,score:majorScore(e)})).filter(e=>e.score>=MIN_MAJOR_SCORE).sort((a,b)=>b.score-a.score);
+   const international=all.filter(e=>!e.portugal).map(e=>({...e,score:majorScore(e)})).filter(e=>e.score>=MIN_MAJOR_SCORE).sort((a,b)=>b.score-a.score);
    const nextPT=nextDifferent(portugal,last&&last.selection&&last.selection.portugal);
    const nextWorld=nextDifferent(international,last&&last.selection&&last.selection.international);
    if(nextPT&&nextWorld){
