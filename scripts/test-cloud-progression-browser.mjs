@@ -60,6 +60,54 @@ await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =
 try {
   await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
 
+  // Regressão multiplayer: o refresh do lobby reconstrói os filtros,
+  // mas a seleção feita pelo anfitrião tem de chegar intacta ao RPC.
+  const roomFilterResult = await page.evaluate(async () => {
+    const category = document.querySelector('#networkChallengeCategory');
+    const scope = document.querySelector('#networkGeographicScope');
+    const difficulty = document.querySelector('#difficultyMode');
+    const duration = document.querySelector('#timerMode');
+    const count = document.querySelector('#challengeCount');
+    if (!category || !scope || !difficulty || !duration || !count || typeof networkStartGame !== 'function') {
+      throw new Error('Controlos ou função de início multiplayer indisponíveis.');
+    }
+    category.add(new Option('Gastronomia','Gastronomia'));
+    category.value='Gastronomia';
+    scope.value='Portugal';
+    difficulty.value='medium';
+    duration.value='60';
+    count.value='10';
+    window.__roomStartCalls=[];
+    networkRoom={room_id:'room-filter-test',token:'r'.repeat(64)};
+    networkLobbyData={is_host:true,status:'waiting',game_state:{mode:'pending'}};
+    networkCall=async (name,args={})=>{
+      window.__roomStartCalls.push({name,args});
+      if(name==='atina_v2_start_room') return {ok:true};
+      if(name==='atina_v2_start_room_challenges') return {state:{mode:'challenges',category:args.p_category}};
+      throw new Error('RPC inesperado: '+name);
+    };
+    networkRefreshRoom=async ()=>{
+      category.value='';
+      scope.value='Todos';
+      networkLobbyData={is_host:true,status:'playing',game_state:{mode:'pending'}};
+    };
+    networkReceiveState=()=>{};
+    networkStartPolling=()=>{};
+    networkRenderGameState=()=>{};
+    ensureNetworkClock=()=>{};
+    screen=()=>{};
+    await networkStartGame();
+    return window.__roomStartCalls;
+  });
+  const roomStartRpc=roomFilterResult.find(call=>call.name==='atina_v2_start_room_challenges');
+  assert.ok(roomStartRpc,'O arranque multiplayer deve pedir a criação dos desafios.');
+  assert.equal(roomStartRpc.args.p_category,'Gastronomia',
+    'A categoria selecionada tem de sobreviver ao refresh do lobby.');
+  assert.equal(roomStartRpc.args.p_geographic_scope,'Portugal',
+    'O âmbito Portugal tem de sobreviver ao refresh do lobby.');
+  assert.equal(roomStartRpc.args.p_challenge_count,10,
+    'A quantidade selecionada deve ser enviada ao servidor.');
+
   // Verificar estaticamente a ordem no handler real e, em Chromium, confirmar
   // que o clique real continua a atualizar a prontidão. A API de voz é nativa
   // do dispositivo e não é simulada neste E2E.
