@@ -10,8 +10,7 @@
   return (Array.isArray(events)?events:[]).map(event=>{
    const page=(Array.isArray(event.pages)?event.pages:[]).find(p=>p&&p.content_urls?.desktop?.page)||event.pages?.[0]||{};
    const text=String(event.text||'').trim();
-   const title=String(page.displaytitle||page.title||'').replace(/_/g,' ');
-   return {year:event.year,title,text,portugal:PORTUGAL_TERMS.test(text+' '+title+' '+String(page.description||''))};
+   const rawTitle=String(page.title||page.displaytitle||'').replace(/_/g,' ');\n   const title=rawTitle.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'\"').replace(/&#39;/g,\"'\").replace(/&lt;/g,'<').replace(/&gt;/g,'>');\n   const searchable=text+' '+title+' '+String(page.description||'');\n   return {year:event.year,title,text,portugal:PORTUGAL_TERMS.test(searchable)&&!BRAZIL_TERMS.test(searchable)};
   }).filter(item=>item.text&&Number.isInteger(Number(item.year)));
  }
  function choose(ptEvents,enEvents){
@@ -51,7 +50,7 @@
   const card=document.getElementById('atinaDailyHistory');
   if(!card||card.dataset.loaded==='true')return;
   card.dataset.loaded='true';
-  const today=localDate(),cacheKey='atina-daily-history-v5:'+today.key;
+  const today=localDate(),cacheKey='atina-daily-history-v6:'+today.key;
   const heading=()=>{const h=document.createElement('h3');h.textContent='📜 Neste dia na História · '+today.label;return h;};
   try{
    const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
