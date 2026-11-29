@@ -162,7 +162,7 @@ test('a leitura direta chama speechSynthesis.speak imediatamente e conclui o cic
 });
 
 
-test('modos de sala e procura automática foram removidos; Solo e Mix permanecem', () => {
+test('interface mantém apenas Solo e Mix, sem partidas em rede', () => {
   assert.ok(!html.includes('network-block'));
   assert.ok(!html.includes('quick-match-panel'));
   assert.ok(!html.includes('id="quickMatchStart"'));
