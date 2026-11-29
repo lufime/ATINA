@@ -2572,7 +2572,52 @@ async function networkAutoTeams(){
  networkTeamAssignmentQueue=pending.catch(()=>{});
  return pending;
 }
-async function networkStartGame(){atinaEnableRoomAutomaticSpeech();const button=$('networkStartGame');if(button)button.disabled=true;try{if(!networkRoom||!networkLobbyData?.is_host)throw new Error('Só o anfitrião pode iniciar a partida.');localStorage.removeItem('atinaGameClosed');let roomState=networkLobbyData;if(roomState.status==='waiting'){await networkCall('atina_v2_start_room',{p_room_id:networkRoom.room_id,p_token:networkRoom.token});await networkRefreshRoom();roomState=networkLobbyData;}if(roomState.status!=='playing')throw new Error('A sala ainda não está pronta para iniciar. Confirma que todos os jogadores estão prontos.');let state=roomState.game_state;if(!state||state.mode==='pending'){const difficulty=$('difficultyMode')?.value||'medium';const duration=Number($('timerMode')?.value??60);const category=$('networkChallengeCategory')?.value||null;const geographicScope=$('networkGeographicScope')?.value||'Todos';const challengeCount=Number($('challengeCount')?.value||atinaChallengeCount||10);if(!Number.isInteger(challengeCount)||challengeCount<1||challengeCount>1000)throw new Error('Escolhe entre 1 e 1000 desafios nas Definições.');const result=await networkCall('atina_v2_start_room_challenges',{p_room_id:networkRoom.room_id,p_token:networkRoom.token,p_difficulty:difficulty,p_duration_seconds:duration,p_category:category,p_geographic_scope:geographicScope,p_challenge_count:challengeCount});state=result?.state;}if(!state||state.mode!=='challenges')throw new Error('O servidor não devolveu o estado inicial dos desafios. Atualiza a sala e tenta novamente.');networkGameActive=true;networkGameHost=true;networkLastRevision=0;networkAnsweredThisChallenge=false;networkChallengeIndexById={};networkReceiveState(state);networkStartPolling();screen('game');networkRenderGameState();ensureNetworkClock();}catch(e){const detail=String(e?.message||e||'Erro desconhecido');await networkRefreshRoom();networkMessage('networkLobbyStatus','⚠️ Não foi possível iniciar os desafios: '+detail+' A sala foi mantida. Carrega em «Retomar início dos desafios» para tentar novamente.');}finally{if(button)button.disabled=false;}}
+async function networkStartGame(){
+ atinaEnableRoomAutomaticSpeech();
+ const button=$('networkStartGame');
+ if(button)button.disabled=true;
+ // Capturar os filtros antes de qualquer await: iniciar uma sala à espera
+ // provoca um refresh do lobby, que pode reconstruir os controlos e perder
+ // as escolhas feitas pelo anfitrião.
+ const difficulty=$('difficultyMode')?.value||'medium';
+ const duration=Number($('timerMode')?.value??60);
+ const category=$('networkChallengeCategory')?.value||null;
+ const geographicScope=$('networkGeographicScope')?.value||'Todos';
+ const challengeCount=Number($('challengeCount')?.value||atinaChallengeCount||10);
+ try{
+  if(!networkRoom||!networkLobbyData?.is_host)throw new Error('Só o anfitrião pode iniciar a partida.');
+  if(!Number.isInteger(challengeCount)||challengeCount<1||challengeCount>1000)throw new Error('Escolhe entre 1 e 1000 desafios nas Definições.');
+  localStorage.removeItem('atinaGameClosed');
+  let roomState=networkLobbyData;
+  if(roomState.status==='waiting'){
+   await networkCall('atina_v2_start_room',{p_room_id:networkRoom.room_id,p_token:networkRoom.token});
+   await networkRefreshRoom();
+   roomState=networkLobbyData;
+  }
+  if(roomState.status!=='playing')throw new Error('A sala ainda não está pronta para iniciar. Confirma que todos os jogadores estão prontos.');
+  let state=roomState.game_state;
+  if(!state||state.mode==='pending'){
+   const result=await networkCall('atina_v2_start_room_challenges',{
+    p_room_id:networkRoom.room_id,p_token:networkRoom.token,
+    p_difficulty:difficulty,p_duration_seconds:duration,
+    p_category:category,p_geographic_scope:geographicScope,
+    p_challenge_count:challengeCount
+   });
+   state=result?.state;
+   if(category&&String(state?.category||'').trim()!==category){
+    throw new Error('O servidor não confirmou a categoria selecionada. A partida não foi iniciada; volta ao lobby e tenta novamente.');
+   }
+  }
+  if(!state||state.mode!=='challenges')throw new Error('O servidor não devolveu o estado inicial dos desafios. Atualiza a sala e tenta novamente.');
+  networkGameActive=true;networkGameHost=true;networkLastRevision=0;networkAnsweredThisChallenge=false;networkChallengeIndexById={};networkReceiveState(state);networkStartPolling();screen('game');networkRenderGameState();ensureNetworkClock();
+ }catch(e){
+  const detail=String(e?.message||e||'Erro desconhecido');
+  await networkRefreshRoom();
+  networkMessage('networkLobbyStatus','⚠️ Não foi possível iniciar os desafios: '+detail+' A sala foi mantida. Carrega em «Retomar início dos desafios» para tentar novamente.');
+ }finally{
+  if(button)button.disabled=false;
+ }
+}
 let networkLobbyPlayersSignature='';
 function networkInitChallengeSettings(){
  const select=$('networkChallengeCategory');if(!select||select.dataset.ready==='1')return;
