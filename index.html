@@ -3099,11 +3099,11 @@ async function refreshGeographicScopes(){
   if(!Array.isArray(rows)||rows.length===0||rows.some(row=>!Number.isInteger(Number(row.challenge_id))||!['Portugal','Internacional','Universal'].includes(row.geographic_scope)))throw new Error('A classificação geográfica recebida está incompleta ou inválida.');
   atinaGeographicScopeById=new Map(rows.map(row=>[Number(row.challenge_id),row.geographic_scope]));
   atinaGeographicScopesReady=true;
-  const select=document.getElementById('atinaGeographicScope');if(select)select.disabled=false;
+  const select=document.getElementById('atinaGeographicScope');if(select)select.disabled=false;const roomScope=document.getElementById('networkGeographicScope');if(roomScope)roomScope.disabled=false;
   const count=document.getElementById('atinaPregameCount');if(count)count.dispatchEvent(new Event('input'));
  }catch(error){
   atinaGeographicScopeById=new Map();atinaGeographicScopesReady=false;
-  const select=document.getElementById('atinaGeographicScope');if(select){select.value='Todos';select.disabled=true;}
+  const select=document.getElementById('atinaGeographicScope');if(select){select.value='Todos';select.disabled=true;}const roomScope=document.getElementById('networkGeographicScope');if(roomScope){roomScope.value='Todos';roomScope.disabled=true;}
   console.warn('ATINA geographic classification:',error);
  }
 }
