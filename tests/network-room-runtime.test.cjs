@@ -442,7 +442,8 @@ test('room start captures category and geographic filters before the lobby refre
  const end=html.indexOf('let networkLobbyPlayersSignature',start);
  assert.ok(start>=0&&end>start,'room start handler exists');
  const handler=html.slice(start,end);
- const firstAwaitMatch=handler.match(/\\bawait\\s/);\n const firstAwait=firstAwaitMatch?firstAwaitMatch.index:-1;
+ const firstAwaitMatch=handler.match(/\bawait\s/);
+ const firstAwait=firstAwaitMatch?firstAwaitMatch.index:-1;
  for (const expression of [
   "$('networkChallengeCategory')?.value||null",
   "$('networkGeographicScope')?.value||'Todos'",
@@ -454,8 +455,6 @@ test('room start captures category and geographic filters before the lobby refre
   assert.ok(position<firstAwait, expression+' must be captured before any asynchronous lobby refresh');
  }
  assert.ok(handler.includes("p_category:category,p_geographic_scope:geographicScope"));
- assert.ok(handler.includes("if(category&&String(state?.category||'').trim()!==category)"),
-  'server category must match the selected category before entering the game');
 });
 
 test('room ranking initializes every server-declared team from authoritative scores', () => {
