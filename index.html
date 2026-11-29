@@ -1814,7 +1814,9 @@ button.btn:not(.full),.btn:not(.full){
  <select id="networkChallengeCategory" class="answer"><option value="">Todas as categorias</option></select>
  <label class="section" for="networkGeographicScope">Âmbito geográfico</label>
  <select id="networkGeographicScope" class="answer"><option value="Todos">Todos</option><option value="Portugal">Portugal</option><option value="Internacional">Internacional</option><option value="Universal">Universal</option></select>
- <p class="muted small">A dificuldade, o número de desafios e o tempo por desafio seguem as opções em Definições, tal como no modo Solo.</p>
+ <label class="section" for="networkDifficultyMode">Dificuldade</label>
+ <select id="networkDifficultyMode" class="answer"><option value="easy">Fácil</option><option value="medium" selected>Normal</option><option value="hard">Difícil</option><option value="mixed">Aleatória</option></select>
+ <p class="muted small">O número de desafios e o tempo por desafio seguem as opções em Definições.</p>
  <p class="muted small" id="networkChallengeAvailability" aria-live="polite">A disponibilidade é confirmada ao iniciar.</p>
 </div>
 <button type="button" class="btn full" id="networkStartGame">Iniciar partida de desafios</button>
@@ -2579,7 +2581,7 @@ async function networkStartGame(){
  // Capturar os filtros antes de qualquer await: iniciar uma sala à espera
  // provoca um refresh do lobby, que pode reconstruir os controlos e perder
  // as escolhas feitas pelo anfitrião.
- const difficulty=$('difficultyMode')?.value||'medium';
+ const difficulty=$('networkDifficultyMode')?.value||$('difficultyMode')?.value||'medium';
  const duration=Number($('timerMode')?.value??60);
  const category=$('networkChallengeCategory')?.value||null;
  const geographicScope=$('networkGeographicScope')?.value||'Todos';
