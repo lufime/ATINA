@@ -9,6 +9,7 @@ on:
       - 'scripts/test-cloud-progression-browser.mjs'
       - 'scripts/test-game-browser.mjs'
       - 'tests/game-screen-hud.test.cjs'
+      - 'tests/solo-startup-error-screen.test.cjs'
       - '.github/workflows/test-cloud-progression-browser.yml'
 
 jobs:
@@ -29,4 +30,4 @@ jobs:
       - name: Executar testes reais em Chromium
         run: node scripts/test-cloud-progression-browser.mjs
       - name: Verificar regressão do ecrã individual
-        run: node --test tests/game-screen-hud.test.cjs
+        run: node --test tests/game-screen-hud.test.cjs tests/solo-startup-error-screen.test.cjs
