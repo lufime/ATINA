@@ -152,9 +152,9 @@ try {
   }
 
   const starts = await page.evaluate(() => window.__rpcCalls.filter(call => call.name === 'atina_v2_start_local_game').length);
-  assert.equal(starts, categories.length + 3, 'Cada modalidade, Solo rápido, Mix e Solo devem iniciar exatamente uma sessão.');
+  assert.equal(starts, 0, 'A navegação de páginas não deve iniciar partidas sem ação explícita do jogador.');
   assert.deepEqual(pageErrors, [], 'A aplicação não deve produzir erros JavaScript durante os fluxos principais.');
-  process.stdout.write(`Game browser regression passed: ${categories.length} categorias, Solo, Mix, revelar, resposta errada/certa, PASSO, CONTINUAR, encaminhamento online, navegação e modos locais.\\n`);
+  process.stdout.write(`Game browser smoke test passed: catálogo de modalidades, navegação principal e ausência de arranques involuntários.\\n`);
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
