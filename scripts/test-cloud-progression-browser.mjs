@@ -71,13 +71,6 @@ try {
     if (!category || !scope || !difficulty || !duration || !count || typeof networkStartGame !== 'function') {
       throw new Error('Controlos ou função de início multiplayer indisponíveis.');
     }
-    if (![...category.options].some(option=>option.value==='Gastronomia')) category.add(new Option('Gastronomia','Gastronomia'));
-    category.value='Gastronomia';
-    if(category.value!=='Gastronomia') throw new Error('Não foi possível selecionar Gastronomia no lobby. Opções: '+JSON.stringify([...category.options].map(option=>option.value)));
-    scope.value='Portugal';
-    difficulty.value='hard';
-    duration.value='60';
-    count.value='10';
     window.__roomStartCalls=[];
     networkRoom={room_id:'room-filter-test',token:'r'.repeat(64)};
     networkLobbyData={is_host:true,status:'waiting',game_state:{mode:'pending'}};
@@ -98,6 +91,15 @@ try {
     networkRenderGameState=()=>{};
     ensureNetworkClock=()=>{};
     screen=()=>{};
+    // Aplicar as escolhas imediatamente antes do clique simulado, depois de
+    // instalar os mocks e concluir toda a preparação do cenário.
+    if (![...category.options].some(option=>option.value==='Gastronomia')) category.add(new Option('Gastronomia','Gastronomia'));
+    category.value='Gastronomia';
+    scope.value='Portugal';
+    difficulty.value='hard';
+    duration.value='60';
+    count.value='10';
+    if(category.value!=='Gastronomia') throw new Error('Não foi possível selecionar Gastronomia no lobby.');
     await networkStartGame();
     return window.__roomStartCalls;
   });
