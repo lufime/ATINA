@@ -116,15 +116,16 @@ for (const client of ['anfitrião', 'participante']) {
 
 for (const client of ['anfitrião', 'participante']) {
   test(`(${client}) a Sala inicia diretamente a leitura da pista confirmada pelo servidor`, () => {
-    assert.ok(html.includes("networkPendingSpokenClueState=spokenKey;const currentClue=String(clueSource[revealed-1]||g[2]?.[revealed-1]||'').trim();"));
-    assert.ok(html.includes("atinaSpeakClue('Pista '+revealed+'. '+currentClue,false,atinaNetworkClueSpeechLifecycle)"));
+    assert.ok(html.includes("if(!locked&&revealed>networkLastObservedRevealCount)"));
+    assert.ok(html.includes("const currentClue=String(clueSource[clueIndex]||g[2]?.[clueIndex]||'').trim();"));
+    assert.ok(html.includes("atinaSpeakClue('Pista '+(clueIndex+1)+'. '+currentClue,false,atinaNetworkClueSpeechLifecycle)"));
     assert.ok(!html.includes("networkPendingSpokenClueState=spokenKey;$('listenCurrentClue')?.click();"));
   });
 }
 
 
 test('a leitura automática na sala respeita a opção de desligar', () => {
-  assert.ok(html.includes("atinaSpeakClue('Pista '+revealed+'. '+currentClue,false,atinaNetworkClueSpeechLifecycle)"),
+  assert.ok(html.includes("atinaSpeakClue('Pista '+(clueIndex+1)+'. '+currentClue,false,atinaNetworkClueSpeechLifecycle)"),
     'A leitura das pistas online deve respeitar a configuração de voz');
   assert.ok(!html.includes("atinaSpeakClue('Pista '+revealed+'. '+currentClue,true,atinaNetworkClueSpeechLifecycle)"),
     'A sala não deve forçar a voz quando o jogador a desligou');
