@@ -56,7 +56,7 @@
     const title = document.createElement('h2');
     title.textContent = 'Diagnóstico do ATINA';
     const intro = document.createElement('p');
-    intro.textContent = 'Verificação local do ecrã, scripts, visibilidade e erros de arranque. Não inicia partidas nem altera dados, sessões ou pontuações.';
+    intro.textContent = 'Diagnóstico da própria página do jogo: ecrã, scripts, erros e eventos reais do arranque. Inicia uma partida Solo para registar a chamada ao servidor e a apresentação do primeiro desafio. Não altera dados, sessões ou pontuações.';
     summary = document.createElement('div');
     summary.style.cssText = 'font-weight:800;margin:10px 0';
     const actions = document.createElement('div');
@@ -145,10 +145,43 @@
       if (captured.length) captured.forEach(x => record('early-error', x.type, [x.message, x.file, x.line, x.stack].filter(Boolean).join(' · '), 'ERRO'));
       else record('early-error', 'Erros antes do diagnóstico', 'Nenhum erro registado pelo monitor inicial do documento', 'OK');
     } catch (_) {}
+    const runtime = readRuntimeEvents();
+    if (runtime.length) {
+      runtime.forEach((event, index) => {
+        const detail = Object.keys(event).filter(key => key !== 'time' && key !== 'type')
+          .map(key => key + '=' + clean(event[key], 500)).join('; ');
+        record('runtime', 'Execução ' + (index + 1) + ': ' + (event.type || 'evento') + (event.stage ? ' / ' + event.stage : ''),
+          (event.time || '') + (detail ? ' · ' + detail : ''), event.type === 'failure' || event.type === 'javascript-error' || event.type === 'unhandled-rejection' ? 'ERRO' : 'INFO');
+      });
+    } else {
+      record('runtime', 'Eventos da partida', 'Ainda não há eventos. Inicia uma partida Solo e executa novamente o diagnóstico nesta página.', 'AVISO');
+    }
     record('info', 'Duração da análise', Math.round(performance.now() - startedAt) + ' ms');
   }
+  function readRuntimeEvents() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(EARLY_ERROR_KEY) || '[]');
+      if (!Array.isArray(stored)) return [];
+      return stored.slice(-30).map(event => {
+        const safe = {};
+        Object.keys(event || {}).forEach(key => {
+          const value = event[key];
+          safe[key] = typeof value === 'string' ? clean(value, 1600) :
+            value && typeof value === 'object' ? clean(JSON.stringify(value), 1600) : value;
+        });
+        return safe;
+      });
+    } catch (_) { return []; }
+  }
   function reportObject() {
-    return { generated_at: new Date().toISOString(), page: location.href, user_agent: navigator.userAgent, viewport: { width: innerWidth, height: innerHeight, device_pixel_ratio: devicePixelRatio }, checks: entries };
+    return {
+      generated_at: new Date().toISOString(),
+      page: location.href,
+      user_agent: navigator.userAgent,
+      viewport: { width: innerWidth, height: innerHeight, device_pixel_ratio: devicePixelRatio },
+      checks: entries,
+      runtime_events: readRuntimeEvents()
+    };
   }
   async function copyReport() {
     const text = JSON.stringify(reportObject(), null, 2);
