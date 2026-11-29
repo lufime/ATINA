@@ -1125,7 +1125,7 @@ label.section{line-height:1.35!important}
 .atina-qi-ranking-table th:nth-child(1),.atina-qi-ranking-table td:nth-child(1){width:9%}.atina-qi-ranking-table th:nth-child(2),.atina-qi-ranking-table td:nth-child(2){width:34%;text-align:left;overflow-wrap:anywhere}.atina-qi-ranking-table th:nth-child(3),.atina-qi-ranking-table td:nth-child(3){width:15%;text-align:right;font-variant-numeric:tabular-nums}.atina-qi-ranking-table th:nth-child(4),.atina-qi-ranking-table td:nth-child(4){width:17%;text-align:right}.atina-qi-ranking-table th:nth-child(5),.atina-qi-ranking-table td:nth-child(5){width:25%;text-align:right}
 
 /* Bloco original: atina-feedback-correct-parity */
-/* Feedback de acerto com destaque consistente no jogo individual e no duelo. */
+/* Feedback de acerto com destaque consistente no jogo individual. */
 #game #feedback.is-correct{
  display:block!important;box-sizing:border-box!important;width:100%!important;min-height:0!important;
  margin:14px 0!important;padding:clamp(16px,3.5vw,26px)!important;
@@ -1762,7 +1762,7 @@ function atinaAccountSetSession(data){
  if(data?.session_token)localStorage.setItem(ATINA_ACCOUNT_SESSION_KEY,data.session_token);
  if(data?.profile){window.atinaCloudProfile=data.profile;if(typeof atinaProgressRender==='function')atinaProgressRender(data.profile);}
  if(data?.profile?.nickname){localStorage.setItem('atinaProgressNicknameV1',data.profile.nickname);$('atinaCloudNickname').value=data.profile.nickname;}
- atinaFillNetworkNickname(data?.profile?.nickname);
+
  const summary=$('authSummary'),badge=$('homeLoginBadge'),badgeText=$('homeLoginText');
  if(data?.profile?.nickname){if(summary)summary.textContent='Sessão iniciada como '+data.profile.nickname+'. O teu progresso está sincronizado.';if(badge)badge.classList.remove('hidden');if(badgeText)badgeText.textContent=data.profile.nickname;const logout=$('atinaAccountLogout');if(logout)logout.classList.remove('hidden');$('atinaAccountRegister')?.classList.add('hidden');$('atinaAccountLogin')?.classList.add('hidden');}const deleteButton=$('atinaAccountDelete');if(deleteButton){deleteButton.classList.add('hidden');deleteButton.style.setProperty('display','none','important');}
  if(data?.profile?.nickname&&typeof showHomePage==='function')showHomePage('dashboard');
@@ -2424,11 +2424,11 @@ async function refreshGeographicScopes(){
   if(!Array.isArray(rows)||rows.length===0||rows.some(row=>!Number.isInteger(Number(row.challenge_id))||!['Portugal','Internacional','Universal'].includes(row.geographic_scope)))throw new Error('A classificação geográfica recebida está incompleta ou inválida.');
   atinaGeographicScopeById=new Map(rows.map(row=>[Number(row.challenge_id),row.geographic_scope]));
   atinaGeographicScopesReady=true;
-  const select=document.getElementById('atinaGeographicScope');if(select)select.disabled=false;const roomScope=document.getElementById('networkGeographicScope');if(roomScope)roomScope.disabled=false;
+  const select=document.getElementById('atinaGeographicScope');if(select)select.disabled=false;
   const count=document.getElementById('atinaPregameCount');if(count)count.dispatchEvent(new Event('input'));
  }catch(error){
   atinaGeographicScopeById=new Map();atinaGeographicScopesReady=false;
-  const select=document.getElementById('atinaGeographicScope');if(select){select.value='Todos';select.disabled=true;}const roomScope=document.getElementById('networkGeographicScope');if(roomScope){roomScope.value='Todos';roomScope.disabled=true;}
+  const select=document.getElementById('atinaGeographicScope');if(select){select.value='Todos';select.disabled=true;}
   console.warn('ATINA geographic classification:',error);
  }
 }
@@ -4717,8 +4717,7 @@ body.atina-logged-out .atina-legal-inline{margin:0!important;padding:15px!import
           #home [data-home-page="online"] 
  #home [data-home-page="online"] 
  #home [data-home-page="online"] 
- #home [data-home-page="online"] #networkStatus{font-size:12px!important;line-height:1.4!important}
- #atinaAccessPage{gap:8px!important}
+  #atinaAccessPage{gap:8px!important}
  #atinaAccessPage .atina-entry-intro{padding:14px!important;margin:0 0 8px!important;border-radius:14px!important}
  #atinaAccessPage .atina-entry-intro h2{font-size:clamp(21px,6vw,26px)!important;line-height:1.15!important;margin:6px 0 8px!important}
  #atinaAccessPage .atina-entry-intro p{font-size:12px!important;line-height:1.4!important;margin:0 0 8px!important}
