@@ -1,6 +1,7 @@
 (()=> {
  'use strict';
- const PORTUGAL_TERMS=/portugal|portugu[eê]s|lisboa|porto|coimbra|alentejo|algarve|a[cç]ores|madeira|aljubarrota|restaura[cç][aã]o da independ[eê]ncia|d\.?\s?jo[aã]o|egas moniz|magalh[aã]es|vasco da gama|afonso henriques|fernando pessoa|revolu[cç][aã]o dos cravos/i;
+ const PORTUGAL_TERMS=/\\bportugal\\b|\\blisboa\\b|\\bporto\\b(?!\\s+alegre)|\\bcoimbra\\b|\\balentejo\\b|\\balgarve\\b|\\ba[cç]ores\\b|\\bmadeira\\b|aljubarrota|restaura[cç][aã]o da independ[eê]ncia|d\\.?\\s?jo[aã]o|egas moniz|magalh[aã]es|vasco da gama|afonso henriques|fernando pessoa|revolu[cç][aã]o dos cravos/i;
+ const BRAZIL_TERMS=/\\bbrasil\\b|\\bbrazil\\b|\\bbrasileir[oa]s?\\b|porto alegre|flamengo|gr[eê]mio|palmeiras|libertadores|rio de janeiro|s[aã]o paulo|bras[ií]lia/i;
  function localDate(){
   const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const get=type=>parts.find(part=>part.type===type).value;
