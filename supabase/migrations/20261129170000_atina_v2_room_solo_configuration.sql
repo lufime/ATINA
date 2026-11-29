@@ -59,7 +59,7 @@ BEGIN
      AND (p_geographic_scope='Todos' OR c.geographic_scope=p_geographic_scope)
      AND NOT EXISTS (
        SELECT 1
-       FROM private.atina_v2_room_challenge_scopes(p_room_id) s
+       FROM private.atina_room_challenge_scopes(p_room_id) s
        JOIN private.atina_challenge_exposures e
          ON e.scope_type=s.scope_type AND e.scope_key=s.scope_key
        WHERE e.challenge_id=c.challenge_id
