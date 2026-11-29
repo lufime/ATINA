@@ -136,6 +136,11 @@ try {
     await page.locator('#atinaPregameStart').click();
   }
     await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.locator('#game .atina-live-stats').evaluate(el => getComputedStyle(el).display), 'grid',
+    'As estatísticas da partida devem usar uma grelha compacta no telemóvel.');
+  assert.equal(await page.locator('#game .answer-controls').evaluate(el => getComputedStyle(el).display), 'grid',
+    'Os controlos de resposta devem estar organizados em grelha no telemóvel.');
   const retiredRoomPanels = ['#networkGameMetadata','#networkTimeoutPanel','#teamVotePanel','#networkScoreboard'];
   for (const selector of retiredRoomPanels) {
     const panel = page.locator(selector);
