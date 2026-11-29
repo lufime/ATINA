@@ -164,6 +164,7 @@ test('o botão manual da sala chama a leitura direta no próprio evento de cliqu
   const handlerEnd = html.indexOf("$('pass').addEventListener", handlerStart);
   assert.ok(handlerStart >= 0 && handlerEnd > handlerStart, 'Handler manual da pista encontrado');
   const handler = html.slice(handlerStart, handlerEnd);
+  assert.ok(handler.includes('Math.max(0,Number(st.revealed)||0,Number(revealed)||0,visible.length)'), 'O clique deve reconciliar o contador remoto, o contador local e as pistas visíveis');
   assert.ok(handler.includes('const ok=atinaSpeakClueDirect(clueText,lifecycle);'),
     'O clique deve chamar diretamente a função de síntese, sem passar pela fila');
   assert.ok(!handler.includes('atinaSpeechPump()') && !handler.includes('atinaSpeakClue('),
