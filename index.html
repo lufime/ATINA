@@ -2167,16 +2167,32 @@ function networkRenderGameState(){
  // no momento em que passa a estar visível. O contador evita repetir a fala
  // quando chegam atualizações de estado sem novas pistas.
  if(!locked&&revealed>networkLastObservedRevealCount){
-  // Só avançar o cursor depois de a pista ter sido aceite pela fila de voz.
-  // Se o Chrome ainda não aceitar a utterance, a próxima atualização da sala
-  // volta a tentar a mesma pista em vez de a marcar como já lida.
+  // O cursor avança quando a pista entra na fila. Se o motor de voz falhar
+  // depois, fazemos uma única nova tentativa, apenas enquanto a ronda continua ativa.
   for(let clueIndex=networkLastObservedRevealCount;clueIndex<revealed;clueIndex++){
    const spokenKey=String(networkRoom?.room_id||'')+':'+String(st.challenge_id??challengeIndex)+':'+String(st.pos)+':'+String(clueIndex+1);
    const currentClue=String(clueSource[clueIndex]||g[2]?.[clueIndex]||'').trim();
    if(!currentClue)break;
-   atinaNetworkClueSpeechLifecycle={onStart:()=>{networkLastSpokenClueState=spokenKey;if(networkPendingSpokenClueState===spokenKey)networkPendingSpokenClueState='';},onError:()=>{if(networkPendingSpokenClueState===spokenKey)networkPendingSpokenClueState='';}};
+   const speechText='Pista '+(clueIndex+1)+'. '+currentClue;
+   let retryCount=0;
+   const speechLifecycle={
+    onStart:()=>{networkLastSpokenClueState=spokenKey;if(networkPendingSpokenClueState===spokenKey)networkPendingSpokenClueState='';},
+    onError:()=>{
+     if(networkPendingSpokenClueState===spokenKey)networkPendingSpokenClueState='';
+     if(retryCount>=1)return;
+     retryCount++;
+     setTimeout(()=>{
+      const sameActiveChallenge=networkRenderedChallengeKey===challengeKey&&!!networkRoom&&networkGameActive&&!!networkGameState&&Number(networkGameState.pos)===Number(st.pos)&&!networkGameState.locked&&Number(networkGameState.revealed||0)>=clueIndex+1;
+      if(!sameActiveChallenge)return;
+      networkPendingSpokenClueState=spokenKey;
+      const retried=atinaSpeakClue(speechText,false,speechLifecycle);
+      if(!retried&&networkPendingSpokenClueState===spokenKey)networkPendingSpokenClueState='';
+     },700);
+    }
+   };
+   atinaNetworkClueSpeechLifecycle=speechLifecycle;
    networkPendingSpokenClueState=spokenKey;
-   const started=atinaSpeakClue('Pista '+(clueIndex+1)+'. '+currentClue,false,atinaNetworkClueSpeechLifecycle);
+   const started=atinaSpeakClue(speechText,false,speechLifecycle);
    if(!started){networkPendingSpokenClueState='';break;}
    networkLastObservedRevealCount=clueIndex+1;
   }
