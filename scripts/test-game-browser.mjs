@@ -136,6 +136,8 @@ try {
     await page.locator('#atinaPregameStart').click();
   }
     await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
+  assert.equal(await page.locator('#game').evaluate(el => el.parentElement === document.querySelector('main.wrap')), true,
+    'O ecrã de jogo deve ser irmão do ecrã inicial, não seu descendente.');
 
   async function waitForGame(label){
     try {
