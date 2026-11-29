@@ -5923,6 +5923,12 @@ body.atina-screen-game main.wrap #game:not(.hidden):not([hidden])> .card{
 body.atina-screen-game main.wrap #game:not(.hidden):not([hidden])> .row:first-child{
  display:flex!important;flex-wrap:wrap!important;gap:8px!important;
 }
+
+/* Interface Solo/Mix: não apresentar componentes herdados da modalidade em sala. */
+#game #networkGameMetadata,
+#game #networkTimeoutPanel,
+#game #teamVotePanel,
+#game #networkScoreboard{display:none!important;}
 </style>
 
 </body>
