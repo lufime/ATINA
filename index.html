@@ -1595,7 +1595,7 @@ button.btn:not(.full),.btn:not(.full){
   <details class="home-nav-more" id="atinaNavMore">
     <summary aria-label="Abrir mais opções de navegação"><span aria-hidden="true">☰</span> <span>Mais</span></summary>
     <div class="home-nav-more-grid">
-      <button type="button" class="home-nav-btn" data-home-target="online">🌐 <span>Online</span></button>
+      <button type="button" class="home-nav-btn" data-home-target="online">👤 <span>Conta</span></button>
       <button type="button" class="home-nav-btn" data-home-target="howto">📖 <span>Como jogar</span></button>
       <button type="button" class="home-nav-btn" data-home-target="profile">👤 <span>Perfil</span></button>
       <button type="button" class="home-nav-btn" data-home-target="ranking">🏆 <span>Classificação</span></button>
@@ -1609,7 +1609,7 @@ button.btn:not(.full),.btn:not(.full){
 <section id="home"><section class="home-page-panel hidden" data-home-page="faq" id="atinaFaqPage">
  <div class="home-welcome"><div class="home-welcome-kicker">AJUDA</div><h2>❓ Perguntas frequentes</h2></div>
  <section class="card atina-howto-card"><h3>Como começo a jogar?</h3><p>No ecrã inicial, abre <strong>Jogar</strong> e escolhe um modo. Segue as instruções apresentadas durante a partida.</section>
- <section class="card atina-howto-card"><h3>Que modos existem?</h3><ul><li><strong>Jogar sozinho:</strong> desafios individuais.</li><li><strong>Modo Mix:</strong> mistura desafios de várias modalidades.</li><li><strong>Duelo:</strong> joga online contra outra pessoa, procura uma partida rápida ou inicia uma partida de treino.</li></ul></section>
+ <section class="card atina-howto-card"><h3>Que modos existem?</h3><ul><li><strong>Jogar sozinho:</strong> desafios individuais.</li><li><strong>Modo Mix:</strong> mistura desafios de várias modalidades.</li></ul></section>
  <section class="card atina-howto-card"><h3>Como funcionam as pistas?</h3><p>As pistas são reveladas progressivamente. Usa <strong>Revelar próxima pista</strong> para obter mais informação.</section>
  <section class="card atina-howto-card"><h3>Como envio uma resposta?</h3><p>Escreve ou diz a resposta, quando a modalidade o permitir, e carrega em <strong>Confirmar resposta</strong>. O jogo mostra o resultado.</p></section>
  <section class="card atina-howto-card"><h3>E se não souber a resposta?</h3><p>Se não souberes a resposta, carrega em <strong>PASSO</strong> para ver a solução.</p></section>
@@ -3322,7 +3322,7 @@ $('listenAnswer').onclick=()=>{const answerText=networkRoom&&networkGameState?(n
 $('loadRanking').onclick=()=>{screen('home');showHomePage('ranking');};$('resultHome').onclick=()=>{screen('home');update();};renderCategories();void refreshActiveChallengeCategories();void refreshGeographicScopes();update();atinaRenderDailyMission();$('dailyMissionStart').onclick=()=>{const category=atinaDailyCategory();if(category){showHomePage('play');start('solo',category);}};
 // Recupera o ecrã e o separador que estavam abertos antes da atualização.
 restoreLastScreen();
-// Sessões antigas foram desativadas; os duelos iniciam-se pela Partida rápida.
+// Sessões antigas de jogo em rede foram desativadas.
 try{localStorage.removeItem('atinaNetworkRoom');localStorage.removeItem('atinaQuickMatchTicket');}catch(e){}
 /* Sincroniza o relógio quando a página volta a estar visível */
 function refreshVisibleClock(){if(document.hidden){if(raceStartedAt)raceStop();return;}if(networkGameActive){networkDrawClock();ensureNetworkClock();}else if(!$('game').classList.contains('hidden')&&!locked&&revealed>0&&!atinaSoloReportPaused){raceStart();if(timerDeadline){timerTick();if(timerInterval===null&&timedMode)timerInterval=setInterval(timerTick,200);}}}
