@@ -2681,40 +2681,33 @@ async function atinaLoadOnlinePlayers(){
  }
 }
 function atinaHomePageFromHash(hash){const page=String(hash||'').replace(/^#/,'');return page==='screen-game'?'play':page;}
-// A progressão detalhada do catálogo pertence exclusivamente ao Perfil.
-(function atinaCatalogProgressProfileOnly(){
- const headingText='Progresso do catálogo';
- const profileSelector='#home [data-home-page="profile"]';
- const normalized=el=>(el.textContent||'').replace(/[📚📖]/g,'').trim().toLocaleLowerCase('pt-PT');
- function keepOnProfile(){
-  const profile=document.querySelector(profileSelector);
-  if(!profile)return;
-  document.querySelectorAll('h1,h2,h3,h4,strong,b,[role="heading"]').forEach(heading=>{
-   if(normalized(heading)!==headingText.toLocaleLowerCase('pt-PT'))return;
-   let panel=heading.closest('.card,section,[data-panel]')||heading.parentElement;
-   if(!panel)return;
-   if(profile.contains(panel)){
-    panel.classList.remove('atina-catalog-progress-hidden-outside-profile');
-    return;
-   }
-   // Nunca deslocar o cartão principal da partida; o painel independente é movido inteiro.
-   const game=document.getElementById('game');
-   if(panel===game||panel.parentElement===game){
-    panel.classList.add('atina-catalog-progress-hidden-outside-profile');
-    return;
-   }
-   panel.classList.add('atina-catalog-progress-profile-panel');
-   profile.appendChild(panel);
-   panel.classList.remove('atina-catalog-progress-hidden-outside-profile');
+// Ocultar apenas o painel de progresso do catálogo dentro da página de partidas.
+(function atinaHideCatalogProgressOnlyInGame(){
+ function findCatalogPanel(game){
+  const candidates=[...game.querySelectorAll('*')].filter(el=>{
+   if(el.children.length===0)return false;
+   const txt=(el.innerText||el.textContent||'').toLocaleLowerCase('pt-PT');
+   return txt.includes('por categoria')&&txt.includes('por dificuldade');
   });
+  candidates.sort((a,b)=>(a.innerText||a.textContent||'').length-(b.innerText||b.textContent||'').length);
+  return candidates[0]||null;
+ }
+ function apply(){
+  const game=document.getElementById('game');
+  if(!game)return;
+  const panel=findCatalogPanel(game);
+  if(!panel)return;
+  // Nunca ocultar o cartão principal da partida nem a zona do temporizador.
+  if(panel===game||panel.matches('.atina-timer-stack')||panel.contains(document.getElementById('timerDisplay')))return;
+  panel.classList.add('atina-catalog-progress-game-hidden');
  }
  const style=document.createElement('style');
- style.textContent='.atina-catalog-progress-profile-panel{display:block!important}.atina-catalog-progress-hidden-outside-profile{display:none!important}';
+ style.textContent='#game .atina-catalog-progress-game-hidden{display:none!important}';
  document.head.appendChild(style);
- keepOnProfile();
- const observer=new MutationObserver(()=>keepOnProfile());
- observer.observe(document.documentElement,{childList:true,subtree:true});
- window.addEventListener('load',keepOnProfile,{once:true});
+ window.atinaHideCatalogProgressOnlyInGame=apply;
+ apply();
+ const observer=new MutationObserver(apply);
+ observer.observe(document.getElementById('game')||document.documentElement,{childList:true,subtree:true,characterData:true});
 })();
 function showHomePage(page,restore=false){
  if(page==='screen-game')page='play';

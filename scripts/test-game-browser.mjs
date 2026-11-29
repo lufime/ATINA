@@ -137,6 +137,21 @@ try {
   }
     await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
   await page.setViewportSize({width:390,height:844});
+  const catalogGamePanel = document.createElement('section');
+  catalogGamePanel.className = 'card';
+  catalogGamePanel.innerHTML = '<h3>Progresso do catálogo</h3><p>Por categoria</p><p>Por dificuldade</p>';
+  document.querySelector('#game > .card').appendChild(catalogGamePanel);
+  const catalogProfilePanel = document.createElement('section');
+  catalogProfilePanel.className = 'card';
+  catalogProfilePanel.innerHTML = '<h3>Progresso do catálogo</h3><p>Por categoria</p><p>Por dificuldade</p>';
+  document.querySelector('#home [data-home-page="profile"]')?.appendChild(catalogProfilePanel);
+  window.atinaHideCatalogProgressOnlyInGame();
+  assert.equal(getComputedStyle(catalogGamePanel).display, 'none',
+    'O progresso detalhado do catálogo não deve aparecer durante a partida.');
+  assert.notEqual(getComputedStyle(catalogProfilePanel).display, 'none',
+    'O progresso detalhado do catálogo deve continuar visível no Perfil.');
+  assert.notEqual(getComputedStyle(document.querySelector('#game > .card')).display, 'none',
+    'O cartão principal da partida deve permanecer visível.');
   assert.equal(await page.locator('#game .atina-live-stats').evaluate(el => getComputedStyle(el).display), 'grid',
     'As estatísticas da partida devem usar uma grelha compacta no telemóvel.');
   assert.equal(await page.locator('#game .answer-controls').evaluate(el => getComputedStyle(el).display), 'grid',
