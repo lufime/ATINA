@@ -4061,29 +4061,25 @@ async function atinaShowSolutionImage(answer,category,targetId,hiddenTags=[],pre
  }catch(error){if(target.dataset.solutionKey===key)status.textContent='Não foi possível carregar uma imagem neste momento.';}
 }
 
-</script><script src="./atina-server-client.js?v=20261124-1">
+</script><script src="./atina-server-client.js?v=20261124-1"></script>
+<script id="atina-confirm-home-navigation">
 /* Confirmar saída de uma partida antes de mudar de página */
 document.addEventListener('click',function(event){
  const nav=event.target.closest('[data-home-target]');
  if(!nav)return;
  const target=nav.dataset.homeTarget;
  const game=document.getElementById('game');
- 
  const regularGame=game&&!game.classList.contains('hidden');
-
  if(!regularGame)return;
  event.preventDefault();
  event.stopImmediatePropagation();
  const confirmed=window.confirm('Queres sair do jogo? O progresso desta ronda pode perder-se.');
  if(!confirmed)return;
- if(regularGame){
-  if(typeof stopTimer==='function')stopTimer();
-  if(typeof raceStop==='function')raceStop();
- } 
+ if(typeof stopTimer==='function')stopTimer();
+ if(typeof raceStop==='function')raceStop();
  if(typeof screen==='function')screen('home');
  if(typeof showHomePage==='function')showHomePage(target);
 },true);
-
 </script>
 <script>
 /* Encerrar explicitamente a partida, ou cancelar e continuar a jogar. */
