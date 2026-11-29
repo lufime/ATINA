@@ -77,7 +77,7 @@ for (const client of ['anfitrião', 'participante']) {
     assert.equal(c.context.atinaSpeakClue('Segunda pista', true), true);
     assert.equal(c.synth.calls.length, 1);
     c.utterances[0].onstart();
-    // Simula vários renders da sala enquanto a primeira utterance continua ativa.
+    // Simula vários renders do duelo enquanto a primeira utterance continua ativa.
     for (let i = 0; i < 5; i++) {
       assert.equal(vm.runInContext('atinaSpeechQueue.length', c.context), 1);
       assert.equal(c.synth.calls.length, 1);
@@ -115,7 +115,7 @@ for (const client of ['anfitrião', 'participante']) {
 
 
 for (const client of ['anfitrião', 'participante']) {
-  test(`(${client}) a Sala inicia diretamente a leitura da pista confirmada pelo servidor`, () => {
+  test(`(${client}) o duelo online inicia diretamente a leitura da pista confirmada pelo servidor`, () => {
     assert.ok(html.includes("if(!locked&&revealed>networkLastObservedRevealCount)"));
     assert.ok(html.includes("const currentClue=String(clueSource[clueIndex]||g[2]?.[clueIndex]||'').trim();"));
     assert.ok(html.includes("const speechText='Pista '+(clueIndex+1)+'. '+currentClue;"));
@@ -126,22 +126,22 @@ for (const client of ['anfitrião', 'participante']) {
 }
 
 
-test('a sala só avança o cursor de leitura quando a fila aceita a pista', () => {
+test('o duelo só avança o cursor de leitura quando a fila aceita a pista', () => {
   const start = html.indexOf('if(!locked&&revealed>networkLastObservedRevealCount){');
   const end = html.indexOf("$('clueProgress').textContent", start);
   const source = html.slice(start, end);
-  assert.ok(start >= 0 && end > start, 'Bloco de leitura automática da sala encontrado');
+  assert.ok(start >= 0 && end > start, 'Bloco de leitura automática do duelo encontrado');
   assert.ok(source.includes('if(!currentClue)break;'), 'Uma pista sem texto não pode fazer avançar o cursor');
   assert.ok(source.includes("if(!started){networkPendingSpokenClueState='';break;}"), 'Uma pista recusada pela síntese deve ser tentada novamente na próxima atualização');
   assert.ok(source.includes('networkLastObservedRevealCount=clueIndex+1;'), 'O cursor só avança depois de a fila aceitar a pista');
   assert.ok(!source.includes('networkLastObservedRevealCount=revealed;'), 'Não marcar como lidas pistas que não entraram na fila');
 });
 
-test('a leitura automática na sala respeita a opção de desligar', () => {
+test('a leitura automática no duelo respeita a opção de desligar', () => {
   assert.ok(html.includes("atinaSpeakClue(speechText,false,speechLifecycle)"),
     'A leitura das pistas online deve respeitar a configuração de voz');
   assert.ok(!html.includes("atinaSpeakClue('Pista '+revealed+'. '+currentClue,true,atinaNetworkClueSpeechLifecycle)"),
-    'A sala não deve forçar a voz quando o jogador a desligou');
+    'O duelo não deve forçar a voz quando o jogador a desligou');
 });
 
 test('o relógio de tempo ativo pausa antes da transição entre desafios', () => {
@@ -161,9 +161,9 @@ test('o relógio de tempo ativo pausa antes da transição entre desafios', () =
 });
 
 
-test('ativar voz na sala desbloqueia speechSynthesis durante o gesto do jogador', () => {
+test('ativar voz no duelo desbloqueia speechSynthesis durante o gesto do jogador', () => {
   const start = html.indexOf('function atinaEnableRoomAutomaticSpeech(){');
-  const end = html.indexOf('async function networkCreateRoom()', start);
+  const end = html.indexOf('async function networkCall', start);
   const source = html.slice(start, end);
   assert.ok(start >= 0 && end > start, 'Ativação de voz na sala encontrada');
   assert.ok(source.includes('window.speechSynthesis.resume();atinaActivateAutomaticSpeech();'),
@@ -172,28 +172,16 @@ test('ativar voz na sala desbloqueia speechSynthesis durante o gesto do jogador'
     'A frase curta de ativação confirma que a voz ficou desbloqueada');
 });
 
-test('o botão manual da sala chama a leitura direta no próprio evento de clique', () => {
-  const handlerStart = html.indexOf("$('listenCurrentClue')?.addEventListener");
-  const handlerEnd = html.indexOf("$('pass').addEventListener", handlerStart);
-  assert.ok(handlerStart >= 0 && handlerEnd > handlerStart, 'Handler manual da pista encontrado');
-  const handler = html.slice(handlerStart, handlerEnd);
-  assert.ok(handler.includes('Math.max(0,Number(st.revealed)||0,Number(revealed)||0,visible.length)'), 'O clique deve reconciliar o contador remoto, o contador local e as pistas visíveis');
-  assert.ok(handler.includes('const ok=atinaSpeakClueDirect(clueText,lifecycle);'),
-    'O clique deve chamar diretamente a função de síntese, sem passar pela fila');
-  assert.ok(!handler.includes('atinaSpeechPump()') && !handler.includes('atinaSpeakClue('),
-    'O caminho manual não pode depender do pump/fila assíncrona');
-});
-
 test('a leitura direta chama speechSynthesis.speak imediatamente e conclui o ciclo de vida', () => {
   const c = createClient('participante');
   const events = [];
-  assert.equal(c.context.atinaSpeakClueDirect('Pista atual da sala', {
+  assert.equal(c.context.atinaSpeakClueDirect('Pista atual do duelo', {
     onStart: () => events.push('start'),
     onEnd: () => events.push('end'),
     onError: () => events.push('error')
   }), true);
   assert.equal(c.synth.calls.length, 1, 'speak deve ser chamado antes de a função devolver o controlo');
-  assert.equal(c.synth.calls[0].text, 'Pista atual da sala');
+  assert.equal(c.synth.calls[0].text, 'Pista atual do duelo');
   assert.equal(c.synth.calls[0].lang, 'pt-PT');
   assert.equal(c.synth.calls[0].rate, 0.9);
   c.utterances[0].onstart();
@@ -203,14 +191,14 @@ test('a leitura direta chama speechSynthesis.speak imediatamente e conclui o cic
 });
 
 
-test('uma sala online guardada é recuperada depois de atualizar a página', () => {
+test('uma duelo online guardada é recuperada depois de atualizar a página', () => {
   assert.ok(html.includes("const savedRoom=JSON.parse(localStorage.getItem('atinaNetworkRoom')||'null');if(savedRoom?.room_id&&savedRoom?.token)return;"),
-    'A navegação não deve limpar o ecrã/sessão de uma sala online ao atualizar');
+    'A navegação não deve limpar o ecrã/sessão de uma duelo online ao atualizar');
   assert.ok(html.includes("try{if(JSON.parse(localStorage.getItem('atinaNetworkRoom')||'null')?.room_id)void networkRestoreSession();}catch(e){}"),
-    'O arranque deve chamar a recuperação da sala guardada');
+    'O arranque deve chamar a recuperação do duelo guardada');
 });
 
-test('a recuperação da sala não depende de ser anfitrião ou participante', () => {
+test('a recuperação do duelo não depende de ser anfitrião ou participante', () => {
   const start = html.indexOf('async function networkRestoreSession(){');
   const end = html.indexOf("atinaFillNetworkNickname(window.atinaCloudProfile?.nickname)", start);
   const restore = html.slice(start, end);
@@ -220,20 +208,12 @@ test('a recuperação da sala não depende de ser anfitrião ou participante', (
   assert.ok(!restore.includes('networkLobbyData.is_host'), 'A recuperação não deve depender do papel na sala');
 });
 
-test('o botão Encontrar adversário chama diretamente a função de procura', () => {
+test('o modo de salas foi removido da interface e a partida rápida mantém-se', () => {\n  assert.ok(!html.includes('network-room-options'));\n  assert.ok(!html.includes('id="createNetworkRoom"'));\n  assert.ok(!html.includes('id="joinNetworkRoom"'));\n  assert.ok(!html.includes('id="party"'));\n  assert.ok(html.includes('id="quickMatchStart"'));\n  assert.ok(html.includes('async function quickMatchStart()'));\n});\n\ntest('o botão Encontrar adversário chama diretamente a função de procura', () => {
   const button = html.match(/<button[^>]*id="quickMatchStart"[^>]*>/)?.[0] || '';
   assert.match(button, /onclick="quickMatchStart\(\)"/,
     'O botão deve ter um fallback direto para não depender apenas da associação tardia de eventos');
   assert.ok(html.includes('async function quickMatchStart()'),
     'A função de procura rápida deve estar definida no script principal');
-});
-
-test('o botão Criar sala chama diretamente a função de criação', () => {
-  const button = html.match(/<button[^>]*id="createNetworkRoom"[^>]*>/)?.[0] || '';
-  assert.match(button, /onclick="networkCreateRoom\(\)"/,
-    'O botão deve chamar diretamente networkCreateRoom() como fallback');
-  assert.ok(html.includes('async function networkCreateRoom()'),
-    'A função de criação da sala deve estar definida no script principal');
 });
 
 test('uma nova procura recupera o pedido anterior guardado antes de criar outro', () => {
@@ -251,14 +231,6 @@ test('uma nova procura recupera o pedido anterior guardado antes de criar outro'
     'Só um pedido ainda à espera pode ser cancelado antes de iniciar outro');
 });
 
-
-test('a recuperação de uma sala reativa a leitura automática no dispositivo', () => {
-  const start = html.indexOf('async function networkRestoreSession(){');
-  const end = html.indexOf("atinaFillNetworkNickname(window.atinaCloudProfile?.nickname)", start);
-  const source = html.slice(start, end);
-  assert.ok(source.includes("if(!saved?.room_id||!saved?.token)return;atinaEnableRoomAutomaticSpeech();"),
-    'A recuperação deve ativar a leitura automática apenas quando existe uma sala válida guardada');
-});
 
 test('a partida rápida ativa a leitura automática antes dos pedidos assíncronos', () => {
   const start = html.indexOf('async function quickMatchStart(){');
