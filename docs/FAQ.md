@@ -1,35 +1,32 @@
 # ATINA — Perguntas frequentes (FAQ)
 
 **Versão do jogo (código):** indicada no selo do ecrã inicial  
-**Versão online:** não confirmada nesta revisão  
-**Última atualização do documento:** 25/11/2026
+**Versão online:** a confirmar após publicação  
+**Última atualização do documento:** 29/11/2026
 
-Esta página reúne respostas sobre os modos e o funcionamento do ATINA, com base no código atual consultado. A publicação online não foi verificada.
+Esta página reúne respostas sobre os modos e o funcionamento do ATINA, com base na implementação preparada nesta alteração. A publicação online só deve ser considerada confirmada após o deploy.
 
 ## Como começo a jogar?
-No ecrã inicial, abre **Jogar** e escolhe o modo. No Solo, o botão abre diretamente a seleção/configuração da partida.
+No ecrã inicial, abre **Jogar** e escolhe **Jogar sozinho** ou **Modo Mix**. Antes de iniciar, podes configurar a quantidade de desafios, a dificuldade e, quando aplicável, a categoria e o âmbito geográfico.
 
 ## Que modos existem?
 - **Jogar sozinho (Solo):** desafios individuais com configuração antes de iniciar.
-- **Mix:** mistura desafios de várias modalidades.
-- **Duelo:** fluxo online; podes procurar outra pessoa, criar/entrar numa sala ou iniciar uma partida de treino com um participante de perfil próprio.
-- **Modo Festa / Equipas:** fluxo online através de sala.
-- **Modalidades online:** cria uma sala ou entra com código, conforme as opções apresentadas no jogo.
+- **Mix:** combina desafios de várias modalidades numa única sequência.
 
-## Como configuro uma partida Solo?
-A seleção e os controlos de configuração são ajustados ao que está disponível. A configuração é validada automaticamente; o início fica disponível quando a seleção é válida.
+## Como configuro uma partida?
+A seleção e os controlos de configuração são ajustados ao que está disponível. O início fica disponível quando a seleção e a quantidade são válidas.
 
 ## Posso escolher a região dos desafios?
-Nas partidas Solo e Mix, a configuração permite escolher **Todos os âmbitos**, **Portugal**, **Internacional** ou **Universal**. O âmbito é enviado ao servidor e aplicado diretamente à seleção dos desafios, em conjunto com a categoria, a dificuldade e os desafios já concluídos. A seleção é validada no catálogo real, sem depender de posições locais nem de uma associação presumida entre índices e IDs.
+Nas partidas Solo e Mix, a configuração permite escolher **Todos os âmbitos**, **Portugal**, **Internacional** ou **Universal**, quando a opção estiver disponível. O âmbito é aplicado à seleção dos desafios em conjunto com a categoria, a dificuldade e os desafios já concluídos.
 
 ## Como funcionam as pistas?
-As pistas são reveladas progressivamente. A primeira pista não é revelada automaticamente por uma contagem decrescente: usa **Revelar próxima pista** para a revelar quando quiseres.
+As pistas são reveladas progressivamente. Usa **Revelar próxima pista** para mostrar a pista seguinte quando quiseres.
 
 ## Como funciona o relógio?
-O relógio e a contagem de preparação são apresentados conforme a partida. O texto adapta-se à largura do ecrã e pode quebrar linhas para evitar cortes.
+O relógio e a contagem de preparação são apresentados conforme a configuração da partida. Podes escolher o tempo disponível nas Definições, de acordo com as opções apresentadas no jogo.
 
 ## Como envio uma resposta?
-Escreve ou diz a resposta, quando a modalidade o permitir, e usa **Confirmar resposta**. A validação depende do serviço de jogo.
+Escreve ou diz a resposta, quando o navegador disponibilizar o reconhecimento de voz, e usa **Confirmar resposta**. A validação depende do serviço de jogo.
 
 ## E se não souber a resposta?
 Usa **PASSO**, quando disponível. O jogo apresenta a solução de acordo com o fluxo da ronda.
@@ -37,28 +34,18 @@ Usa **PASSO**, quando disponível. O jogo apresenta a solução de acordo com o 
 ## Pontos, XP e tempo
 As respostas certas dão pontos e XP. A pontuação depende das regras da modalidade e da dificuldade. Uma resposta errada pode aplicar penalização. Nas Definições existem opções de tempo e dificuldade, conforme apresentadas no jogo.
 
-## Duelo e Modo Festa funcionam no mesmo dispositivo?
-Duelo e Modo Festa encaminham para o fluxo online. Segue as indicações da partida/sala e utiliza os dispositivos dos participantes conforme o fluxo apresentado; não são descritos aqui como modos locais no mesmo dispositivo.
-
 ## Preciso de Internet?
-Os modos e validação descritos dependem de ligação à Internet. Não foi confirmado um modo offline completo.
-
-## Como é calculado o número de jogadores online?
-O indicador apresenta jogadores com atividade recente, sem duplicar a mesma conta quando está ligada através de mais do que uma sessão.
+O carregamento dos desafios, a validação das respostas e a sincronização do progresso dependem de ligação à Internet. Não foi confirmado um modo offline completo.
 
 ## Onde vejo o meu progresso?
-Consulta o Perfil e os separadores de Classificação disponíveis. A atualização dos dados depende da ligação e dos serviços.
+Consulta o **Perfil** e os separadores de **Classificação** disponíveis. A atualização dos dados depende da ligação e dos serviços.
 
 ## Se o jogo não responder?
-Confirma a ligação e tenta novamente. Consulta também **Bugs Conhecidos**. O botão flutuante **Reportar erro** permite enviar uma descrição com contexto automático e anexar/capturar uma imagem, quando o navegador autoriza.
+Confirma a ligação e tenta novamente. Consulta também **Bugs Conhecidos**. O botão **Reportar erro** permite enviar uma descrição com contexto automático e anexar/capturar uma imagem, quando o navegador autoriza.
 
 ### Reportar um problema
-No modo Solo, o relógio é pausado durante o reporte e o tempo restante é preservado. Nos modos online, o relógio partilhado não é pausado. Evita incluir dados privados no reporte.
+Durante uma partida Solo, o relógio é pausado durante o reporte e o tempo restante é preservado. Evita incluir dados privados no reporte.
 
 ---
 
 [Voltar ao ATINA](../index.html)
-
-
-## Como funciona a partida de treino?
-No modo Duelo, escolhe **Jogar partida de treino**. O participante tem nome, profissão e personalidade próprios, além de um nível de conhecimento e ritmo de resposta variáveis. Durante a partida, pode revelar pistas e propor respostas. A validação e a pontuação continuam a ser calculadas pelo servidor. Os participantes de treino também integram a classificação global e a lista de jogadores online.

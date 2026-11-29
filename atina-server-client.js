@@ -1318,7 +1318,7 @@ $('listenCurrentClue').addEventListener('click', (event) => {
   }
   if (feedback) feedback.textContent = 'A leitura de voz não está disponível nesta página.';
 }, true);
-$('listenAnswer').onclick = () => {
+if($('listenAnswer'))$('listenAnswer').onclick = () => {
   const answer = atinaServerState?.challenge?.answer || networkGameState?.answer;
   if (!answer) return;
   if ('speechSynthesis' in window) {
@@ -1328,7 +1328,7 @@ $('listenAnswer').onclick = () => {
     window.speechSynthesis.speak(speech);
   } else atinaServerMessage('A leitura em voz alta não está disponível neste navegador.');
 };
-$('back').onclick = () => {
+if($('back'))$('back').onclick = () => {
   if (networkRoom) { networkLeaveRoom(); return; }
   atinaServerStopTimers();
   atinaServerSession = null;
@@ -1579,16 +1579,16 @@ networkHostNext = async function() {
   try { await networkCall('atina_v2_next_room_challenge', { p_room_id: networkRoom.room_id, p_token: networkRoom.token }); await networkRefreshRoom(); }
   catch (error) { networkMessage('feedback', error.message || 'Não foi possível avançar o desafio.'); }
 };
-$('networkStartGame').onclick = networkStartGame;
-$('createNetworkRoom').onclick = networkCreateRoom;
-$('joinNetworkRoom').onclick = networkJoinRoom;
-$('leaveNetworkRoom').onclick = networkLeaveRoom;
-$('networkReady').onclick = () => networkSetReady(!networkLobbyData?.ready);
-$('networkAutoTeams').onclick = networkAutoTeams;
-$('submit').onclick = submit;
-$('nextClue').onclick = reveal;
-$('pass').onclick = pass;
-$('continue').onclick = next;
+if($('networkStartGame'))$('networkStartGame').onclick = networkStartGame;
+if($('createNetworkRoom'))$('createNetworkRoom').onclick = networkCreateRoom;
+if($('joinNetworkRoom'))$('joinNetworkRoom').onclick = networkJoinRoom;
+if($('leaveNetworkRoom'))$('leaveNetworkRoom').onclick = networkLeaveRoom;
+if($('networkReady'))$('networkReady').onclick = () => networkSetReady(!networkLobbyData?.ready);
+if($('networkAutoTeams'))$('networkAutoTeams').onclick = networkAutoTeams;
+if($('submit'))$('submit').onclick = submit;
+if($('nextClue'))$('nextClue').onclick = reveal;
+if($('pass'))$('pass').onclick = pass;
+if($('continue'))$('continue').onclick = next;
 $('answer').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('answer').disabled) { e.preventDefault(); submit(); } });
 function atinaOnlineCountBoot() {
   const header = document.querySelector('.brand');

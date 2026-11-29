@@ -21,7 +21,7 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 const pageErrors = [];
 const dialogMessages = [];
-page.on('pageerror', error => pageErrors.push(error.message));
+page.on('pageerror', error => pageErrors.push(error.message+' | '+error.stack));
 await page.route('https://commons.wikimedia.org/**', route => route.fulfill({status:200,contentType:'application/json',body:'{"query":{"pages":{}}}'}));
 await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
   status:200, contentType:'application/javascript',
@@ -60,33 +60,6 @@ await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =
 try {
   await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
 
-  // Verificar estaticamente a ordem no handler real e, em Chromium, confirmar
-  // que o clique real continua a atualizar a prontidão. A API de voz é nativa
-  // do dispositivo e não é simulada neste E2E.
-  const readyHandlerMatch = indexHtml.match(/\$\('networkReady'\)\.onclick\s*=\s*\(\)\s*=>\s*\{([^}]*)\}/);
-  assert.ok(readyHandlerMatch, 'O handler do botão Confirmar entrada deve existir.');
-  const readyHandlerBody = readyHandlerMatch[1];
-  const activationCall = readyHandlerBody.indexOf('atinaEnableRoomAutomaticSpeech');
-  const readyCall = readyHandlerBody.indexOf('networkSetReady');
-  assert.ok(activationCall >= 0 && readyCall > activationCall,
-    'O handler deve pedir a ativação da leitura antes de atualizar a prontidão.');
-  await page.evaluate(() => {
-    networkLobbyData = { ready: false };
-    networkSetReady = ready => { window.__roomReadyValue = ready; };
-  });
-  await page.locator('#networkReady').evaluate(button => {
-    for (let node = button; node; node = node.parentElement) {
-      node.classList?.remove('hidden');
-      if (node.tagName === 'DETAILS') node.open = true;
-      if (node.hidden) node.hidden = false;
-      if (node.style?.getPropertyValue('display') === 'none') node.style.setProperty('display', 'block', 'important');
-      if (node.style?.getPropertyValue('visibility') === 'hidden') node.style.setProperty('visibility', 'visible', 'important');
-    }
-    button.scrollIntoView({block:'center'});
-  });
-  await page.locator('#networkReady').click();
-  assert.equal(await page.evaluate(() => window.__roomReadyValue), true,
-    'O clique real em Confirmar entrada deve marcar o jogador como pronto.');
   await page.evaluate(() => showHomePage('profile'));
   await page.locator('#atinaAccountRegister').waitFor({state:'visible'});
   // Cumprir o fluxo real de leitura e aceitação dos termos antes de testar o registo.
