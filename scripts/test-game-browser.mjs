@@ -139,7 +139,7 @@ try {
 
   async function waitForGame(label){
     try {
-      await waitForGame('Solo');
+      await page.locator('#game').waitFor({state:'visible',timeout:5000});
     } catch (error) {
       const state = await page.evaluate(() => {
         const game=document.getElementById('game');
@@ -167,7 +167,7 @@ try {
   await page.evaluate(() => showHomePage('categories'));
   await page.locator('#categories [data-category]').first().click();
   await confirmPregame();
-  await waitForGame('Mix');
+  await waitForGame('Solo');
   await page.waitForFunction(() =>
     document.querySelector('#category')?.textContent.trim().length > 0 &&
     document.querySelectorAll('#clues .clue').length === 5
@@ -182,7 +182,7 @@ try {
   await page.evaluate(() => showHomePage('play'));
   await page.locator('#mix').click();
   await confirmPregame();
-  await page.locator('#game').waitFor({state:'visible',timeout:5000});
+  await waitForGame('Mix');
   await page.waitForFunction(() =>
     document.querySelector('#category')?.textContent.trim().length > 0 &&
     document.querySelectorAll('#clues .clue').length === 5
