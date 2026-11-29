@@ -277,13 +277,11 @@ body{font-size:17px}
 #home{display:flex;flex-direction:column;gap:15px}
 #home .home-block{margin:0;min-width:0}
 #home .section{font-size:16px!important;line-height:1.3;margin:0 0 10px!important}
-#home .settings-block,#home .play-block,#home .account-block,#home .network-block{padding:15px;border:1px solid #294968;border-radius:17px;background:linear-gradient(145deg,#10263d,#0d1e31)}
-#home .settings-block{order:0}
+#home .settings-block,#home .play-block,#home .account-block,#home .settings-block{order:0}
 #home .play-block{order:1}
 #home .categories-block{order:2;padding:15px 12px;border:1px solid #294968;border-radius:17px;background:linear-gradient(145deg,#10263d,#0d1e31)}
 #home .account-block{order:3}
 #home .home-duel-note{order:4;margin:0!important;padding:0 4px;font-size:12px!important;line-height:1.5}
-#home .network-block{order:5}
 #home #timerMode{width:100%;margin:0!important;min-height:52px;border-radius:12px}
 #home .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #home .actions .btn{min-height:54px;padding:10px 9px;border-radius:13px;font-size:14px!important;line-height:1.25}
@@ -296,23 +294,13 @@ body{font-size:17px}
 #home .home-tools{display:block}
 #home .home-tools .btn{width:100%;min-height:49px;font-size:14px!important}
 #home #authSummary{font-size:12px!important;line-height:1.45;margin:9px 0 0!important}
-#home .network-block>p{font-size:12px!important;line-height:1.45}
-#home .network-block label.section{display:block;font-size:13px!important;margin:12px 0 5px!important}
-#home .network-block .answer{min-height:49px;margin:0 0 7px!important;font-size:15px!important}
-#home .network-block>.btn{min-height:49px;margin-top:4px}
-#home .network-block .divider{margin:15px 0}
-#home .network-block .feedback{overflow-wrap:anywhere}
- #home .quick-match-panel{margin:12px 0;padding:13px;border:1px solid #3d668e;border-radius:14px;background:linear-gradient(135deg,#132d49,#18213c)}
- #home .quick-match-panel h3{margin:0 0 6px;color:#f3ce7b}
- #home .quick-match-panel .btn{margin-top:7px}
-@media(min-width:520px){
+   @media(min-width:520px){
  #home .modes{grid-template-columns:repeat(3,minmax(0,1fr))}
  #home .tile{min-height:100px!important}
 }
 @media(max-width:360px){
  #home{gap:11px}
- #home .settings-block,#home .play-block,#home .account-block,#home .network-block{padding:12px}
- #home .categories-block{padding:12px 9px}
+ #home .settings-block,#home .play-block,#home .account-block, #home .categories-block{padding:12px 9px}
  #home .tile{min-height:84px!important;padding:8px!important}
  #home .tile b{font-size:12px!important}
  #home .tile small{font-size:9px!important}
@@ -407,8 +395,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  #home .settings-block{grid-column:1;grid-row:2}
  #home .play-block{grid-column:1;grid-row:3}
  #home .categories-block{grid-column:2;grid-row:2 / span 2}
- #home .account-block,#home .network-block,#home .home-duel-note{grid-column:1/-1}
- #home .modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #home .account-block, #home .modes{grid-template-columns:repeat(3,minmax(0,1fr))}
  #home .tile{min-height:78px!important}
  #game>.card{max-width:1120px;margin:0 auto;padding:14px 22px!important}
  #game .visual{height:min(34vh,260px)!important}
@@ -557,13 +544,11 @@ body{line-height:1.5;text-rendering:optimizeLegibility;-webkit-font-smoothing:an
 #home .home-welcome .btn{max-width:320px;min-height:52px}
 #home .daily-mission{margin:0 0 14px;padding:clamp(14px,3vw,19px);border-color:#695c3f}
 #home #atinaCloudProgressPanel{margin:0 0 14px!important;border-radius:17px!important}
-#home .card,#home .settings-block,#home .play-block,#home .account-block,#home .network-block,#home .categories-block{border-radius:17px}
-#home .section{letter-spacing:.005em}
+#home .card,#home .settings-block,#home .play-block,#home .account-block,#home .section{letter-spacing:.005em}
 #home .tile{height:100%;min-height:96px!important}
 #home .tile small{font-size:11px!important}
 #home .btn{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
 #home .btn:focus-visible,.home-nav-btn:focus-visible,.tile:focus-visible{outline:3px solid var(--atina-accent);outline-offset:3px}
-#home .network-block .answer,#home .account-block .answer{width:100%;min-width:0}
 #game>.card{border-radius:20px}
 #game .answer,#home .answer{width:100%;min-width:0}
 #game .actions{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -842,7 +827,6 @@ body{background:radial-gradient(ellipse at 50% -12%,#1d4568 0,#0b1a2a 46%,#07132
 #atinaMainNav .home-nav-btn{min-width:0!important;min-height:44px;padding:8px 5px!important;font-size:clamp(11px,1.35vw,13px)!important;line-height:1.2;white-space:normal;overflow-wrap:normal}
 #atinaMainNav .home-nav-btn.active{border-color:#e2bd78!important;outline:0!important}
 #home [data-home-page="online"]>.section{margin-bottom:10px}
-#home [data-home-page="online"] .quick-match-panel{margin-top:12px}
 @media(max-width:700px){
  #atinaMainNav{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;padding:5px!important}
  #atinaMainNav .home-nav-btn{font-size:11px!important;min-height:40px;padding:7px 3px!important}
@@ -1085,21 +1069,20 @@ label.section{line-height:1.35!important}
 </style>
 <script>
 (function(){
- const launchMap={solo:"solo",mix:"mix",duel:"duel"};
+ const launchMap={solo:"solo",mix:"mix"};
  document.addEventListener("click",function(event){
   const button=event.target.closest("[data-atina-launch]");
   if(!button)return;
   const launch=button.getAttribute("data-atina-launch");
-  // Os modos locais arrancam diretamente, sem depender de clicar num botão
-  // secundário escondido. Mantém apenas o Duelo no fluxo online.
+  // Os atalhos de jogo abrem apenas modalidades individuais.
   // Os atalhos rápidos abrem primeiro a seleção de modos, evitando arrancar
   // uma partida sem o utilizador passar pelo ecrã de seleção.
   if(launch==="solo"&&typeof openConfig==="function"){
    openConfig("solo",null);
    return;
   }
-  if(launch==="mix"&&typeof showHomePage==="function"){
-   showHomePage("play");
+  if(launch==="mix"&&typeof openConfig==="function"){
+   openConfig("mix",null);
    return;
   }
   const target=launchMap[launch];
@@ -1181,8 +1164,7 @@ label.section{line-height:1.35!important}
 #home #atinaOnlineFriendsBadge{margin-left:auto}
 #home .home-page-nav{gap:6px;padding:6px;margin:0 0 2px}
 #home .home-nav-btn{min-height:46px;display:flex;align-items:center;justify-content:center;line-height:1.2;white-space:normal}
-#home .settings-block,#home .play-block,#home .categories-block,#home .account-block,#home .network-block{border-radius:17px}
-#home .play-block,#home .categories-block{padding:15px}
+#home .settings-block,#home .play-block,#home .categories-block,#home .account-block,#home .play-block,#home .categories-block{padding:15px}
 #home .play-block .actions{gap:9px}
 #home .play-block .actions .btn{min-height:52px}
 #home .categories-block .tile{min-height:88px!important}
@@ -1686,13 +1668,12 @@ button.btn:not(.full),.btn:not(.full){
    <p class="muted small">Este texto é uma informação provisória e não substitui os termos e a política de privacidade finais. Será atualizado à medida que o projeto evoluir.</p>
   </div>
  </section>
-</section><div class="sound-control home-page-panel" data-home-page="dashboard"><div class="home-welcome"><div class="home-welcome-kicker">BEM-VINDO AO ATINA</div><h2>Está na hora de pôr a mente à prova.</h2><p>Escolhe um modo de jogo, descobre pistas e soma pontos. Podes jogar sozinho, em equipa ou com amigos à distância.</p><button type="button" class="btn full" data-home-target="play">Ver todos os modos →</button></div>
+</section><div class="sound-control home-page-panel" data-home-page="dashboard"><div class="home-welcome"><div class="home-welcome-kicker">BEM-VINDO AO ATINA</div><h2>Está na hora de pôr a mente à prova.</h2><p>Escolhe um modo de jogo, descobre pistas e soma pontos. Podes jogar sozinho e escolher entre várias modalidades.</p><button type="button" class="btn full" data-home-target="play">Ver todos os modos →</button></div>
 <section class="atina-fast-play" aria-label="Começar a jogar rapidamente">
  <div class="atina-fast-play-title"><strong>JOGAR AGORA</strong><span>Escolhe e começa</span></div>
  <div class="atina-fast-play-grid">
   <button type="button" class="btn" data-atina-launch="solo">🎯 Jogar sozinho</button>
   <button type="button" class="btn secondary" data-atina-launch="mix">🔀 Modo Mix</button>
-  <button type="button" class="btn secondary" data-atina-launch="duel">⚔️ Duelo</button>
    </div>
  <button type="button" class="atina-fast-categories" data-home-target="categories">Ver todas as modalidades →</button>
 </section>
@@ -1700,7 +1681,7 @@ button.btn:not(.full),.btn:not(.full){
  <div class="home-welcome"><div class="home-welcome-kicker">GUIA DO JOGADOR</div><h2>📖 Como jogar ATINA</h2><p>Descobre respostas através de pistas, completa desafios e acompanha a tua progressão.</p></div>
  <section class="card atina-howto-card">
   <h3>1. Escolhe o modo</h3>
-  <ul><li><strong>Jogar sozinho:</strong> joga individualmente.</li><li><strong>Modo Mix:</strong> combina desafios de várias modalidades.</li><li><strong>Duelo:</strong> joga frente a frente no mesmo dispositivo ou procura um adversário através da partida rápida online.</li></ul>
+  <ul><li><strong>Jogar sozinho:</strong> joga individualmente.</li><li><strong>Modo Mix:</strong> combina desafios de várias modalidades.</li></ul>
   
  </section>
  <section class="card atina-howto-card">
@@ -1728,11 +1709,6 @@ button.btn:not(.full),.btn:not(.full){
   <ul><li>Nas <strong>Definições</strong>, escolhe o tempo (60 segundos, 90 segundos ou sem limite) e a dificuldade, conforme as opções disponíveis para o modo selecionado.</li><li>O tempo e a dificuldade disponíveis podem variar consoante o modo de jogo.</li></ul>
  </section>
  <section class="card atina-howto-card">
-  <h3>5. Partidas online</h3>
-  <p>Para jogar online, utiliza a opção <strong>Partida rápida</strong> para encontrar automaticamente outro participante.</p>
-  <p>Os participantes usam os seus próprios dispositivos. A experiência online depende de ligação à Internet.</p>
- </section>
- <section class="card atina-howto-card">
   <h3>6. Acompanha a evolução</h3>
   <p>Consulta o <strong>Perfil</strong> e a <strong>Classificação</strong> para ver XP, nível, pontos, desafios concluídos, insígnias e ranking, quando os dados estiverem disponíveis.</p>
   <p>Nas <strong>Definições</strong>, podes gerir opções como efeitos sonoros e leitura de pistas, se estiverem disponíveis.</p>
@@ -1742,7 +1718,7 @@ button.btn:not(.full),.btn:not(.full){
   <p>Em telemóvel, usa a navegação e os botões do ecrã, que estão dimensionados para interação tátil. Em desktop, utiliza a navegação horizontal e os controlos com rato ou teclado. Mantém o zoom do navegador numa escala confortável e segue a organização do ecrã.</p>
  </section>
 </section>
-<div class="home-block play-block home-page-panel hidden" data-home-page="play"><div class="section">Modo de jogo</div><div class="actions"><button type="button" class="btn full" id="solo">Jogar sozinho</button><button type="button" class="btn secondary full" id="mix">🔀 Modo Mix · tudo misturado</button><button type="button" class="btn secondary full" id="duel">Duelo · 2 jogadores</button></div></div><div class="home-block categories-block home-page-panel hidden" data-home-page="categories"><div class="section">Escolhe uma modalidade</div><p class="muted small home-hint">O Modo Mix percorre todas as categorias e respeita a dificuldade escolhida nas Definições.</p><p id="challengeBankProgress" class="muted small home-hint" aria-live="polite">Banco atual: 750 / 750 desafios · 100% da meta · faltam 0.</p><div class="modes" id="categories"><button type="button" class="tile" data-category="Quem sou eu?"><span style="font-size:22px">👤</span><b>Quem sou eu?</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Onde estou?"><span style="font-size:22px">🌍</span><b>Onde estou?</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="O que sou?"><span style="font-size:22px">🔎</span><b>O que sou?</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="História e mistérios"><span style="font-size:22px">🏛️</span><b>História e mistérios</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Palavras escondidas"><span style="font-size:22px">🔤</span><b>Palavras escondidas</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Ciência e natureza"><span style="font-size:22px">🔬</span><b>Ciência e natureza</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Cultura geral"><span style="font-size:22px">🧠</span><b>Cultura geral</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Imagem misteriosa"><span style="font-size:22px">🖼️</span><b>Imagem misteriosa</b><small>50 desafios · 6 pistas cada</small></button><button type="button" class="tile" data-category="Lógica e números"><span style="font-size:22px">➗</span><b>Lógica e números</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Desafio surpresa"><span style="font-size:22px">🎯</span><b>Desafio surpresa</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Música e sons"><span style="font-size:22px">🎵</span><b>Música e sons</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Cinema e televisão"><span style="font-size:22px">🎬</span><b>Cinema e televisão</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Desporto"><span style="font-size:22px">⚽</span><b>Desporto</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Ilusões e truques mentais"><span style="font-size:22px">🌀</span><b>Ilusões e truques mentais</b><small>50 desafios · 5 pistas cada</small></button></div></div><div class="home-block account-block home-page-panel hidden" data-home-page="online"><div class="section">Conta e acesso</div><div id="homeLoginBadge" class="home-login-badge hidden" aria-live="polite"><span class="home-login-dot">✓</span><span id="homeLoginText">Sessão iniciada</span></div><p class="muted small" id="authSummary">Joga sem conta e guarda os resultados com um pseudónimo.</p></div><section class="home-page-panel hidden" data-home-page="profile"><div class="home-welcome"><div class="home-welcome-kicker">A TUA CONTA ATINA</div><h2>O teu perfil</h2><p>Gere o teu pseudónimo e sincroniza ou recupera o teu progresso noutro dispositivo.</p></div><div id="atinaProfileAccountMount"></div><section class="card" id="atinaCloudProgressPanel" style="margin:14px 0;padding:15px;border-color:#8d7448;background:linear-gradient(145deg,#172e47,#102237)"><div class="row"><strong>☁️ Conta e progressão ATINA</strong><span class="pill" id="atinaCloudLevel">Nível 1</span></div><button type="button" class="btn secondary full hidden" id="atinaAccountLogout" style="margin:8px 0">Terminar sessão</button><button type="button" class="btn danger full hidden" id="atinaAccountDelete" style="margin:4px 0 10px">Apagar conta permanentemente</button><p class="muted small" style="margin:8px 0">Cria a tua conta ou entra com pseudónimo e palavra-passe. Não pedimos email, número de telemóvel nem nome verdadeiro.</p><label class="section" for="atinaCloudNickname">Pseudónimo</label><input id="atinaCloudNickname" class="answer" maxlength="20" autocomplete="username" placeholder="O teu pseudónimo"><label class="section" for="atinaAccountPassword">Palavra-passe (10 a 72 bytes UTF-8)</label><input id="atinaAccountPassword" class="answer" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="A tua palavra-passe"><div class="atina-login-legal"><div class="atina-legal-link-wrap"><p class="muted small atina-legal-instruction" style="margin:0 0 5px!important">É obrigatório abrir o link e ler os termos e a política de privacidade na totalidade (100%), até ao fim, antes de criar conta ou entrar.</p><a href="#atinaLegalText" id="atinaLegalOpenLink">Ler os termos de privacidade e utilização</a></div><label class="consent-row"><input id="atinaLegalAcknowledge" type="checkbox" disabled><span>Li e aceito os termos e a informação de privacidade.</span></label><p class="muted small atina-legal-instruction">É necessário confirmar para criar conta ou entrar.</p></div><div class="actions"><button type="button" class="btn full" id="atinaAccountRegister">Criar conta</button><button type="button" class="btn secondary full" id="atinaAccountLogin">Entrar</button></div><div id="atinaRecoveryArea"><details><summary class="muted small">Recuperar palavra-passe</summary><label class="section" for="atinaRecoveryKey">Chave de recuperação</label><input id="atinaRecoveryKey" class="answer" autocomplete="off" placeholder="Introduz a chave guardada no registo"><label class="section" for="atinaNewAccountPassword">Nova palavra-passe</label><input id="atinaNewAccountPassword" class="answer" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="Nova palavra-passe"><button type="button" class="btn secondary full" id="atinaAccountRecover">Recuperar conta</button></details></div><p class="muted small">Ao criar a conta, recebe uma chave de recuperação apresentada uma única vez. Guarda-a num local seguro; sem email ou telefone, será necessária para redefinir a palavra-passe.</p><p class="feedback" id="atinaCloudStatus" aria-live="polite"></p><div class="row"><strong id="atinaCloudXp">0 XP</strong><strong id="atinaCloudPoints">0 pontos</strong><span class="muted small" id="atinaCloudChallenges">0 desafios</span></div><div class="row" style="justify-content:flex-start;gap:10px;margin:12px 0 8px"><strong id="atinaCloudQi">🧠 QI ATINA: a calcular…</strong><span class="muted small" id="atinaCloudQiMeta">Indicador recreativo de 0 a 200</span></div><div class="daily-progress"><span id="atinaCloudXpFill"></span></div><p class="muted small" id="atinaCloudNextLevel">0 / 250 XP para o próximo nível · +10 XP por resposta correta</p><p class="muted small">Bónus da missão diária: +25 XP ao concluir 3 desafios no mesmo dia. Os Pontos continuam a ser atribuídos apenas por respostas certas.</p></section><section class="card atina-level-gallery-panel"><h3>🏅 Coleção de insígnias</h3><p class="muted small">Descobre as 30 insígnias. Conquista cada uma ao alcançar o respetivo nível.</p><div id="atinaLevelGallery" aria-live="polite"><p class="muted small">Entra na tua conta para ver a tua coleção.</p></div></section></section>
+<div class="home-block play-block home-page-panel hidden" data-home-page="play"><div class="section">Modo de jogo</div><div class="actions"><button type="button" class="btn full" id="solo">Jogar sozinho</button><button type="button" class="btn secondary full" id="mix">🔀 Modo Mix · tudo misturado</button></div></div><div class="home-block categories-block home-page-panel hidden" data-home-page="categories"><div class="section">Escolhe uma modalidade</div><p class="muted small home-hint">O Modo Mix percorre todas as categorias e respeita a dificuldade escolhida nas Definições.</p><p id="challengeBankProgress" class="muted small home-hint" aria-live="polite">Banco atual: 750 / 750 desafios · 100% da meta · faltam 0.</p><div class="modes" id="categories"><button type="button" class="tile" data-category="Quem sou eu?"><span style="font-size:22px">👤</span><b>Quem sou eu?</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Onde estou?"><span style="font-size:22px">🌍</span><b>Onde estou?</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="O que sou?"><span style="font-size:22px">🔎</span><b>O que sou?</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="História e mistérios"><span style="font-size:22px">🏛️</span><b>História e mistérios</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Palavras escondidas"><span style="font-size:22px">🔤</span><b>Palavras escondidas</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Ciência e natureza"><span style="font-size:22px">🔬</span><b>Ciência e natureza</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Cultura geral"><span style="font-size:22px">🧠</span><b>Cultura geral</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Imagem misteriosa"><span style="font-size:22px">🖼️</span><b>Imagem misteriosa</b><small>50 desafios · 6 pistas cada</small></button><button type="button" class="tile" data-category="Lógica e números"><span style="font-size:22px">➗</span><b>Lógica e números</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Desafio surpresa"><span style="font-size:22px">🎯</span><b>Desafio surpresa</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Música e sons"><span style="font-size:22px">🎵</span><b>Música e sons</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Cinema e televisão"><span style="font-size:22px">🎬</span><b>Cinema e televisão</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Desporto"><span style="font-size:22px">⚽</span><b>Desporto</b><small>50 desafios · 5 pistas cada</small></button><button type="button" class="tile" data-category="Ilusões e truques mentais"><span style="font-size:22px">🌀</span><b>Ilusões e truques mentais</b><small>50 desafios · 5 pistas cada</small></button></div></div><div class="home-block account-block home-page-panel hidden" data-home-page="online"><div class="section">Conta e acesso</div><div id="homeLoginBadge" class="home-login-badge hidden" aria-live="polite"><span class="home-login-dot">✓</span><span id="homeLoginText">Sessão iniciada</span></div><p class="muted small" id="authSummary">Joga sem conta e guarda os resultados com um pseudónimo.</p></div><section class="home-page-panel hidden" data-home-page="profile"><div class="home-welcome"><div class="home-welcome-kicker">A TUA CONTA ATINA</div><h2>O teu perfil</h2><p>Gere o teu pseudónimo e sincroniza ou recupera o teu progresso noutro dispositivo.</p></div><div id="atinaProfileAccountMount"></div><section class="card" id="atinaCloudProgressPanel" style="margin:14px 0;padding:15px;border-color:#8d7448;background:linear-gradient(145deg,#172e47,#102237)"><div class="row"><strong>☁️ Conta e progressão ATINA</strong><span class="pill" id="atinaCloudLevel">Nível 1</span></div><button type="button" class="btn secondary full hidden" id="atinaAccountLogout" style="margin:8px 0">Terminar sessão</button><button type="button" class="btn danger full hidden" id="atinaAccountDelete" style="margin:4px 0 10px">Apagar conta permanentemente</button><p class="muted small" style="margin:8px 0">Cria a tua conta ou entra com pseudónimo e palavra-passe. Não pedimos email, número de telemóvel nem nome verdadeiro.</p><label class="section" for="atinaCloudNickname">Pseudónimo</label><input id="atinaCloudNickname" class="answer" maxlength="20" autocomplete="username" placeholder="O teu pseudónimo"><label class="section" for="atinaAccountPassword">Palavra-passe (10 a 72 bytes UTF-8)</label><input id="atinaAccountPassword" class="answer" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="A tua palavra-passe"><div class="atina-login-legal"><div class="atina-legal-link-wrap"><p class="muted small atina-legal-instruction" style="margin:0 0 5px!important">É obrigatório abrir o link e ler os termos e a política de privacidade na totalidade (100%), até ao fim, antes de criar conta ou entrar.</p><a href="#atinaLegalText" id="atinaLegalOpenLink">Ler os termos de privacidade e utilização</a></div><label class="consent-row"><input id="atinaLegalAcknowledge" type="checkbox" disabled><span>Li e aceito os termos e a informação de privacidade.</span></label><p class="muted small atina-legal-instruction">É necessário confirmar para criar conta ou entrar.</p></div><div class="actions"><button type="button" class="btn full" id="atinaAccountRegister">Criar conta</button><button type="button" class="btn secondary full" id="atinaAccountLogin">Entrar</button></div><div id="atinaRecoveryArea"><details><summary class="muted small">Recuperar palavra-passe</summary><label class="section" for="atinaRecoveryKey">Chave de recuperação</label><input id="atinaRecoveryKey" class="answer" autocomplete="off" placeholder="Introduz a chave guardada no registo"><label class="section" for="atinaNewAccountPassword">Nova palavra-passe</label><input id="atinaNewAccountPassword" class="answer" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="Nova palavra-passe"><button type="button" class="btn secondary full" id="atinaAccountRecover">Recuperar conta</button></details></div><p class="muted small">Ao criar a conta, recebe uma chave de recuperação apresentada uma única vez. Guarda-a num local seguro; sem email ou telefone, será necessária para redefinir a palavra-passe.</p><p class="feedback" id="atinaCloudStatus" aria-live="polite"></p><div class="row"><strong id="atinaCloudXp">0 XP</strong><strong id="atinaCloudPoints">0 pontos</strong><span class="muted small" id="atinaCloudChallenges">0 desafios</span></div><div class="row" style="justify-content:flex-start;gap:10px;margin:12px 0 8px"><strong id="atinaCloudQi">🧠 QI ATINA: a calcular…</strong><span class="muted small" id="atinaCloudQiMeta">Indicador recreativo de 0 a 200</span></div><div class="daily-progress"><span id="atinaCloudXpFill"></span></div><p class="muted small" id="atinaCloudNextLevel">0 / 250 XP para o próximo nível · +10 XP por resposta correta</p><p class="muted small">Bónus da missão diária: +25 XP ao concluir 3 desafios no mesmo dia. Os Pontos continuam a ser atribuídos apenas por respostas certas.</p></section><section class="card atina-level-gallery-panel"><h3>🏅 Coleção de insígnias</h3><p class="muted small">Descobre as 30 insígnias. Conquista cada uma ao alcançar o respetivo nível.</p><div id="atinaLevelGallery" aria-live="polite"><p class="muted small">Entra na tua conta para ver a tua coleção.</p></div></section></section>
 <section class="home-page-panel hidden" data-home-page="ranking">
  <div class="home-welcome"><div class="home-welcome-kicker">COMUNIDADE ATINA</div><h2>Classificação</h2><p>Consulta os jogadores com mais XP e vê a tua posição no ranking de pontuações.</p></div>
  
@@ -1753,33 +1729,7 @@ button.btn:not(.full),.btn:not(.full){
  <h3 style="margin-top:18px">🎯 Dificuldade</h3><p class="muted small">Define a dificuldade inicial dos desafios.</p><select id="difficultyMode" class="answer"><option value="easy">Fácil</option><option value="medium" selected>Normal</option><option value="hard">Difícil</option><option value="mixed">Aleatória</option></select><h3 style="margin-top:18px">🧩 Número de desafios</h3><p class="muted small">Escolhe quantos desafios terá cada partida (1–1000).</p><input id="challengeCount" class="answer" type="number" min="1" max="1000" step="1" value="10" inputmode="numeric" aria-label="Número de desafios por partida">
  <h3 style="margin-top:18px">🔊 Som</h3><button type="button" class="sound-toggle" id="soundToggle" aria-pressed="true">🔊 Efeitos sonoros: ligados</button><p class="muted small">Ativa ou desativa os efeitos sonoros quando quiseres.</p><h3 style="margin-top:18px">🗣️ Leitura das pistas</h3><button type="button" class="sound-toggle" id="clueSpeechToggle" aria-pressed="true">🗣️ Ler pistas em voz alta: ligado</button><button type="button" class="sound-toggle" id="clueSpeechTest" style="margin-top:8px">▶ Testar voz</button><p class="muted small">A leitura em voz alta depende das opções de voz do teu dispositivo e navegador. Se não funcionar, podes continuar a ler as pistas no ecrã.</p></section>
  <section class="card" style="padding:16px;margin:14px 0"><h3>📺 Ecrã</h3><p class="muted small">Partilha o ATINA num monitor ou televisão.</p><button type="button" class="btn secondary full" id="shareMonitorHome">Partilhar ecrã / monitor</button></section>
- </section><p class="muted small home-duel-note home-page-panel hidden" data-home-page="play">No Duelo, os jogadores jogam à vez no mesmo telemóvel. Cada erro desconta 10 pontos. Podes tentar novamente ou carregar em PASSO.</p><div class="home-block network-block home-page-panel hidden" data-home-page="online">
-<div class="section">Jogar em rede — até 12 jogadores</div>
-<p class="muted small" id="networkModeHint">Cada pessoa joga no seu próprio telemóvel. Usa Partida rápida para encontrar adversário. </p>
-<section class="card" id="atinaOnlinePlayersPanel" style="margin:12px 0;padding:14px">
- <div class="row" style="align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0">Jogadores online</h3><button type="button" class="btn secondary" id="atinaOnlinePlayersRefresh" style="width:auto;padding:8px 12px">Atualizar</button></div>
- <ol id="atinaOnlinePlayersList" style="padding-left:24px;margin:10px 0"></ol>
- <p class="muted small" id="atinaOnlinePlayersStatus" aria-live="polite">A carregar jogadores online…</p>
-</section>
-<div class="quick-match-panel">
- <h3>⚡ Partida rápida online</h3>
- <p class="muted small">Encontra automaticamente outro jogador online para um duelo.</p>
- <button type="button" class="btn full" id="quickMatchStart" onclick="quickMatchStart()">Encontrar adversário</button>
- <button type="button" class="btn secondary full hidden" id="quickMatchCancel">Cancelar procura</button>
- <p class="feedback" id="quickMatchStatus" aria-live="polite"></p>
- <div class="divider"></div>
-</div>
-</div></section><section id="networkLobby" class="card hidden">
-<button type="button" class="btn secondary" id="leaveNetworkRoom">← Sair do duelo</button>
-<h2>⚔️ Duelo online</h2>
-<p class="muted small" id="networkLobbyInfo">A preparar a partida…</p>
-<h3>Participantes</h3><ol id="networkPlayers"></ol>
-<div id="networkHostTools" class="hidden"><button type="button" class="btn full" id="networkStartGame">Iniciar duelo</button></div>
-<button type="button" class="btn full" id="networkReady">Confirmar entrada no jogo</button>
-<p class="feedback" id="networkLobbyStatus" aria-live="polite"></p>
-</section>
-
-<section id="game" class="hidden"><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn secondary" id="back">← Sair do jogo</button><button type="button" class="btn secondary" id="shareMonitorGame">📺 Partilhar ecrã</button><button type="button" class="btn secondary" id="atinaSoloReportOpen" aria-expanded="false" title="Reportar erro (o tempo só é recuperado após envio confirmado)">🐞 Reportar erro</button></div><div class="card" style="margin-top:12px"><div class="row atina-timer-stack" style="margin:12px 0"><div class="atina-clock-face"><img class="atina-game-logo" src="assets/atina-logo-alentejo.svg" alt="ATINA — Pensa, descobre, atina." decoding="async"><div class="atina-live-stats" aria-live="polite"><span>⭐ <b id="atinaRoundScore">0</b> pontos</span><span>🧩 <b id="atinaRoundNumber">1</b>/<b id="atinaRoundTotal">1</b> concluídos</span><span>🔥 <b id="atinaRoundStreak">0</b> sequência</span></div><strong>⏱️ Tempo</strong><span class="pill timer-display" id="timerDisplay" aria-live="off" style="display:inline-flex;align-items:center;justify-content:center;font-size:clamp(30px,7vw,42px);line-height:1.05;min-width:0;min-height:64px;padding:8px 10px;font-weight:900">01:00</span></div></div><div class="row"><span class="pill" id="category"></span><span class="pill" id="level"></span></div><div class="row hidden" id="networkGameMetadata" aria-label="Configuração da partida" style="gap:6px;flex-wrap:wrap;margin:7px 0 10px"><span class="pill" id="networkGameModality">Modalidade: Duelo online</span><span class="pill" id="networkGameCategory">Categoria: —</span><span class="pill" id="networkGameDifficulty">Dificuldade: —</span></div><h2 id="player" style="font-size:18px;margin:17px 0 5px"></h2><h1 id="question" style="font-size:23px;margin:5px 0">Descobre a resposta</h1><div id="surprisePanel" class="hidden" style="margin:12px 0;padding:13px 15px;border:1px solid #eac05d88;border-radius:14px;background:linear-gradient(135deg,#233d59,#17283d);text-align:center"><div id="surpriseLabel" style="font-size:11px;font-weight:900;letter-spacing:.12em;color:#ffdc82"></div><div id="surpriseText" style="margin-top:5px;font-size:14px;line-height:1.4;color:#fff"></div></div><div id="visualWrap" class="hidden"><div class="visual"><img id="mysteryImage" alt="Imagem do desafio, parcialmente oculta." decoding="async"><div class="veil" id="veil"></div><div class="tile-mask" id="tileMask"></div><span class="visual-label" id="revealLabel">Puzzle quase todo escondido</span></div><p id="challengeImageCredit" class="muted small hidden" style="margin:6px 2px 12px;line-height:1.45"></p></div><div id="networkTimeoutPanel" class="card hidden" style="margin:12px 0"><strong>⏸️ Pausa global</strong><p class="muted small" id="networkTimeoutInfo">Cada pausa dura 15 minutos e interrompe o relógio para todos.</p><div id="networkTimeoutActions"></div></div><div id="atinaSoloReportPanel" class="card hidden" role="dialog" aria-modal="true" aria-labelledby="atinaSoloReportTitle" style="margin:12px 0;border:2px solid #d4a64d;background:#152b42"><h2 id="atinaSoloReportTitle">🐞 Reportar erro</h2><p>O relógio está pausado. O tempo restante será preservado e não haverá penalização por reportares um problema.</p><label class="section" for="atinaSoloReportCategory">Categoria</label><select id="atinaSoloReportCategory" class="answer"><option>Visual</option><option>Jogo</option><option>Pontuação/XP</option><option>Técnico</option><option>Outro</option></select><label class="section" for="atinaSoloReportDescription">Descrição do erro</label><textarea id="atinaSoloReportDescription" class="answer" maxlength="2000" rows="4" placeholder="Descreve o que aconteceu…"></textarea><form id="atinaSoloReportForm"><label class="section" for="atinaSoloReportScreenshot">Screenshot (opcional)</label><input id="atinaSoloReportScreenshot" type="file" accept="image/png,image/jpeg,image/webp" class="answer"><button type="button" class="btn secondary full" id="atinaSoloReportCapture" style="margin-top:8px">📷 Capturar screenshot do jogo</button><p class="muted small">PNG, JPG ou WebP · máximo 3 MB. A captura de ecrã pede autorização do navegador.</p><div id="atinaSoloReportScreenshotPreview" class="hidden" style="margin:8px 0"><img id="atinaSoloReportScreenshotImage" alt="Pré-visualização da screenshot" style="display:block;width:100%;max-height:260px;object-fit:contain;border-radius:12px;border:1px solid var(--border,#456)"><button type="button" class="btn secondary full" id="atinaSoloReportScreenshotRemove" style="margin-top:8px">Remover screenshot</button></div><label class="section" for="atinaSoloReportNickname">Pseudónimo</label><input id="atinaSoloReportNickname" class="answer" maxlength="40" readonly aria-readonly="true" value="Visitante"><p class="muted small">O pseudónimo é preenchido automaticamente a partir do perfil guardado neste dispositivo.</p><p class="muted small">Não incluas emails, dados pessoais ou informação sensível.</p><button type="submit" class="btn full" id="atinaSoloReportSubmit">Enviar report</button><p class="feedback" id="atinaSoloReportStatus" role="status" aria-live="polite"></p></form><button type="button" class="btn full" id="atinaSoloReportResume">Voltar ao jogo (retomar relógio)</button></div><div class="row"><strong>As pistas</strong><span class="muted small" id="clueProgress" aria-live="polite">0 de 5 reveladas</span></div><div class="clues" id="clues"></div><div class="game-control-row clue-controls"><button type="button" class="btn secondary" id="nextClue">Revelar próxima pista</button><button type="button" class="btn secondary" id="listenCurrentClue">🔊 Ouvir pista atual</button></div><label for="answer" class="section" style="display:block">A tua resposta</label><input id="answer" class="answer" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="Escreve ou dita a tua resposta"><div class="game-control-row answer-controls"><button type="button" class="btn secondary" id="voice">🎙️ Responder por voz</button><button type="button" class="btn full" id="submit">Confirmar resposta</button></div><div id="voiceTranscript" class="card hidden" aria-live="polite" style="margin:8px 0;padding:12px;border:1px solid #4c83b8;background:#142b43"><strong>Resposta reconhecida por voz</strong><p id="voiceTranscriptText" style="margin:6px 0 0;font-size:17px;font-weight:700;overflow-wrap:anywhere"></p></div><div class="feedback" id="feedback" aria-live="polite"></div><div id="solutionImage" class="card hidden" style="margin:12px 0;padding:13px"></div><div id="teamVotePanel" class="card hidden" style="margin-top:12px"></div><button type="button" class="btn secondary full hidden" id="listenAnswer" style="margin-bottom:10px">🔊 OUVIR RESPOSTA</button><div class="actions"><button type="button" class="btn danger" id="pass">PASSO →</button><button type="button" class="btn full hidden" id="continue">CONTINUAR →</button></div></div><section id="networkScoreboard" class="online-ranking card hidden" aria-live="polite"><strong>Classificação por equipas</strong><ol id="networkTeamScores"></ol><strong style="display:block;margin-top:10px">Classificação individual</strong><ol id="networkScores"></ol></section><p class="footer" id="scoreboard"></p></section>
+ </section><section id="game" class="hidden"><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn secondary" id="back">← Sair do jogo</button><button type="button" class="btn secondary" id="shareMonitorGame">📺 Partilhar ecrã</button><button type="button" class="btn secondary" id="atinaSoloReportOpen" aria-expanded="false" title="Reportar erro (o tempo só é recuperado após envio confirmado)">🐞 Reportar erro</button></div><div class="card" style="margin-top:12px"><div class="row atina-timer-stack" style="margin:12px 0"><div class="atina-clock-face"><img class="atina-game-logo" src="assets/atina-logo-alentejo.svg" alt="ATINA — Pensa, descobre, atina." decoding="async"><div class="atina-live-stats" aria-live="polite"><span>⭐ <b id="atinaRoundScore">0</b> pontos</span><span>🧩 <b id="atinaRoundNumber">1</b>/<b id="atinaRoundTotal">1</b> concluídos</span><span>🔥 <b id="atinaRoundStreak">0</b> sequência</span></div><strong>⏱️ Tempo</strong><span class="pill timer-display" id="timerDisplay" aria-live="off" style="display:inline-flex;align-items:center;justify-content:center;font-size:clamp(30px,7vw,42px);line-height:1.05;min-width:0;min-height:64px;padding:8px 10px;font-weight:900">01:00</span></div></div><div class="row"><span class="pill" id="category"></span><span class="pill" id="level"></span></div><div class="row hidden" id="networkGameMetadata" aria-label="Configuração da partida" style="gap:6px;flex-wrap:wrap;margin:7px 0 10px"><span class="pill" id="networkGameModality">Modalidade: Duelo online</span><span class="pill" id="networkGameCategory">Categoria: —</span><span class="pill" id="networkGameDifficulty">Dificuldade: —</span></div><h2 id="player" style="font-size:18px;margin:17px 0 5px"></h2><h1 id="question" style="font-size:23px;margin:5px 0">Descobre a resposta</h1><div id="surprisePanel" class="hidden" style="margin:12px 0;padding:13px 15px;border:1px solid #eac05d88;border-radius:14px;background:linear-gradient(135deg,#233d59,#17283d);text-align:center"><div id="surpriseLabel" style="font-size:11px;font-weight:900;letter-spacing:.12em;color:#ffdc82"></div><div id="surpriseText" style="margin-top:5px;font-size:14px;line-height:1.4;color:#fff"></div></div><div id="visualWrap" class="hidden"><div class="visual"><img id="mysteryImage" alt="Imagem do desafio, parcialmente oculta." decoding="async"><div class="veil" id="veil"></div><div class="tile-mask" id="tileMask"></div><span class="visual-label" id="revealLabel">Puzzle quase todo escondido</span></div><p id="challengeImageCredit" class="muted small hidden" style="margin:6px 2px 12px;line-height:1.45"></p></div><div id="networkTimeoutPanel" class="card hidden" style="margin:12px 0"><strong>⏸️ Pausa global</strong><p class="muted small" id="networkTimeoutInfo">Cada pausa dura 15 minutos e interrompe o relógio para todos.</p><div id="networkTimeoutActions"></div></div><div id="atinaSoloReportPanel" class="card hidden" role="dialog" aria-modal="true" aria-labelledby="atinaSoloReportTitle" style="margin:12px 0;border:2px solid #d4a64d;background:#152b42"><h2 id="atinaSoloReportTitle">🐞 Reportar erro</h2><p>O relógio está pausado. O tempo restante será preservado e não haverá penalização por reportares um problema.</p><label class="section" for="atinaSoloReportCategory">Categoria</label><select id="atinaSoloReportCategory" class="answer"><option>Visual</option><option>Jogo</option><option>Pontuação/XP</option><option>Técnico</option><option>Outro</option></select><label class="section" for="atinaSoloReportDescription">Descrição do erro</label><textarea id="atinaSoloReportDescription" class="answer" maxlength="2000" rows="4" placeholder="Descreve o que aconteceu…"></textarea><form id="atinaSoloReportForm"><label class="section" for="atinaSoloReportScreenshot">Screenshot (opcional)</label><input id="atinaSoloReportScreenshot" type="file" accept="image/png,image/jpeg,image/webp" class="answer"><button type="button" class="btn secondary full" id="atinaSoloReportCapture" style="margin-top:8px">📷 Capturar screenshot do jogo</button><p class="muted small">PNG, JPG ou WebP · máximo 3 MB. A captura de ecrã pede autorização do navegador.</p><div id="atinaSoloReportScreenshotPreview" class="hidden" style="margin:8px 0"><img id="atinaSoloReportScreenshotImage" alt="Pré-visualização da screenshot" style="display:block;width:100%;max-height:260px;object-fit:contain;border-radius:12px;border:1px solid var(--border,#456)"><button type="button" class="btn secondary full" id="atinaSoloReportScreenshotRemove" style="margin-top:8px">Remover screenshot</button></div><label class="section" for="atinaSoloReportNickname">Pseudónimo</label><input id="atinaSoloReportNickname" class="answer" maxlength="40" readonly aria-readonly="true" value="Visitante"><p class="muted small">O pseudónimo é preenchido automaticamente a partir do perfil guardado neste dispositivo.</p><p class="muted small">Não incluas emails, dados pessoais ou informação sensível.</p><button type="submit" class="btn full" id="atinaSoloReportSubmit">Enviar report</button><p class="feedback" id="atinaSoloReportStatus" role="status" aria-live="polite"></p></form><button type="button" class="btn full" id="atinaSoloReportResume">Voltar ao jogo (retomar relógio)</button></div><div class="row"><strong>As pistas</strong><span class="muted small" id="clueProgress" aria-live="polite">0 de 5 reveladas</span></div><div class="clues" id="clues"></div><div class="game-control-row clue-controls"><button type="button" class="btn secondary" id="nextClue">Revelar próxima pista</button><button type="button" class="btn secondary" id="listenCurrentClue">🔊 Ouvir pista atual</button></div><label for="answer" class="section" style="display:block">A tua resposta</label><input id="answer" class="answer" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="Escreve ou dita a tua resposta"><div class="game-control-row answer-controls"><button type="button" class="btn secondary" id="voice">🎙️ Responder por voz</button><button type="button" class="btn full" id="submit">Confirmar resposta</button></div><div id="voiceTranscript" class="card hidden" aria-live="polite" style="margin:8px 0;padding:12px;border:1px solid #4c83b8;background:#142b43"><strong>Resposta reconhecida por voz</strong><p id="voiceTranscriptText" style="margin:6px 0 0;font-size:17px;font-weight:700;overflow-wrap:anywhere"></p></div><div class="feedback" id="feedback" aria-live="polite"></div><div id="solutionImage" class="card hidden" style="margin:12px 0;padding:13px"></div><div id="teamVotePanel" class="card hidden" style="margin-top:12px"></div><button type="button" class="btn secondary full hidden" id="listenAnswer" style="margin-bottom:10px">🔊 OUVIR RESPOSTA</button><div class="actions"><button type="button" class="btn danger" id="pass">PASSO →</button><button type="button" class="btn full hidden" id="continue">CONTINUAR →</button></div></div><section id="networkScoreboard" class="online-ranking card hidden" aria-live="polite"><strong>Classificação por equipas</strong><ol id="networkTeamScores"></ol><strong style="display:block;margin-top:10px">Classificação individual</strong><ol id="networkScores"></ol></section><p class="footer" id="scoreboard"></p></section>
 <section id="result" class="card hidden"><h2>Resultado</h2><p id="resultText"></p><div id="atinaResultProgressSummary" class="online-ranking" style="margin:12px 0;padding:12px;border:1px solid #38556d;border-radius:12px;background:#132e46"></div>
 <div id="onlineSave" class="online-panel"><h3>🏆 Ranking online</h3><p class="muted small">Os pontos e o XP desta partida são adicionados ao teu progresso.</p><div id="saveSolo" class="hidden"></div><div id="saveDuel" class="hidden"></div><p id="saveStatus" class="feedback hidden" aria-live="polite"></p><div class="online-ranking"><p class="muted small">O ranking global reúne os três indicadores da progressão: Pontos acumulados, XP total e QI*. Consulta as classificações completas no Ranking ATINA.</p><button type="button" class="btn secondary full" id="loadRanking">Ver Ranking Global — Pontos · XP · QI</button></div></div>
 <button type="button" class="btn full" id="resultHome">Voltar ao menu</button></section><section id="rankingPage" class="card hidden"><h2>🏆 Ranking ATINA</h2>
@@ -2479,17 +2429,8 @@ function renderNetworkTimeoutPanel(){
  if(networkLobbyData.team)add('Pausa da equipa · 15 min','team',team);
 }
 function networkMessage(id,msg){const el=$(id);if(el){atinaRenderRevealedAnswer(id,msg);const isError=/erro|incorret|falh|não foi possível|nao foi possivel|indispon|inválid|invalid|rejeitad|permission|timeout|expir|bloque/i.test(String(msg));el.classList.toggle('atina-error-message',isError);}}
-let quickMatchTicket=null,quickMatchPoll=null,quickMatchBusy=false,quickMatchFallbackTimer=null;
-function atinaFillNetworkNickname(value){const input=$('networkNickname');if(!input)return;let nickname=String(window.atinaCloudProfile?.nickname||value||'').trim();if(!nickname){try{nickname=String(localStorage.getItem('atinaProgressNicknameV1')||'').trim();}catch(e){}}input.value=nickname.slice(0,20);}
-function quickMatchStopPolling(){if(quickMatchPoll!==null)clearInterval(quickMatchPoll);quickMatchPoll=null;if(quickMatchFallbackTimer!==null)clearTimeout(quickMatchFallbackTimer);quickMatchFallbackTimer=null;}
-function quickMatchSetBusy(busy,message){quickMatchBusy=busy;const start=$('quickMatchStart'),cancel=$('quickMatchCancel');if(start){start.disabled=false;start.textContent=busy?'Cancelar e procurar novamente':'Encontrar adversário';}if(cancel)cancel.classList.toggle('hidden',!busy);if(message)$('quickMatchStatus').textContent=message;}
-function quickMatchNewTicket(){if(!window.crypto?.getRandomValues)throw new Error('Este navegador não permite criar um pedido seguro.');const bytes=new Uint8Array(32);window.crypto.getRandomValues(bytes);return Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');}
-async function quickMatchEnterRoom(data){quickMatchStopPolling();quickMatchTicket=null;quickMatchSetBusy(false,'Adversário encontrado! A preparar o duelo…');networkRoom={room_id:data.room_id,token:data.token};localStorage.setItem('atinaNetworkRoom',JSON.stringify(networkRoom));screen('networkLobby');await networkRefreshRoom();networkStartPolling();quickMatchSetBusy(false,'Duelo encontrado. Boa sorte!');}
-async function quickMatchCheck(){if(!quickMatchTicket||quickMatchBusy===false)return;try{const {data,error}=await supabaseClient.rpc('atina_v2_matchmake_status',{p_ticket:quickMatchTicket});if(error)throw error;if(data?.status==='matched'){await quickMatchEnterRoom(data);return;}if(data?.status==='cancelled'){quickMatchStopPolling();quickMatchTicket=null;quickMatchSetBusy(false,'A procura foi cancelada.');}}catch(e){quickMatchStopPolling();quickMatchTicket=null;quickMatchSetBusy(false,e.message||'Não foi possível verificar a procura.');}}
-async function quickMatchFallbackToAutomatic(sessionToken){if(!quickMatchTicket||!quickMatchBusy)return;try{await quickMatchCheck();if(!quickMatchTicket||!quickMatchBusy)return;const ticket=quickMatchTicket;const cancelled=await supabaseClient.rpc('atina_v2_cancel_matchmake',{p_ticket:ticket});if(cancelled.error)throw cancelled.error;try{localStorage.removeItem('atinaQuickMatchTicket');}catch(e){}quickMatchTicket=null;quickMatchStopPolling();const result=await supabaseClient.rpc('atina_v2_create_bot_match',{p_session_token:sessionToken});if(result.error)throw result.error;if(!result.data?.room_id||!result.data?.token)throw new Error('Não foi possível iniciar a partida. Tenta novamente.');await quickMatchEnterRoom(result.data);}catch(e){quickMatchStopPolling();quickMatchTicket=null;try{localStorage.removeItem('atinaQuickMatchTicket');}catch(_){}quickMatchSetBusy(false,e.message||'Não foi possível iniciar a partida.');}}
-async function quickMatchStart(){atinaEnableRoomAutomaticSpeech();atinaFillNetworkNickname();const nickname=String(window.atinaCloudProfile?.nickname||$('networkNickname').value||'').trim();const sessionToken=typeof atinaAccountSessionToken==='function'?atinaAccountSessionToken():null;if(!supabaseClient){$('quickMatchStatus').textContent='O serviço online não foi inicializado. Atualiza a página e tenta novamente.';return;}if(!sessionToken){$('quickMatchStatus').textContent='Inicia sessão na tua conta ATINA neste telemóvel antes de procurar adversários.';return;}if(!nickname){$('quickMatchStatus').textContent='Escreve primeiro o teu pseudónimo.';return;}if(!quickMatchBusy){let savedTicket=null;try{savedTicket=localStorage.getItem('atinaQuickMatchTicket')||null;}catch(e){}if(savedTicket){try{const previous=await supabaseClient.rpc('atina_v2_matchmake_status',{p_ticket:savedTicket});if(previous.error)throw previous.error;if(previous.data?.status==='matched'){quickMatchTicket=savedTicket;await quickMatchEnterRoom(previous.data);return;}if(previous.data?.status==='waiting'){quickMatchTicket=savedTicket;const cancelled=await quickMatchCancel();if(!cancelled)return;}else{try{localStorage.removeItem('atinaQuickMatchTicket');}catch(e){}}}catch(e){$('quickMatchStatus').textContent='Não foi possível verificar a procura anterior: '+(e.message||'erro de ligação')+'. Tenta cancelar a procura ou volta a tentar dentro de instantes.';return;}}}if(quickMatchBusy){if(!quickMatchTicket){try{quickMatchTicket=localStorage.getItem('atinaQuickMatchTicket')||null;}catch(e){}}if(!quickMatchTicket){$('quickMatchStatus').textContent='Não foi possível recuperar a procura anterior. Usa Cancelar procura e tenta novamente.';return;}const cancelled=await quickMatchCancel();if(!cancelled||quickMatchBusy||quickMatchTicket)return;}try{quickMatchTicket=quickMatchNewTicket();try{localStorage.setItem('atinaQuickMatchTicket',quickMatchTicket);}catch(e){}quickMatchSetBusy(true,'À procura de um adversário…');let matchTimeout;const result=await Promise.race([supabaseClient.rpc('atina_v2_matchmake',{p_nickname:nickname,p_ticket:quickMatchTicket,p_session_token:sessionToken}),new Promise((_,reject)=>{matchTimeout=setTimeout(()=>reject(new Error('O servidor não respondeu em 20 segundos. Tenta novamente.')),20000);})]);if(matchTimeout)clearTimeout(matchTimeout);const {data,error}=result;if(error)throw error;if(data?.status==='matched'){await quickMatchEnterRoom(data);return;}quickMatchPoll=setInterval(quickMatchCheck,1800);quickMatchFallbackTimer=setTimeout(()=>quickMatchFallbackToAutomatic(sessionToken),12000);await quickMatchCheck();}catch(e){quickMatchStopPolling();quickMatchTicket=null;quickMatchSetBusy(false,e.message||'Não foi possível iniciar a procura.');}}async function quickMatchCancel(){if(!quickMatchTicket){try{quickMatchTicket=localStorage.getItem('atinaQuickMatchTicket')||null;}catch(e){}}if(!quickMatchTicket)return false;const ticket=quickMatchTicket;quickMatchStopPolling();quickMatchTicket=null;quickMatchSetBusy(false,'A cancelar a procura…');try{const {error}=await supabaseClient.rpc('atina_v2_cancel_matchmake',{p_ticket:ticket});if(error)throw error;try{localStorage.removeItem('atinaQuickMatchTicket');}catch(e){}$('quickMatchStatus').textContent='Procura cancelada.';return true;}catch(e){quickMatchTicket=ticket;quickMatchSetBusy(true,e.message||'Não foi possível cancelar a procura.');return false;}}
 function atinaEnableRoomAutomaticSpeech(){atinaClueSpeechEnabled=true;try{localStorage.setItem('atinaClueSpeechConsent','true');localStorage.setItem('atinaClueSpeechEnabled','true');}catch(e){}syncClueSpeechToggle();/* Desbloqueia speechSynthesis enquanto ainda existe o gesto do utilizador. O anúncio fica na fila antes das pistas que chegarem do servidor. */try{if(atinaSpeechSupported()){window.speechSynthesis.resume();atinaActivateAutomaticSpeech();}}catch(e){}}
-async async function networkCall(name,args){const {data,error}=await supabaseClient.rpc(name,args);if(error)throw error;return data;}
+async function networkCall(name,args){const {data,error}=await supabaseClient.rpc(name,args);if(error)throw error;return data;}
 async function networkSetReady(value){if(!networkRoom)return;try{await networkCall('atina_v2_set_room_ready',{p_room_id:networkRoom.room_id,p_token:networkRoom.token,p_ready:value});await networkRefreshRoom();}catch(e){networkMessage('networkLobbyStatus',e.message||'Não foi possível atualizar o estado.');}}
 let networkTeamAssignmentQueue=Promise.resolve();
 function networkAssignTeam(playerId,team){
@@ -2711,14 +2652,14 @@ function showHomePage(page,restore=false){
   try{history.replaceState(null,'','#'+page);}catch(e){}
  }
  if(page==='profile'&&typeof atinaProfileChallengeProgressRefresh==='function')void atinaProfileChallengeProgressRefresh();
- if(page==='online')atinaLoadOnlinePlayers();
+ 
  if(page==='ranking'&&typeof atinaProgressLoadLeaderboard==='function')atinaProgressLoadLeaderboard();
  if(page==='ranking'&&typeof atinaProgressLoadPointsLeaderboard==='function')atinaProgressLoadPointsLeaderboard();
  if(page==='ranking'&&typeof atinaProgressLoadQiLeaderboard==='function')atinaProgressLoadQiLeaderboard();
  if(!restore)window.scrollTo({top:0,behavior:'smooth'});
 }
 document.getElementById('atinaGuestContinue')?.addEventListener('click',async event=>{event.preventDefault();const button=event.currentTarget;if(button.disabled)return;const label=button.textContent;button.disabled=true;button.textContent='A iniciar partida…';try{await start('solo');}catch(error){console.error('Falha ao iniciar como convidado:',error);}finally{button.disabled=false;button.textContent=label;}});
-document.getElementById('atinaOnlinePlayersRefresh')?.addEventListener('click',atinaLoadOnlinePlayers);
+
 // Navegação resiliente no ecrã inicial: delegação em captura evita que elementos filhos/handlers atrasados bloqueiem os separadores.
 document.addEventListener('click',function(event){
  const nav=event.target.closest('[data-home-target]');
@@ -3320,10 +3261,7 @@ $('soundToggle').addEventListener('click',()=>{unlockTimerAudio();atinaSoundEnab
   if(f)f.textContent='Não foi possível iniciar a leitura em voz alta.';
   try{lifecycle.onError?.(new Error('speech-not-started'));}catch(_){}
  }
-});$('pass').addEventListener('click',e=>{if(networkGameActive){e.stopImmediatePropagation();networkHostPass();}},true);$('continue').addEventListener('click',e=>{atinaStopSpeechForChallengeChange();if(networkGameActive){e.stopImmediatePropagation();networkHostNext();}},true);async function networkRestoreSession(){if(localStorage.getItem('atinaGameClosed')==='1'){try{localStorage.removeItem('atinaNetworkRoom');}catch(e){}return;}let saved;try{saved=JSON.parse(localStorage.getItem('atinaNetworkRoom')||'null');}catch(e){localStorage.removeItem('atinaNetworkRoom');return;}if(!saved?.room_id||!saved?.token)return;atinaEnableRoomAutomaticSpeech();networkRoom=saved;networkLastRefreshError=null;networkMessage('networkStatus','A recuperar o duelo…');await networkRefreshRoom();if(!networkLobbyData){const e=networkLastRefreshError;const invalid=e?.code==='28000'||/Sessão do duelo inválida/i.test(e?.message||'');networkGameActive=false;if(invalid){networkRoom=null;localStorage.removeItem('atinaNetworkRoom');networkMessage('networkStatus','A sessão do duelo expirou ou deixou de ser válida. Inicia uma nova partida rápida.');}else{networkMessage('networkStatus','Não foi possível recuperar o duelo devido a uma falha de ligação. Verifica a Internet e tenta novamente.');}return;}screen(networkLobbyData.status==='playing'||networkLobbyData.status==='completed'?'game':'networkLobby');networkStartPolling();networkMessage('networkStatus','Ligação ao duelo recuperada.');}
-atinaFillNetworkNickname(window.atinaCloudProfile?.nickname);$('quickMatchStart').onclick=quickMatchStart;$('quickMatchCancel').onclick=quickMatchCancel;$('leaveNetworkRoom').onclick=networkLeaveRoom;$('networkReady').onclick=()=>{atinaEnableRoomAutomaticSpeech();networkSetReady(!networkLobbyData?.ready);};$('networkStartGame').onclick=networkStartGame;
-
-$('solo').onclick=()=>openConfig('solo',null);$('mix').onclick=()=>start('mix');$('duel').onclick=()=>{showHomePage('online');$('networkModeHint').textContent='⚔️ Duelo online: cada jogador entra com a sua própria conta e telemóvel. Usa Partida rápida para encontrar adversário.';};$('back').onclick=()=>{if(networkGameActive){networkLeaveRoom();return;}stopTimer();raceStop();locked=true;localStorage.removeItem(ATINA_PROGRESS_KEY);$('resultText').textContent='Partida interrompida. Pontos contabilizados até ao momento: '+scores[0]+' — '+scores[1]+'. Desafios concluídos: '+answeredCount+'.';screen('result');renderGrandFinal();};$('nextClue').onclick=reveal;$('submit').onclick=submit;
+});$('pass').addEventListener('click',e=>{if(networkGameActive){e.stopImmediatePropagation();networkHostPass();}},true);$('continue').addEventListener('click',e=>{atinaStopSpeechForChallengeChange();if(networkGameActive){e.stopImmediatePropagation();networkHostNext();}},true);$('solo').onclick=()=>openConfig('solo',null);$('mix').onclick=()=>openConfig('mix',null);$('back').onclick=()=>{if(networkGameActive){networkLeaveRoom();return;}stopTimer();raceStop();locked=true;localStorage.removeItem(ATINA_PROGRESS_KEY);$('resultText').textContent='Partida interrompida. Pontos contabilizados até ao momento: '+scores[0]+' — '+scores[1]+'. Desafios concluídos: '+answeredCount+'.';screen('result');renderGrandFinal();};$('nextClue').onclick=reveal;$('submit').onclick=submit;
 $('voice').onclick=()=>{
  if(locked)return;
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -3385,7 +3323,7 @@ $('loadRanking').onclick=()=>{screen('home');showHomePage('ranking');};$('result
 // Recupera o ecrã e o separador que estavam abertos antes da atualização.
 restoreLastScreen();
 // Sessões antigas foram desativadas; os duelos iniciam-se pela Partida rápida.
-try{localStorage.removeItem('atinaNetworkRoom');}catch(e){}
+try{localStorage.removeItem('atinaNetworkRoom');localStorage.removeItem('atinaQuickMatchTicket');}catch(e){}
 /* Sincroniza o relógio quando a página volta a estar visível */
 function refreshVisibleClock(){if(document.hidden){if(raceStartedAt)raceStop();return;}if(networkGameActive){networkDrawClock();ensureNetworkClock();}else if(!$('game').classList.contains('hidden')&&!locked&&revealed>0&&!atinaSoloReportPaused){raceStart();if(timerDeadline){timerTick();if(timerInterval===null&&timedMode)timerInterval=setInterval(timerTick,200);}}}
 document.addEventListener('visibilitychange',refreshVisibleClock);
@@ -4449,8 +4387,7 @@ body{
 #home .home-welcome p{max-width:58ch;margin-bottom:12px!important}
 #home .home-welcome .btn{width:auto!important;max-width:260px;min-width:210px}
 #home .daily-mission,#home #atinaCloudProgressPanel{max-width:760px;margin-left:auto!important;margin-right:auto!important}
-#home .card,#home .settings-block,#home .play-block,#home .account-block,#home .network-block,#home .categories-block{max-width:100%;min-width:0}
-@media(max-width:620px){
+#home .card,#home .settings-block,#home .play-block,#home .account-block,@media(max-width:620px){
  .wrap{width:calc(100% - 20px)!important;padding:12px 0 30px!important}
  .brand{padding:14px 14px!important}
  #home .home-welcome{padding:15px!important}
@@ -4527,15 +4464,13 @@ body{
  background:var(--atina-panel)!important;box-shadow:none!important;
 }
 .card{padding:17px!important}
-#home .home-block,#home .settings-block,#home .play-block,#home .account-block,#home .network-block,#home .categories-block{
- padding:17px!important;margin:0 0 12px!important;
+#home .home-block,#home .settings-block,#home .play-block,#home .account-block, padding:17px!important;margin:0 0 12px!important;
 }
 #home .section,.home-page-panel .section{
  margin:0 0 12px!important;color:#f3d59a!important;
  font-size:17px!important;font-weight:800!important;line-height:1.3!important;letter-spacing:0!important;
 }
-#home .home-hint,#home .network-block>p,.muted{color:var(--atina-muted)!important}
-#home .home-hint{font-size:13px!important;line-height:1.45!important;margin:0 0 10px!important}
+#home .home-hint,#home .home-hint{font-size:13px!important;line-height:1.45!important;margin:0 0 10px!important}
 .daily-mission{
  margin:0!important;padding:17px!important;border-color:#786644!important;
  background:#182f43!important;border-radius:var(--atina-radius)!important;
@@ -4583,17 +4518,12 @@ button:not(.btn):not(.home-nav-btn):not(.sound-toggle){font-family:inherit}
  box-shadow:none!important;
 }
 label.section{display:block!important;margin:13px 0 6px!important;font-size:13px!important;font-weight:750!important;color:#d7e0e8!important}
-#home .network-block .answer{margin:0 0 8px!important}
-#home .quick-match-panel{
  margin:12px 0!important;padding:14px!important;border:1px solid #36536d!important;
  border-radius:13px!important;background:#142c42!important;
 }
-#home .quick-match-panel h3{margin:0 0 6px!important;color:#f3d59a!important;font-size:17px!important}
-#home .quick-match-panel p{font-size:13px!important;line-height:1.45!important}
 
 #home [data-home-page="online"] 
 #home [data-home-page="online"] 
-#home .network-block .divider{margin:14px 0!important}
 #home [data-home-page="profile"] .home-welcome,
 #home [data-home-page="ranking"] .home-welcome,
 #home [data-home-page="settings"] .home-welcome{
@@ -4641,8 +4571,7 @@ label.section{display:block!important;margin:13px 0 6px!important;font-size:13px
  #home .home-welcome{padding:18px!important}
  #home .home-welcome h2{font-size:24px!important}
  #home .home-welcome p{font-size:13px!important}
- #home .home-block,#home .settings-block,#home .play-block,#home .account-block,#home .network-block,#home .categories-block{padding:14px!important}
- #home .section,.home-page-panel .section{font-size:16px!important;margin-bottom:10px!important}
+ #home .home-block,#home .settings-block,#home .play-block,#home .account-block, #home .section,.home-page-panel .section{font-size:16px!important;margin-bottom:10px!important}
  #home .modes,#categories.modes,.modes#categories{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
  #home .tile{min-height:86px!important;padding:10px!important}
  #home .tile span{font-size:21px!important}
@@ -4664,8 +4593,7 @@ label.section{display:block!important;margin:13px 0 6px!important;font-size:13px
 @media(min-width:701px){
  #home [data-home-page="categories"]{max-width:100%!important}
  #home .modes,#categories.modes,.modes#categories{grid-template-columns:repeat(4,minmax(0,1fr))!important}
- #home .home-block,#home .settings-block,#home .play-block,#home .account-block,#home .network-block,#home .categories-block{padding:20px!important}
-}
+ #home .home-block,#home .settings-block,#home .play-block,#home .account-block,}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
 
 /* ATINA — página inicial compacta */
@@ -4800,8 +4728,7 @@ button.btn,.home-nav-btn,#atinaMainNav .home-nav-btn,
     min-height:46px!important;
   }
   #home .home-block,#home .settings-block,#home .play-block,
-  #home .account-block,#home .network-block,#home .categories-block{
-    width:100%!important;
+  #home .account-block,    width:100%!important;
     max-width:100%!important;
     padding:13px!important;
     margin-left:0!important;
@@ -4902,8 +4829,7 @@ button.btn,.home-nav-btn,#atinaMainNav .home-nav-btn,
     padding:6px 2px!important;
   }
   #home .home-block,#home .settings-block,#home .play-block,
-  #home .account-block,#home .network-block,#home .categories-block{
-    padding:11px!important;
+  #home .account-block,    padding:11px!important;
   }
   #home .modes,#categories.modes,.modes#categories{
     gap:6px!important;
@@ -5016,8 +4942,7 @@ button.btn,.home-nav-btn,#atinaMainNav .home-nav-btn,
 #home .home-welcome h2{margin:4px 0 6px!important;font-size:clamp(20px,3vw,25px)!important;line-height:1.2!important}
 #home .home-welcome p{margin:4px 0!important;font-size:13px!important;line-height:1.45!important}
 #home .home-welcome-kicker{font-size:10px!important;letter-spacing:.09em!important}
-#home .card,#home .home-block,#home .categories-block,#home .settings-block,#home .account-block,#home .network-block,#game>.card,#result>.card,#networkLobby>.card{padding:13px!important;margin:0 0 9px!important;border-radius:14px!important}
-#home h3,#home h2,#game h2,#result h2{margin-top:4px!important;margin-bottom:7px!important;line-height:1.25!important}
+#home .card,#home .home-block,#home .categories-block,#home .settings-block,#home .account-block,#home h3,#home h2,#game h2,#result h2{margin-top:4px!important;margin-bottom:7px!important;line-height:1.25!important}
 #home p{margin-top:5px;margin-bottom:7px;line-height:1.45}
 #home .section{margin:0 0 7px!important;font-size:15px!important}
 #home .actions,#home .home-tools{gap:7px!important}
@@ -5059,8 +4984,7 @@ button.btn,.home-nav-btn,#atinaMainNav .home-nav-btn,
  .brand{padding:12px 14px!important}
  #home{gap:8px!important}
  #home .home-welcome{padding:12px!important}
- #home .card,#home .home-block,#home .categories-block,#home .settings-block,#home .account-block,#home .network-block,#game>.card,#result>.card,#networkLobby>.card{padding:10px!important;margin-bottom:7px!important}
- #home .actions{gap:6px!important}
+ #home .card,#home .home-block,#home .categories-block,#home .settings-block,#home .account-block, #home .actions{gap:6px!important}
  #home .actions .btn{min-height:42px!important}
  #home .tile{min-height:70px!important}
  #home .home-nav-btn,#atinaMainNav .home-nav-btn{font-size:11px!important}
@@ -5349,7 +5273,7 @@ body.atina-logged-out .atina-legal-inline{margin:0!important;padding:15px!import
  const overlay=document.getElementById('atinaPregameOverlay'),count=document.getElementById('atinaPregameCount'),difficulty=document.getElementById('atinaPregameDifficulty'),summary=document.getElementById('atinaPregameSummary'),error=document.getElementById('atinaPregameError'),startBtn=document.getElementById('atinaPregameStart'),scopeSelect=document.getElementById('atinaGeographicScope'),scopeWrap=document.getElementById('atinaGeographicScopePicker');
  let mode='solo',category=null;const categoryWrap=document.getElementById('atinaSoloCategoryPicker'),categorySelect=document.getElementById('atinaSoloCategory');
  function difficultyLabel(v){return ({easy:'Fácil',medium:'Média',hard:'Difícil',mixed:'Aleatória'})[v]||'Média';}
- function isServerMode(){return mode==='duel'||mode==='party';}
+ function isServerMode(){return false;}
  let availableCount=null,availabilityRequest=0;
  function availableChallenges(){return isServerMode()?null:availableCount;}
  async function refreshAvailability(){if(isServerMode()){availableCount=null;updateLimit();updateSummary();validate();return;}const request=++availabilityRequest;availableCount=null;updateLimit();updateSummary();validate();try{const response=await fetch(ATINA_GAME_SUPABASE_URL+'/rest/v1/rpc/atina_public_challenge_selection_count',{method:'POST',headers:{apikey:ATINA_GAME_SUPABASE_KEY,Authorization:'Bearer '+ATINA_GAME_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_geographic_scope:scopeSelect.value||'Todos',p_category:mode==='mix'?null:category,p_difficulty:difficulty.value||'medium'}),cache:'no-store'});if(!response.ok)throw new Error('A consulta da disponibilidade falhou ('+response.status+').');const parsed=Number(await response.json());if(!Number.isInteger(parsed)||parsed<0)throw new Error('A disponibilidade devolvida é inválida.');if(request!==availabilityRequest)return;availableCount=parsed;}catch(err){if(request!==availabilityRequest)return;availableCount=null;error.textContent='Não foi possível confirmar a quantidade no servidor. Atualiza a página e tenta novamente.';console.warn('ATINA server challenge availability:',err);}updateLimit();updateSummary();validate();}
@@ -5365,7 +5289,7 @@ body.atina-logged-out .atina-legal-inline{margin:0!important;padding:15px!import
  count.addEventListener('input',()=>{updateSummary();validate();});difficulty.addEventListener('change',()=>{void refreshAvailability();});
  document.getElementById('atinaPregameMinus').addEventListener('click',()=>{count.value=String(Math.max(Number(count.min)||1,(Number(count.value)||1)-1));count.dispatchEvent(new Event('input'));});
  document.getElementById('atinaPregamePlus').addEventListener('click',()=>{count.value=String(Math.min(Number(count.max)||1000,(Number(count.value)||0)+1));count.dispatchEvent(new Event('input'));});
- startBtn.addEventListener('click',()=>{const n=Number(count.value);if(!isServerMode()&&(!Number.isInteger(n)||n<1||n>availableChallenges()||(mode==='solo'&&!category))){error.textContent='Revê categoria e quantidade.';validate();return;}if(isServerMode()&&(!Number.isInteger(n)||n<1||n>1000)){error.textContent='Escolhe um número válido.';validate();return;}const c=document.getElementById('challengeCount'),d=document.getElementById('difficultyMode');if(c){c.value=String(n);c.dispatchEvent(new Event('change'));}if(d){d.value=difficulty.value;d.dispatchEvent(new Event('change'));}try{localStorage.setItem('atinaChallengeCount',String(n));localStorage.setItem('atinaDifficultyMode',difficulty.value);}catch(e){}closeConfig();if(mode==='solo'||mode==='mix'){if(typeof start==='function')start(mode,category,scopeSelect.value||'Todos');return;}showHomePage('online');const hint=document.getElementById('networkModeHint');if(hint)hint.textContent=({duel:'⚔️ Duelo online: configura as preferências e utiliza Partida rápida para encontrar adversário.',mime:'🎭 Mímicas selecionado.'})[mode]||'Segue para a configuração online';});
+ startBtn.addEventListener('click',()=>{const n=Number(count.value);if(!isServerMode()&&(!Number.isInteger(n)||n<1||n>availableChallenges()||(mode==='solo'&&!category))){error.textContent='Revê categoria e quantidade.';validate();return;}if(isServerMode()&&(!Number.isInteger(n)||n<1||n>1000)){error.textContent='Escolhe um número válido.';validate();return;}const c=document.getElementById('challengeCount'),d=document.getElementById('difficultyMode');if(c){c.value=String(n);c.dispatchEvent(new Event('change'));}if(d){d.value=difficulty.value;d.dispatchEvent(new Event('change'));}try{localStorage.setItem('atinaChallengeCount',String(n));localStorage.setItem('atinaDifficultyMode',difficulty.value);}catch(e){}closeConfig();if(mode==='solo'||mode==='mix'){if(typeof start==='function')start(mode,category,scopeSelect.value||'Todos');return;}error.textContent='Esta modalidade já não está disponível.';});
  document.getElementById('solo').onclick=()=>openConfig('solo',null);document.getElementById('mix').onclick=()=>openConfig('mix',null);document.getElementById('duel').onclick=()=>openConfig('duel',null);
  const cats=document.getElementById('categories');if(cats)cats.addEventListener('click',e=>{const tile=e.target.closest('[data-category]');if(!tile)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openConfig('solo',tile.dataset.category);},true);
  overlay.addEventListener('click',e=>{if(e.target===overlay)closeConfig();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))closeConfig();});
@@ -5428,16 +5352,7 @@ body.atina-logged-out .atina-legal-inline{margin:0!important;padding:15px!import
  #home [data-home-page="profile"] #atinaCloudProgressPanel .muted.small{font-size:11px!important;line-height:1.35!important}
  #home [data-home-page="profile"] .atina-level-gallery-panel{padding:12px!important;margin-bottom:9px!important}
  #home [data-home-page="profile"] .atina-level-gallery-panel>p.muted.small{margin:4px 0 8px!important}
- #home [data-home-page="online"] #atinaOnlinePlayersPanel{padding:11px!important;margin:9px 0!important;border-radius:12px!important}
- #home [data-home-page="online"] #atinaOnlinePlayersPanel h3{font-size:15px!important}
- #home [data-home-page="online"] #atinaOnlinePlayersRefresh{min-height:38px!important;font-size:12px!important}
- #home [data-home-page="online"] #atinaOnlinePlayersList{padding-left:20px!important;margin:7px 0!important;font-size:13px!important;line-height:1.45!important}
- #home [data-home-page="online"] #atinaOnlinePlayersStatus{font-size:11px!important;line-height:1.35!important;margin:6px 0 0!important}
- #home [data-home-page="online"] .quick-match-panel{padding:12px!important;margin:9px 0!important;border-radius:12px!important}
- #home [data-home-page="online"] .quick-match-panel h3{font-size:16px!important}
- #home [data-home-page="online"] .quick-match-panel p{font-size:12px!important;line-height:1.35!important;margin:5px 0 8px!important}
- #home [data-home-page="online"] .quick-match-panel .btn,#home [data-home-page="online"] 
- #home [data-home-page="online"] 
+          #home [data-home-page="online"] 
  #home [data-home-page="online"] 
  #home [data-home-page="online"] 
  #home [data-home-page="online"] #networkStatus{font-size:12px!important;line-height:1.4!important}
