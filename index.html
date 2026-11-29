@@ -23,6 +23,7 @@
   function record(entry){
    try{var entries=read();entries.push(Object.assign({time:new Date().toISOString()},entry));localStorage.setItem(KEY,JSON.stringify(entries.slice(-MAX)));}catch(_){}
   }
+  window.__atinaRuntimeDiagRecord=record;
   record({type:'diagnostic-start',message:'Monitorização de arranque iniciada',page:cleanUrl(location.href),userAgent:clean(navigator.userAgent,260)});
   window.addEventListener('error',function(event){
    var target=event.target;
