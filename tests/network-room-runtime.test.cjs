@@ -82,6 +82,30 @@ function harness() {
   return { context, element };
 }
 
+test('multiplayer lobby captures category, geography and difficulty before async work', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const start = html.indexOf('async function networkStartGame(){');
+  const end = html.indexOf('let networkLobbyPlayersSignature', start);
+  assert.ok(start >= 0 && end > start, 'networkStartGame handler must exist');
+  const handler = html.slice(start, end);
+  const firstAwaitMatch = handler.match(/\\bawait\\s/);
+  const firstAwait = firstAwaitMatch ? firstAwaitMatch.index : -1;
+  assert.ok(firstAwait > 0, 'handler must perform async room startup');
+  for (const expression of [
+    "$('networkDifficultyMode')?.value",
+    "$('networkChallengeCategory')?.value",
+    "$('networkGeographicScope')?.value"
+  ]) {
+    const position = handler.indexOf(expression);
+    assert.ok(position >= 0 && position < firstAwait,
+      expression + ' must be captured before the first await');
+  }
+  assert.match(handler, /p_difficulty:difficulty/);
+  assert.match(handler, /p_category:category/);
+  assert.match(handler, /p_geographic_scope:geographicScope/);
+  assert.match(html, /id="networkDifficultyMode"[^>]*>[\\s\\S]*?value="easy"[\\s\\S]*?value="medium"[\\s\\S]*?value="hard"[\\s\\S]*?value="mixed"/);
+});
+
 test('turn identity includes active team, not only challenge position', () => {
   const { context } = harness();
   const source = fs.readFileSync('assets/network-room-runtime.js', 'utf8');
