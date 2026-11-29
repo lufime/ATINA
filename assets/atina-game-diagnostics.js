@@ -12,6 +12,7 @@
     .replace(/((?:token|apikey|api_key|secret|password|authorization)=)[^&\\s]+/ig, '$1[redigido]').slice(0, max);
   function record(type, label, detail, status) {
     entries.push({ time: new Date().toISOString(), type, label, detail: clean(detail), status });
+    try { localStorage.setItem(KEY, JSON.stringify(entries.slice(-30))); } catch (_) {}
     render();
   }
   function addRow(parent, item) {
@@ -86,11 +87,6 @@
       const el = $(id); return el && !el.hidden && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
     });
     record('state', 'Ecrã visível', active.join(', ') || 'Nenhum ecrã principal visível', active.length ? 'OK' : 'ERRO');
-    try {
-      const old = JSON.parse(localStorage.getItem(KEY) || '[]');
-      const merged = (Array.isArray(old) ? old : []).concat(entries).slice(-40);
-      localStorage.setItem(KEY, JSON.stringify(merged));
-    } catch (_) {}
     record('info', 'Duração', (Date.now() - started) + ' ms', 'OK');
   }
   function copyReport() {
