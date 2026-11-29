@@ -136,6 +136,15 @@ try {
     await page.locator('#atinaPregameStart').click();
   }
     await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
+  const retiredRoomPanels = ['#networkGameMetadata','#networkTimeoutPanel','#teamVotePanel','#networkScoreboard'];
+  for (const selector of retiredRoomPanels) {
+    const panel = page.locator(selector);
+    if (await panel.count()) {
+      await panel.evaluate(element => element.classList.remove('hidden'));
+      assert.equal(await panel.evaluate(element => getComputedStyle(element).display), 'none',
+        selector+' não deve aparecer nos modos Solo/Mix.');
+    }
+  }
   assert.equal(await page.locator('#game').evaluate(el => el.parentElement === document.querySelector('main.wrap')), true,
     'O ecrã de jogo deve ser irmão do ecrã inicial, não seu descendente.');
 
