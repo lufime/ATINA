@@ -1168,6 +1168,10 @@ async function atinaServerRefresh() {
   }
 }
 async function atinaServerStart(gameMode, category = null, geographicScope = 'Todos') {
+  const diag = (stage, details = {}) => {
+    try { window.__atinaRuntimeDiagRecord?.(Object.assign({type:'solo-start',stage}, details)); } catch (_) {}
+  };
+  diag('begin', {gameMode, category: category || '', geographicScope});
   atinaServerStartRequested = true;
   atinaServerStopTimers();
   atinaServerBusy = true;
@@ -1181,6 +1185,7 @@ async function atinaServerStart(gameMode, category = null, geographicScope = 'To
     }
     const configuredChallengeCount = Number($('challengeCount')?.value ?? 10);
     const challengeCount = Number.isInteger(configuredChallengeCount) && configuredChallengeCount >= 1 && configuredChallengeCount <= 1000 ? configuredChallengeCount : 10;
+    diag('rpc-request', {rpc:'atina_v2_start_local_game', difficulty, challengeCount});
     const response = await atinaServerRpc('atina_v2_start_local_game', {
       p_game_mode: gameMode,
       p_difficulty: difficulty,
@@ -1191,12 +1196,17 @@ async function atinaServerStart(gameMode, category = null, geographicScope = 'To
         ? atinaAccountSessionToken() : null,
       p_geographic_scope: ['Portugal', 'Internacional', 'Universal'].includes(geographicScope) ? geographicScope : 'Todos'
     });
+    diag('rpc-response', {hasToken:!!response?.token,hasState:!!response?.state,hasSessionId:!!response?.state?.session_id,hasChallenge:!!response?.state?.challenge,mode:response?.state?.mode||'',stateKeys:response?.state&&typeof response.state==='object'?Object.keys(response.state).slice(0,30):[]});
     if (!response?.token || !response?.state?.session_id) throw new Error('Não foi possível iniciar a sessão segura.');
     atinaServerSession = { session_id: response.state.session_id, token: response.token };
     localStorage.setItem(ATINA_SERVER_SESSION_KEY, JSON.stringify(atinaServerSession));
     screen('game');
+    diag('screen-game', {gameHidden:!!$('game')?.hidden,gameClassHidden:!!$('game')?.classList.contains('hidden'),cardCount:$('game')?.querySelectorAll(':scope > .card').length||0});
+    diag('apply-state-begin');
     atinaServerApplyState(response.state);
+    diag('apply-state-complete', {question:!!$('question')?.textContent?.trim(),clueCount:$('clues')?.children?.length||0,category:$('category')?.textContent||''});
   } catch (error) {
+    diag('failure', {name:error?.name||'Error',message:String(error?.message||error).slice(0,700),stack:String(error?.stack||'').slice(0,1600)});
     // Keep the game screen visible on startup failures. Previously the message
     // was written to the hidden game feedback and the player was sent home,
     // which could leave mobile users with an apparently empty game screen.
@@ -1225,6 +1235,7 @@ async function atinaServerStart(gameMode, category = null, geographicScope = 'To
     if (visual) visual.classList.add('hidden');
     atinaServerMessage(error?.message || 'Não foi possível iniciar a partida. Verifica a ligação à Internet e tenta novamente.');
   } finally {
+    diag('finished', {busy:false});
     atinaServerBusy = false;
     atinaServerStartRequested = false;
   }
