@@ -5796,45 +5796,37 @@ input::placeholder,textarea::placeholder{color:#91a7ba!important}
  const now=new Date(),month=pad(now.getMonth()+1),day=pad(now.getDate());
  const dateLabel=new Intl.DateTimeFormat('pt-PT',{day:'numeric',month:'long'}).format(now);
  const portugalTerms=/portugal|portugu[eê]s|lisboa|porto|coimbra|alentejo|algarve|a[cç]ores|madeira|batalha de aljubarrota|restaura[cç][aã]o da independ[eê]ncia|d\.?\s?jo[aã]o|egas moniz|magalh[aã]es|vasco da gama|afonso henriques|fernando pessoa|revolu[cç][aã]o dos cravos/i;
- const cacheKey='atina-daily-history-v2:'+month+':'+day;
- function prepare(events,language){
+ const cacheKey='atina-daily-history-v3:'+month+':'+day;
+ function prepare(events){
   return (Array.isArray(events)?events:[]).map(event=>{
    const pages=Array.isArray(event.pages)?event.pages:[];
    const page=pages.find(p=>p&&p.content_urls?.desktop?.page)||pages[0]||null;
    const text=String(event.text||'').trim();
    const title=String(page?.displaytitle||page?.title||'').replace(/_/g,' ');
-   const haystack=text+' '+title+' '+String(page?.description||'');
-   return {event,page,text,title,portugal:portugalTerms.test(haystack),language};
-  }).filter(item=>item.text);
+   return {year:event.year,title,text,portugal:portugalTerms.test(text+' '+title+' '+String(page?.description||''))};
+  }).filter(item=>item.text&&item.year);
  }
- function choose(portuguese,international){
-  const pt=prepare(portuguese,'pt');
-  const en=prepare(international,'en');
+ function choose(ptEvents,enEvents){
+  const pt=prepare(ptEvents),en=prepare(enEvents);
   const portugal=pt.find(item=>item.portugal)||en.find(item=>item.portugal)||null;
-  const global=en.find(item=>!item.portugal)||pt.find(item=>!item.portugal)||null;
-  return {portugal,international:global};
+  const international=en.find(item=>!item.portugal)||pt.find(item=>!item.portugal)||null;
+  return {portugal,international};
  }
  function render(selection){
-  if(!selection?.portugal&&!selection?.international)return false;
+  if(!selection?.portugal||!selection?.international)return false;
   card.replaceChildren();
   const heading=document.createElement('h3');
   heading.textContent='📜 Neste dia na História · '+dateLabel;
   card.appendChild(heading);
   [['🇵🇹 Portugal',selection.portugal],['🌍 Internacional',selection.international]].forEach(([label,item])=>{
-   if(!item)return;
    const article=document.createElement('article');article.className='atina-history-event';
    const category=document.createElement('strong');category.textContent=label;article.appendChild(category);
    const title=document.createElement('p');title.style.fontWeight='700';
-   title.textContent=(item.event.year?item.event.year+' · ':'')+(item.title||item.text);
+   title.textContent=item.year+' · '+(item.title||item.text);
    article.appendChild(title);
    const paragraph=document.createElement('p');paragraph.textContent=item.text;article.appendChild(paragraph);
-   const url=item.page?.content_urls?.desktop?.page;
-   if(url){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Ler mais na Wikipédia';article.appendChild(link);}
    card.appendChild(article);
   });
-  const source=document.createElement('p');source.className='muted small';
-  source.textContent='Fontes: Wikipédia em português e em inglês. A seleção depende dos acontecimentos disponíveis para esta data.';
-  card.appendChild(source);
   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),selection}));}catch(_){}
   return true;
  }
@@ -5843,18 +5835,17 @@ input::placeholder,textarea::placeholder{color:#91a7ba!important}
    const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
    if(cached&&Date.now()-cached.savedAt<86400000&&render(cached.selection))return;
   }catch(_){}
-  const sources=[
-   {language:'pt',url:'https://pt.wikipedia.org/api/rest_v1/feed/onthisday/events/'+month+'/'+day},
-   {language:'en',url:'https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/'+month+'/'+day}
+  const urls=[
+   'https://pt.wikipedia.org/api/rest_v1/feed/onthisday/events/'+month+'/'+day,
+   'https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/'+month+'/'+day
   ];
-  const results=await Promise.all(sources.map(async source=>{
-   try{const response=await fetch(source.url,{headers:{Accept:'application/json'}});if(!response.ok)return [];const data=await response.json();return Array.isArray(data.events)?data.events:[];}catch(_){return [];}
+  const results=await Promise.all(urls.map(async url=>{
+   try{const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)return [];const data=await response.json();return Array.isArray(data.events)?data.events:[];}catch(_){return [];}
   }));
-  const selection=choose(results[0],results[1]);
-  if(render(selection))return;
+  if(render(choose(results[0],results[1])))return;
   card.replaceChildren();
   const heading=document.createElement('h3');heading.textContent='📜 Neste dia na História · '+dateLabel;card.appendChild(heading);
-  const message=document.createElement('p');message.textContent='Não foi possível obter um acontecimento português e outro internacional neste momento. Tenta novamente mais tarde.';card.appendChild(message);
+  const message=document.createElement('p');message.textContent='Não foi possível carregar os dois acontecimentos desta data. Tenta novamente mais tarde.';card.appendChild(message);
  }
  load();
 })();
