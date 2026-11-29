@@ -466,7 +466,8 @@ test('manual room clue playback speaks the resolved clue directly from the click
 });
 test('automatic room speech selects the last revealed clue, not the last item in the full clue array', () => {
  const html=fs.readFileSync('index.html','utf8');
- assert.ok(html.includes("const currentClue=String(clueSource[revealed-1]||g[2]?.[revealed-1]||'').trim();"));
+ assert.ok(html.includes("const currentClue=String(clueSource[clueIndex]||g[2]?.[clueIndex]||'').trim();"));
+ assert.ok(html.includes("if(!locked&&revealed>networkLastObservedRevealCount)"));
 });
 test('room final solution uses the same answer renderer and solution description fallback as Solo', () => {
  const html=fs.readFileSync('index.html','utf8');
