@@ -136,6 +136,64 @@ try {
     await page.locator('#atinaPregameStart').click();
   }
     await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
+  assert.equal(await page.locator('#game').evaluate(el => el.parentElement === document.querySelector('main.wrap')), true,
+    'O ecrã de jogo deve ser irmão do ecrã inicial, não seu descendente.');
+
+  async function waitForGame(label){
+    try {
+      await page.locator('#game').waitFor({state:'visible',timeout:5000});
+    } catch (error) {
+      const state = await page.evaluate(() => {
+        const game=document.getElementById('game');
+        const card=game?.querySelector(':scope > .card');
+        const describe=element=>{
+          if(!element)return null;
+          const style=getComputedStyle(element),rect=element.getBoundingClientRect();
+          return {tag:element.tagName,id:element.id,className:element.className,hidden:element.hidden,
+            display:style.display,visibility:style.visibility,opacity:style.opacity,
+            position:style.position,width:Math.round(rect.width),height:Math.round(rect.height)};
+        };
+        const ancestors=[];
+        for(let node=game;node&&ancestors.length<6;node=node.parentElement)ancestors.push(describe(node));
+        return {bodyClass:document.body.className,game:describe(game),card:describe(card),ancestors,
+          feedback:document.getElementById('feedback')?.textContent,
+          question:document.getElementById('question')?.textContent,
+          category:document.getElementById('category')?.textContent,
+          screen:localStorage.getItem('atinaLastScreen'),
+          rpcCalls:window.__rpcCalls};
+      });
+      throw new Error(label+' não apresentou o ecrã de jogo. Estado: '+JSON.stringify({state,pageErrors,pageDialogs,error:error.message}));
+    }
+  }
+  // Regressão crítica: iniciar uma partida Solo a partir da seleção de categorias.
+  await page.evaluate(() => showHomePage('categories'));
+  await page.locator('#categories [data-category]').first().click();
+  await confirmPregame();
+  await waitForGame('Solo');
+  await page.waitForFunction(() =>
+    document.querySelector('#category')?.textContent.trim().length > 0 &&
+    document.querySelectorAll('#clues .clue').length === 5
+  , null, {timeout:5000});
+  assert.equal(await page.locator('#answer').isEnabled(), true,
+    'A partida Solo deve abrir com os controlos de resposta ativos.');
+  assert.equal(await page.evaluate(() =>
+    window.__rpcCalls.filter(call => call.name === 'atina_v2_start_local_game').length
+  ), 1, 'Solo deve criar exatamente uma sessão no servidor.');
+
+  // Regressão crítica: Mix também tem de abrir uma partida renderizada.
+  await page.evaluate(() => showHomePage('play'));
+  await page.locator('#mix').click();
+  await confirmPregame();
+  await waitForGame('Mix');
+  await page.waitForFunction(() =>
+    document.querySelector('#category')?.textContent.trim().length > 0 &&
+    document.querySelectorAll('#clues .clue').length === 5
+  , null, {timeout:5000});
+  assert.equal(await page.evaluate(() => mode), 'mix',
+    'O início Mix deve preservar o modo selecionado.');
+  assert.equal(await page.evaluate(() =>
+    window.__rpcCalls.filter(call => call.name === 'atina_v2_start_local_game').length
+  ), 2, 'Mix deve criar uma sessão própria no servidor.');
   // A modalidade removida não pode reaparecer nem iniciar uma partida.
   await page.evaluate(() => showHomePage('categories'));
   await page.waitForFunction(() => {
@@ -152,7 +210,7 @@ try {
   }
 
   const starts = await page.evaluate(() => window.__rpcCalls.filter(call => call.name === 'atina_v2_start_local_game').length);
-  assert.equal(starts, 0, 'A navegação de páginas não deve iniciar partidas sem ação explícita do jogador.');
+  assert.equal(starts, 2, 'A navegação de páginas não deve criar partidas além dos dois arranques explícitos Solo e Mix.');
   assert.deepEqual(pageErrors, [], 'A aplicação não deve produzir erros JavaScript durante os fluxos principais.');
   process.stdout.write(`Game browser smoke test passed: catálogo de modalidades, navegação principal e ausência de arranques involuntários.\\n`);
 } finally {

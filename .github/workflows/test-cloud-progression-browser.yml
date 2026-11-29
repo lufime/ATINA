@@ -30,6 +30,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Executar testes reais em Chromium
         run: node scripts/test-cloud-progression-browser.mjs
+      - name: Verificar arranque Solo e Mix no browser
+        run: node scripts/test-game-browser.mjs
       - name: Verificar regressão do ecrã individual
         run: node --test tests/game-screen-hud.test.cjs tests/solo-startup-error-screen.test.cjs
       - name: Validar sintaxe da ferramenta de diagnóstico
