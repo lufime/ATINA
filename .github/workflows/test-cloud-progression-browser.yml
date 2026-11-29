@@ -9,6 +9,7 @@ on:
       - 'atina-server-client.js'
       - 'scripts/test-cloud-progression-browser.mjs'
       - 'scripts/test-game-browser.mjs'
+      - 'scripts/test-pre-match-difficulty.mjs'
       - 'tests/game-screen-hud.test.cjs'
       - 'tests/solo-startup-error-screen.test.cjs'
       - '.github/workflows/test-cloud-progression-browser.yml'
@@ -32,6 +33,8 @@ jobs:
         run: node scripts/test-cloud-progression-browser.mjs
       - name: Verificar arranque Solo e Mix no browser
         run: node scripts/test-game-browser.mjs
+      - name: Verificar limites dos filtros de desafios
+        run: node scripts/test-pre-match-difficulty.mjs
       - name: Verificar regressão do ecrã individual
         run: node --test tests/game-screen-hud.test.cjs tests/solo-startup-error-screen.test.cjs
       - name: Validar sintaxe da ferramenta de diagnóstico
