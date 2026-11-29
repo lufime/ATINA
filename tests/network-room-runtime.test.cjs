@@ -82,6 +82,11 @@ function harness() {
   return { context, element };
 }
 
+test('online pregame difficulty is copied into the multiplayer lobby selector', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.match(html, /difficulty\.value=document\.getElementById\('difficultyMode'\)\?\.value\|\|'medium';const networkDifficulty=document\.getElementById\('networkDifficultyMode'\);if\(isServerMode\(\)&&networkDifficulty\)networkDifficulty\.value=difficulty\.value;/);
+});
+
 test('multiplayer lobby captures category, geography and difficulty before async work', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const start = html.indexOf('async function networkStartGame(){');
