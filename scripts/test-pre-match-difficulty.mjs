@@ -48,7 +48,7 @@ const fallbackRuntime=new Function('games','mode','category','difficulty','scope
   fallbackFn+';return localAvailableChallengeCount;');
 const sampleGames=[['Animais'],['Animais'],['Ciência'],['Ciência']];
 const scopes=new Map([[0,'Portugal'],[1,'Portugal'],[2,'Internacional'],[3,'Portugal']]);
-const localCount=fallbackRuntime(sampleGames,'solo','Animais',{value:'easy'},{value:'Todos'},()=>new Set([0]),i=>i===1?'hard':'easy',true,scopes);
+const localCount=fallbackRuntime(sampleGames,'solo','Animais',{value:'easy'},{value:'Todos'},()=>new Set([0]),i=>i===1?'easy':'hard',true,scopes);
 assert.equal(localCount(),1,'Solo count excludes completed challenges and other difficulties');
 const mixCount=fallbackRuntime(sampleGames,'mix',null,{value:'easy'},{value:'Portugal'},()=>new Set(),i=>'easy',true,scopes);
 assert.equal(mixCount(),3,'Mix count applies difficulty and geographic scope');
