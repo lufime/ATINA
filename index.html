@@ -2118,7 +2118,8 @@ function networkRenderGameState(){
   if(solutionPanel){solutionPanel.replaceChildren();solutionPanel.classList.add('hidden');delete solutionPanel.dataset.solutionKey;}
   atinaSetChallengeVisual(challengeIndex);
   if(isImageChallenge(challengeIndex)){
-   $('mysteryImage').src=atinaFreeSolutionSvg(g[3],g[0]);
+   const roomImage=String(st.image_url||g[5]||'').trim();
+   $('mysteryImage').src=/^https?:\\/\\//i.test(roomImage)?roomImage:atinaFreeSolutionSvg(g[3],g[0]);
    $('mysteryImage').alt='Imagem do desafio da categoria '+g[0]+', parcialmente oculta.';
    $('veil').style.setProperty('--veil','.35');
    $('mysteryImage').style.setProperty('--blur','24px');
@@ -2209,7 +2210,7 @@ function networkRenderGameState(){
  $('continue').disabled=!canControlTurn||!locked||pauseActive;
  $('continue').classList.toggle('hidden',!locked||!canControlTurn||pauseActive);
  const correctAnswer=String(st.answer||st.correct_answer||st.solution||g[3]||'').trim();const resultFeedback=String(st.feedback||'').trim();const hasAnswerInFeedback=/resposta\s*:/i.test(resultFeedback);const revealedFeedback=locked&&correctAnswer&&!hasAnswerInFeedback?(resultFeedback?resultFeedback+' ':'')+'Resposta: '+correctAnswer:(resultFeedback||'Fala ou escreve a tua resposta. Em equipa, a resposta aguarda a concordância dos colegas.');atinaRenderRevealedAnswer('feedback',revealedFeedback);
- $('feedback').classList.toggle('solution-revealed',locked);
+ $('feedback').classList.remove('is-correct','is-wrong','is-info');
  if(locked){
   const spokenEndKey=String(networkRoom?.room_id||'')+':'+String(st.challenge_id??challengeIndex)+':'+String(st.pos)+':fim';
   if(spokenEndKey!==networkLastSpokenClueState){
@@ -2218,7 +2219,9 @@ function networkRenderGameState(){
   }
   const feedbackText=String(st.feedback||'').trim();const feedbackNormalized=feedbackText.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-PT');const isCorrect=st.correct===true||/^(?:certo!|resposta certa!|resposta correta!|acertou!|resposta aceite e pontuacao atribuida a equipa!|a tua equipa ja acertou neste desafio\.|todos concordaram e o servidor confirmou a resposta certa\.|resposta validada!)/i.test(feedbackNormalized);
   const isWrong=/incorret|tempo|pass/i.test(String(st.feedback||''));
+  $('feedback').classList.remove('is-correct','is-wrong','is-info','solution-revealed');
   $('feedback').classList.add(isCorrect?'is-correct':isWrong?'is-wrong':'is-info');
+  $('feedback').classList.toggle('solution-revealed',!isCorrect);
   const card=$('game').querySelector('.card');
   card?.classList.remove('round-success','round-failure','round-neutral');
   card?.classList.add(isCorrect?'round-success':isWrong?'round-failure':'round-neutral');
@@ -2264,11 +2267,12 @@ function networkRenderGameState(){
  $('listenAnswer').classList.toggle('hidden',!locked);
  const showImage=atinaSetChallengeVisual(challengeIndex);
  if(showImage){
-  $('mysteryImage').src=atinaFreeSolutionSvg(g[3],g[0]);
+  const roomImage=String(st.image_url||g[5]||'').trim();
+  $('mysteryImage').src=/^https?:\\/\\//i.test(roomImage)?roomImage:atinaFreeSolutionSvg(g[3],g[0]);
   $('mysteryImage').alt='Imagem do desafio da categoria '+g[0]+(revealed>=total?', totalmente revelada.':', parcialmente oculta.');
   renderPuzzle(Math.max(1,Math.min(6,revealed||1)));
   $('mysteryImage').style.setProperty('--blur',Math.max(0,24-revealed*4)+'px');
-  $('veil').style.setProperty('--veil',revealed>=total?'0':'.12');
+  $('veil').style.setProperty('--veil',revealed>=total?'0':revealed===0?'.35':'.12');
   $('revealLabel').textContent=revealed>=total?'Imagem totalmente revelada':'Puzzle: '+Math.round(revealed*12/6)+' de 12 peças · desfocado';
  }
  renderNetworkTimeoutPanel();
