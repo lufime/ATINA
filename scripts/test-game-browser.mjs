@@ -210,7 +210,7 @@ try {
   }
 
   const starts = await page.evaluate(() => window.__rpcCalls.filter(call => call.name === 'atina_v2_start_local_game').length);
-  assert.equal(starts, 0, 'A navegação de páginas não deve iniciar partidas sem ação explícita do jogador.');
+  assert.equal(starts, 2, 'A navegação de páginas não deve criar partidas além dos dois arranques explícitos Solo e Mix.');
   assert.deepEqual(pageErrors, [], 'A aplicação não deve produzir erros JavaScript durante os fluxos principais.');
   process.stdout.write(`Game browser smoke test passed: catálogo de modalidades, navegação principal e ausência de arranques involuntários.\\n`);
 } finally {
