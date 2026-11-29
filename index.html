@@ -1081,8 +1081,8 @@ label.section{line-height:1.35!important}
    openConfig("solo",null);
    return;
   }
-  if(launch==="mix"&&typeof openConfig==="function"){
-   openConfig("mix",null);
+  if(launch==="mix"&&typeof showHomePage==="function"){
+   showHomePage("play");
    return;
   }
   const target=launchMap[launch];
@@ -2949,7 +2949,7 @@ let screenshotPayload=null;
   event.preventDefault();const userDescription=$('atinaSoloReportDescription').value.trim();
   if(userDescription.length<20){status.textContent='A descrição deve ter pelo menos 20 caracteres.';return;}
   const environment=getGameEnvironment();
-  const description=userDescription+'\\n\\n--- Ambiente de execução ---\\nPlataforma: '+environment.platform+'\\nBrowser: '+environment.browser+'\\nModo: '+environment.gameMode+'\\n'\\nSpeech Synthesis suportado: '+(environment.speechSupported?'sim':'não')+'\\nLeitura automática ativa: '+(environment.speechEnabled?'sim':'não')+'\\nVozes disponíveis: '+environment.speechVoiceCount+'\\nVoz portuguesa disponível: '+(environment.portugueseVoiceAvailable?'sim':'não')+'\\nFila de leitura: '+environment.speechQueueLength+'\\nSíntese a falar: '+(environment.speechSpeaking?'sim':'não')+'\\nSíntese em pausa: '+(environment.speechPaused?'sim':'não');
+  const description=userDescription+'\\n\\n--- Ambiente de execução ---\\nPlataforma: '+environment.platform+'\\nBrowser: '+environment.browser+'\\nModo: '+environment.gameMode+'\\nSpeech Synthesis suportado: '+(environment.speechSupported?'sim':'não')+'\\nLeitura automática ativa: '+(environment.speechEnabled?'sim':'não')+'\\nVozes disponíveis: '+environment.speechVoiceCount+'\\nVoz portuguesa disponível: '+(environment.portugueseVoiceAvailable?'sim':'não')+'\\nFila de leitura: '+environment.speechQueueLength+'\\nSíntese a falar: '+(environment.speechSpeaking?'sim':'não')+'\\nSíntese em pausa: '+(environment.speechPaused?'sim':'não');
   submit.disabled=true;status.textContent='A enviar report…';
   try{
    const response=await fetch(ATINA_GAME_SUPABASE_URL+'/functions/v1/atina-error-reports-submit',{method:'POST',headers:{apikey:ATINA_GAME_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({nickname:getNickname(),category:$('atinaSoloReportCategory').value.toLocaleLowerCase('pt-PT').replace('pontuação/xp','points_xp').replace('técnico','technical').replace('visual','visual').replace('jogo','game').replace('outro','other'),description,screenshot:screenshotPayload})});
