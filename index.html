@@ -5796,7 +5796,9 @@ input::placeholder,textarea::placeholder{color:#91a7ba!important}
  const now=new Date(),month=pad(now.getMonth()+1),day=pad(now.getDate());
  const dateLabel=new Intl.DateTimeFormat('pt-PT',{day:'numeric',month:'long'}).format(now);
  const portugalTerms=/portugal|portugu[eê]s|lisboa|porto|coimbra|alentejo|algarve|a[cç]ores|madeira|batalha de aljubarrota|restaura[cç][aã]o da independ[eê]ncia|d\.?\s?jo[aã]o|egas moniz|magalh[aã]es|vasco da gama|afonso henriques|fernando pessoa|revolu[cç][aã]o dos cravos/i;
- const cacheKey='atina-daily-history-v3:'+month+':'+day;
+ const cacheKey='atina-daily-history-v4:'+month+':'+day;
+ let loading=false;
+ let lastAttempt=0;
  function prepare(events){
   return (Array.isArray(events)?events:[]).map(event=>{
    const pages=Array.isArray(event.pages)?event.pages:[];
@@ -5830,24 +5832,41 @@ input::placeholder,textarea::placeholder{color:#91a7ba!important}
   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),selection}));}catch(_){}
   return true;
  }
- async function load(){
-  try{
-   const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
-   if(cached&&Date.now()-cached.savedAt<86400000&&render(cached.selection))return;
-  }catch(_){}
-  const urls=[
-   'https://pt.wikipedia.org/api/rest_v1/feed/onthisday/events/'+month+'/'+day,
-   'https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/'+month+'/'+day
-  ];
-  const results=await Promise.all(urls.map(async url=>{
-   try{const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)return [];const data=await response.json();return Array.isArray(data.events)?data.events:[];}catch(_){return [];}
-  }));
-  if(render(choose(results[0],results[1])))return;
-  card.replaceChildren();
-  const heading=document.createElement('h3');heading.textContent='📜 Neste dia na História · '+dateLabel;card.appendChild(heading);
-  const message=document.createElement('p');message.textContent='Não foi possível carregar os dois acontecimentos desta data. Tenta novamente mais tarde.';card.appendChild(message);
+ async function fetchEvents(language,type){
+  const base='https://'+language+'.wikipedia.org/api/rest_v1/feed/onthisday/';
+  for(const feedType of [type,'all']){
+   try{
+    const response=await fetch(base+feedType+'/'+month+'/'+day,{headers:{Accept:'application/json'}});
+    if(!response.ok)continue;
+    const data=await response.json();
+    if(Array.isArray(data.events)&&data.events.length)return data.events;
+   }catch(_){}
+  }
+  return [];
  }
- load();
+ async function load(force){
+  if(loading)return;
+  const nowMs=Date.now();
+  if(!force&&nowMs-lastAttempt<15*60*1000)return;
+  loading=true;lastAttempt=nowMs;
+  try{
+   if(!force){
+    try{
+     const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
+     if(cached&&nowMs-cached.savedAt<86400000&&render(cached.selection)){loading=false;return;}
+    }catch(_){}
+   }
+   const results=await Promise.all([fetchEvents('pt','events'),fetchEvents('en','events')]);
+   if(render(choose(results[0],results[1]))){loading=false;return;}
+   card.replaceChildren();
+   const heading=document.createElement('h3');heading.textContent='📜 Neste dia na História · '+dateLabel;card.appendChild(heading);
+   const message=document.createElement('p');message.textContent='Os acontecimentos históricos estão temporariamente indisponíveis. Vamos tentar novamente automaticamente.';card.appendChild(message);
+  }finally{loading=false;}
+ }
+ load(false);
+ window.setInterval(()=>load(false),15*60*1000);
+ window.addEventListener('online',()=>load(true));
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load(false);});
 })();
 </script>
 </body>
