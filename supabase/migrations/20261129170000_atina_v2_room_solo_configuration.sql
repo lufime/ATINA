@@ -1,12 +1,12 @@
 -- Bring multiplayer challenge selection in line with Solo while preserving room/team state.
-CREATE OR REPLACE FUNCTION public.atina_v2_start_room_challenges(
+CREATE FUNCTION public.atina_v2_start_room_challenges(
  p_room_id uuid,
  p_token text,
- p_difficulty text DEFAULT 'medium',
- p_duration_seconds integer DEFAULT 60,
- p_category text DEFAULT NULL,
- p_geographic_scope text DEFAULT 'Todos',
- p_challenge_count integer DEFAULT 10
+ p_difficulty text,
+ p_duration_seconds integer,
+ p_category text,
+ p_geographic_scope text,
+ p_challenge_count integer
 ) RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -49,9 +49,9 @@ BEGIN
    GROUP BY team_label
  ) t;
 
- SELECT coalesce(array_agg(selected.challenge_id), ARRAY[]::integer[]) INTO v_queue
+ SELECT coalesce(array_agg(selected.challenge_id ORDER BY selected.random_order), ARRAY[]::integer[]) INTO v_queue
  FROM (
-   SELECT c.challenge_id
+   SELECT c.challenge_id,random() AS random_order
    FROM private.atina_challenges c
    WHERE c.active
      AND (p_difficulty='mixed' OR c.difficulty=p_difficulty)
@@ -64,7 +64,7 @@ BEGIN
          ON e.scope_type=s.scope_type AND e.scope_key=s.scope_key
        WHERE e.challenge_id=c.challenge_id
      )
-   ORDER BY random()
+   ORDER BY random_order
    LIMIT p_challenge_count
  ) selected;
  IF coalesce(cardinality(v_queue),0)=0 THEN RAISE EXCEPTION 'Não existem desafios disponíveis para estes critérios nesta sala. Experimenta outra categoria, âmbito ou dificuldade.'; END IF;
