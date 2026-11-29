@@ -1112,7 +1112,7 @@ label.section{line-height:1.35!important}
   if(!button)return;
   const launch=button.getAttribute("data-atina-launch");
   // Os modos locais arrancam diretamente, sem depender de clicar num botão
-  // secundário escondido. Mantém Duelo e Festa no fluxo online.
+  // secundário escondido. Apenas os modos locais permanecem disponíveis.
   // Os atalhos rápidos abrem primeiro a seleção de modos, evitando arrancar
   // uma partida sem o utilizador passar pelo ecrã de seleção.
   if(launch==="solo"&&typeof openConfig==="function"){
@@ -1614,7 +1614,7 @@ button.btn:not(.full),.btn:not(.full){
  button.btn:not(.full),.btn:not(.full){padding-left:10px!important;padding-right:10px!important}
 }
 </style>
-<meta name="atina-game-version" content="v1.1.2">
+<meta name="atina-game-version" content="v1.2.0">
 </head>
 <body><main class="wrap">
 <div id="atinaUpdateNotice" class="hidden" role="status" aria-live="polite">
@@ -3311,7 +3311,7 @@ $('soundToggle').addEventListener('click',()=>{unlockTimerAudio();atinaSoundEnab
   try{lifecycle.onError?.(new Error('speech-not-started'));}catch(_){}
  }
 });$('pass').addEventListener('click',e=>{if(networkGameActive){e.stopImmediatePropagation();networkHostPass();}},true);$('continue').addEventListener('click',e=>{atinaStopSpeechForChallengeChange();if(networkGameActive){e.stopImmediatePropagation();networkHostNext();}},true);async function networkRestoreSession(){if(localStorage.getItem('atinaGameClosed')==='1'){try{localStorage.removeItem('atinaNetworkRoom');}catch(e){}return;}let saved;try{saved=JSON.parse(localStorage.getItem('atinaNetworkRoom')||'null');}catch(e){localStorage.removeItem('atinaNetworkRoom');return;}if(!saved?.room_id||!saved?.token)return;atinaEnableRoomAutomaticSpeech();networkRoom=saved;networkLastRefreshError=null;networkMessage('networkStatus','A recuperar a tua sala…');await networkRefreshRoom();if(!networkLobbyData){const e=networkLastRefreshError;const invalid=e?.code==='28000'||/Sessão da sala inválida/i.test(e?.message||'');networkGameActive=false;if(invalid){networkRoom=null;localStorage.removeItem('atinaNetworkRoom');networkMessage('networkStatus','A sessão da sala expirou ou deixou de ser válida. Podes voltar a entrar com o código.');}else{networkMessage('networkStatus','Não foi possível recuperar a sala devido a uma falha de ligação. A sessão foi preservada; verifica a Internet e atualiza a página para tentar novamente.');}return;}screen(networkLobbyData.status==='playing'||networkLobbyData.status==='completed'?'game':'networkLobby');networkStartPolling();networkMessage('networkStatus','Ligação à sala recuperada.');}
-$('solo').onclick=()=>openConfig('solo',null);$('mix').onclick=()=>start('mix');$('networkModeHint').textContent='🎉 Modo Equipas: cada participante entra com a sua própria conta e telemóvel. Cria uma sala, distribui os jogadores por equipas e inicia a partida quando todos estiverem prontos.';};$('back').onclick=()=>{if(networkGameActive){networkLeaveRoom();return;}stopTimer();raceStop();locked=true;localStorage.removeItem(ATINA_PROGRESS_KEY);$('resultText').textContent='Partida interrompida. Pontos contabilizados até ao momento: '+scores[0]+' — '+scores[1]+'. Desafios concluídos: '+answeredCount+'.';screen('result');renderGrandFinal();};$('nextClue').onclick=reveal;$('submit').onclick=submit;
+$('solo').onclick=()=>openConfig('solo',null);$('mix').onclick=()=>start('mix');$('back').onclick=()=>{if(networkGameActive){networkLeaveRoom();return;}stopTimer();raceStop();locked=true;localStorage.removeItem(ATINA_PROGRESS_KEY);$('resultText').textContent='Partida interrompida. Pontos contabilizados até ao momento: '+scores[0]+' — '+scores[1]+'. Desafios concluídos: '+answeredCount+'.';screen('result');renderGrandFinal();};$('nextClue').onclick=reveal;$('submit').onclick=submit;
 $('voice').onclick=()=>{
  if(locked)return;
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -5360,7 +5360,7 @@ body.atina-logged-out .atina-legal-inline{margin:0!important;padding:15px!import
  count.addEventListener('input',()=>{updateSummary();validate();});difficulty.addEventListener('change',()=>{void refreshAvailability();});
  document.getElementById('atinaPregameMinus').addEventListener('click',()=>{count.value=String(Math.max(Number(count.min)||1,(Number(count.value)||1)-1));count.dispatchEvent(new Event('input'));});
  document.getElementById('atinaPregamePlus').addEventListener('click',()=>{count.value=String(Math.min(Number(count.max)||1000,(Number(count.value)||0)+1));count.dispatchEvent(new Event('input'));});
- startBtn.addEventListener('click',()=>{const n=Number(count.value);if(!isServerMode()&&(!Number.isInteger(n)||n<1||n>availableChallenges()||(mode==='solo'&&!category))){error.textContent='Revê categoria e quantidade.';validate();return;}if(isServerMode()&&(!Number.isInteger(n)||n<1||n>1000)){error.textContent='Escolhe um número válido.';validate();return;}const c=document.getElementById('challengeCount'),d=document.getElementById('difficultyMode');if(c){c.value=String(n);c.dispatchEvent(new Event('change'));}if(d){d.value=difficulty.value;d.dispatchEvent(new Event('change'));}try{localStorage.setItem('atinaChallengeCount',String(n));localStorage.setItem('atinaDifficultyMode',difficulty.value);}catch(e){}closeConfig();if(mode==='solo'||mode==='mix'){if(typeof start==='function')start(mode,category,scopeSelect.value||'Todos');return;}showHomePage('online');const hint=document.getElementById('networkModeHint');if(hint)hint.textContent=({duel:'⚔️ Duelo online: configura as preferências e usa Partida rápida ou cria/entra numa sala.',party:'🎉 Modo Equipas: configura as preferências e cria uma sala ou entra com código.',mime:'🎭 Mímicas selecionado. Cada pessoa entra nesta sala no seu próprio telemóvel; o anfitrião inicia a partida quando todos estiverem prontos.'})[mode]||'Segue para a configuração online';});
+ startBtn.addEventListener('click',()=>{const n=Number(count.value);if(!isServerMode()&&(!Number.isInteger(n)||n<1||n>availableChallenges()||(mode==='solo'&&!category))){error.textContent='Revê categoria e quantidade.';validate();return;}if(isServerMode()&&(!Number.isInteger(n)||n<1||n>1000)){error.textContent='Escolhe um número válido.';validate();return;}const c=document.getElementById('challengeCount'),d=document.getElementById('difficultyMode');if(c){c.value=String(n);c.dispatchEvent(new Event('change'));}if(d){d.value=difficulty.value;d.dispatchEvent(new Event('change'));}try{localStorage.setItem('atinaChallengeCount',String(n));localStorage.setItem('atinaDifficultyMode',difficulty.value);}catch(e){}closeConfig();if(mode==='solo'||mode==='mix'){if(typeof start==='function')start(mode,category,scopeSelect.value||'Todos');return;}error.textContent='Este modo já não está disponível.';});
  document.getElementById('solo').onclick=()=>openConfig('solo',null);document.getElementById('mix').onclick=()=>openConfig('mix',null);document.getElementById('duel').onclick=()=>openConfig('duel',null);document.getElementById('party').onclick=()=>openConfig('party',null);
  const cats=document.getElementById('categories');if(cats)cats.addEventListener('click',e=>{const tile=e.target.closest('[data-category]');if(!tile)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openConfig('solo',tile.dataset.category);},true);
  overlay.addEventListener('click',e=>{if(e.target===overlay)closeConfig();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))closeConfig();});
@@ -5875,8 +5875,8 @@ input::placeholder,textarea::placeholder{color:#91a7ba!important}
 #atinaFooter .atina-history-event p{margin:4px 0;color:#d4e0eb;font-size:12px;line-height:1.5}
 </style>
 
-<script src="./assets/atina-update-notice.js?v=v1.1.2" defer></script>
-<script src="./assets/atina-release-info.js?v=v1.1.2" defer></script>
+<script src="./assets/atina-update-notice.js?v=v1.2.0" defer></script>
+<script src="./assets/atina-release-info.js?v=v1.2.0" defer></script>
 
 
 <script src="./assets/atina-game-diagnostics.js?v=20261129-1" defer></script>
