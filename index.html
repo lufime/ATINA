@@ -2168,16 +2168,19 @@ function networkRenderGameState(){
  // no momento em que passa a estar visível. O contador evita repetir a fala
  // quando chegam atualizações de estado sem novas pistas.
  if(!locked&&revealed>networkLastObservedRevealCount){
+  // Só avançar o cursor depois de a pista ter sido aceite pela fila de voz.
+  // Se o Chrome ainda não aceitar a utterance, a próxima atualização da sala
+  // volta a tentar a mesma pista em vez de a marcar como já lida.
   for(let clueIndex=networkLastObservedRevealCount;clueIndex<revealed;clueIndex++){
    const spokenKey=String(networkRoom?.room_id||'')+':'+String(st.challenge_id??challengeIndex)+':'+String(st.pos)+':'+String(clueIndex+1);
    const currentClue=String(clueSource[clueIndex]||g[2]?.[clueIndex]||'').trim();
-   if(!currentClue)continue;
+   if(!currentClue)break;
    atinaNetworkClueSpeechLifecycle={onStart:()=>{networkLastSpokenClueState=spokenKey;if(networkPendingSpokenClueState===spokenKey)networkPendingSpokenClueState='';},onError:()=>{if(networkPendingSpokenClueState===spokenKey)networkPendingSpokenClueState='';}};
    networkPendingSpokenClueState=spokenKey;
    const started=atinaSpeakClue('Pista '+(clueIndex+1)+'. '+currentClue,false,atinaNetworkClueSpeechLifecycle);
-   if(!started)networkPendingSpokenClueState='';
+   if(!started){networkPendingSpokenClueState='';break;}
+   networkLastObservedRevealCount=clueIndex+1;
   }
-  networkLastObservedRevealCount=revealed;
  }
  $('clueProgress').textContent=locked?total+' de '+total+' reveladas':revealed+' de '+total+' reveladas';
  const canControlTurn=networkCanControlTurn();
