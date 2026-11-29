@@ -436,6 +436,28 @@ test('locked room result uses the resolved answer and server solution image', ()
  assert.ok(html.includes("atinaShowSolutionImage(correctAnswer,g[0],'solutionImage',clueSource,st.solution_image_url||null"));
 });
 
+test('room start captures category and geographic filters before the lobby refresh await', () => {
+ const html=fs.readFileSync('index.html','utf8');
+ const start=html.indexOf('async function networkStartGame(){');
+ const end=html.indexOf('let networkLobbyPlayersSignature',start);
+ assert.ok(start>=0&&end>start,'room start handler exists');
+ const handler=html.slice(start,end);
+ const firstAwait=handler.indexOf('await ');
+ for (const expression of [
+  "$('networkChallengeCategory')?.value||null",
+  "$('networkGeographicScope')?.value||'Todos'",
+  "$('difficultyMode')?.value||'medium'",
+  "Number($('challengeCount')?.value||atinaChallengeCount||10)"
+ ]) {
+  const position=handler.indexOf(expression);
+  assert.ok(position>=0, 'room start must read '+expression);
+  assert.ok(position<firstAwait, expression+' must be captured before any asynchronous lobby refresh');
+ }
+ assert.ok(handler.includes("p_category:category,p_geographic_scope:geographicScope"));
+ assert.ok(handler.includes("if(category&&String(state?.category||'').trim()!==category)"),
+  'server category must match the selected category before entering the game');
+});
+
 test('room ranking initializes every server-declared team from authoritative scores', () => {
  const html=fs.readFileSync('index.html','utf8');
  assert.ok(html.includes("const teamOrder=Array.isArray(st.team_order)?st.team_order:[];"));
