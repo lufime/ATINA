@@ -11,7 +11,10 @@
   return (Array.isArray(events)?events:[]).map(event=>{
    const page=(Array.isArray(event.pages)?event.pages:[]).find(p=>p&&p.content_urls?.desktop?.page)||event.pages?.[0]||{};
    const text=String(event.text||'').trim();
-   const rawTitle=String(page.title||page.displaytitle||'').replace(/_/g,' ');\n   const title=rawTitle.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'\"').replace(/&#39;/g,\"'\").replace(/&lt;/g,'<').replace(/&gt;/g,'>');\n   const searchable=text+' '+title+' '+String(page.description||'');\n   return {year:event.year,title,text,portugal:PORTUGAL_TERMS.test(searchable)&&!BRAZIL_TERMS.test(searchable)};
+   const rawTitle=String(page.title||page.displaytitle||'').replace(/_/g,' ');
+   const title=rawTitle.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'\"').replace(/&#39;/g,\"'\").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+   const searchable=text+' '+title+' '+String(page.description||'');
+   return {year:event.year,title,text,portugal:PORTUGAL_TERMS.test(searchable)&&!BRAZIL_TERMS.test(searchable)};
   }).filter(item=>item.text&&Number.isInteger(Number(item.year)));
  }
  function choose(ptEvents,enEvents){
