@@ -9,9 +9,9 @@
   const findings = [];
   const now = () => new Date().toISOString();
   const safe = (v, n = 700) => String(v == null ? '' : v)
-    .replace(/(bearer\\s+)[a-z0-9._~+\\/-]+/ig, '$1[oculto]')
-    .replace(/((?:token|apikey|api_key|secret|password|authorization)=)[^&\\s]+/ig, '$1[oculto]')
-    .replace(/[\\r\\n]+/g, ' ').slice(0, n);
+    .replace(/(bearer\s+)[a-z0-9._~+\\/-]+/ig, '$1[oculto]')
+    .replace(/((?:token|apikey|api_key|secret|password|authorization)=)[^&\s]+/ig, '$1[oculto]')
+    .replace(/[\r\n]+/g, ' ').slice(0, n);
   const add = (area, item, status, detail, severity) => findings.push({
     time: now(), area, item, status, severity: severity || status, detail: safe(detail)
   });
@@ -98,7 +98,7 @@
     const seen = new Set();
     let count = 0;
     candidates.forEach((el, i) => {
-      const label = (el.innerText || el.getAttribute('aria-label') || el.title || el.id || '').trim().replace(/\\s+/g, ' ').slice(0, 140);
+      const label = (el.innerText || el.getAttribute('aria-label') || el.title || el.id || '').trim().replace(/\s+/g, ' ').slice(0, 140);
       const key = (el.id || '') + '|' + label;
       if (seen.has(key)) return;
       seen.add(key); count++;
