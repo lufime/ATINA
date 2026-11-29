@@ -2119,7 +2119,7 @@ function networkRenderGameState(){
   atinaSetChallengeVisual(challengeIndex);
   if(isImageChallenge(challengeIndex)){
    const roomImage=String(st.image_url||g[5]||'').trim();
-   $('mysteryImage').src=/^https?:\\/\\//i.test(roomImage)?roomImage:atinaFreeSolutionSvg(g[3],g[0]);
+   $('mysteryImage').src=/^https?:\/\//i.test(roomImage)?roomImage:atinaFreeSolutionSvg(g[3],g[0]);
    $('mysteryImage').alt='Imagem do desafio da categoria '+g[0]+', parcialmente oculta.';
    $('veil').style.setProperty('--veil','.35');
    $('mysteryImage').style.setProperty('--blur','24px');
@@ -2268,7 +2268,7 @@ function networkRenderGameState(){
  const showImage=atinaSetChallengeVisual(challengeIndex);
  if(showImage){
   const roomImage=String(st.image_url||g[5]||'').trim();
-  $('mysteryImage').src=/^https?:\\/\\//i.test(roomImage)?roomImage:atinaFreeSolutionSvg(g[3],g[0]);
+  $('mysteryImage').src=/^https?:\/\//i.test(roomImage)?roomImage:atinaFreeSolutionSvg(g[3],g[0]);
   $('mysteryImage').alt='Imagem do desafio da categoria '+g[0]+(revealed>=total?', totalmente revelada.':', parcialmente oculta.');
   renderPuzzle(Math.max(1,Math.min(6,revealed||1)));
   $('mysteryImage').style.setProperty('--blur',Math.max(0,24-revealed*4)+'px');
