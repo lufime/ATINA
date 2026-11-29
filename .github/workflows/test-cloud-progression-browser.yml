@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'assets/atina-game-diagnostics.js'
       - 'atina-server-client.js'
       - 'scripts/test-cloud-progression-browser.mjs'
       - 'scripts/test-game-browser.mjs'
@@ -31,3 +32,5 @@ jobs:
         run: node scripts/test-cloud-progression-browser.mjs
       - name: Verificar regressão do ecrã individual
         run: node --test tests/game-screen-hud.test.cjs tests/solo-startup-error-screen.test.cjs
+      - name: Validar sintaxe da ferramenta de diagnóstico
+        run: node --check assets/atina-game-diagnostics.js
