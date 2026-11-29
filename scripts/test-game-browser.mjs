@@ -137,11 +137,37 @@ try {
   }
     await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
 
+  async function waitForGame(label){
+    try {
+      await waitForGame('Solo');
+    } catch (error) {
+      const state = await page.evaluate(() => {
+        const game=document.getElementById('game');
+        const card=game?.querySelector(':scope > .card');
+        const describe=element=>{
+          if(!element)return null;
+          const style=getComputedStyle(element),rect=element.getBoundingClientRect();
+          return {tag:element.tagName,id:element.id,className:element.className,hidden:element.hidden,
+            display:style.display,visibility:style.visibility,opacity:style.opacity,
+            position:style.position,width:Math.round(rect.width),height:Math.round(rect.height)};
+        };
+        const ancestors=[];
+        for(let node=game;node&&ancestors.length<6;node=node.parentElement)ancestors.push(describe(node));
+        return {bodyClass:document.body.className,game:describe(game),card:describe(card),ancestors,
+          feedback:document.getElementById('feedback')?.textContent,
+          question:document.getElementById('question')?.textContent,
+          category:document.getElementById('category')?.textContent,
+          screen:localStorage.getItem('atinaLastScreen'),
+          rpcCalls:window.__rpcCalls};
+      });
+      throw new Error(label+' não apresentou o ecrã de jogo. Estado: '+JSON.stringify({state,pageErrors,pageDialogs,error:error.message}));
+    }
+  }
   // Regressão crítica: iniciar uma partida Solo a partir da seleção de categorias.
   await page.evaluate(() => showHomePage('categories'));
   await page.locator('#categories [data-category]').first().click();
   await confirmPregame();
-  await page.locator('#game').waitFor({state:'visible',timeout:5000});
+  await waitForGame('Mix');
   await page.waitForFunction(() =>
     document.querySelector('#category')?.textContent.trim().length > 0 &&
     document.querySelectorAll('#clues .clue').length === 5
