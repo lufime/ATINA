@@ -1614,7 +1614,7 @@ button.btn:not(.full),.btn:not(.full){
  button.btn:not(.full),.btn:not(.full){padding-left:10px!important;padding-right:10px!important}
 }
 </style>
-<meta name="atina-game-version" content="v1.3.5">
+<meta name="atina-game-version" content="v1.3.6">
 </head>
 <body><main class="wrap">
 <div id="atinaUpdateNotice" class="hidden" role="status" aria-live="polite">
@@ -5900,5 +5900,26 @@ input::placeholder,textarea::placeholder{color:#91a7ba!important}
 
 
 <script src="./assets/atina-game-diagnostics.js?v=20261129-1" defer></script>
+
+<style id="atina-solo-game-visibility-20261129">
+/* Garantir que o ecrã e o conteúdo principal da partida permanecem visíveis em browsers móveis. */
+body.atina-screen-game main.wrap #game:not(.hidden):not([hidden]){
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;min-height:55vh!important;height:auto!important;
+ overflow:visible!important;isolation:isolate;
+}
+body.atina-screen-game main.wrap #game:not(.hidden):not([hidden])> .row,
+body.atina-screen-game main.wrap #game:not(.hidden):not([hidden])> .card{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;z-index:1!important;transform:none!important;
+}
+body.atina-screen-game main.wrap #game:not(.hidden):not([hidden])> .card{
+ min-height:45vh!important;height:auto!important;overflow:visible!important;
+}
+body.atina-screen-game main.wrap #game:not(.hidden):not([hidden])> .row:first-child{
+ display:flex!important;flex-wrap:wrap!important;gap:8px!important;
+}
+</style>
+
 </body>
 </html>
