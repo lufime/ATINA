@@ -442,7 +442,7 @@ test('room start captures category and geographic filters before the lobby refre
  const end=html.indexOf('let networkLobbyPlayersSignature',start);
  assert.ok(start>=0&&end>start,'room start handler exists');
  const handler=html.slice(start,end);
- const firstAwait=handler.indexOf('await ');
+ const firstAwaitMatch=handler.match(/\\bawait\\s/);\n const firstAwait=firstAwaitMatch?firstAwaitMatch.index:-1;
  for (const expression of [
   "$('networkChallengeCategory')?.value||null",
   "$('networkGeographicScope')?.value||'Todos'",
