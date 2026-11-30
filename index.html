@@ -6623,7 +6623,7 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
 #game #question,#game #clueProgress,#game #clues .clue,
 #game .clue-controls,#game #answer,#game .answer-controls,
 #game #feedback,#game #continue,#game #pass{
-  scroll-margin-top:clamp(120px,18vh,190px)!important;
+  scroll-margin-top:var(--atina-game-scroll-offset,220px)!important;
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto!important}
@@ -6655,7 +6655,19 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
   if(!element||!gameIsVisible()||userIsBusy()||document.hidden)return;
   if(element.classList&&element.classList.contains('hidden'))return;
   const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try{element.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center',inline:'nearest'});}catch(_){}
+  const header=game.querySelector('.atina-game-sticky-header');
+  const headerBottom=header?Math.max(0,header.getBoundingClientRect().bottom):0;
+  const safeTop=Math.ceil(headerBottom+16);
+  game.style.setProperty('--atina-game-scroll-offset',safeTop+'px');
+  const rect=element.getBoundingClientRect();
+  let delta=rect.top-safeTop;
+  if(rect.height<window.innerHeight-safeTop-24&&rect.bottom>window.innerHeight-12){
+   delta=rect.bottom-(window.innerHeight-12);
+  }
+  if(Math.abs(delta)<8)return;
+  try{window.scrollBy({top:delta,behavior:reduce?'auto':'smooth'});}catch(_){
+   try{element.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}catch(__){}
+  }
  }
  function waitForSpeechEnd(){
   let speaking=false;
