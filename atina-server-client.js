@@ -150,7 +150,14 @@ async function atinaProfileLoadRanks(profile) {
   }
 }
 let atinaProfileChallengeProgressBusy = false;
-async function atinaProfileChallengeProgressRefresh() {
+async function atinaSyncCorrectChallengeIds(data) {
+  const nickname = String(window.atinaCloudProfile?.nickname || '').trim().toLowerCase();
+  const ids = Array.isArray(data?.correct_challenge_ids) ? data.correct_challenge_ids.map(Number).filter(id => Number.isInteger(id) && id >= 0) : null;
+  if (!nickname || !ids) return;
+  try { localStorage.setItem('atinaCorrectChallengesV1:' + encodeURIComponent(nickname), JSON.stringify([...new Set(ids)])); }
+  catch (error) { console.warn('ATINA: não foi possível sincronizar os desafios já acertados neste dispositivo.', error); }
+}
+function atinaProfileChallengeProgressRefresh() {
   const token = atinaAccountSessionToken();
   const anchor = document.getElementById('atinaProfileAccountMount');
   if (!token || !anchor || atinaProfileChallengeProgressBusy) return;
@@ -168,6 +175,7 @@ async function atinaProfileChallengeProgressRefresh() {
   panel.innerHTML = '<h3 style="margin:0 0 8px;font-size:15px">Progresso dos desafios</h3><p style="margin:0;font-size:13px">A carregar o teu progresso…</p>';
   try {
     const data = await atinaServerRpc('atina_challenge_catalog_progress', { p_session_token: token });
+    atinaSyncCorrectChallengeIds(data);
     if (!data) throw new Error('Resposta vazia ao carregar progresso.');
     const fmt = value => Math.max(0, Number(value) || 0).toLocaleString('pt-PT');
     const safe = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -981,6 +989,7 @@ async function atinaChallengeCatalogProgressRefresh() {
   if (!token || !atinaServerState) return;
   try {
     const data = await atinaServerRpc('atina_challenge_catalog_progress', { p_session_token: token });
+    atinaSyncCorrectChallengeIds(data);
     atinaRenderChallengeCatalogProgress(data, atinaServerState.category, atinaServerState.difficulty);
   } catch (error) {
     console.warn('ATINA: não foi possível atualizar os contadores de desafios.', error);
