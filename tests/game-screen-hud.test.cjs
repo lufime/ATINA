@@ -30,6 +30,8 @@ test('the complete game header, category and challenge level stay over the page 
   assert.match(html, /#game \.atina-game-sticky-header\{[\s\S]*?position:sticky!important/);
   assert.match(html, /stickyHeader\.appendChild\(gameHud\)/);
   assert.match(html, /stickyHeader\.appendChild\(categoryRow\)/);
+  assert.match(html, /atinaGameModeLabel/);
+  assert.match(html, /modeNames=\{solo:'Jogar sozinho',mix:'Modo Mix'/);
   assert.match(html, /top:env\(safe-area-inset-top,0px\)!important/);
   assert.match(html, /z-index:120!important/);
   assert.match(html, /backdrop-filter:blur\(14px\)/);
