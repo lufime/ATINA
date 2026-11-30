@@ -203,3 +203,87 @@ test('a leitura direta chama speechSynthesis.speak imediatamente e conclui o cic
 });
 
 
+
+
+test('a resposta final reconhecida pelo microfone é enviada automaticamente após uma breve pausa', async () => {
+  const micStart = html.indexOf('let atinaMicEnabled=');
+  const micEnd = html.indexOf('let atinaSpeechQueue=', micStart);
+  assert.ok(micStart >= 0 && micEnd > micStart, 'Bloco do microfone encontrado');
+  const source = html.slice(micStart, micEnd);
+  const timers = new Map();
+  const nodes = {
+    game: {classList:{contains:()=>false}},
+    answer: {value:'',disabled:false},
+    voiceTranscript: {classList:{add(){},remove(){}}},
+    voiceTranscriptText: {textContent:''},
+    feedback: {textContent:''},
+    voice: {textContent:'',setAttribute(){}},
+    micSettingToggle: {textContent:'',setAttribute(){}}
+  };
+  let nextTimer = 1, submissions = 0;
+  class FakeRecognition {
+    start() { this.started = true; }
+    stop() { this.stopped = true; }
+  }
+  const context = {
+    window:{SpeechRecognition:FakeRecognition},
+    localStorage:{getItem:()=>null,setItem(){}},
+    $:id=>nodes[id]||null,
+    setTimeout:(fn,delay)=>{const id=nextTimer++;timers.set(id,{fn,delay});return id;},
+    clearTimeout:id=>timers.delete(id),
+    saveLocalProgress(){},
+    pos:0,locked:false,networkGameActive:false,networkGameState:null,networkRoom:null,
+    atinaServerSession:{session_id:'session-1'},
+    submit:()=>{submissions++;return Promise.resolve();},
+    Promise,String,Number,Math,console
+  };
+  vm.createContext(context);
+  vm.runInContext(source,context,{filename:'atina-microphone-runtime.js'});
+  context.atinaMicStart();
+  const recognition=vm.runInContext('atinaMicRecognition',context);
+  const finalResult=Object.assign([{transcript:'Azulejo',confidence:0.99}],{isFinal:true,length:1});
+  recognition.onresult({resultIndex:0,results:[finalResult]});
+  assert.equal(nodes.answer.value,'Azulejo','A transcrição final deve preencher a resposta');
+  assert.match(nodes.feedback.textContent,/validar automaticamente/i);
+  assert.equal(submissions,0,'A resposta não deve ser enviada antes da breve pausa');
+  assert.equal(timers.size,1,'Deve existir apenas um envio automático agendado');
+  const [timerId,timer]=[...timers.entries()][0];
+  assert.equal(timer.delay,1200,'A pausa deve permitir terminar a frase');
+  timers.delete(timerId);
+  timer.fn();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(submissions,1,'A resposta deve ser enviada sem clique manual');
+});
+
+test('mudar de desafio ou parar o microfone cancela um envio automático pendente', () => {
+  const micStart = html.indexOf('let atinaMicEnabled=');
+  const micEnd = html.indexOf('let atinaSpeechQueue=', micStart);
+  const source = html.slice(micStart, micEnd);
+  const timers = new Map();
+  const nodes = {
+    game:{classList:{contains:()=>false}},
+    answer:{value:'Lisboa',disabled:false},
+    voiceTranscript:{classList:{add(){},remove(){}}},
+    voiceTranscriptText:{textContent:''},
+    feedback:{textContent:''},voice:{setAttribute(){},textContent:''},
+    micSettingToggle:{setAttribute(){},textContent:''}
+  };
+  let id=0,submissions=0;
+  class FakeRecognition {start(){} stop(){this.stopped=true;}}
+  const context={
+    window:{SpeechRecognition:FakeRecognition},localStorage:{getItem:()=>null,setItem(){}},
+    $:key=>nodes[key]||null,setTimeout:(fn,delay)=>{const n=++id;timers.set(n,{fn,delay});return n;},
+    clearTimeout:n=>timers.delete(n),saveLocalProgress(){},pos:0,locked:false,
+    networkGameActive:false,networkGameState:null,networkRoom:null,atinaServerSession:{session_id:'s1'},
+    submit:()=>{submissions++;},Promise,String,Number,Math,console
+  };
+  vm.createContext(context);vm.runInContext(source,context);
+  context.atinaMicStart();
+  const finalResult=Object.assign([{transcript:'Lisboa',confidence:1}],{isFinal:true,length:1});
+  vm.runInContext('atinaMicRecognition',context).onresult({resultIndex:0,results:[finalResult]});
+  assert.equal(timers.size,1);
+  vm.runInContext('atinaMicStop()',context);
+  assert.equal(timers.size,0,'Parar o microfone deve cancelar o envio pendente');
+  assert.equal(submissions,0);
+});
