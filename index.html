@@ -6074,5 +6074,54 @@ body.atina-screen-game main.wrap #game:not(.hidden):not([hidden])> .row:first-ch
 }
 </style>
 
+
+<style id="atina-remove-side-glows-global-20261130">
+/* Aplicar a toda a interface ATINA, não apenas ao ecrã de partida. */
+html,body{
+  background:#071321!important;
+  background-image:none!important;
+}
+main.wrap,.wrap{
+  box-shadow:none!important;
+  filter:none!important;
+}
+/* Superfícies principais sem halos ou sombras projetadas para os lados. */
+main.wrap .brand,
+main.wrap .card,
+main.wrap .home-welcome,
+main.wrap .home-page-panel,
+main.wrap .home-block,
+main.wrap .categories-block,
+main.wrap .settings-block,
+main.wrap .account-block,
+main.wrap .network-block,
+main.wrap #networkLobby,
+main.wrap #networkHostTools,
+main.wrap #networkScoreboard,
+main.wrap #game>.card,
+main.wrap .atina-level-gallery-card{
+  box-shadow:none!important;
+}
+/* Fundo da marca e do cartão de jogo sem gradientes luminosos radiais. */
+main.wrap .brand{
+  background:linear-gradient(125deg,#102b49 0%,#183b5d 70%,#102b45 100%)!important;
+}
+main.wrap #game>.card{
+  background:linear-gradient(155deg,#102943 0%,#10243a 58%,#0b1c2e 100%)!important;
+}
+/* Desativar apenas os elementos decorativos de brilho dos painéis principais. */
+main.wrap .brand::before,
+main.wrap .brand::after,
+main.wrap .home-welcome::before,
+main.wrap .home-welcome::after,
+main.wrap .home-page-panel::before,
+main.wrap .home-page-panel::after,
+main.wrap .home-block::before,
+main.wrap .home-block::after{
+  content:none!important;
+  display:none!important;
+}
+</style>
+
 </body>
 </html>
