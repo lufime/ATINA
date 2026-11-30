@@ -54,7 +54,7 @@ test('the score, completed challenges and streak use compact category-style pill
 
 test('mode, category, difficulty and round stats share the same pill card', () => {
   assert.match(html, /const liveStats=gameHud\.querySelector\('\.atina-live-stats'\)/);
-  assert.match(html, /categoryRow\.appendChild\(liveStats\)/);
+  assert.match(html, /topLine\.appendChild\(liveStats\)/);
   assert.match(html, /atina-game-hud-single-pill-row-20261130/);
   assert.match(html, /\.atina-game-sticky-header>\.row:has\(#category\)[\s\S]*?border-radius:16px/);
 });
