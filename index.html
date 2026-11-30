@@ -6626,6 +6626,7 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
  let lastChallengeKey='';
  let pendingFrame=0;
  let lastFeedback='';
+ let speechWaitTimer=0,speechWaitCount=0;
  const $id=id=>document.getElementById(id);
  function gameIsVisible(){
   return !game.classList.contains('hidden')&&getComputedStyle(game).display!=='none';
@@ -6633,7 +6634,6 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
  function userIsBusy(){
   const active=document.activeElement;
   if(active&&(/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)||active.isContentEditable))return true;
-  try{if(window.speechSynthesis&&window.speechSynthesis.speaking)return true;}catch(_){}
   return false;
  }
  function scrollToElement(element){
@@ -6642,8 +6642,17 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
   const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   try{element.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center',inline:'nearest'});}catch(_){}
  }
+ function waitForSpeechEnd(){
+  let speaking=false;
+  try{speaking=!!(window.speechSynthesis&&window.speechSynthesis.speaking);}catch(_){}
+  if(!speaking){speechWaitCount=0;speechWaitTimer=0;scheduleScroll();return;}
+  if(speechWaitTimer)return;
+  if(speechWaitCount++>=120){speechWaitCount=0;speechWaitTimer=0;return;}
+  speechWaitTimer=setTimeout(()=>{speechWaitTimer=0;waitForSpeechEnd();},250);
+ }
  function scrollForCurrentAction(){
   if(!gameIsVisible()||userIsBusy())return;
+  try{if(window.speechSynthesis&&window.speechSynthesis.speaking){waitForSpeechEnd();return;}}catch(_){}
   const next=$id('nextClue');
   const answer=$id('answer');
   const continueButton=$id('continue');
