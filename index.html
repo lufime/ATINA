@@ -3077,6 +3077,7 @@ function atinaCancelSpeechQueue(){
  if(atinaSpeechSupported()){
   try{window.speechSynthesis.cancel();}catch(e){}
  }
+ atinaMicResumeAfterSpeech();
 }
 function atinaStopSpeechForChallengeChange(){if(atinaSpeechActivationPending)return;atinaCancelSpeechQueue();}
 function atinaSpeechChunks(value,max=190){const sentences=String(value||'').match(/[^.!?]+[.!?]?/g)||[String(value||'')];const chunks=[];let current='';for(const sentence of sentences){const part=sentence.trim();if(!part)continue;if(current&&(current+' '+part).length>max){chunks.push(current);current='';}if(part.length>max){for(let i=0;i<part.length;i+=max)chunks.push(part.slice(i,i+max));}else current+=(current?' ':'')+part;}if(current)chunks.push(current);return chunks;}
