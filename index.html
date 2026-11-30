@@ -2990,13 +2990,13 @@ function atinaMicStart(){
    let best=result[0];for(let j=1;j<result.length;j++)if(Number(result[j].confidence||0)>Number(best.confidence||0))best=result[j];
    const phrase=String(best.transcript||'').trim();if(!phrase)continue;
    if(result.isFinal){
-    atinaMicRoundTranscript=(atinaMicRoundTranscript+' '+phrase).replace(/\\s+/g,' ').trim();
+    atinaMicRoundTranscript=(atinaMicRoundTranscript+' '+phrase).replace(/\s+/g,' ').trim();
     atinaMicInterimTranscript='';finalReceived=true;
    }else atinaMicInterimTranscript=phrase;
    updated=true;
   }
   if(!updated)return;
-  const visibleTranscript=[atinaMicRoundTranscript,atinaMicInterimTranscript].filter(Boolean).join(' ').replace(/\\s+/g,' ').trim();
+  const visibleTranscript=[atinaMicRoundTranscript,atinaMicInterimTranscript].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
   const answer=$('answer');if(answer&&!answer.disabled){answer.value=visibleTranscript;saveLocalProgress();}
   const transcript=$('voiceTranscript'),transcriptText=$('voiceTranscriptText');
   if(transcript)transcript.classList.remove('hidden');if(transcriptText)transcriptText.textContent=visibleTranscript;
