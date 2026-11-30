@@ -25,3 +25,22 @@ test('opening Solo explicitly restores the challenge card visibility', () => {
   assert.match(screen, /gameCard\.style\.setProperty\('visibility','visible','important'\)/);
   assert.match(screen, /gameCard\.style\.setProperty\('opacity','1','important'\)/);
 });
+
+test('the complete game header, category and challenge level stay over the page while scrolling', () => {
+  assert.match(html, /#game \.atina-game-sticky-header\{[\s\S]*?position:sticky!important/);
+  assert.match(html, /stickyHeader\.appendChild\(gameHud\)/);
+  assert.match(html, /stickyHeader\.appendChild\(categoryRow\)/);
+  assert.match(html, /atinaGameModeLabel/);
+  assert.match(html, /modeNames=\{solo:'Jogar sozinho',mix:'Modo Mix'/);
+  assert.match(html, /top:env\(safe-area-inset-top,0px\)!important/);
+  assert.match(html, /z-index:120!important/);
+  assert.match(html, /backdrop-filter:blur\(14px\)/);
+});
+
+test('the sticky game header uses a compact single-row layout', () => {
+  assert.match(html, /grid-template-columns:minmax\(0,1fr\) auto/);
+  assert.match(html, /min-height:34px/);
+  assert.match(html, /min-height:38px!important/);
+  assert.match(html, /font-size:8px/);
+  assert.match(html, /margin:0 0 7px!important/);
+});
