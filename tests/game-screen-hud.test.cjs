@@ -36,3 +36,11 @@ test('the complete game header, category and challenge level stay over the page 
   assert.match(html, /z-index:120!important/);
   assert.match(html, /backdrop-filter:blur\(14px\)/);
 });
+
+test('the sticky game header uses a compact single-row layout', () => {
+  assert.match(html, /grid-template-columns:minmax\(0,1fr\) auto/);
+  assert.match(html, /min-height:34px/);
+  assert.match(html, /min-height:38px!important/);
+  assert.match(html, /font-size:8px/);
+  assert.match(html, /margin:0 0 7px!important/);
+});
