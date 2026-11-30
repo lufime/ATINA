@@ -71,6 +71,10 @@ if (!/async function networkSubmitAnswer\(\)[\s\S]*?networkCall\('atina_v2_submi
 if (!html.includes('atina-server-client.js')) errors.push('O cliente server-authoritative não está incluído.');
 if (!html.includes("function isServerMode(){return ['solo','mix','duel','party'].includes(mode);}")) errors.push('Os modos Solo e Mix ainda não usam a disponibilidade do servidor no pré-jogo.');
 if (!html.includes("void atinaServerStart(mode,category,scopeSelect.value||'Todos')")) errors.push('Os modos Solo e Mix ainda não iniciam a seleção segura no servidor.');
+if (!html.includes("atina_v2_available_challenge_count")) errors.push('O pré-jogo não consulta a contagem real de desafios disponíveis por filtro.');
+if (!html.includes("p_geographic_scope:scopeSelect.value||'Todos'")) errors.push('A contagem não recebe o âmbito geográfico selecionado.');
+if (!html.includes("p_difficulty:difficulty.value||'medium'")) errors.push('A contagem não recebe a dificuldade selecionada.');
+if (!html.includes("count.disabled=max===null||max<1")) errors.push('O seletor de quantidade não respeita a disponibilidade confirmada.');
 if (!html.includes("scopeWrap.style.display='block';scopeSelect.disabled=false;")) errors.push('O seletor geográfico continua oculto ou bloqueado em Solo/Mix.');
 if (!html.includes("scopeSelect.value='Todos';scopeWrap.style.display='block';scopeSelect.disabled=false;")) errors.push('O pré-jogo não disponibiliza a seleção Portugal/Internacional/Universal.');
 if (!html.includes("' · '+(scope==='Todos'?'todos os âmbitos':scope)+' · '+difficultyLabel(difficulty.value)")) errors.push('O resumo do pré-jogo não apresenta o âmbito e a dificuldade selecionados.');
