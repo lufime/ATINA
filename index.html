@@ -6010,7 +6010,14 @@ body.atina-screen-game main.wrap #game:not(.hidden):not([hidden])> .row:first-ch
  border-radius:22px!important;background:linear-gradient(155deg,#102943 0%,#10243a 58%,#0b1c2e 100%)!important;
  box-shadow:0 14px 34px #0005,inset 0 1px #ffffff0b!important
 }
-#game .atina-timer-stack{display:block!important;margin:0 0 15px!important}
+#game .atina-timer-stack{
+ position:sticky!important;top:env(safe-area-inset-top,0px)!important;z-index:120!important;
+ display:block!important;width:100%;margin:0 0 15px!important;padding:8px!important;
+ border:1px solid rgba(98,212,208,.42);border-radius:20px;
+ background:rgba(7,19,33,.97);box-shadow:0 12px 30px rgba(0,0,0,.42);
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+ isolation:isolate;
+}
 #game .atina-clock-face{
  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:9px;
  padding:12px;border:1px solid #345675;border-radius:18px;
