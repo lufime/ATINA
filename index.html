@@ -6622,7 +6622,7 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
 /* Manter os destinos automáticos abaixo do cabeçalho fixo da partida. */
 #game #question,#game #clueProgress,#game #clues .clue,
 #game .clue-controls,#game #answer,#game .answer-controls,
-#game #feedback,#game #continue,#game #pass{
+#game #feedback,#game #solutionImage,#game #continue,#game #pass{
   scroll-margin-top:var(--atina-game-scroll-offset,220px)!important;
 }
 @media(prefers-reduced-motion:reduce){
@@ -6682,8 +6682,12 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
   try{if(window.speechSynthesis&&window.speechSynthesis.speaking){waitForSpeechEnd();return;}}catch(_){}
   const next=$id('nextClue');
   const answer=$id('answer');
+  const solution=$id('solutionImage');
   const continueButton=$id('continue');
   const pass=$id('pass');
+  if(solution&&!solution.classList.contains('hidden')&&solution.children.length){
+   scrollToElement(solution);return;
+  }
   if(continueButton&&!continueButton.classList.contains('hidden')&&!continueButton.disabled){
    scrollToElement(continueButton);return;
   }
@@ -6733,6 +6737,13 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
  if(continueButton){
   const actionObserver=new MutationObserver(scheduleScroll);
   actionObserver.observe(continueButton,{attributes:true,attributeFilter:['class','disabled']});
+ }
+ const solutionImage=$id('solutionImage');
+ if(solutionImage){
+  const solutionObserver=new MutationObserver(()=>{
+   if(!solutionImage.classList.contains('hidden')&&solutionImage.children.length)scheduleScroll();
+  });
+  solutionObserver.observe(solutionImage,{childList:true,subtree:true,attributes:true,attributeFilter:['class','src']});
  }
  ['nextClue','submit','pass','continue'].forEach(id=>{
   const button=$id(id);
