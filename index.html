@@ -3240,7 +3240,8 @@ function screen(id){
     progressPanel.innerHTML='<div class="atina-game-progress-heading"><strong>Desafios da partida</strong><span id="atinaGameProgressCount">1 / 1</span></div><div class="atina-game-progress-track" role="progressbar" aria-label="Progresso da partida" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="atinaGameProgressFill"></span></div>';
    }
    // Evitar duplicados se o ecrã da partida for reconstruído durante a mesma sessão.
-   stickyHeader.querySelectorAll('.atina-game-progress').forEach((node,index)=>{if(index>0)node.remove();});
+   // Garantir um único painel de progresso em todo o ecrã, mesmo se existirem cartões HUD antigos.
+   gameSection.querySelectorAll('.atina-game-progress').forEach(node=>{if(node!==progressPanel)node.remove();});
    if(progressPanel.parentElement!==stickyHeader)stickyHeader.insertBefore(progressPanel,gameHud);
    else if(progressPanel.nextElementSibling!==gameHud)stickyHeader.insertBefore(progressPanel,gameHud);
    if(categoryRow&&categoryRow.parentElement!==stickyHeader)stickyHeader.appendChild(categoryRow);
@@ -6505,6 +6506,13 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
  #game .atina-game-sticky-header .atina-game-progress-heading{font-size:14px!important}
  #game .atina-game-sticky-header>.row:has(#category)>.pill{font-size:10px!important;padding:6px 7px!important}
 }
+</style>
+
+<style id="atina-game-progress-global-singleton-20261130">
+/* O progresso da ronda só pode surgir uma vez no ecrã de jogo. */
+#game .atina-game-sticky-header .atina-game-progress{display:flex!important}
+#game .atina-game-sticky-header .atina-game-progress~.atina-game-progress{display:none!important}
+#game .atina-game-sticky-header .atina-game-progress-heading strong{font-size:clamp(14px,3.8vw,18px)!important}
 </style>
 </body>
 </html>
