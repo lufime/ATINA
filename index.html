@@ -3131,6 +3131,16 @@ function screen(id){
    if(gameHud.parentElement!==stickyHeader)stickyHeader.appendChild(gameHud);
    const categoryRow=Array.from(gameCard.children).find(el=>el!==stickyHeader&&el.matches('.row')&&el.querySelector('#category'));
    if(categoryRow&&categoryRow.parentElement!==stickyHeader)stickyHeader.appendChild(categoryRow);
+   let modeBadge=stickyHeader.querySelector('#atinaGameModeLabel');
+   if(!modeBadge){
+    modeBadge=document.createElement('span');
+    modeBadge.id='atinaGameModeLabel';
+    modeBadge.className='pill';
+    modeBadge.setAttribute('aria-label','Modo de jogo');
+    categoryRow?.insertBefore(modeBadge,categoryRow.firstChild);
+   }
+   const modeNames={solo:'Jogar sozinho',mix:'Modo Mix',duel:'Duelo',party:'Equipas'};
+   modeBadge.textContent=modeNames[mode]||'Jogar sozinho';
   }
   gameSection.classList.toggle('atina-hud-active',id==='game');
   if(id==='game'&&gameCard){
@@ -6035,6 +6045,7 @@ body.atina-screen-game main.wrap #game:not(.hidden):not([hidden])> .row:first-ch
 #game .atina-game-sticky-header>.atina-timer-stack{margin:0!important}
 #game .atina-game-sticky-header>.row:has(#category){display:flex!important;gap:7px;margin:0!important;flex-wrap:wrap}
 #game .atina-game-sticky-header #category,#game .atina-game-sticky-header #level{font-size:11px!important;font-weight:750;letter-spacing:.02em}
+#game .atina-game-sticky-header #atinaGameModeLabel{font-size:11px!important;font-weight:850;letter-spacing:.02em;color:#f4d17c;border-color:#8c7546}
 #game .atina-clock-face{
  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:9px;
  padding:12px;border:1px solid #345675;border-radius:18px;
