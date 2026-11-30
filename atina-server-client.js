@@ -151,10 +151,25 @@ async function atinaProfileLoadRanks(profile) {
 let atinaProfileChallengeProgressBusy = false;
 async function atinaSyncCorrectChallengeIds(data) {
   const nickname = String(window.atinaCloudProfile?.nickname || '').trim().toLowerCase();
-  const ids = Array.isArray(data?.correct_challenge_ids) ? data.correct_challenge_ids.map(Number).filter(id => Number.isInteger(id) && id >= 0) : null;
+  const ids = Array.isArray(data?.correct_challenge_ids)
+    ? [...new Set(data.correct_challenge_ids.map(Number).filter(id => Number.isInteger(id) && id >= 0))]
+    : null;
   if (!nickname || !ids) return;
-  try { const key = 'atinaCorrectChallengesV1:' + encodeURIComponent(nickname); const existing = JSON.parse(localStorage.getItem(key) || '[]'); const merged = new Set([...(Array.isArray(existing) ? existing : []).map(Number).filter(id => Number.isInteger(id) && id >= 0), ...ids]); localStorage.setItem(key, JSON.stringify([...merged])); window.dispatchEvent(new Event('atina-correct-challenges-updated')); }
-  catch (error) { console.warn('ATINA: não foi possível sincronizar os desafios já acertados neste dispositivo.', error); }
+  try {
+    const suffix = encodeURIComponent(nickname);
+    const localIndexKey = 'atinaCorrectChallengesV1:' + suffix;
+    const namespaceVersionKey = 'atinaCorrectChallengesNamespaceV2:' + suffix;
+    // Older releases mixed database challenge_id values with zero-based games[] indexes.
+    // Clear that contaminated list once, then keep the two ID spaces separate.
+    if (localStorage.getItem(namespaceVersionKey) !== '2') {
+      localStorage.setItem(localIndexKey, '[]');
+      localStorage.setItem(namespaceVersionKey, '2');
+    }
+    localStorage.setItem('atinaServerCorrectChallengeIdsV1:' + suffix, JSON.stringify(ids));
+    window.dispatchEvent(new Event('atina-correct-challenges-updated'));
+  } catch (error) {
+    console.warn('ATINA: não foi possível sincronizar os desafios já acertados neste dispositivo.', error);
+  }
 }
 async function atinaProfileChallengeProgressRefresh() {
   const token = atinaAccountSessionToken();
