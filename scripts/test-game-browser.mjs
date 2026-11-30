@@ -125,6 +125,8 @@ await page.route('**/rest/v1/rpc/atina_public_challenge_selection_count', async 
 try {
   async function confirmPregame(){
     await page.locator('#atinaPregameOverlay.open').waitFor({state:'visible',timeout:5000});
+    await page.locator('#atinaOnlyWithImages').check();
+    await page.waitForFunction(() => window.__rpcCalls.some(call => call.name === 'atina_v2_available_challenge_count' && call.args.p_only_with_images === true), null, {timeout:5000});
     const categoryPicker = page.locator('#atinaSoloCategoryPicker');
     if (await categoryPicker.isVisible()) {
       const options = await page.locator('#atinaSoloCategory option').evaluateAll(nodes => nodes.map(n => n.value).filter(Boolean));
@@ -217,6 +219,8 @@ try {
   assert.equal(await page.evaluate(() =>
     window.__rpcCalls.filter(call => call.name === 'atina_v2_start_local_game').length
   ), 1, 'Solo deve criar exatamente uma sessão no servidor.');
+  assert.equal(await page.evaluate(() => window.__rpcCalls.find(call => call.name === 'atina_v2_start_local_game')?.args.p_only_with_images), true,
+    'A partida Solo deve aplicar o filtro de desafios com imagens.');
 
   // Regressão crítica: Mix também tem de abrir uma partida renderizada.
   await page.evaluate(() => showHomePage('play'));
