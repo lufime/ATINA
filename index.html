@@ -6123,5 +6123,35 @@ main.wrap .home-block::after{
 }
 </style>
 
+
+<style id="atina-global-flat-viewport-20261130">
+/* Remover a faixa lateral fixa e qualquer decoração aplicada à raiz da página. */
+html,html body,body{
+  background:#071321!important;
+  background-color:#071321!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+html::before,html::after,
+body::before,body::after,
+body>.side-glow,body>.ambient-glow,
+body>[class*="side-glow"],body>[class*="ambient-glow"]{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+html,body,#app,#root,main.wrap,.wrap{
+  box-shadow:none!important;
+  filter:none!important;
+}
+body{
+  overflow-x:hidden!important;
+}
+</style>
+
 </body>
 </html>
