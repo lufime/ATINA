@@ -156,7 +156,7 @@ async function atinaSyncCorrectChallengeIds(data) {
   try { const key = 'atinaCorrectChallengesV1:' + encodeURIComponent(nickname); const existing = JSON.parse(localStorage.getItem(key) || '[]'); const merged = new Set([...(Array.isArray(existing) ? existing : []).map(Number).filter(id => Number.isInteger(id) && id >= 0), ...ids]); localStorage.setItem(key, JSON.stringify([...merged])); window.dispatchEvent(new Event('atina-correct-challenges-updated')); }
   catch (error) { console.warn('ATINA: não foi possível sincronizar os desafios já acertados neste dispositivo.', error); }
 }
-function atinaProfileChallengeProgressRefresh() {
+async function atinaProfileChallengeProgressRefresh() {
   const token = atinaAccountSessionToken();
   const anchor = document.getElementById('atinaProfileAccountMount');
   if (!token || !anchor || atinaProfileChallengeProgressBusy) return;
