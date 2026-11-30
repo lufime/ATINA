@@ -59,7 +59,9 @@ test('game exposes geographic filters and sends the selected scope to server-man
   assert.match(game, /id="atinaGeographicScope"/);
   assert.match(game, /function start\(m,chosen=null,geographicScope="Todos"\)/);
   assert.match(game, /matchesGeographicScope\(x\.i\)/);
-  assert.match(game, /void atinaServerStart\(mode,category,scopeSelect\.value\|\|'Todos'\)/);
+  assert.match(game, /void atinaServerStart\(mode,category,scopeSelect\.value\|\|'Todos',onlyWithImages\)/);
+  assert.match(game, /id="atinaOnlyWithImages"/);
+  assert.match(game, /p_only_with_images:onlyWithImages/);
   assert.match(game, /scopeWrap\.style\.display='block';scopeSelect\.disabled=false;/);
   assert.match(game, /scopeSelect\.value='Todos';scopeWrap\.style\.display='block';scopeSelect\.disabled=false;/);
   assert.match(game, /void refreshGeographicScopes\(\)/);
