@@ -240,7 +240,7 @@ test('a resposta final reconhecida pelo microfone é enviada automaticamente ap�
   vm.createContext(context);
   vm.runInContext(source,context,{filename:'atina-microphone-runtime.js'});
   context.atinaMicStart();
-  const recognition=context.atinaMicRecognition;
+  const recognition=vm.runInContext('atinaMicRecognition',context);
   const finalResult=Object.assign([{transcript:'Azulejo',confidence:0.99}],{isFinal:true,length:1});
   recognition.onresult({resultIndex:0,results:[finalResult]});
   assert.equal(nodes.answer.value,'Azulejo','A transcrição final deve preencher a resposta');
@@ -281,9 +281,9 @@ test('mudar de desafio ou parar o microfone cancela um envio automático pendent
   vm.createContext(context);vm.runInContext(source,context);
   context.atinaMicStart();
   const finalResult=Object.assign([{transcript:'Lisboa',confidence:1}],{isFinal:true,length:1});
-  context.atinaMicRecognition.onresult({resultIndex:0,results:[finalResult]});
+  vm.runInContext('atinaMicRecognition',context).onresult({resultIndex:0,results:[finalResult]});
   assert.equal(timers.size,1);
-  context.atinaMicStop();
+  vm.runInContext('atinaMicStop()',context);
   assert.equal(timers.size,0,'Parar o microfone deve cancelar o envio pendente');
   assert.equal(submissions,0);
 });
