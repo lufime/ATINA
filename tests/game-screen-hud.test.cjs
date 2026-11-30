@@ -58,3 +58,12 @@ test('mode, category, difficulty and round stats share the same pill card', () =
   assert.match(html, /atina-game-hud-single-pill-row-20261130/);
   assert.match(html, /\.atina-game-sticky-header>\.row:has\(#category\)[\s\S]*?border-radius:16px/);
 });
+
+
+test('the Mix mode detail label is rendered inside the shared HUD pill card', () => {
+  assert.match(html, /mode==='mix'\)\{const mixModeLabel=\$\('player'\)/);
+  assert.match(html, /mixModeLabel\.classList\.add\('atina-mode-detail-pill'\)/);
+  assert.match(html, /categoryRow\.appendChild\(mixModeLabel\)/);
+  assert.match(html, /atina-mix-mode-label-in-hud-20261130/);
+  assert.match(html, /\.atina-mode-detail-pill\{[\s\S]*?border-radius:999px!important/);
+});
