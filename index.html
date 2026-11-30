@@ -1642,6 +1642,39 @@ body.atina-screen-game main.wrap .brand::after{
  display:none!important;
 }
 </style>
+
+<style id="atina-game-stat-pills-20261130">
+/* Estatísticas da partida com o mesmo formato compacto dos identificadores de categoria. */
+#game .atina-game-sticky-header .atina-live-stats{
+ display:flex!important;flex-wrap:wrap;align-items:center;gap:4px;
+ width:100%;min-width:0;margin:0;padding:0;
+}
+#game .atina-game-sticky-header .atina-live-stats span{
+ display:inline-flex!important;flex:0 1 auto;flex-direction:row!important;
+ align-items:center;justify-content:center;gap:4px;
+ min-width:0;min-height:0!important;width:auto;padding:4px 7px!important;
+ border:1px solid #365779!important;border-radius:999px!important;
+ background:#102b43!important;color:#c8d8e8!important;
+ font-size:10px!important;line-height:1.15!important;font-weight:750;
+ white-space:nowrap;text-align:center;
+}
+#game .atina-game-sticky-header .atina-live-stats b{
+ display:inline!important;font-size:11px!important;line-height:1!important;
+ color:#f4d17c!important;font-variant-numeric:tabular-nums;
+}
+#game .atina-game-sticky-header .atina-clock-face{
+ grid-template-columns:minmax(0,1fr) auto!important;
+ align-items:center;gap:5px;
+}
+@media(max-width:420px){
+ #game .atina-game-sticky-header .atina-live-stats{gap:3px}
+ #game .atina-game-sticky-header .atina-live-stats span{
+  padding:4px 5px!important;font-size:9px!important;gap:3px;
+ }
+ #game .atina-game-sticky-header .atina-live-stats b{font-size:10px!important}
+}
+</style>
+
 </head>
 <body><main class="wrap">
 <div id="atinaUpdateNotice" class="hidden" role="status" aria-live="polite">
