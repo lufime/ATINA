@@ -1618,17 +1618,28 @@ button.btn:not(.full),.btn:not(.full){
 <meta name="atina-game-version" content="v1.3.25">
 
 <style id="atina-game-remove-red-side-stripes-20261129">
-/* Remover apenas as faixas laterais avermelhadas do ecrã de partida. */
+/* Ecrã de partida: fundo uniforme, sem brilhos, faixas ou sombras laterais. */
+body.atina-screen-game{
+ background:#071321!important;
+ background-image:none!important;
+ box-shadow:none!important;
+}
 body.atina-screen-game main.wrap,
-body.atina-screen-game main.wrap#game,
-body.atina-screen-game main.wrap #game{
- border-left:0!important;border-right:0!important;outline:0!important;
+body.atina-screen-game main.wrap #game,
+body.atina-screen-game main.wrap #game>.card{
+ border-left:0!important;
+ border-right:0!important;
+ outline:0!important;
+ box-shadow:none!important;
 }
 body.atina-screen-game main.wrap::before,
 body.atina-screen-game main.wrap::after,
 body.atina-screen-game main.wrap #game::before,
-body.atina-screen-game main.wrap #game::after{
- content:none!important;display:none!important;
+body.atina-screen-game main.wrap #game::after,
+body.atina-screen-game main.wrap .brand::before,
+body.atina-screen-game main.wrap .brand::after{
+ content:none!important;
+ display:none!important;
 }
 </style>
 </head>
