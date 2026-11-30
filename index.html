@@ -6601,5 +6601,127 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
 #game .atina-game-sticky-header .atina-game-progress~.atina-game-progress{display:none!important}
 #game .atina-game-sticky-header .atina-game-progress-heading strong{font-size:clamp(14px,3.8vw,18px)!important}
 </style>
+
+<!-- ATINA: navegação automática durante a partida -->
+<style id="atina-smart-game-scroll-v1">
+/* Manter os destinos automáticos abaixo do cabeçalho fixo da partida. */
+#game #question,#game #clueProgress,#game #clues .clue,
+#game .clue-controls,#game #answer,#game .answer-controls,
+#game #feedback,#game #continue,#game #pass{
+  scroll-margin-top:clamp(120px,18vh,190px)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+}
+</style>
+<script id="atina-smart-game-scroll-v1">
+(function(){
+ 'use strict';
+ if(window.__atinaSmartGameScrollV1)return;
+ window.__atinaSmartGameScrollV1=true;
+ const game=document.getElementById('game');
+ const clues=document.getElementById('clues');
+ if(!game||!clues)return;
+ let lastRevealCount=0;
+ let lastChallengeKey='';
+ let pendingFrame=0;
+ let lastFeedback='';
+ let speechWaitTimer=0,speechWaitCount=0;
+ const $id=id=>document.getElementById(id);
+ function gameIsVisible(){
+  return !game.classList.contains('hidden')&&getComputedStyle(game).display!=='none';
+ }
+ function userIsBusy(){
+  const active=document.activeElement;
+  if(active&&(/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)||active.isContentEditable))return true;
+  return false;
+ }
+ function scrollToElement(element){
+  if(!element||!gameIsVisible()||userIsBusy()||document.hidden)return;
+  if(element.classList&&element.classList.contains('hidden'))return;
+  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try{element.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center',inline:'nearest'});}catch(_){}
+ }
+ function waitForSpeechEnd(){
+  let speaking=false;
+  try{speaking=!!(window.speechSynthesis&&window.speechSynthesis.speaking);}catch(_){}
+  if(!speaking){speechWaitCount=0;speechWaitTimer=0;scheduleScroll();return;}
+  if(speechWaitTimer)return;
+  if(speechWaitCount++>=120){speechWaitCount=0;speechWaitTimer=0;return;}
+  speechWaitTimer=setTimeout(()=>{speechWaitTimer=0;waitForSpeechEnd();},250);
+ }
+ function scrollForCurrentAction(){
+  if(!gameIsVisible()||userIsBusy())return;
+  try{if(window.speechSynthesis&&window.speechSynthesis.speaking){waitForSpeechEnd();return;}}catch(_){}
+  const next=$id('nextClue');
+  const answer=$id('answer');
+  const continueButton=$id('continue');
+  const pass=$id('pass');
+  if(continueButton&&!continueButton.classList.contains('hidden')&&!continueButton.disabled){
+   scrollToElement(continueButton);return;
+  }
+  if(next&&!next.disabled){
+   const controls=game.querySelector('.clue-controls');
+   const visibleClues=clues.querySelectorAll('.clue-revealed');
+   scrollToElement(controls||visibleClues[visibleClues.length-1]||$id('clueProgress'));return;
+  }
+  if(answer&&!answer.disabled){
+   scrollToElement(answer);return;
+  }
+  if(pass&&!pass.classList.contains('hidden')&&!pass.disabled)scrollToElement(pass);
+ }
+ function scheduleScroll(){
+  if(pendingFrame)cancelAnimationFrame(pendingFrame);
+  pendingFrame=requestAnimationFrame(()=>{pendingFrame=0;scrollForCurrentAction();});
+ }
+ function challengeKey(){
+  return [
+   $id('category')?.textContent||'',
+   $id('level')?.textContent||'',
+   $id('question')?.textContent||''
+  ].join('|');
+ }
+ function inspectClues(){
+  if(!gameIsVisible())return;
+  const count=clues.querySelectorAll('.clue-revealed').length;
+  const key=challengeKey();
+  const changedChallenge=!!lastChallengeKey&&key!==lastChallengeKey;
+  if(changedChallenge){lastRevealCount=0;scheduleScroll();}
+  if(count>lastRevealCount)scheduleScroll();
+  lastRevealCount=count;
+  lastChallengeKey=key;
+ }
+ const clueObserver=new MutationObserver(inspectClues);
+ clueObserver.observe(clues,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
+ const feedback=$id('feedback');
+ if(feedback){
+  const feedbackObserver=new MutationObserver(()=>{
+   const value=(feedback.textContent||'').trim();
+   const state=value+'|'+feedback.className;
+   if(state!==lastFeedback&&value){lastFeedback=state;scheduleScroll();}
+  });
+  feedbackObserver.observe(feedback,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
+ }
+ const continueButton=$id('continue');
+ if(continueButton){
+  const actionObserver=new MutationObserver(scheduleScroll);
+  actionObserver.observe(continueButton,{attributes:true,attributeFilter:['class','disabled']});
+ }
+ ['nextClue','submit','pass','continue'].forEach(id=>{
+  const button=$id(id);
+  button?.addEventListener('click',()=>{if(id==='nextClue')scrollToElement(game.querySelector('.clue-controls'));});
+ });
+ document.addEventListener('focusin',event=>{
+  if(event.target===$id('answer'))return;
+ });
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)inspectClues();});
+ window.addEventListener('resize',()=>{if(gameIsVisible())scheduleScroll();},{passive:true});
+ const gameObserver=new MutationObserver(()=>{
+  if(gameIsVisible())inspectClues();
+ });
+ gameObserver.observe(game,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+
 </body>
 </html>
