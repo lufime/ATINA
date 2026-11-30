@@ -1675,6 +1675,46 @@ body.atina-screen-game main.wrap .brand::after{
 }
 </style>
 
+
+<style id="atina-game-hud-single-pill-row-20261130">
+/* Um único cartão/linha de etiquetas para modo, categoria, dificuldade e estado da ronda. */
+#game .atina-game-sticky-header>.row:has(#category){
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+ gap:5px!important;margin:0!important;padding:7px 8px!important;
+ border:1px solid #365779!important;border-radius:16px!important;
+ background:#102b43!important;
+}
+#game .atina-game-sticky-header>.row:has(#category)>.pill,
+#game .atina-game-sticky-header>.row:has(#category)>.atina-live-stats>span{
+ display:inline-flex!important;flex:0 1 auto!important;flex-direction:row!important;
+ align-items:center!important;justify-content:center!important;gap:4px!important;
+ width:auto!important;min-width:0!important;min-height:0!important;
+ padding:4px 7px!important;border:1px solid #365779!important;
+ border-radius:999px!important;background:#0b2034!important;
+ color:#c8d8e8!important;font-size:10px!important;font-weight:750!important;
+ line-height:1.15!important;white-space:nowrap!important;text-align:center!important;
+}
+#game .atina-game-sticky-header>.row:has(#category)>.atina-live-stats{
+ display:contents!important;width:auto!important;margin:0!important;padding:0!important;
+}
+#game .atina-game-sticky-header>.row:has(#category)>.atina-live-stats b{
+ display:inline!important;color:#f4d17c!important;font-size:11px!important;
+ line-height:1!important;font-variant-numeric:tabular-nums;
+}
+#game .atina-game-sticky-header .atina-timer-stack{margin:5px 0!important}
+#game .atina-game-sticky-header .atina-clock-face{
+ grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:5px!important;
+}
+@media(max-width:420px){
+ #game .atina-game-sticky-header>.row:has(#category){gap:3px!important;padding:5px!important}
+ #game .atina-game-sticky-header>.row:has(#category)>.pill,
+ #game .atina-game-sticky-header>.row:has(#category)>.atina-live-stats>span{
+  padding:4px 5px!important;font-size:9px!important;gap:3px!important;
+ }
+ #game .atina-game-sticky-header>.row:has(#category)>.atina-live-stats b{font-size:10px!important}
+}
+</style>
+
 </head>
 <body><main class="wrap">
 <div id="atinaUpdateNotice" class="hidden" role="status" aria-live="polite">
@@ -3174,6 +3214,10 @@ function screen(id){
    }
    const modeNames={solo:'Jogar sozinho',mix:'Modo Mix',duel:'Duelo',party:'Equipas'};
    modeBadge.textContent=modeNames[mode]||'Jogar sozinho';
+   // Reunir modo, categoria, dificuldade e estatísticas na mesma linha de etiquetas.
+   const liveStats=gameHud.querySelector('.atina-live-stats');
+   if(liveStats&&categoryRow&&liveStats.parentElement!==categoryRow)categoryRow.appendChild(liveStats);
+
   }
   gameSection.classList.toggle('atina-hud-active',id==='game');
   if(id==='game'&&gameCard){
