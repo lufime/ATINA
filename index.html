@@ -3119,6 +3119,19 @@ function screen(id){
   gameHud.hidden=false;
   gameHud.removeAttribute('aria-hidden');
   gameHud.style.setProperty('display','flex','important');
+  // Fixar em conjunto o painel de pontuação/cronómetro e a identificação do desafio.
+  if(gameCard){
+   let stickyHeader=gameCard.querySelector(':scope > .atina-game-sticky-header');
+   if(!stickyHeader){
+    stickyHeader=document.createElement('div');
+    stickyHeader.className='atina-game-sticky-header';
+    stickyHeader.setAttribute('aria-label','Estado e identificação do desafio');
+    gameCard.insertBefore(stickyHeader,gameHud);
+   }
+   if(gameHud.parentElement!==stickyHeader)stickyHeader.appendChild(gameHud);
+   const categoryRow=Array.from(gameCard.children).find(el=>el!==stickyHeader&&el.matches('.row')&&el.querySelector('#category'));
+   if(categoryRow&&categoryRow.parentElement!==stickyHeader)stickyHeader.appendChild(categoryRow);
+  }
   gameSection.classList.toggle('atina-hud-active',id==='game');
   if(id==='game'&&gameCard){
    gameCard.hidden=false;
@@ -6010,14 +6023,18 @@ body.atina-screen-game main.wrap #game:not(.hidden):not([hidden])> .row:first-ch
  border-radius:22px!important;background:linear-gradient(155deg,#102943 0%,#10243a 58%,#0b1c2e 100%)!important;
  box-shadow:0 14px 34px #0005,inset 0 1px #ffffff0b!important
 }
-#game .atina-timer-stack{
+#game .atina-game-sticky-header{
  position:sticky!important;top:env(safe-area-inset-top,0px)!important;z-index:120!important;
- display:block!important;width:100%;margin:0 0 15px!important;padding:8px!important;
+ display:flex!important;flex-direction:column;gap:8px;width:100%;
+ margin:0 0 15px!important;padding:8px!important;
  border:1px solid rgba(98,212,208,.42);border-radius:20px;
  background:rgba(7,19,33,.97);box-shadow:0 12px 30px rgba(0,0,0,.42);
  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
  isolation:isolate;
 }
+#game .atina-game-sticky-header>.atina-timer-stack{margin:0!important}
+#game .atina-game-sticky-header>.row:has(#category){display:flex!important;gap:7px;margin:0!important;flex-wrap:wrap}
+#game .atina-game-sticky-header #category,#game .atina-game-sticky-header #level{font-size:11px!important;font-weight:750;letter-spacing:.02em}
 #game .atina-clock-face{
  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:9px;
  padding:12px;border:1px solid #345675;border-radius:18px;
