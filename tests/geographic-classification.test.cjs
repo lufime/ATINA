@@ -53,13 +53,15 @@ test('database migration maps every source classification and validates complete
   assert.match(correctionMigration, /IS DISTINCT FROM/);
 });
 
-test('game loads geographic metadata and applies the selected scope to Solo and Mix queues', () => {
+test('game exposes geographic filters and sends the selected scope to server-managed Solo and Mix rounds', () => {
   assert.match(game, /atina_public_challenge_geographic_scopes/);
   assert.match(game, /rows\.length===0/);
   assert.match(game, /id="atinaGeographicScope"/);
   assert.match(game, /function start\(m,chosen=null,geographicScope="Todos"\)/);
   assert.match(game, /matchesGeographicScope\(x\.i\)/);
-  assert.match(game, /start\(mode,category,scopeSelect\.value\|\|'Todos'\)/);
+  assert.match(game, /void atinaServerStart\(mode,category,scopeSelect\.value\|\|'Todos'\)/);
+  assert.match(game, /scopeWrap\.style\.display='block';scopeSelect\.disabled=false;/);
+  assert.match(game, /scopeSelect\.value='Todos';scopeWrap\.style\.display='block';scopeSelect\.disabled=false;/);
   assert.match(game, /void refreshGeographicScopes\(\)/);
 });
 
