@@ -3570,9 +3570,9 @@ function atinaBuildSolutionVisualDescription(game){
 }
 async function next(){atinaStopSpeechForChallengeChange();if(raceFinished)return;if(atinaGuestLimitReached()){atinaShowGuestRegistration();return;}raceStop();if(!atinaRoundHasNext(pos,queue)){finishRace(null);return;}const previousIndex=queue[pos];pos++;const nextIndex=queue[pos];const nextGame=games[nextIndex];if(nextGame){const visualDescription=atinaBuildSolutionVisualDescription(nextGame);atinaPrepareSolutionImage(nextGame[3],nextGame[0],nextGame[4]||[],visualDescription);}const sameCategory=games[previousIndex]?.[0]===games[nextIndex]?.[0];if(mode==='duel'||mode==='party')player=1-player;else player=0;if(sameCategory)await challengePause(difficultyLabel(atinaChallengeDifficulty(nextIndex)),games[nextIndex]?.[1]||'');else await challengePause();atinaStopSpeechForChallengeChange();await mixDraw();load();saveLocalProgress();}
 async function activateLandscapePresentation(){
- if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
+ try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();}catch(e){}
  let locked=false;
- try{if(screen.orientation?.lock){await screen.orientation.lock('landscape');locked=true;}}catch(e){}
+ try{if(document.fullscreenElement&&screen.orientation?.lock){await screen.orientation.lock('landscape');locked=true;}}catch(e){}
  const portrait=window.matchMedia?.('(orientation: portrait)').matches;
  if(!locked&&portrait){document.documentElement.classList.add('atina-tv-landscape-root');document.body.classList.add('atina-tv-landscape');}
  else{document.documentElement.classList.remove('atina-tv-landscape-root');document.body.classList.remove('atina-tv-landscape');}
