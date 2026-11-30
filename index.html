@@ -1904,7 +1904,7 @@ body.atina-screen-game main.wrap .brand::after{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
-const ATINA_ACCOUNT_SESSION_KEY='atinaAccountSessionV1';
+window.ATINA_ACCOUNT_SESSION_KEY='atinaAccountSessionV1';
 const ATINA_GAME_SUPABASE_URL='https://qvvlqrgbtjujsejvenld.supabase.co';
 const ATINA_GAME_SUPABASE_KEY='sb_publishable_hNav9TfG49in13UfflVdUw_O-_s2-0t';
 const supabaseClient=window.supabase?.createClient?window.supabase.createClient(ATINA_GAME_SUPABASE_URL,ATINA_GAME_SUPABASE_KEY):null;
@@ -1916,7 +1916,7 @@ document.getElementById('atinaAccessAccountMount')?.appendChild(document.getElem
 // A chave da sessão é partilhada com atina-server-client.js.
 function atinaAccountMessage(message){const el=$('atinaCloudStatus');if(el){const text=String(message||'');el.textContent=text;const isError=/erro|incorret|falh|não foi possível|nao foi possivel|indispon|inválid|invalid|rejeitad|permission|timeout|expir|bloque/i.test(text);const isPositive=/sucesso|criada|criado|recuperad|sincronizad|guardad|iniciada|iniciado|confirmad|conclu/i.test(text);el.classList.toggle('atina-error-message',isError);el.classList.toggle('atina-message-positive',!isError&&isPositive);el.classList.toggle('atina-message-neutral',!isError&&!isPositive);}}
 function atinaAccountSetSession(data){
- if(data?.session_token)localStorage.setItem(ATINA_ACCOUNT_SESSION_KEY,data.session_token);
+ if(data?.session_token)localStorage.setItem(window.ATINA_ACCOUNT_SESSION_KEY,data.session_token);
  if(data?.profile){window.atinaCloudProfile=data.profile;if(typeof atinaProgressRender==='function')atinaProgressRender(data.profile);}
  if(data?.profile?.nickname){localStorage.setItem('atinaProgressNicknameV1',data.profile.nickname);$('atinaCloudNickname').value=data.profile.nickname;}
  atinaFillNetworkNickname(data?.profile?.nickname);
@@ -1961,7 +1961,7 @@ async function atinaAccountRecover(){
   $('atinaAccountRecover').disabled=true;atinaAccountMessage('A recuperar a conta…');
   const {data,error}=await supabaseClient.rpc('atina_account_recover',{p_nickname:nickname,p_recovery_key:key,p_new_password:password});if(error)throw error;
   if(!data?.ok)throw new Error(data?.message||'Não foi possível recuperar a conta.');
-  localStorage.setItem(ATINA_ACCOUNT_SESSION_KEY,data.session_token);
+  localStorage.setItem(window.ATINA_ACCOUNT_SESSION_KEY,data.session_token);
   const profile=await supabaseClient.rpc('atina_account_profile',{p_session_token:data.session_token});if(profile.error)throw profile.error;
   atinaAccountSetSession({session_token:data.session_token,profile:profile.data});atinaAccountMessage('Conta recuperada. A chave anterior foi anulada; guarda a nova chave apresentada.');
   window.alert('NOVA CHAVE DE RECUPERAÇÃO ATINA\\n\\n'+data.recovery_key+'\\n\\nA chave anterior já não funciona. Guarda esta nova chave num local seguro.');
@@ -2046,7 +2046,7 @@ $('atinaAccountLogin')?.addEventListener('click',atinaAccountLogin);
 $('atinaAccountRecover')?.addEventListener('click',atinaAccountRecover);
 const atinaLogoutHandler=()=>{
  if(!window.confirm('Queres terminar a sessão? O teu progresso guardado na conta não será apagado.'))return;
- localStorage.removeItem(ATINA_ACCOUNT_SESSION_KEY);
+ localStorage.removeItem(window.ATINA_ACCOUNT_SESSION_KEY);
  window.atinaCloudProfile=null;
  $('atinaAccountLogout')?.classList.add('hidden');
  $('atinaAccountRegister')?.classList.remove('hidden');
@@ -2059,7 +2059,7 @@ const atinaLogoutHandler=()=>{
 $('atinaAccountLogout')?.addEventListener('click',atinaLogoutHandler);
 async function atinaAccountDelete(){
  const nickname=String(window.atinaCloudProfile?.nickname||'').trim();
- const token=localStorage.getItem(ATINA_ACCOUNT_SESSION_KEY);
+ const token=localStorage.getItem(window.ATINA_ACCOUNT_SESSION_KEY);
  if(!nickname||!token){atinaAccountMessage('Inicia sessão novamente antes de apagar a conta.');return;}
  if(!window.confirm('APAGAR CONTA PERMANENTEMENTE?\\n\\nA conta, pseudónimo, progresso, XP, pontos e pontuações públicas associadas serão eliminados. Esta ação não pode ser anulada.'))return;
  const typed=window.prompt('Para confirmar, escreve o teu pseudónimo: '+nickname);
@@ -2071,7 +2071,7 @@ async function atinaAccountDelete(){
   const {data,error}=await supabaseClient.rpc('atina_account_delete',{p_session_token:token});
   if(error)throw error;
   if(!data?.ok||!data?.deleted)throw new Error('O servidor não confirmou a eliminação.');
-  localStorage.removeItem(ATINA_ACCOUNT_SESSION_KEY);
+  localStorage.removeItem(window.ATINA_ACCOUNT_SESSION_KEY);
   localStorage.removeItem('atinaProgressNicknameV1');
   localStorage.removeItem('atinaProgressV1');
   window.atinaCloudProfile=null;
@@ -3299,7 +3299,7 @@ function finishRace(winner){raceStop();raceFinished=true;stopTimer();locked=true
 const ATINA_GUEST_LIMIT=10;
 const ATINA_GUEST_COUNT_KEY='atinaGuestChallengesCompletedV1';
 const ATINA_GUEST_COUNTED_KEY='atinaGuestCountedChallengesV1';
-function atinaIsGuest(){try{return !localStorage.getItem(ATINA_ACCOUNT_SESSION_KEY);}catch(e){return true;}}
+function atinaIsGuest(){try{return !localStorage.getItem(window.ATINA_ACCOUNT_SESSION_KEY);}catch(e){return true;}}
 function atinaGuestCompletedCount(){try{return Math.max(0,Number(localStorage.getItem(ATINA_GUEST_COUNT_KEY))||0);}catch(e){return 0;}}
 function atinaGuestRecordCompletion(key=''){if(!atinaIsGuest())return atinaGuestCompletedCount();try{const keys=JSON.parse(localStorage.getItem(ATINA_GUEST_COUNTED_KEY)||'[]');if(key&&Array.isArray(keys)&&keys.includes(key))return atinaGuestCompletedCount();const count=Math.min(ATINA_GUEST_LIMIT,atinaGuestCompletedCount()+1);localStorage.setItem(ATINA_GUEST_COUNT_KEY,String(count));if(key){const next=(Array.isArray(keys)?keys:[]).concat(key).slice(-500);localStorage.setItem(ATINA_GUEST_COUNTED_KEY,JSON.stringify(next));}return count;}catch(e){return atinaGuestCompletedCount();}}
 function atinaGuestLimitReached(){return atinaIsGuest()&&atinaGuestCompletedCount()>=ATINA_GUEST_LIMIT;}
