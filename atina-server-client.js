@@ -19,7 +19,7 @@ async function atinaServerRpc(name, args) {
   return data;
 }
 
-function atinaAccountSessionToken() { return localStorage.getItem(ATINA_ACCOUNT_SESSION_KEY) || ''; }
+function atinaAccountSessionToken() { return localStorage.getItem(window.ATINA_ACCOUNT_SESSION_KEY) || ''; }
 const ATINA_PROGRESS_DEVICE_KEY = 'atinaProgressDeviceTokenV1';
 const ATINA_PROGRESS_NICKNAME_KEY = 'atinaProgressNicknameV1';
 let atinaCloudProfile = null;
@@ -663,7 +663,7 @@ function atinaProgressBoot() {
       if (localStorage.getItem('atinaLegalAcknowledgedV1') === '1' && typeof showHomePage === 'function') showHomePage('dashboard', true);
     })
     .catch(error => {
-      localStorage.removeItem(ATINA_ACCOUNT_SESSION_KEY);
+      localStorage.removeItem(window.ATINA_ACCOUNT_SESSION_KEY);
       atinaCloudProfile = null;
       window.atinaCloudProfile = null;
       if ($('atinaCloudStatus')) $('atinaCloudStatus').textContent = 'A sessão expirou. Entra novamente com o teu pseudónimo e palavra-passe.';
