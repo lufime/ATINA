@@ -6,6 +6,7 @@ const client = readFileSync('atina-server-client.js', 'utf8');
 const pagesConfig = readFileSync('_config.yml', 'utf8');
 const localCompatibility = readFileSync('supabase/migrations/20261101081358_atina_ranking_v2_local_sessions.sql', 'utf8');
 const challengeCountMigration = readFileSync('supabase/migrations/20261122144100_atina_v2_challenge_count.sql', 'utf8');
+const correctSelectionMigration = readFileSync('supabase/migrations/20261130121140_atina_reuse_challenges_until_correct.sql', 'utf8');
 const multiplayerCompatibility = readFileSync('supabase/migrations/20261101081410_atina_ranking_v2_multiplayer_mimicas.sql', 'utf8');
 const errors = [];
 
@@ -72,6 +73,9 @@ if (!/^\s+- supabase$/m.test(pagesConfig) || !/^\s+- scripts$/m.test(pagesConfig
 if (!client.includes("'atina_v2_local_submit_answer'")) errors.push('A RPC local de validação do servidor não está ligada.');
 if (!client.includes("'atina_v2_submit_room_answer'")) errors.push('A RPC multiplayer de validação do servidor não está ligada.');
 if (!client.includes("'atina_v2_submit_team_proposal'")) errors.push('A proposta de equipa segura não está ligada.');
+if (!client.includes('atinaServerCorrectChallengeIdsV1:') || !client.includes('atinaCorrectChallengesNamespaceV2:')) errors.push('IDs de desafios do servidor e índices locais não estão separados.');
+if (!client.includes("localStorage.setItem(localIndexKey, '[]')") || !html.includes('atinaCorrectChallengesNamespaceV2:')) errors.push('A limpeza dos IDs antigos misturados no filtro não está ativa.');
+if (!correctSelectionMigration.includes("h.outcome='correct'") || /not exists\s*\(\s*select 1 from private\.atina_challenge_exposures/i.test(correctSelectionMigration)) errors.push('A seleção do servidor ainda exclui desafios apenas por terem sido vistos, em vez de exigir resposta correta.');
 
 
 if (!client.includes('p_challenge_count: challengeCount')) errors.push('O cliente não envia a quantidade configurada para a RPC local.');
