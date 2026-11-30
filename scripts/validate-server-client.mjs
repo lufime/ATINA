@@ -7,6 +7,7 @@ const pagesConfig = readFileSync('_config.yml', 'utf8');
 const localCompatibility = readFileSync('supabase/migrations/20261101081358_atina_ranking_v2_local_sessions.sql', 'utf8');
 const challengeCountMigration = readFileSync('supabase/migrations/20261122144100_atina_v2_challenge_count.sql', 'utf8');
 const correctSelectionMigration = readFileSync('supabase/migrations/20261130121140_atina_reuse_challenges_until_correct.sql', 'utf8');
+const imageFilterMigration = readFileSync('supabase/migrations/20261130165000_atina_filter_challenges_with_images.sql', 'utf8');
 const multiplayerCompatibility = readFileSync('supabase/migrations/20261101081410_atina_ranking_v2_multiplayer_mimicas.sql', 'utf8');
 const errors = [];
 
@@ -70,10 +71,14 @@ if (!html.includes('function submit(){throw new Error')) errors.push('O envio lo
 if (!/async function networkSubmitAnswer\(\)[\s\S]*?networkCall\('atina_v2_submit_team_proposal'/.test(html)) errors.push('O envio multiplayer não encaminha propostas para validação/votação no servidor.');
 if (!html.includes('atina-server-client.js')) errors.push('O cliente server-authoritative não está incluído.');
 if (!html.includes("function isServerMode(){return ['solo','mix','duel','party'].includes(mode);}")) errors.push('Os modos Solo e Mix ainda não usam a disponibilidade do servidor no pré-jogo.');
-if (!html.includes("void atinaServerStart(mode,category,scopeSelect.value||'Todos')")) errors.push('Os modos Solo e Mix ainda não iniciam a seleção segura no servidor.');
+if (!html.includes("void atinaServerStart(mode,category,scopeSelect.value||'Todos',onlyWithImages)")) errors.push('Os modos Solo e Mix ainda não iniciam a seleção segura no servidor com o filtro de imagens.');
 if (!html.includes("atina_v2_available_challenge_count")) errors.push('O pré-jogo não consulta a contagem real de desafios disponíveis por filtro.');
 if (!html.includes("p_geographic_scope:scopeSelect.value||'Todos'")) errors.push('A contagem não recebe o âmbito geográfico selecionado.');
 if (!html.includes("p_difficulty:difficulty.value||'medium'")) errors.push('A contagem não recebe a dificuldade selecionada.');
+if (!html.includes('id="atinaOnlyWithImages"') || !html.includes('p_only_with_images:onlyWithImages')) errors.push('O pré-jogo não disponibiliza nem consulta o filtro de desafios com imagens.');
+if (!client.includes('p_only_with_images: onlyWithImages === true')) errors.push('O início da partida não envia o filtro de imagens ao servidor.');
+if (!imageFilterMigration.includes("nullif(btrim(c.solution_image_url),'') IS NOT NULL")) errors.push('A seleção server-side não filtra desafios com imagem de solução.');
+if (!imageFilterMigration.includes('p_only_with_images boolean DEFAULT false')) errors.push('A migration não preserva compatibilidade quando o filtro de imagens está desligado.');
 if (!html.includes("count.disabled=max===null||max<1")) errors.push('O seletor de quantidade não respeita a disponibilidade confirmada.');
 if (!html.includes("scopeWrap.style.display='block';scopeSelect.disabled=false;")) errors.push('O seletor geográfico continua oculto ou bloqueado em Solo/Mix.');
 if (!html.includes("scopeSelect.value='Todos';scopeWrap.style.display='block';scopeSelect.disabled=false;")) errors.push('O pré-jogo não disponibiliza a seleção Portugal/Internacional/Universal.');
