@@ -3238,8 +3238,11 @@ function screen(id){
     progressPanel=document.createElement('div');
     progressPanel.className='atina-game-progress';
     progressPanel.innerHTML='<div class="atina-game-progress-heading"><strong>Desafios da partida</strong><span id="atinaGameProgressCount">1 / 1</span></div><div class="atina-game-progress-track" role="progressbar" aria-label="Progresso da partida" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="atinaGameProgressFill"></span></div>';
-    stickyHeader.insertBefore(progressPanel,gameHud);
    }
+   // Evitar duplicados se o ecrã da partida for reconstruído durante a mesma sessão.
+   stickyHeader.querySelectorAll('.atina-game-progress').forEach((node,index)=>{if(index>0)node.remove();});
+   if(progressPanel.parentElement!==stickyHeader)stickyHeader.insertBefore(progressPanel,gameHud);
+   else if(progressPanel.nextElementSibling!==gameHud)stickyHeader.insertBefore(progressPanel,gameHud);
    if(categoryRow&&categoryRow.parentElement!==stickyHeader)stickyHeader.appendChild(categoryRow);
    gameCard.classList.toggle('atina-mode-mix',mode==='mix');
 
@@ -3284,7 +3287,7 @@ function restoreLastScreen(){
  update();
 }
 
-function update(){ $('totalScore').textContent=(mode==='duel'||mode==='party')?'Equipa 1: '+scores[0]+' · Equipa 2: '+scores[1]:'⭐ '+scores[0]+' pontos';$('progress').textContent=answeredCount+' / '+queue.length+' desafios concluídos';const score=$('atinaRoundScore'),streak=$('atinaRoundStreak'),round=$('atinaRoundNumber'),total=$('atinaRoundTotal');if(score)score.textContent=String(scores[mode==='duel'||mode==='party'?player:0]||0);if(streak)streak.textContent=String(correctStreak||0);if(round)round.textContent=String(Math.min(pos+1,queue.length||1));if(total)total.textContent=String(queue.length||1);const currentChallenge=Math.min(pos+1,queue.length||1),progressPercent=queue.length?Math.min(100,currentChallenge/queue.length*100):0;const progressCount=$('atinaGameProgressCount'),fill=$('atinaGameProgressFill'),track=fill?.parentElement;if(progressCount)progressCount.textContent=currentChallenge+' / '+(queue.length||1);if(fill)fill.style.width=progressPercent+'%';if(track)track.setAttribute('aria-valuenow',String(Math.round(progressPercent)));}
+function update(){ $('totalScore').textContent=(mode==='duel'||mode==='party')?'Equipa 1: '+scores[0]+' · Equipa 2: '+scores[1]:'⭐ '+scores[0]+' pontos';$('progress').textContent=answeredCount+' / '+queue.length+' desafios concluídos';const score=$('atinaRoundScore'),streak=$('atinaRoundStreak'),round=$('atinaRoundNumber'),total=$('atinaRoundTotal');if(score)score.textContent=String(scores[mode==='duel'||mode==='party'?player:0]||0);if(streak)streak.textContent=String(correctStreak||0);if(round)round.textContent=String(Math.min(pos+1,queue.length||1));if(total)total.textContent=String(queue.length||1);const roundNumber=Math.max(1,Number(round?.textContent)||Math.min(pos+1,queue.length||1)),roundTotal=Math.max(1,Number(total?.textContent)||queue.length||1),progressPercent=Math.min(100,roundNumber/roundTotal*100);const progressCount=$('atinaGameProgressCount'),fill=$('atinaGameProgressFill'),track=fill?.parentElement;if(progressCount)progressCount.textContent=roundNumber+' / '+roundTotal;if(fill)fill.style.width=progressPercent+'%';if(track)track.setAttribute('aria-valuenow',String(Math.round(progressPercent)));}
 let atinaActiveCategoryCounts=null;
 function renderCategories(){const supportedCategories=ATINA_PUBLIC_CATEGORIES.filter(g=>games.some(challenge=>challenge&&String(challenge[0]||'').trim()===g.name));const categories=atinaActiveCategoryCounts?supportedCategories.map(g=>({...g,count:atinaActiveCategoryCounts.get(g.name)||0})).filter(g=>g.count>0):supportedCategories;$('categories').innerHTML=categories.map(g=>'<button type="button" class="tile" data-category="'+g.name+'"><span style="font-size:22px">'+g.emoji+'</span><b>'+g.name+'</b><small>'+g.count+' desafios ativos · '+(g.name==='Imagem misteriosa'?6:5)+' pistas cada</small></button>').join('');const progress=$('challengeBankProgress');if(progress){const total=categories.reduce((sum,g)=>sum+g.count,0),catalogue=ATINA_PUBLIC_CATEGORIES.reduce((sum,g)=>sum+g.count,0),inactive=Math.max(0,catalogue-total);progress.textContent=atinaActiveCategoryCounts?'Banco atual: '+total.toLocaleString('pt-PT')+' / '+catalogue.toLocaleString('pt-PT')+' desafios ativos · '+(catalogue?((total/catalogue)*100).toLocaleString('pt-PT',{maximumFractionDigits:1}):0)+'% disponíveis · '+inactive+' desativados.':'A carregar disponibilidade dos desafios…';}}
 let atinaGeographicScopeById=new Map();let atinaGeographicScopesReady=false;
@@ -6468,6 +6471,39 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
  #game .atina-hud-topline .atina-live-stats span{padding:5px 6px!important;font-size:10px!important}
  #game .atina-game-progress-track{height:9px!important}
  #game .atina-game-sticky-header>.row:has(#category)>.pill{padding:6px 7px!important}
+}
+</style>
+
+<style id="atina-game-hud-layout-correction-20261130">
+/* Uma única faixa de estatísticas, sem espaços vazios nem contadores duplicados. */
+#game .atina-game-sticky-header{display:flex!important;flex-direction:column!important;gap:10px!important;padding:12px!important}
+#game .atina-game-sticky-header .atina-hud-topline{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:space-between!important;flex-wrap:wrap!important;gap:7px!important;width:100%!important;
+}
+#game .atina-game-sticky-header .atina-hud-topline #atinaGameModeLabel{flex:0 0 auto!important;white-space:nowrap!important}
+#game .atina-game-sticky-header .atina-hud-topline .atina-live-stats{
+ display:contents!important;
+}
+#game .atina-game-sticky-header .atina-hud-topline .atina-live-stats span{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 auto!important;width:auto!important;min-height:0!important;
+ padding:6px 9px!important;white-space:nowrap!important;
+}
+#game .atina-game-sticky-header .atina-game-progress{display:flex!important;flex-direction:column!important;gap:7px!important;width:100%!important;margin:0!important}
+#game .atina-game-sticky-header .atina-game-progress-heading{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important}
+#game .atina-game-sticky-header .atina-game-progress-track{display:block!important;width:100%!important;height:9px!important;overflow:hidden!important;border-radius:999px!important}
+#game .atina-game-sticky-header .atina-game-progress-track>span{display:block!important;height:100%!important;border-radius:inherit!important}
+#game .atina-game-sticky-header>.row:has(#category){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;flex-wrap:wrap!important;margin:0!important}
+#game .atina-game-sticky-header>.row:has(#category)>.pill{flex:1 1 auto!important;min-width:0!important;text-align:center!important}
+#game .atina-game-sticky-header>.row:has(#category) #level{flex:0 0 auto!important}
+@media(max-width:480px){
+ #game .atina-game-sticky-header{gap:8px!important;padding:10px!important}
+ #game .atina-game-sticky-header .atina-hud-topline{justify-content:flex-start!important;gap:5px!important}
+ #game .atina-game-sticky-header .atina-hud-topline #atinaGameModeLabel{font-size:10px!important;padding:5px 7px!important}
+ #game .atina-game-sticky-header .atina-hud-topline .atina-live-stats span{font-size:10px!important;padding:5px 6px!important}
+ #game .atina-game-sticky-header .atina-game-progress-heading{font-size:14px!important}
+ #game .atina-game-sticky-header>.row:has(#category)>.pill{font-size:10px!important;padding:6px 7px!important}
 }
 </style>
 </body>
