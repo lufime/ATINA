@@ -19,7 +19,6 @@ async function atinaServerRpc(name, args) {
   return data;
 }
 
-const ATINA_ACCOUNT_SESSION_KEY = 'atinaAccountSessionV1';
 function atinaAccountSessionToken() { return localStorage.getItem(ATINA_ACCOUNT_SESSION_KEY) || ''; }
 const ATINA_PROGRESS_DEVICE_KEY = 'atinaProgressDeviceTokenV1';
 const ATINA_PROGRESS_NICKNAME_KEY = 'atinaProgressNicknameV1';
