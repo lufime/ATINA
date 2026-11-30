@@ -3217,6 +3217,10 @@ function screen(id){
    // Reunir modo, categoria, dificuldade e estatísticas na mesma linha de etiquetas.
    const liveStats=gameHud.querySelector('.atina-live-stats');
    if(liveStats&&categoryRow&&liveStats.parentElement!==categoryRow)categoryRow.appendChild(liveStats);
+   // O único contador visível é o progresso da partida ("Desafios da partida").
+   const completedCount=liveStats?.querySelector('#atinaRoundNumber')?.parentElement;
+   if(completedCount){completedCount.hidden=true;completedCount.style.setProperty('display','none','important');}
+   gameCard.classList.toggle('atina-mode-mix',mode==='mix');
 
   }
   gameSection.classList.toggle('atina-hud-active',id==='game');
@@ -6332,6 +6336,15 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
  #game .atina-game-sticky-header>.row:has(#category){gap:4px!important}
  #game .atina-game-sticky-header .atina-live-stats span{font-size:9px!important}
 }
+</style>
+
+
+<style id="atina-game-hud-single-progress-final-20261130">
+/* Esconder duplicados mesmo quando estilos antigos ou cache do browser persistem. */
+#game .atina-game-sticky-header .atina-live-stats span:has(#atinaRoundNumber){display:none!important}
+#game .atina-game-sticky-header #level{white-space:nowrap}
+#game.atina-mode-mix #player{display:none!important}
+#game .atina-game-sticky-header #atinaGameModeLabel{display:inline-flex!important}
 </style>
 
 </body>
