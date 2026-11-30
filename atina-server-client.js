@@ -1190,7 +1190,7 @@ async function atinaServerRefresh() {
     atinaServerBusy = false;
   }
 }
-async function atinaServerStart(gameMode, category = null, geographicScope = 'Todos') {
+async function atinaServerStart(gameMode, category = null, geographicScope = 'Todos', onlyWithImages = false) {
   const diag = (stage, details = {}) => {
     try { window.__atinaRuntimeDiagRecord?.(Object.assign({type:'solo-start',stage}, details)); } catch (_) {}
   };
@@ -1217,7 +1217,8 @@ async function atinaServerStart(gameMode, category = null, geographicScope = 'To
       p_challenge_count: challengeCount,
       p_device_token: ['solo', 'mix'].includes(gameMode) && atinaCloudProfile
         ? atinaAccountSessionToken() : null,
-      p_geographic_scope: ['Portugal', 'Internacional', 'Universal'].includes(geographicScope) ? geographicScope : 'Todos'
+      p_geographic_scope: ['Portugal', 'Internacional', 'Universal'].includes(geographicScope) ? geographicScope : 'Todos',
+      p_only_with_images: onlyWithImages === true
     });
     diag('rpc-response', {hasToken:!!response?.token,hasState:!!response?.state,hasSessionId:!!response?.state?.session_id,hasChallenge:!!response?.state?.challenge,mode:response?.state?.mode||'',stateKeys:response?.state&&typeof response.state==='object'?Object.keys(response.state).slice(0,30):[]});
     if (!response?.token || !response?.state?.session_id) throw new Error('Não foi possível iniciar a sessão segura.');
