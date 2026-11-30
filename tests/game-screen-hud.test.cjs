@@ -44,3 +44,10 @@ test('the sticky game header uses a compact single-row layout', () => {
   assert.match(html, /font-size:8px/);
   assert.match(html, /margin:0 0 7px!important/);
 });
+
+test('the score, completed challenges and streak use compact category-style pills', () => {
+  assert.match(html, /atina-game-stat-pills-20261130/);
+  assert.match(html, /\.atina-live-stats span\{[\s\S]*?flex-direction:row!important/);
+  assert.match(html, /border-radius:999px!important/);
+  assert.match(html, /\.atina-live-stats b\{[\s\S]*?display:inline!important/);
+});
