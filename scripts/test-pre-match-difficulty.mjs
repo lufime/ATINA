@@ -56,7 +56,7 @@ assert(html.includes("availableCount=localAvailableChallengeCount();availability
 assert(html.includes("availableCount=Math.min(parsed,localAvailableChallengeCount())"),'server availability is capped by locally completed challenge records');
 const serverCount=40,localCompletedFilteredCount=13;
 assert.equal(Math.min(serverCount,localCompletedFilteredCount),13,'server count cannot reintroduce completed challenges into the filter limit');
-assert(html.includes("count.max=server||max===null?'1000':String(max)"),'filter maximum follows available challenge count');
+assert(html.includes("count.max=max===null?'1000':String(max)"),'filter maximum follows the locally available challenge count');
 assert(html.includes('Limite calculado pelo catálogo local'),'fallback limit is explained to the player');
 
 // Guard integration points: count applies to local queue, cache survives restore, and resets on new game.
@@ -74,6 +74,6 @@ assert(html.includes('showHomePage("play");'),'quick-play shortcuts route to mod
 assert(html.includes('data-atina-launch')&&html.includes('showHomePage("play")'),'quick-play selection entry exists');
 assert(html.includes("$('solo').onclick=()=>openConfig('solo',null)"),'Solo opens configuration and selection directly');
 assert(!html.includes("$('solo').onclick=()=>showHomePage('categories')"),'Solo bypasses the intermediate categories page');
-assert(html.includes("start(mode,category,scopeSelect.value||'Todos')"),'pre-match configuration starts Solo with the selected category and geographic scope');
+assert(html.includes("atinaServerStart(mode,category,scopeSelect.value||'Todos',onlyWithImages)"),'pre-match configuration starts Solo/Mix through the server with the selected category, geographic scope, and image filter');
 
 console.log('Pre-match selection regression checks passed.');
