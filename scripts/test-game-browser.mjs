@@ -159,8 +159,8 @@ try {
     'O progresso detalhado do catálogo deve continuar visível no Perfil.');
   assert.notEqual(catalogVisibility.mainGameCard, 'none',
     'O cartão principal da partida deve permanecer visível.');
-  assert.equal(await page.locator('#game .atina-live-stats').evaluate(el => getComputedStyle(el).display), 'flex',
-    'As estatísticas da partida devem usar etiquetas compactas na mesma linha no telemóvel.');
+  assert.equal(await page.locator('#game .atina-live-stats').evaluate(el => getComputedStyle(el).display), 'contents',
+    'As etiquetas das estatísticas devem integrar a mesma linha do cartão de categoria no telemóvel.');
   assert.equal(await page.locator('#game .answer-controls').evaluate(el => getComputedStyle(el).display), 'grid',
     'Os controlos de resposta devem estar organizados em grelha no telemóvel.');
   const retiredRoomPanels = ['#networkGameMetadata','#networkTimeoutPanel','#teamVotePanel','#networkScoreboard'];
