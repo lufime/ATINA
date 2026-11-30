@@ -100,6 +100,7 @@ await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =
           return {data:state(),error:null};
         }
         if (name === 'atina_v2_available_challenge_count') return {data:args.p_difficulty === 'easy' ? 0 : 1823,error:null};
+        if (name === 'atina_v2_available_challenge_count') return {data:args.p_only_with_images ? 245 : 1823,error:null};
         if (name === 'atina_account_profile') return {data:{player_id:'00000000-0000-4000-8000-000000000002',nickname:'BrowserTester',xp:0,level:1,total_challenges:0},error:null};
         if (name === 'atina_progress_claim_local') return {data:{nickname:'BrowserTester',xp:10,level:1,total_challenges:1,awarded:true,challenge_xp:10},error:null};
         if (name === 'atina_points_leaderboard') return {data:[],error:null};
