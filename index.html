@@ -2592,8 +2592,13 @@ async function networkSubmitAnswer(){
   networkMessage('feedback',e.message||'Não foi possível enviar a resposta da equipa.');
  }finally{
   const locked=!!networkGameState?.locked||!!networkAnsweredThisChallenge;
+  const answerField=$('answer');if(answerField)answerField.value='';
+  atinaMicRoundTranscript='';atinaMicInterimTranscript='';
+  const voiceTranscript=$('voiceTranscript');if(voiceTranscript)voiceTranscript.classList.add('hidden');
+  const voiceTranscriptText=$('voiceTranscriptText');if(voiceTranscriptText)voiceTranscriptText.textContent='';
   $('submit').disabled=locked;
   $('answer').disabled=locked;
+  saveLocalProgress();
  }
 }
 function networkTimeoutLabel(seconds){const minutes=Math.floor(Math.max(0,seconds)/60);return minutes+' min';}
