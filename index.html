@@ -6154,36 +6154,21 @@ body{
 </style>
 
 
-<style id="atina-mix-persistent-indicator">
-#atinaMixPersistentIndicator{
- position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));
- transform:translateX(-50%);z-index:99999;display:none;
- padding:10px 20px;border:1px solid #eac05d;border-radius:999px;
- background:#102b43;color:#f4d17c;box-shadow:0 5px 18px #0008;
- font-weight:900;font-size:15px;line-height:1.2;white-space:nowrap;
- pointer-events:none;
+
+
+<style id="atina-game-header-sticky">
+/* Manter o painel completo de estado da partida no topo durante o jogo. */
+#game .atina-clock-face{
+ position:sticky!important;top:0!important;z-index:1000!important;
+ background:linear-gradient(155deg,#102943 0%,#10243a 58%,#0b1c2e 100%)!important;
+ padding:10px 12px!important;margin:0 -2px 12px!important;
+ border:1px solid #315779!important;border-radius:18px!important;
+ box-shadow:0 8px 22px #0008!important;
 }
-#atinaMixPersistentIndicator.is-visible{display:block}
+#game .atina-clock-face .atina-game-logo,
+#game .atina-clock-face .atina-live-stats,
+#game .atina-clock-face #timerDisplay{position:relative;z-index:1}
+@media(max-width:600px){#game .atina-clock-face{top:0!important;padding:8px!important}}
 </style>
-<script id="atina-mix-persistent-indicator-script">
-(()=>{
- const start=()=>{
-  const game=document.getElementById('game');
-  const player=document.getElementById('player');
-  if(!game||!player)return;
-  let badge=document.getElementById('atinaMixPersistentIndicator');
-  if(!badge){badge=document.createElement('div');badge.id='atinaMixPersistentIndicator';badge.textContent='🔀 Modo Mix';document.body.appendChild(badge);}
-  const sync=()=>{
-   const active=!game.classList.contains('hidden')&&!game.hidden;
-   const mix=/Modo Mix/i.test(player.textContent||'');
-   badge.classList.toggle('is-visible',active&&mix);
-  };
-  new MutationObserver(sync).observe(player,{childList:true,characterData:true,subtree:true});
-  new MutationObserver(sync).observe(game,{attributes:true,attributeFilter:['class','hidden']});
-  sync();
- };
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-})();
-</script>
 </body>
 </html>
