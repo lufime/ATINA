@@ -1715,6 +1715,46 @@ body.atina-screen-game main.wrap .brand::after{
 }
 </style>
 
+
+<style id="atina-tv-landscape-presentation">
+/* Apresentação TV: força composição horizontal quando o dispositivo não permite bloquear a orientação. */
+html.atina-tv-landscape-root{overflow:hidden!important;width:100%;height:100%}
+body.atina-tv-landscape{
+ position:fixed!important;top:0!important;left:0!important;
+ width:100dvh!important;height:100vw!important;min-height:0!important;
+ overflow:auto!important;overscroll-behavior:contain;
+ transform:rotate(90deg) translateY(-100%)!important;
+ transform-origin:top left!important;
+}
+body.atina-tv-landscape>.wrap{
+ width:100%!important;max-width:1280px!important;min-height:100%!important;
+ margin:0 auto!important;padding:12px 22px 20px!important;
+}
+body.atina-tv-landscape #home{
+ display:grid!important;grid-template-columns:minmax(220px,.72fr) minmax(0,1.5fr)!important;
+ gap:14px!important;align-items:start!important;
+}
+body.atina-tv-landscape #home>.sound-control{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+body.atina-tv-landscape #home .settings-block{grid-column:1;grid-row:2}
+body.atina-tv-landscape #home .play-block{grid-column:1;grid-row:3}
+body.atina-tv-landscape #home .categories-block{grid-column:2;grid-row:2/span 2}
+body.atina-tv-landscape #home .account-block,
+body.atina-tv-landscape #home .network-block,
+body.atina-tv-landscape #home .home-duel-note{grid-column:1/-1}
+body.atina-tv-landscape #home .modes{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body.atina-tv-landscape #home .tile{min-height:78px!important}
+body.atina-tv-landscape #game>.card{max-width:1120px!important;margin:0 auto!important;padding:14px 22px!important}
+body.atina-tv-landscape #game .visual{height:min(34vh,260px)!important}
+body.atina-tv-landscape #screenShareHelp{max-width:1000px!important;margin:10px auto!important;padding:18px!important}
+body.atina-tv-landscape #screenShareHelp .clues{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(max-height:520px){
+ body.atina-tv-landscape>.wrap{padding:7px 14px 12px!important}
+ body.atina-tv-landscape .brand{padding:8px 14px!important}
+ body.atina-tv-landscape #game>.card{padding:8px 14px!important}
+ body.atina-tv-landscape #game .visual{height:25vh!important}
+}
+</style>
+
 </head>
 <body><main class="wrap">
 <div id="atinaUpdateNotice" class="hidden" role="status" aria-live="polite">
@@ -3529,9 +3569,16 @@ function atinaBuildSolutionVisualDescription(game){
  ].filter(Boolean).join('. ').slice(0,700);
 }
 async function next(){atinaStopSpeechForChallengeChange();if(raceFinished)return;if(atinaGuestLimitReached()){atinaShowGuestRegistration();return;}raceStop();if(!atinaRoundHasNext(pos,queue)){finishRace(null);return;}const previousIndex=queue[pos];pos++;const nextIndex=queue[pos];const nextGame=games[nextIndex];if(nextGame){const visualDescription=atinaBuildSolutionVisualDescription(nextGame);atinaPrepareSolutionImage(nextGame[3],nextGame[0],nextGame[4]||[],visualDescription);}const sameCategory=games[previousIndex]?.[0]===games[nextIndex]?.[0];if(mode==='duel'||mode==='party')player=1-player;else player=0;if(sameCategory)await challengePause(difficultyLabel(atinaChallengeDifficulty(nextIndex)),games[nextIndex]?.[1]||'');else await challengePause();atinaStopSpeechForChallengeChange();await mixDraw();load();saveLocalProgress();}
-async function activateLandscapePresentation(){if(!document.fullscreenElement)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape');}
+async function activateLandscapePresentation(){
+ try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();}catch(e){}
+ let locked=false;
+ try{if(document.fullscreenElement&&screen.orientation?.lock){await screen.orientation.lock('landscape');locked=true;}}catch(e){}
+ const portrait=window.matchMedia?.('(orientation: portrait)').matches;
+ if(!locked&&portrait){document.documentElement.classList.add('atina-tv-landscape-root');document.body.classList.add('atina-tv-landscape');}
+ else{document.documentElement.classList.remove('atina-tv-landscape-root');document.body.classList.remove('atina-tv-landscape');}
+}
 async function openScreenShareHelp(){const panel=$('screenShareHelp');panel.classList.remove('hidden');try{await activateLandscapePresentation();$('screenShareTitle').textContent='📺 ATINA pronto para partilhar na TV';}catch(e){$('screenShareTitle').textContent='📺 Para mostrar na TV';}panel.scrollIntoView({behavior:'smooth',block:'center'});$('closeScreenShare').focus();}
-function closeScreenShareHelp(){$('screenShareHelp').classList.add('hidden');}
+function closeScreenShareHelp(){$('screenShareHelp').classList.add('hidden');document.body.classList.remove('atina-tv-landscape');document.documentElement.classList.remove('atina-tv-landscape-root');try{screen.orientation?.unlock?.();}catch(e){}}
 function atinaShareUrl(){return window.location.href.split('#')[0];}
 function atinaShareText(){return 'Descobre o ATINA — Pensa. Descobre. Atina. '+atinaShareUrl();}
 async function atinaCopyShareText(text){try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return true;}}catch(e){}try{const field=document.createElement('textarea');field.value=text;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();field.setSelectionRange(0,field.value.length);const ok=document.execCommand('copy');field.remove();return !!ok;}catch(e){return false;}}
@@ -3542,7 +3589,7 @@ $('shareInstagram')?.addEventListener('click',()=>atinaSocialShare('instagram'))
 $('shareMonitorHome').addEventListener('click',openScreenShareHelp);
 $('shareMonitorGame').addEventListener('click',openScreenShareHelp);
 $('closeScreenShare').addEventListener('click',closeScreenShareHelp);
-$('fullscreenAtina').addEventListener('click',async()=>{try{if(!document.fullscreenElement){await activateLandscapePresentation();$('screenShareTitle').textContent='📺 ATINA pronto para partilhar na TV';}else{await document.exitFullscreen();try{screen.orientation?.unlock?.();}catch(e){}}}catch(e){$('screenShareTitle').textContent='Não foi possível bloquear a orientação neste dispositivo. O ATINA adapta-se automaticamente quando o Android roda o ecrã.';}});
+$('fullscreenAtina').addEventListener('click',async()=>{try{if(!document.fullscreenElement){await activateLandscapePresentation();$('screenShareTitle').textContent='📺 ATINA pronto para partilhar na TV';}else{await document.exitFullscreen();try{screen.orientation?.unlock?.();}catch(e){}document.body.classList.remove('atina-tv-landscape');document.documentElement.classList.remove('atina-tv-landscape-root');}}catch(e){$('screenShareTitle').textContent='Não foi possível ativar o ecrã inteiro neste dispositivo.';}});
 $('soundToggle').addEventListener('click',()=>{unlockTimerAudio();atinaSoundEnabled=!atinaSoundEnabled;try{localStorage.setItem('atinaSoundEnabled',String(atinaSoundEnabled));}catch(e){}syncSoundToggle();if(atinaSoundEnabled)playAtinaSound('correct');});syncSoundToggle();$('clueSpeechToggle')?.addEventListener('click',()=>{if(!atinaClueSpeechEnabled){const accepted=window.confirm('Queres ativar a leitura das pistas no ATINA? Para ouvires a voz, também tens de ter a síntese de voz ativada nas definições do navegador e do sistema operativo, com um motor de voz e uma voz instalada. O ATINA não consegue alterar essas definições por ti.');if(!accepted)return;try{localStorage.setItem('atinaClueSpeechConsent','true');}catch(e){}atinaClueSpeechEnabled=true;}else{atinaClueSpeechEnabled=false;if('speechSynthesis' in window){atinaCancelSpeechQueue();}}try{localStorage.setItem('atinaClueSpeechEnabled',String(atinaClueSpeechEnabled));}catch(e){}syncClueSpeechToggle();});syncClueSpeechToggle();$('clueSpeechTest')?.addEventListener('click',()=>{const f=$('feedback');if(!atinaClueSpeechEnabled){const accepted=window.confirm('Para testar a voz, o ATINA precisa de ativar a leitura nesta aplicação. Confirma também que a síntese de voz está ativada nas definições do navegador e do Android/iOS e que tens uma voz instalada. Queres ativar a leitura no ATINA?');if(!accepted)return;atinaClueSpeechEnabled=true;try{localStorage.setItem('atinaClueSpeechConsent','true');localStorage.setItem('atinaClueSpeechEnabled','true');}catch(e){}syncClueSpeechToggle();}const deviceWarning=atinaSpeechDeviceWarning();if(!atinaSpeechSupported()){if(f)f.textContent=deviceWarning||'A leitura em voz alta não está disponível neste navegador.';return;}if(deviceWarning&&f)f.textContent=deviceWarning+' A tentar a voz predefinida do dispositivo…';const synth=window.speechSynthesis;atinaCancelSpeechQueue();if(f)f.textContent='A testar voz…';const ok=atinaSpeakClue('Teste de voz do ATINA. Se ouves esta frase, a leitura está a funcionar.',true);if(!ok&&f)f.textContent='Não foi possível iniciar a voz. Verifica as definições de voz do dispositivo.';});$('submit').addEventListener('click',e=>{if(networkGameActive){e.stopImmediatePropagation();networkSubmitAnswer();}},true);$('answer').addEventListener('keydown',e=>{if(networkGameActive&&e.key==='Enter'){e.preventDefault();networkSubmitAnswer();}},true);$('nextClue').addEventListener('click',e=>{if(networkGameActive){e.stopImmediatePropagation();networkHostReveal();}},true);let atinaNetworkClueSpeechLifecycle=null;$('listenCurrentClue')?.addEventListener('click',()=>{
  const f=$('feedback');
  const lifecycle=atinaNetworkClueSpeechLifecycle||{};
