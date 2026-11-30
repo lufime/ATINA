@@ -171,14 +171,14 @@ async function atinaProfileChallengeProgressRefresh() {
     if (!data) throw new Error('Resposta vazia ao carregar progresso.');
     const fmt = value => Math.max(0, Number(value) || 0).toLocaleString('pt-PT');
     const safe = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    const total = Math.max(0, Number(data.total) || 0), seen = Math.max(0, Number(data.seen) || 0);
-    const percent = total > 0 ? Math.min(100, Math.max(0, seen / total * 100)) : 0;
+    const total = Math.max(0, Number(data.total) || 0), correct = Math.max(0, Number(data.correct ?? data.seen) || 0);
+    const percent = total > 0 ? Math.min(100, Math.max(0, correct / total * 100)) : 0;
     const rows = (items, key) => (Array.isArray(items) ? items : []).map(item => {
       const itemTotal = Math.max(0, Number(item.total) || 0), itemSeen = Math.max(0, Number(item.seen) || 0);
       const pct = itemTotal ? Math.min(100, itemSeen / itemTotal * 100) : 0;
       return '<div style="margin-top:9px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><span>'+safe(item[key])+'</span><strong>'+fmt(itemSeen)+' / '+fmt(itemTotal)+'</strong></div><div style="height:6px;background:#29445c;border-radius:99px;overflow:hidden;margin-top:4px"><div style="height:100%;width:'+pct+'%;background:#e8c77e;border-radius:99px"></div></div></div>';
     }).join('');
-    panel.innerHTML = '<h3 style="margin:0 0 8px;font-size:15px">Progresso dos desafios</h3><div style="font-size:13px">'+fmt(seen)+' vistos · '+fmt(data.remaining)+' restantes de '+fmt(total)+'</div><div style="height:9px;background:#29445c;border-radius:99px;overflow:hidden;margin:8px 0" role="progressbar" aria-label="Progresso do catálogo de desafios" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(percent)+'"><div style="height:100%;width:'+percent+'%;background:#e8c77e;border-radius:99px"></div></div><strong style="font-size:13px">'+Math.round(percent)+'% do catálogo explorado</strong><div style="margin-top:14px;font-weight:700;font-size:12px">Por categoria</div>'+rows(data.categories,'category')+'<div style="margin-top:14px;font-weight:700;font-size:12px">Por dificuldade</div>'+rows(data.difficulties,'difficulty');
+    panel.innerHTML = '<h3 style="margin:0 0 8px;font-size:15px">Progresso dos desafios</h3><div style="font-size:13px">'+fmt(correct)+' respondidos corretamente · '+fmt(data.remaining)+' por responder de '+fmt(total)+'</div><div style="height:9px;background:#29445c;border-radius:99px;overflow:hidden;margin:8px 0" role="progressbar" aria-label="Progresso do catálogo de desafios" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(percent)+'"><div style="height:100%;width:'+percent+'%;background:#e8c77e;border-radius:99px"></div></div><strong style="font-size:13px">'+Math.round(percent)+'% do catálogo concluído</strong><div style="margin-top:14px;font-weight:700;font-size:12px">Por categoria</div>'+rows(data.categories,'category')+'<div style="margin-top:14px;font-weight:700;font-size:12px">Por dificuldade</div>'+rows(data.difficulties,'difficulty');
   } catch (error) {
     panel.innerHTML = '<h3 style="margin:0 0 8px;font-size:15px">Progresso dos desafios</h3><p style="margin:0;font-size:13px">Não foi possível carregar o progresso. Tenta novamente quando a ligação estiver disponível.</p><button type="button" id="atinaChallengeProgressRetry" style="margin-top:10px;padding:9px 12px;border-radius:9px;border:1px solid #526d86;background:#1b3852;color:#e6edf5">Tentar novamente</button>';
     panel.querySelector('#atinaChallengeProgressRetry')?.addEventListener('click', () => void atinaProfileChallengeProgressRefresh());
@@ -1001,7 +1001,7 @@ function atinaRenderChallengeCatalogProgress(data, selectedCategory, selectedDif
   }
   const fmt = n => Number(n || 0).toLocaleString('pt-PT');
   const safeLabel = value => String(value ?? '').replace(/[&<>\"']/g, ch => ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '\"' ? '&quot;' : '&#39;');
-  const row = (label, total, seen, remaining) => '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>'+safeLabel(label)+'</span><strong>'+fmt(seen)+' / '+fmt(total)+' · '+fmt(remaining)+' restantes</strong></div>';
+  const row = (label, total, seen, remaining) => '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>'+safeLabel(label)+'</span><strong>'+fmt(seen)+' / '+fmt(total)+' · '+fmt(remaining)+' por responder</strong></div>';
   const categories = Array.isArray(data.categories) ? data.categories : [];
   const difficulties = Array.isArray(data.difficulties) ? data.difficulties : [];
   const selectedCat = categories.find(x => x.category === selectedCategory);
