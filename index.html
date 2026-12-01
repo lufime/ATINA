@@ -1935,6 +1935,28 @@ body.atina-tv-landscape #screenShareHelp .clues{grid-template-columns:repeat(2,m
  #game .atina-clue-reel-card p{font-size:12px!important}
 }
 </style>
+
+<style id="atina-mix-answer-heading-inline-20261201">
+/* No Modo Mix, integrar a identificação no cabeçalho do campo de resposta. */
+#game .atina-mode-mix #player{display:none!important;height:0!important;margin:0!important;padding:0!important}
+#game .atina-mode-mix .atina-hud-topline{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#game .atina-mode-mix label[for="answer"]{
+ display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+ gap:7px!important;margin:10px 0 6px!important;line-height:1.2!important;
+}
+#game .atina-mode-mix label[for="answer"] #atinaGameModeLabel{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 auto!important;width:auto!important;min-height:0!important;
+ padding:3px 8px!important;margin:0!important;border-radius:7px!important;
+ border:1px solid #8c7546!important;background:#3a321f!important;
+ color:#f4d17c!important;font-size:11px!important;line-height:1.15!important;
+ font-weight:850!important;white-space:nowrap!important;
+}
+@media(max-width:600px){
+ #game .atina-mode-mix label[for="answer"]{gap:6px!important;margin:7px 0 5px!important}
+ #game .atina-mode-mix label[for="answer"] #atinaGameModeLabel{font-size:10px!important;padding:3px 6px!important}
+}
+</style>
 </head>
 <body><main class="wrap">
 <div id="atinaUpdateNotice" class="hidden" role="status" aria-live="polite">
@@ -3622,6 +3644,12 @@ function screen(id){
    }
    // O indicador visual de progresso da partida foi removido; a contagem interna mantém-se.
    gameCard.classList.toggle('atina-mode-mix',mode==='mix');
+   const answerLabel=gameCard.querySelector('label[for="answer"]');
+   if(mode==='mix'&&answerLabel){
+    if(modeBadge.parentElement!==answerLabel)answerLabel.insertBefore(modeBadge,answerLabel.firstChild);
+   }else if(modeBadge.parentElement!==topLine){
+    topLine.insertBefore(modeBadge,topLine.firstChild);
+   }
 
   }
   gameSection.classList.toggle('atina-hud-active',id==='game');
