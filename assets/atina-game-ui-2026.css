@@ -973,3 +973,88 @@ body:has(#game:not(.hidden)) #atinaDailyHistory{
  #game .game-operation-controls>button,
  #game .game-operation-controls>.btn{font-size:11px!important;line-height:1.15!important}
 }
+
+
+/* DESTAQUE DE JOGO — relógio, pistas e campo de resposta com hierarquia visual reforçada. */
+body.atina-screen-game #game .atina-clock-face{
+ background:linear-gradient(145deg,#102b43 0%,#071827 100%)!important;
+ border:2px solid #47728f!important;
+ box-shadow:0 0 0 3px rgba(48,132,174,.13),0 8px 22px rgba(0,0,0,.3),inset 0 0 18px rgba(67,164,205,.12)!important;
+ padding:10px!important;
+ gap:8px!important;
+}
+body.atina-screen-game #game .atina-clock-face>strong{
+ color:#c8eaff!important;font-size:12px!important;font-weight:900!important;
+ letter-spacing:.12em!important;text-transform:uppercase!important;
+}
+body.atina-screen-game #game #timerDisplay{
+ min-height:66px!important;
+ padding:9px 10px!important;
+ font-size:clamp(36px,9vw,46px)!important;
+ font-weight:950!important;
+ letter-spacing:.025em!important;
+ color:#fff2b8!important;
+ background:linear-gradient(180deg,#263d50 0%,#14283b 100%)!important;
+ border:2px solid #e0b95c!important;
+ box-shadow:inset 0 0 0 3px rgba(255,221,139,.12),0 0 16px rgba(235,185,76,.22)!important;
+ text-shadow:0 2px 12px rgba(255,208,104,.28)!important;
+}
+body.atina-screen-game #game label[for=answer]{
+ display:block!important;
+ color:#d5efff!important;
+ font-size:13px!important;
+ font-weight:900!important;
+ letter-spacing:.1em!important;
+ margin:10px 0 6px!important;
+}
+body.atina-screen-game #game #answer{
+ min-height:58px!important;
+ padding:12px 14px!important;
+ font-size:18px!important;
+ font-weight:700!important;
+ color:#fff!important;
+ background:#071d2c!important;
+ border:2px solid #4a9ab1!important;
+ border-radius:12px!important;
+ box-shadow:0 0 0 3px rgba(55,174,191,.12),inset 0 2px 8px rgba(0,0,0,.22)!important;
+}
+body.atina-screen-game #game #answer::placeholder{
+ color:#b5c9d8!important;opacity:1!important;font-weight:600!important;
+}
+body.atina-screen-game #game #atinaClueCarousel{
+ padding:9px!important;
+ margin:8px 0 0!important;
+ background:linear-gradient(145deg,#102e43,#0a1d2c)!important;
+ border:2px solid #3c88a5!important;
+ box-shadow:0 0 0 3px rgba(53,155,190,.12),0 7px 18px rgba(0,0,0,.2)!important;
+}
+body.atina-screen-game #game .atina-clue-reel-status{
+ color:#d9f4ff!important;font-size:12px!important;font-weight:900!important;
+}
+body.atina-screen-game #game .atina-clue-reel-card{
+ min-height:54px!important;
+ padding:12px 13px!important;
+ background:linear-gradient(110deg,#173e56,#102b40)!important;
+ border:1px solid #4b9ab2!important;
+ border-left:5px solid #f0c568!important;
+ box-shadow:inset 0 0 14px rgba(75,169,194,.1)!important;
+}
+body.atina-screen-game #game .atina-clue-reel-label{
+ color:#f5d98e!important;font-size:11px!important;font-weight:900!important;
+ letter-spacing:.08em!important;
+}
+body.atina-screen-game #game .atina-clue-reel-card p{
+ color:#f4faff!important;font-size:16px!important;line-height:1.4!important;
+ font-weight:800!important;margin:5px 0 0!important;
+}
+body.atina-screen-game #game .clue,
+body.atina-screen-game #game #clues>*{
+ background:#12334a!important;border:1px solid #4b8da6!important;
+ border-left:4px solid #edc56b!important;color:#f2f8ff!important;
+ font-size:15px!important;line-height:1.45!important;font-weight:700!important;
+}
+@media(max-width:600px){
+ body.atina-screen-game #game #timerDisplay{min-height:62px!important;font-size:clamp(34px,9vw,43px)!important}
+ body.atina-screen-game #game #answer{min-height:56px!important;font-size:17px!important}
+ body.atina-screen-game #game .atina-clue-reel-card p{font-size:15px!important}
+}
