@@ -6547,6 +6547,67 @@ input::placeholder,textarea::placeholder{color:#91a7ba!important}
 #atinaFooter .atina-history-event p{margin:4px 0;color:#d4e0eb;font-size:12px;line-height:1.5}
 </style>
 
+<style id="atina-player-notice-compact-20261201">
+/* Aviso aos jogadores: compacto no telemóvel, sem perder legibilidade. */
+#atinaUpdateNotice,
+#atinaUpdateNotice:not(.hidden){
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding:0!important;
+  align-self:stretch!important;
+}
+#atinaUpdateNotice #atinaUpdateNoticeDetails{
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding:0!important;
+}
+#atinaUpdateNotice summary{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  flex-wrap:nowrap!important;
+  height:auto!important;
+  min-height:44px!important;
+  max-height:none!important;
+  padding:9px 14px!important;
+  line-height:1.2!important;
+}
+@media(max-width:600px){
+  #atinaUpdateNotice,
+  #atinaUpdateNotice:not(.hidden){
+    width:100%!important;
+    margin:6px 0 8px!important;
+    padding:0!important;
+  }
+  #atinaUpdateNotice summary{
+    min-height:48px!important;
+    padding:10px 12px!important;
+    gap:8px!important;
+    font-size:clamp(14px,3.8vw,16px)!important;
+  }
+  #atinaUpdateNotice summary strong{
+    font-size:clamp(13px,3.6vw,15px)!important;
+    line-height:1.2!important;
+    letter-spacing:.02em!important;
+  }
+  #atinaUpdateNotice summary>span:first-child{font-size:18px!important}
+  #atinaUpdateNotice .atina-notice-hint{
+    flex:0 0 auto!important;
+    margin-left:auto!important;
+    font-size:12px!important;
+    white-space:nowrap!important;
+  }
+  #atinaUpdateNotice #atinaUpdateNoticeMessage{
+    padding:9px 12px 11px!important;
+    font-size:13px!important;
+    line-height:1.45!important;
+  }
+}
+</style>
 <script src="./assets/atina-update-notice.js?v=v1.4.7" defer></script>
 <script src="./assets/atina-release-info.js?v=v1.4.7" defer></script>
 
