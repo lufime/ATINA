@@ -223,8 +223,10 @@ try {
     'A partida Solo deve aplicar o filtro de desafios com imagens.');
 
   // Regressão: as pistas reveladas pelo servidor são percorridas num rolo horizontal.
-  for(let i=0;i<3;i++) await page.locator('#nextClue').click();
-  await page.waitForFunction(() => document.querySelectorAll('#atinaClueCarousel .atina-clue-reel-card').length === 3, null, {timeout:5000});
+  for(let i=1;i<=3;i++) {
+    await page.locator('#nextClue').click();
+    await page.waitForFunction(expected => document.querySelectorAll('#atinaClueCarousel .atina-clue-reel-card').length === expected, i, {timeout:5000});
+  }
   assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel-card').count(), 3,
     'O rolo deve conter apenas as três pistas já reveladas pelo servidor.');
   assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel-card').nth(2).textContent(), 'PISTA 3Pista de teste número 3',
