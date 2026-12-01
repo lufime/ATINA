@@ -7369,6 +7369,58 @@ body.atina-screen-game #game .game-operation-controls #voice{min-height:40px!imp
 }
 </style>
 
+
+<style id="atina-operation-buttons-final-layout-20261201">
+/* Disposição definitiva dos controlos, respeitando os contentores HTML. */
+#game:not(.hidden) .game-operation-controls{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ justify-content:flex-start!important;gap:8px!important;width:100%!important;
+ max-width:none!important;margin:10px 0!important;padding:0!important;
+}
+#game:not(.hidden) .game-operation-controls>.operation-submit-row,
+#game:not(.hidden) .game-operation-controls>.operation-clue-row,
+#game:not(.hidden) .game-operation-controls>.operation-continue-row{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,50%)!important;
+ justify-content:stretch!important;align-items:stretch!important;
+ width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
+}
+#game:not(.hidden) .game-operation-controls>.operation-submit-row>#submit,
+#game:not(.hidden) .game-operation-controls>.operation-clue-row>#nextClue,
+#game:not(.hidden) .game-operation-controls>.operation-continue-row>#continue{
+ grid-column:2!important;grid-row:1!important;
+ display:flex!important;position:static!important;inset:auto!important;float:none!important;
+ transform:none!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ min-height:46px!important;height:auto!important;margin:0!important;padding:9px 8px!important;
+ box-sizing:border-box!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ line-height:1.2!important;font-size:clamp(12px,3.3vw,15px)!important;
+}
+#game:not(.hidden) .game-operation-controls>.operation-secondary-row{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ justify-content:flex-start!important;align-items:stretch!important;gap:8px!important;
+ width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
+}
+#game:not(.hidden) .game-operation-controls>.operation-secondary-row>#pass,
+#game:not(.hidden) .game-operation-controls>.operation-secondary-row>#voice{
+ display:flex!important;position:static!important;inset:auto!important;float:none!important;
+ transform:none!important;flex:0 1 145px!important;width:145px!important;
+ min-width:0!important;max-width:calc(50% - 4px)!important;
+ min-height:46px!important;height:auto!important;margin:0!important;padding:9px 8px!important;
+ box-sizing:border-box!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ line-height:1.2!important;font-size:clamp(12px,3.3vw,15px)!important;
+}
+#game:not(.hidden) .game-operation-controls .hidden{display:none!important}
+#game:not(.hidden) .game-operation-controls #submit:disabled{opacity:.55!important}
+@media(max-width:380px){
+ #game:not(.hidden) .game-operation-controls>.operation-submit-row,
+ #game:not(.hidden) .game-operation-controls>.operation-clue-row,
+ #game:not(.hidden) .game-operation-controls>.operation-continue-row{
+  grid-template-columns:minmax(0,1fr) minmax(0,58%)!important;
+ }
+}
+</style>
+
 </body>
 </html>
 
