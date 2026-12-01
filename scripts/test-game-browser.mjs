@@ -222,7 +222,7 @@ try {
   assert.equal(await page.evaluate(() => window.__rpcCalls.find(call => call.name === 'atina_v2_start_local_game')?.args.p_only_with_images), true,
     'A partida Solo deve aplicar o filtro de desafios com imagens.');
 
-  // Regressão: a pista ativa fica no painel do relógio; o histórico só abre a pedido.
+  // Regressão: as pistas reveladas são percorridas num rolo horizontal no painel do relógio.
   await page.evaluate(() => {
     const list=document.querySelector('#clues');
     list.replaceChildren();
@@ -230,30 +230,33 @@ try {
     revealed=3;
     atinaSyncClueVisibility(3,true);
   });
-  assert.equal(await page.locator('#atinaStickyActiveClue').textContent(), 'Pista 3: texto de teste 3',
-    'O painel fixo deve apresentar a última pista revelada.');
+  assert.equal(await page.locator('#atinaStickyActiveClue .atina-clue-reel-card').count(), 3,
+    'O rolo deve conter apenas as três pistas já reveladas.');
+  assert.equal(await page.locator('#atinaStickyActiveClue .atina-clue-reel-card').nth(2).textContent(), 'PISTA 3texto de teste 3',
+    'A última pista revelada deve ser a posição inicial do rolo.');
   assert.equal(await page.locator('#atinaStickyActiveClue').evaluate(el => el.closest('.atina-timer-stack')!==null), true,
-    'A pista ativa deve estar imediatamente no painel do relógio.');
+    'O rolo deve ficar no painel do relógio.');
   assert.equal(await page.locator('#clues').evaluate(el => getComputedStyle(el).display), 'none',
-    'A lista antiga deve permanecer recolhida por defeito.');
-  assert.equal(await page.locator('#atinaClueHistoryToggle').isVisible(), true,
-    'O botão de consulta deve surgir a partir da segunda pista.');
-  await page.locator('#atinaClueHistoryToggle').click();
-  assert.equal(await page.locator('#clues').evaluate(el => getComputedStyle(el).display), 'grid',
-    'O histórico deve abrir apenas após pedido explícito.');
-  assert.equal(await page.locator('#clues .clue').nth(0).isVisible(), true);
-  assert.equal(await page.locator('#clues .clue').nth(1).isVisible(), true);
-  assert.equal(await page.locator('#clues .clue').nth(2).isVisible(), false,
-    'A pista ativa permanece no painel fixo e não se duplica no histórico.');
-  await page.locator('#atinaClueHistoryToggle').click();
-  assert.equal(await page.locator('#clues').evaluate(el => getComputedStyle(el).display), 'none',
-    'O histórico deve voltar a recolher.');
+    'A lista antiga deve permanecer oculta.');
+  assert.equal(await page.locator('#atinaStickyActiveClue [data-clue-reel-prev]').isEnabled(), true,
+    'Deve ser possível voltar às pistas anteriores.');
+  assert.equal(await page.locator('#atinaStickyActiveClue [data-clue-reel-next]').isEnabled(), false,
+    'A última pista deve começar selecionada.');
+  await page.locator('#atinaStickyActiveClue [data-clue-reel-prev]').click();
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator('#atinaStickyActiveClue .atina-clue-reel').evaluate(el => Math.round(el.scrollLeft/el.clientWidth)), 1,
+    'A seta anterior deve deslocar o rolo uma pista para trás.');
+  await page.locator('#atinaStickyActiveClue [data-clue-reel-next]').click();
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator('#atinaStickyActiveClue .atina-clue-reel').evaluate(el => Math.round(el.scrollLeft/el.clientWidth)), 2,
+    'A seta seguinte deve voltar à pista mais recente.');
   await page.evaluate(() => { revealed=4; atinaSyncClueVisibility(4,true); });
-  assert.equal(await page.locator('#atinaStickyActiveClue').textContent(), 'Pista 4: texto de teste 4',
-    'Uma nova pista substitui a anterior no painel fixo.');
+  assert.equal(await page.locator('#atinaStickyActiveClue .atina-clue-reel-card').count(), 4,
+    'Uma nova pista deve ser acrescentada ao rolo.');
+  assert.equal(await page.locator('#atinaStickyActiveClue .atina-clue-reel-card').nth(3).textContent(), 'PISTA 4texto de teste 4',
+    'A nova pista revelada deve ficar selecionada automaticamente.');
   assert.equal(await page.locator('#clues').evaluate(el => getComputedStyle(el).display), 'none',
-    'A revelação de uma nova pista recolhe automaticamente o histórico.');
-
+    'A lista vertical deve continuar oculta após nova revelação.');
   // Regressão crítica: Mix também tem de abrir uma partida renderizada.
   await page.evaluate(() => showHomePage('play'));
   await page.locator('#mix').click();
