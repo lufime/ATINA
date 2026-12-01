@@ -1,4 +1,5 @@
 /* ATINA server-authoritative client. No answer keys are shipped to the browser. */
+let atinaServerStartRequested = false;
 const ATINA_SERVER_SESSION_KEY = 'atinaServerSessionV1';
 let atinaServerSession = null;
 let atinaServerState = null;
