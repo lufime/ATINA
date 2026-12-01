@@ -6952,9 +6952,14 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
  }
  const clueObserver=new MutationObserver(renderLatestClue);
  clueObserver.observe(clues,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
- const headerObserver=new MutationObserver(renderLatestClue);
- headerObserver.observe(game,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ // Vigiar apenas alterações diretas no cabeçalho fixo. Não observar toda a
+ // árvore de #game: isso fazia a função correr em alterações sem relação com pistas.
  renderLatestClue();
+ const stickyHeader=game.querySelector('.atina-game-sticky-header');
+ if(stickyHeader){
+  const headerObserver=new MutationObserver(renderLatestClue);
+  headerObserver.observe(stickyHeader,{childList:true,subtree:false});
+ }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderLatestClue();});
 })();
 </script>
