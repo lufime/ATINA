@@ -6740,6 +6740,57 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
 @media(prefers-reduced-motion:no-preference){#game .atina-clue-reel{scroll-behavior:smooth}}
 </style>
 <script src="./assets/atina-smart-navigation.js?v=20261201-2"></script>
+
+<style id="atina-answer-audio-and-bottom-continue">
+/* Leitura da resposta imediatamente abaixo do resultado; avanço no fim da ronda. */
+#game #listenAnswer{
+ display:block!important;width:100%!important;max-width:520px!important;
+ min-height:48px!important;margin:8px auto 14px!important;
+ border-radius:12px!important;font-weight:800!important;
+}
+#game #listenAnswer.hidden{display:none!important}
+#game .atina-game-final-actions{
+ display:flex!important;flex-direction:column!important;gap:10px!important;
+ width:100%!important;margin:16px auto 2px!important;padding-top:12px!important;
+ border-top:1px solid #3b5872!important;
+}
+#game .atina-game-final-actions #continue{
+ display:block!important;width:100%!important;max-width:520px!important;
+ min-height:54px!important;margin:0 auto!important;font-size:16px!important;
+ font-weight:900!important;
+}
+#game .atina-game-final-actions #continue.hidden{display:none!important}
+</style>
+<script id="atina-answer-audio-and-bottom-continue-js">
+(function(){
+ 'use strict';
+ function arrange(){
+  const game=document.getElementById('game');
+  if(!game)return;
+  const feedback=game.querySelector('#feedback');
+  const listen=game.querySelector('#listenAnswer');
+  const card=game.querySelector(':scope > .card');
+  const teamVote=game.querySelector('#teamVotePanel');
+  const next=game.querySelector('#continue');
+  if(feedback&&listen&&listen.previousElementSibling!==feedback){
+   feedback.insertAdjacentElement('afterend',listen);
+  }
+  if(card&&teamVote&&next){
+   let actions=card.querySelector(':scope > .atina-game-final-actions');
+   if(!actions){
+    actions=document.createElement('div');
+    actions.className='atina-game-final-actions';
+    actions.setAttribute('aria-label','Ações no fim do desafio');
+    teamVote.insertAdjacentElement('afterend',actions);
+   }
+   if(next.parentElement!==actions)actions.appendChild(next);
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrange,{once:true});
+ else arrange();
+})();
+</script>
+
 </body>
 </html>
 
