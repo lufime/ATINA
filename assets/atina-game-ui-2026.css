@@ -1088,3 +1088,49 @@ body.atina-screen-game #game #timerDisplay.urgent{
 @media(prefers-reduced-motion:reduce){
  body.atina-screen-game #game #timerDisplay.urgent{animation:none!important;background:#761e2b!important;border-color:#ff5965!important}
 }
+
+
+/* FIX DEFINITIVO — nunca mostrar botões com a classe hidden.
+   Evita que Confirmar resposta fique por baixo de PASSO após o fim do desafio. */
+body.atina-screen-game #game .game-operation-controls>button.hidden,
+body.atina-screen-game #game .game-operation-controls>.btn.hidden{
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
+body.atina-screen-game #game .game-operation-controls{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ grid-auto-flow:row!important;
+ align-items:stretch!important;
+ gap:6px!important;
+}
+body.atina-screen-game #game .game-operation-controls>button:not(.hidden),
+body.atina-screen-game #game .game-operation-controls>.btn:not(.hidden){
+ position:relative!important;
+ inset:auto!important;
+ float:none!important;
+ transform:none!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ min-height:38px!important;
+ height:auto!important;
+ margin:0!important;
+ padding:7px 8px!important;
+ box-sizing:border-box!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+ line-height:1.2!important;
+}
+body.atina-screen-game #game .game-operation-controls #submit:not(.hidden){grid-column:1/-1!important;grid-row:1!important;min-height:42px!important}
+body.atina-screen-game #game .game-operation-controls #pass:not(.hidden){grid-column:1!important;grid-row:2!important}
+body.atina-screen-game #game .game-operation-controls #voice:not(.hidden){grid-column:2!important;grid-row:2!important}
+body.atina-screen-game #game .game-operation-controls #nextClue:not(.hidden){grid-column:1/-1!important;grid-row:3!important}
+body.atina-screen-game #game .game-operation-controls #continue:not(.hidden){grid-column:1/-1!important;grid-row:4!important}
+body.atina-screen-game #game .game-operation-controls:has(#submit.hidden) #pass:not(.hidden),
+body.atina-screen-game #game .game-operation-controls:has(#submit.hidden) #voice:not(.hidden){grid-row:1!important}
+body.atina-screen-game #game .game-operation-controls:has(#submit.hidden) #nextClue:not(.hidden){grid-row:2!important}
