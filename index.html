@@ -3405,8 +3405,8 @@ function screen(id){
     activeCluePanel.hidden=true;
    }
    const clockFace=gameHud.querySelector('.atina-clock-face');
-   if(clockFace&&activeCluePanel.parentElement!==gameHud)clockFace.insertAdjacentElement('afterend',activeCluePanel);
-   else if(clockFace&&clockFace.nextElementSibling!==activeCluePanel)clockFace.insertAdjacentElement('afterend',activeCluePanel);
+   // O painel é irmão do cronómetro dentro do cabeçalho fixo, não filho da linha flex do relógio.
+   if(activeCluePanel.parentElement!==stickyHeader||activeCluePanel.previousElementSibling!==gameHud)gameHud.insertAdjacentElement('afterend',activeCluePanel);
    const categoryRow=Array.from(gameCard.children).find(el=>el!==stickyHeader&&el.matches('.row')&&el.querySelector('#category'));
    if(categoryRow&&categoryRow.parentElement!==stickyHeader)stickyHeader.appendChild(categoryRow);
    let modeBadge=stickyHeader.querySelector('#atinaGameModeLabel');
@@ -3547,9 +3547,14 @@ function atinaSyncClueVisibility(count,reset=false){
   panel.hidden=true;
  }
  if(timerStack){
-  const clockFace=timerStack.querySelector('.atina-clock-face');
-  if(clockFace&&panel.parentElement!==timerStack)clockFace.insertAdjacentElement('afterend',panel);
-  else if(clockFace&&clockFace.nextElementSibling!==panel)clockFace.insertAdjacentElement('afterend',panel);
+  const stickyHeader=timerStack.closest('.atina-game-sticky-header');
+  if(stickyHeader){
+   if(panel.parentElement!==stickyHeader||panel.previousElementSibling!==timerStack)timerStack.insertAdjacentElement('afterend',panel);
+  }else{
+   const clockFace=timerStack.querySelector('.atina-clock-face');
+   if(clockFace&&panel.parentElement!==timerStack)clockFace.insertAdjacentElement('afterend',panel);
+   else if(clockFace&&clockFace.nextElementSibling!==panel)clockFace.insertAdjacentElement('afterend',panel);
+  }
  }
  let reel=panel.querySelector('.atina-clue-reel');
  let previous=panel.querySelector('[data-clue-reel-prev]');
@@ -6818,6 +6823,17 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
 }
 #game .atina-timer-stack>#atinaStickyActiveClue[hidden]{display:none!important}
 </style>
+
+<style id="atina-clue-reel-sticky-sibling-fix">
+/* O painel de pistas fica numa linha própria do cabeçalho fixo, abaixo do cronómetro. */
+#game .atina-game-sticky-header>#atinaStickyActiveClue{
+ display:block!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;
+ min-width:0!important;box-sizing:border-box!important;margin:6px 0 0!important;
+}
+#game .atina-game-sticky-header>#atinaStickyActiveClue[hidden]{display:none!important}
+#game .atina-game-sticky-header>.atina-timer-stack{width:100%!important;min-width:0!important}
+</style>
+
 </body>
 </html>
 
