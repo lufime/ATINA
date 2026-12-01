@@ -7291,6 +7291,88 @@ body.atina-screen-game #game #atinaClueCarousel .atina-clue-reel-card{
 }
 </style>
 
+
+
+<!-- ATINA — refinamento integral da experiência mobile de jogo -->
+<style id="atina-mobile-game-polish-20261201">
+/* 1. Pistas em primeiro plano: cartão claro, amplo e com boa leitura. */
+body.atina-screen-game #game #atinaClueCarousel{
+ width:100%!important;max-width:none!important;margin:8px 0 0!important;
+ padding:8px!important;border-radius:13px!important;
+}
+body.atina-screen-game #game .atina-clue-reel-card{
+ padding:12px 13px!important;border-left-width:5px!important;
+}
+body.atina-screen-game #game .atina-clue-reel-card p{
+ font-size:16px!important;line-height:1.45!important;font-weight:750!important;
+}
+/* 2. Cabeçalho e indicadores numa composição mais compacta. */
+body.atina-screen-game #game .atina-game-sticky-header{gap:7px!important;padding:9px!important}
+body.atina-screen-game #game .atina-hud-topline{gap:5px!important}
+body.atina-screen-game #game .atina-hud-topline .atina-live-stats span,
+body.atina-screen-game #game .atina-game-sticky-header>.row:has(#category)>.pill{
+ padding:4px 7px!important;font-size:10.5px!important;line-height:1.2!important;
+}
+body.atina-screen-game #game>.card>.row:has(#category){gap:5px!important;margin:5px 0!important}
+body.atina-screen-game #game #networkGameMetadata{gap:5px!important;margin:5px 0 7px!important}
+/* 3. Relógio mais baixo, sem perder destaque. */
+body.atina-screen-game #game .atina-timer-stack{gap:7px!important;margin:7px 0!important}
+body.atina-screen-game #game .atina-clock-face{gap:5px!important}
+body.atina-screen-game #game #timerDisplay{
+ min-height:56px!important;padding:6px 9px!important;
+ font-size:clamp(29px,7vw,39px)!important;border-radius:13px!important;
+}
+/* 4. Resposta e PASSO juntos; ações auxiliares ficam numa segunda linha. */
+body.atina-screen-game #game .game-operation-controls{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ gap:7px!important;align-items:stretch!important;
+}
+body.atina-screen-game #game .game-operation-controls #submit{grid-column:1;grid-row:1}
+body.atina-screen-game #game .game-operation-controls #pass{grid-column:2;grid-row:1}
+body.atina-screen-game #game .game-operation-controls #nextClue{grid-column:1;grid-row:2}
+body.atina-screen-game #game .game-operation-controls #voice{grid-column:2;grid-row:2}
+body.atina-screen-game #game .game-operation-controls #continue{grid-column:1/-1;grid-row:3}
+body.atina-screen-game #game .game-operation-controls>.btn{
+ width:100%!important;min-width:0!important;min-height:42px!important;
+ margin:0!important;padding:8px 7px!important;font-size:12px!important;
+}
+body.atina-screen-game #game .game-operation-controls #submit{
+ min-height:46px!important;font-size:13px!important;font-weight:900!important;
+}
+body.atina-screen-game #game .game-operation-controls #continue{
+ min-height:46px!important;font-size:14px!important;
+}
+/* 5. Espaços entre jogo, partilha e rodapé mais curtos. */
+body.atina-screen-game #game>.card{margin-top:8px!important;padding:10px!important}
+body.atina-screen-game #game .game-control-row{gap:7px!important;margin-bottom:0!important}
+body.atina-screen-game #game .game-control-row>.btn{min-height:38px!important;padding:6px 8px!important}
+body.atina-screen-game #socialShare,
+body.atina-screen-game #socialSharePanel,
+body.atina-screen-game .social-share-card{margin-top:10px!important;margin-bottom:10px!important;padding:11px!important}
+body.atina-screen-game #socialShare button,
+body.atina-screen-game #socialSharePanel button,
+body.atina-screen-game .social-share-card button{min-height:38px!important;margin-top:5px!important}
+body.atina-screen-game #atinaFooter{margin-top:14px!important;padding-top:12px!important;gap:7px!important}
+body.atina-screen-game #atinaFooter .atina-footer-logo{max-height:76px!important;width:auto!important}
+body.atina-screen-game #atinaDailyHistory{margin:8px 0!important;padding:11px!important}
+body.atina-screen-game #atinaDailyHistory h3{margin:0 0 7px!important;font-size:13px!important}
+body.atina-screen-game #atinaDailyHistory p{margin:5px 0!important;font-size:12px!important;line-height:1.4!important}
+/* 6. Tipografia com hierarquia consistente e legível. */
+body.atina-screen-game #game #question{font-size:clamp(19px,5vw,23px)!important;line-height:1.25!important}
+body.atina-screen-game #game #player{font-size:16px!important;margin:10px 0 4px!important}
+body.atina-screen-game #game #answer{font-size:16px!important;min-height:44px!important}
+body.atina-screen-game #game .muted,
+body.atina-screen-game #game .small{font-size:12px!important;line-height:1.4!important}
+/* 7. Rodapé informativo mais discreto, sem remover conteúdos. */
+body.atina-screen-game #atinaFooter .atina-version-info{font-size:11px!important;line-height:1.35!important}
+body.atina-screen-game #atinaFooter>div:last-child{font-size:11px!important}
+@media(max-width:380px){
+ body.atina-screen-game #game .game-operation-controls>.btn{font-size:11.5px!important;padding:7px 5px!important}
+ body.atina-screen-game #game .atina-clue-reel-card p{font-size:15.5px!important}
+ body.atina-screen-game #atinaDailyHistory p{font-size:12px!important}
+}
+</style>
+
 </body>
 </html>
 
