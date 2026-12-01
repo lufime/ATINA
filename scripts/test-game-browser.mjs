@@ -241,11 +241,11 @@ try {
   assert.equal(await reelArrows.nth(1).isEnabled(), false,
     'A última pista deve começar selecionada.');
   await reelArrows.nth(0).click();
-  await page.waitForTimeout(100);
+  await page.waitForFunction(() => { const reel=document.querySelector('#atinaClueCarousel .atina-clue-reel'); return reel && Math.round(reel.scrollLeft/reel.clientWidth) === 1; }, null, {timeout:2000});
   assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel').evaluate(el => Math.round(el.scrollLeft/el.clientWidth)), 1,
     'A seta anterior deve deslocar o rolo uma pista para trás.');
   await reelArrows.nth(1).click();
-  await page.waitForTimeout(100);
+  await page.waitForFunction(() => { const reel=document.querySelector('#atinaClueCarousel .atina-clue-reel'); return reel && Math.round(reel.scrollLeft/reel.clientWidth) === 2; }, null, {timeout:2000});
   assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel').evaluate(el => Math.round(el.scrollLeft/el.clientWidth)), 2,
     'A seta seguinte deve voltar à pista mais recente.');
   await page.locator('#nextClue').click();
