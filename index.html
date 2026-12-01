@@ -3541,9 +3541,9 @@ function atinaSyncClueVisibility(count,reset=false){
  const timerStack=$('game')?.querySelector('.atina-timer-stack');
  let panel=document.getElementById('atinaStickyActiveClue');
  if(!panel){
-  panel=document.createElement('div');
+  panel=document.createElement('section');
   panel.id='atinaStickyActiveClue';panel.className='atina-sticky-active-clue';
-  panel.setAttribute('aria-live','polite');panel.setAttribute('aria-label','Última pista revelada');
+  panel.setAttribute('aria-label','Pistas reveladas — desliza para percorrer');
   panel.hidden=true;
  }
  if(timerStack){
@@ -3551,41 +3551,78 @@ function atinaSyncClueVisibility(count,reset=false){
   if(clockFace&&panel.parentElement!==timerStack)clockFace.insertAdjacentElement('afterend',panel);
   else if(clockFace&&clockFace.nextElementSibling!==panel)clockFace.insertAdjacentElement('afterend',panel);
  }
- const active=revealedCount>0?container.children[revealedCount-1]:null;
- const activeText=active?String(active.textContent||'').trim():'';
- panel.textContent=activeText;
- panel.hidden=!activeText;
- panel.style.setProperty('display',activeText?'block':'none','important');
- let toggle=document.getElementById('atinaClueHistoryToggle');
- if(!toggle){
-  toggle=document.createElement('button');
-  toggle.type='button';toggle.id='atinaClueHistoryToggle';
-  toggle.className='btn secondary';
-  toggle.textContent='Consultar pistas anteriores';
-  toggle.addEventListener('click',()=>{
-   toggle.dataset.expanded=toggle.dataset.expanded==='1'?'0':'1';
-   atinaSyncClueVisibility(revealed,false);
-  });
-  container.parentNode.insertBefore(toggle,container);
+ let reel=panel.querySelector('.atina-clue-reel');
+ let previous=panel.querySelector('[data-clue-reel-prev]');
+ let next=panel.querySelector('[data-clue-reel-next]');
+ let status=panel.querySelector('.atina-clue-reel-status');
+ const countChanged=panel.dataset.revealedCount!==String(revealedCount);
+ if(!reel){
+  panel.replaceChildren();
+  const nav=document.createElement('div');nav.className='atina-clue-reel-nav';
+  previous=document.createElement('button');previous.type='button';previous.className='atina-clue-reel-arrow';previous.dataset.clueReelPrev='1';previous.setAttribute('aria-label','Ver pista anterior');previous.textContent='‹';
+  status=document.createElement('span');status.className='atina-clue-reel-status';status.setAttribute('aria-live','polite');
+  next=document.createElement('button');next.type='button';next.className='atina-clue-reel-arrow';next.dataset.clueReelNext='1';next.setAttribute('aria-label','Ver pista seguinte');next.textContent='›';
+  nav.append(previous,status,next);
+  reel=document.createElement('div');reel.className='atina-clue-reel';reel.setAttribute('role','region');reel.setAttribute('aria-label','Pistas reveladas. Desliza horizontalmente para mudar de pista.');
+  const moveReel=(direction)=>{
+   const current=Math.max(0,Number(reel.dataset.selectedIndex)||0);
+   const target=Math.max(0,Math.min(reel.children.length-1,current+direction));
+   const styles=window.getComputedStyle(reel);
+   const gap=parseFloat(styles.columnGap||styles.gap)||0;
+   reel.style.scrollBehavior='auto';
+   reel.scrollLeft=target*(reel.clientWidth+gap);
+   reel.dataset.selectedIndex=String(target);
+   reel.style.scrollBehavior='';
+   panel._atinaSyncReelNav?.();
+  };
+  previous.addEventListener('click',()=>moveReel(-1));
+  next.addEventListener('click',()=>moveReel(1));
+  const syncReelNav=()=>{
+   const measuredWidth=Math.max(1,reel.clientWidth);
+   const index=Math.max(0,Math.min(reel.children.length-1,Math.round(reel.scrollLeft/measuredWidth)));
+   reel.dataset.selectedIndex=String(index);
+   status.textContent='Pista '+(index+1)+' de '+reel.children.length;
+   previous.disabled=index===0;next.disabled=index>=reel.children.length-1;
+  };
+  reel.addEventListener('scroll',syncReelNav,{passive:true});
+  panel._atinaSyncReelNav=syncReelNav;
+  panel.append(nav,reel);
  }
- const countChanged=toggle.dataset.lastCount!==String(revealedCount);
- if(reset||revealedCount===0||countChanged)toggle.dataset.expanded='0';
- toggle.dataset.lastCount=String(revealedCount);
- const expanded=toggle.dataset.expanded==='1'&&revealedCount>1;
- toggle.textContent=expanded?'Ocultar pistas anteriores':'Consultar pistas anteriores';
- toggle.hidden=revealedCount<2;
- toggle.style.setProperty('display',revealedCount<2?'none':'block','important');
- for(let i=0;i<total;i++){
-  const clue=container.children[i];
-  const visible=expanded&&i<revealedCount-1;
-  clue.hidden=!visible;
-  clue.setAttribute('aria-hidden',visible?'false':'true');
-  clue.style.setProperty('display',visible?'block':'none','important');
+ if(reset||countChanged){
+  reel.replaceChildren();
+  for(let i=0;i<revealedCount;i++){
+   const source=container.children[i];if(!source)continue;
+   const card=document.createElement('article');card.className='atina-clue-reel-card';card.setAttribute('aria-label','Pista '+(i+1));
+   const label=document.createElement('span');label.className='atina-clue-reel-label';label.textContent='PISTA '+(i+1);
+   const content=document.createElement('p');content.textContent=String(source.textContent||'').replace(/^Pista\s+\d+\s*:\s*/i,'').trim();
+   card.append(label,content);reel.appendChild(card);
+  }
+  panel.dataset.revealedCount=String(revealedCount);
  }
- container.hidden=!expanded;
- container.style.setProperty('display',expanded?'grid':'none','important');
+ const hasClues=revealedCount>0;
+ panel.hidden=!hasClues;
+ panel.style.setProperty('display',hasClues?'block':'none','important');
+ container.hidden=true;
+ container.style.setProperty('display','none','important');
+ if(reset||countChanged){
+  const targetIndex=Math.max(0,revealedCount-1);
+  reel.dataset.selectedIndex=String(targetIndex);
+  reel.style.scrollBehavior='auto';
+  reel.scrollLeft=targetIndex*reel.clientWidth;
+  reel.style.scrollBehavior='';
+ }
+ if(panel._atinaSyncReelNav){
+  const selected=Number(reel.dataset.selectedIndex);
+  if(Number.isInteger(selected)&&selected>=0&&selected<reel.children.length){
+   status.textContent='Pista '+(selected+1)+' de '+reel.children.length;
+   previous.disabled=selected===0;next.disabled=selected>=reel.children.length-1;
+  }else panel._atinaSyncReelNav();
+ }
+ else if(status)status.textContent=hasClues?'Pista '+revealedCount+' de '+revealedCount:'';
+
 }
-function atinaUpdateStickyActiveClue(text){const panel=document.getElementById('atinaStickyActiveClue');if(!panel)return;panel.textContent=String(text||'').trim();panel.hidden=!panel.textContent;}
+
+function atinaUpdateStickyActiveClue(){/* O conteúdo do painel é reconstruído por atinaSyncClueVisibility. */}
 
 function reveal(){let totalClues=isImageChallenge(queue[pos])?6:5;if(locked||revealed>=totalClues)return;if(autoRevealTimeout!==null){clearTimeout(autoRevealTimeout);autoRevealTimeout=null;}if(autoRevealInterval!==null){clearInterval(autoRevealInterval);autoRevealInterval=null;}let g=games[queue[pos]],clueBox=$('clues').children[revealed];if(!g||!Array.isArray(g[2])||!g[2][revealed]||!clueBox){$('feedback').textContent='Não foi possível carregar esta pista. Tenta novamente.';return;}clueBox.classList.remove('hidden-clue');clueBox.classList.add('clue-revealed');clueBox.textContent='Pista '+(revealed+1)+': '+g[2][revealed];atinaUpdateStickyActiveClue(clueBox.textContent);atinaSpeakClue(clueBox.textContent);revealed++;atinaSyncClueVisibility(revealed,true);if(revealed===1){raceStart();startTimer();}$('clueProgress').textContent=revealed+' de '+totalClues+' reveladas';if(revealed===totalClues){$('nextClue').disabled=true;$('nextClue').textContent='Todas as pistas reveladas';}if(isImageChallenge(queue[pos])){renderPuzzle(revealed);let blur=revealed===6?0:Math.max(4,24-(revealed*4));$('veil').style.setProperty('--veil',revealed===6?'0':'.12');$('mysteryImage').style.setProperty('--blur',blur+'px');$('mysteryImage').alt='Imagem do desafio da categoria '+g[0]+(revealed===6?', totalmente revelada.':', parcialmente oculta.');$('revealLabel').textContent=revealed===6?'Imagem totalmente revelada':('Puzzle: '+Math.round(revealed*12/6)+' de 12 peças · desfocado');}atinaSyncContextualGameControls();saveLocalProgress();}
 
@@ -6750,6 +6787,20 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
 #game #atinaStickyActiveClue[hidden]{display:none!important}
 #game #atinaClueHistoryToggle[hidden]{display:none!important}
 #game #clues[hidden]{display:none!important}
+</style>
+
+<style id="atina-clue-horizontal-reel-20261201">
+#game #atinaStickyActiveClue{width:100%;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid #3c7187;border-radius:12px;background:linear-gradient(110deg,#102b43,#173650);overflow:hidden}
+#game #atinaStickyActiveClue[hidden]{display:none!important}
+#game .atina-clue-reel-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+#game .atina-clue-reel-arrow{display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;border:1px solid #52758c;border-radius:8px;background:#1a3b54;color:#fff;font-size:23px;line-height:1;cursor:pointer}
+#game .atina-clue-reel-arrow:disabled{opacity:.3;cursor:default}
+#game .atina-clue-reel-status{color:#b9d5e5;font-size:11px;font-weight:800;letter-spacing:.04em}
+#game .atina-clue-reel{display:flex;gap:8px;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#4b8195 transparent;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
+#game .atina-clue-reel-card{flex:0 0 100%;min-width:0;box-sizing:border-box;min-height:64px;padding:8px 10px;border-left:3px solid #59d0ca;border-radius:8px;background:#0b2237;color:#f0f6fc;scroll-snap-align:start;overflow-wrap:anywhere}
+#game .atina-clue-reel-label{display:block;margin-bottom:4px;color:#75d9d2;font-size:10px;font-weight:900;letter-spacing:.1em}
+#game .atina-clue-reel-card p{margin:0;font-size:clamp(14px,3.8vw,17px);font-weight:750;line-height:1.35}
+@media(prefers-reduced-motion:no-preference){#game .atina-clue-reel{scroll-behavior:smooth}}
 </style>
 </body>
 </html>
