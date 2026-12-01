@@ -1016,6 +1016,7 @@ function atinaServerRenderHud(state) {
       : difficultyLabel(state.difficulty || difficultyMode);
     scoreboard.dataset.base = base;
     scoreboard.textContent = base;
+    if (typeof raceUpdate === 'function') raceUpdate();
   }
   const score = document.getElementById('atinaRoundScore');
   const streak = document.getElementById('atinaRoundStreak');
