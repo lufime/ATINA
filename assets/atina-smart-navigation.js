@@ -102,6 +102,7 @@
  '#game .atina-timer-stack{width:100%;min-width:0;flex-wrap:wrap;align-items:stretch}',
  '#game #atinaClueCarousel{box-sizing:border-box;flex:0 0 100%;width:100%;min-width:0;clear:both}',
  '#game .atina-clue-reel-nav{align-items:center;gap:8px}',
+ '#game .atina-clue-visibility-toggle{flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:min(190px,42vw)!important;min-height:42px!important;padding:8px 10px!important;font-size:clamp(11px,2.8vw,14px)!important;line-height:1.2!important;white-space:nowrap!important}',
  '#game .atina-clue-reel-arrow{min-width:44px;min-height:44px;touch-action:manipulation}',
  '#game .atina-clue-reel{min-width:0;max-width:100%;touch-action:pan-x;overscroll-behavior-x:contain}',
  '#game .atina-clue-reel-card{flex:0 0 100%;width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}',
