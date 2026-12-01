@@ -1,0 +1,30 @@
+name: Validar navegação inteligente da partida
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/atina-smart-navigation.js'
+      - 'index.html'
+      - 'tests/smart-game-navigation.test.cjs'
+      - '.github/workflows/test-smart-game-navigation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  smart-game-navigation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verificar sintaxe da navegação
+        run: node --check assets/atina-smart-navigation.js
+      - name: Verificar sintaxe dos testes
+        run: node --check tests/smart-game-navigation.test.cjs
+      - name: Executar testes da navegação inteligente
+        run: node --test tests/smart-game-navigation.test.cjs
