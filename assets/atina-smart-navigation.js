@@ -95,6 +95,25 @@
   if(voice&&finished)voice.classList.add('hidden');
  }
 
+ const responsiveStyle=document.createElement('style');
+ responsiveStyle.id='atina-smart-navigation-responsive';
+ responsiveStyle.textContent=[
+ '#game .atina-game-sticky-header{width:100%;min-width:0;scroll-margin-top:8px}',
+ '#game .atina-timer-stack{width:100%;min-width:0;flex-wrap:wrap;align-items:stretch}',
+ '#game #atinaClueCarousel{box-sizing:border-box;flex:0 0 100%;width:100%;min-width:0;clear:both}',
+ '#game .atina-clue-reel-nav{align-items:center;gap:8px}',
+ '#game .atina-clue-reel-arrow{min-width:44px;min-height:44px;touch-action:manipulation}',
+ '#game .atina-clue-reel{min-width:0;max-width:100%;touch-action:pan-x;overscroll-behavior-x:contain}',
+ '#game .atina-clue-reel-card{flex:0 0 100%;width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}',
+ '#game .clue-controls,#game .answer-controls{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;min-width:0}',
+ '#game .clue-controls>.btn,#game .answer-controls>.btn{flex:1 1 180px;min-width:0;min-height:44px}',
+ '#game #answer{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}',
+ '@media(max-width:600px){#game .atina-game-sticky-header{padding:8px!important;gap:7px!important}#game #atinaClueCarousel{margin-top:6px!important;padding:7px!important}#game .atina-clue-reel-card{min-height:72px;padding:9px!important}#game .clue-controls>.btn,#game .answer-controls>.btn{flex:1 1 100%;width:100%}#game .game-control-row{flex-wrap:wrap;gap:7px}#game .game-control-row>.btn{flex:1 1 140px;min-width:0}}',
+ '@media(orientation:landscape) and (max-height:600px){#game .atina-game-sticky-header{gap:4px!important;padding:5px!important}#game .atina-timer-stack{margin:0!important}#game #atinaClueCarousel{margin-top:3px!important;padding:5px!important}#game .atina-clue-reel-card{min-height:48px;padding:6px 8px!important}#game .atina-clue-reel-card p{font-size:13px!important;line-height:1.25!important}#game .clue-controls,#game .answer-controls{gap:5px!important;margin:4px 0!important}#game .clue-controls>.btn,#game .answer-controls>.btn{min-height:36px;padding:5px 8px}}',
+ '@media(min-width:900px){#game>.card{max-width:1120px;margin-inline:auto}#game #atinaClueCarousel{max-width:100%}}'
+ ].join('\n');
+ document.head.appendChild(responsiveStyle);
+
  const originalClueSync=window.atinaSyncClueVisibility;
  if(typeof originalClueSync==='function'){
   window.atinaSyncClueVisibility=function(){
@@ -113,6 +132,29 @@
  }
 
  const reel=()=>game.querySelector('.atina-clue-reel');
+ game.addEventListener('scroll',event=>{
+  const currentReel=event.target;
+  if(!currentReel?.classList?.contains('atina-clue-reel'))return;
+  const cards=Array.from(currentReel.children);
+  if(!cards.length)return;
+  const left=currentReel.getBoundingClientRect().left;
+  let selected=0,best=Infinity;
+  cards.forEach((card,index)=>{
+   const distance=Math.abs(card.getBoundingClientRect().left-left);
+   if(distance<best){best=distance;selected=index;}
+  });
+  currentReel.dataset.selectedIndex=String(selected);
+  cards.forEach((card,index)=>{
+   if(index===selected)card.setAttribute('aria-current','true');
+   else card.removeAttribute('aria-current');
+  });
+  const status=currentReel.parentElement?.querySelector('.atina-clue-reel-status');
+  if(status)status.textContent='Pista '+(selected+1)+' de '+cards.length;
+  const previous=currentReel.parentElement?.querySelector('.atina-clue-reel-arrow[aria-label="Pista anterior"]');
+  const next=currentReel.parentElement?.querySelector('.atina-clue-reel-arrow[aria-label="Pista seguinte"]');
+  if(previous)previous.disabled=selected===0;
+  if(next)next.disabled=selected===cards.length-1;
+ },true);
  game.addEventListener('keydown',event=>{
   const active=event.target.closest('.atina-clue-reel-card');
   if(!active||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
