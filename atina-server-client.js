@@ -1075,6 +1075,7 @@ function atinaServerApplyState(state, announce = false) {
     item.textContent = clue === undefined ? 'Pista ' + (i + 1) + ': ainda escondida' : 'Pista ' + (i + 1) + ': ' + clue;
     $('clues').appendChild(item);
   }
+  if (typeof atinaSyncClueVisibility === 'function') atinaSyncClueVisibility(revealed, !sameChallenge);
   $('clueProgress').textContent = revealed + ' de ' + total + ' reveladas';
   $('nextClue').disabled = locked || revealed >= total;
   $('nextClue').textContent = revealed >= total ? 'Todas as pistas reveladas' : 'Revelar próxima pista';
