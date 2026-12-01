@@ -7480,6 +7480,23 @@ body.atina-screen-game #game .game-operation-controls #voice{min-height:40px!imp
   }
 }
 </style>
+
+<style id="atina-feedback-result-height-fix-20261201">
+/* Forçar 200px também nos estados coloridos: as regras específicas anulavam a altura geral. */
+@media (max-width: 600px) {
+  #game #feedback.is-correct,
+  #game #feedback.is-wrong,
+  #game #feedback.is-info {
+    min-height: 200px !important;
+    height: 200px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 24px 18px !important;
+  }
+}
+</style>
 </body>
 </html>
 
