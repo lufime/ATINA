@@ -1058,3 +1058,16 @@ body.atina-screen-game #game #clues>*{
  body.atina-screen-game #game #answer{min-height:56px!important;font-size:17px!important}
  body.atina-screen-game #game .atina-clue-reel-card p{font-size:15px!important}
 }
+
+
+/* RESTAURO DO ALERTA VERMELHO — estado urgente do cronómetro tem prioridade sobre o tema dourado. */
+body.atina-screen-game #game #timerDisplay.urgent,
+body.atina-screen-game #game .atina-clock-face #timerDisplay.urgent{
+ color:#ff7777!important;
+ border:2px solid #ff4d5a!important;
+ background:linear-gradient(180deg,#421c2a 0%,#251522 100%)!important;
+ box-shadow:inset 0 0 0 3px rgba(255,110,120,.12),0 0 0 3px rgba(227,75,85,.22),0 0 20px rgba(255,65,80,.48)!important;
+ text-shadow:0 0 12px rgba(255,80,90,.5)!important;
+}
+body.atina-screen-game #game #timerDisplay.urgent .timer-prepare-label,
+body.atina-screen-game #game #timerDisplay.urgent .timer-prepare-count{color:#ff7777!important;}
