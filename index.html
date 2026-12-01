@@ -1737,6 +1737,51 @@ body.atina-tv-landscape #screenShareHelp .clues{grid-template-columns:repeat(2,m
 }
 </style>
 
+
+<style id="atina-home-compact-mobile-20261201">
+/* Reduzir a altura inicial no telemóvel sem diminuir a legibilidade. */
+@media (max-width: 600px) {
+  .wrap { padding: 8px 10px 24px !important; }
+  #atinaUpdateNotice { margin: 4px 0 7px !important; }
+  #atinaUpdateNotice summary { min-height: 44px !important; padding: 9px 12px !important; }
+  .brand {
+    display: grid !important; justify-items: center !important; text-align: center !important;
+    gap: 3px !important; padding: 11px 12px 10px !important;
+    margin: 0 0 8px !important; border-radius: 17px !important;
+  }
+  .brand .eyebrow { font-size: 9px !important; line-height: 1.2 !important; }
+  .brand .logo-image { width: min(58%, 210px) !important; max-height: 48px !important; margin: 3px auto !important; }
+  .brand .tag { font-size: 14px !important; line-height: 1.25 !important; margin: 1px 0 !important; }
+  .brand .stats { margin-top: 7px !important; padding-top: 6px !important; gap: 5px !important; }
+  .brand .stats > * { padding: 5px 9px !important; font-size: 11px !important; }
+  #atinaMainNav, .home-page-nav {
+    margin: 7px 0 9px !important; padding: 4px !important; gap: 4px !important;
+    border-radius: 14px !important;
+  }
+  #atinaMainNav .home-nav-btn, .home-page-nav .home-nav-btn {
+    min-height: 42px !important; padding: 7px 3px !important;
+    font-size: 12px !important; line-height: 1.15 !important;
+  }
+  #home, .sound-control { gap: 9px !important; }
+  .home-welcome {
+    margin: 0 0 9px !important; padding: 13px 13px 12px !important;
+    border-radius: 16px !important;
+  }
+  .home-welcome-kicker { font-size: 9px !important; line-height: 1.2 !important; }
+  .home-welcome h2 {
+    margin: 6px 0 7px !important; font-size: clamp(21px, 5.6vw, 25px) !important;
+    line-height: 1.13 !important;
+  }
+  .home-welcome p { margin: 0 0 9px !important; font-size: 13px !important; line-height: 1.4 !important; }
+  .home-welcome .btn { min-height: 46px !important; padding: 10px 12px !important; }
+  .atina-fast-play { margin-top: 8px !important; }
+}
+@media (max-width: 380px) {
+  .brand .logo-image { max-height: 43px !important; }
+  .brand .stats > * { font-size: 10px !important; }
+  .home-welcome h2 { font-size: 21px !important; }
+}
+</style>
 </head>
 <body><main class="wrap">
 <div id="atinaUpdateNotice" class="hidden" role="status" aria-live="polite">
