@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - 'feat/pre-match-global-settings'
+      - 'fix/**'
     paths:
       - 'index.html'
       - 'scripts/test-pre-match-difficulty.mjs'
