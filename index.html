@@ -6742,23 +6742,19 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
   if(active&&(/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)||active.isContentEditable))return true;
   return false;
  }
- function scrollToElement(element){
-  if(!element||!gameIsVisible()||userIsBusy()||document.hidden)return;
+ function scrollToElement(element,force=false){
+  if(!element||!gameIsVisible()||(!force&&userIsBusy())||document.hidden)return;
   if(element.classList&&element.classList.contains('hidden'))return;
   const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const header=game.querySelector('.atina-game-sticky-header');
   const headerBottom=header?Math.max(0,header.getBoundingClientRect().bottom):0;
   const safeTop=Math.ceil(headerBottom+16);
   game.style.setProperty('--atina-game-scroll-offset',safeTop+'px');
-  const rect=element.getBoundingClientRect();
-  let delta=rect.top-safeTop;
-  if(rect.height<window.innerHeight-safeTop-24&&rect.bottom>window.innerHeight-12){
-   /* Ao alinhar pela margem inferior, nunca deixar o destino por baixo do cabeçalho fixo. */
-   delta=Math.max(delta,rect.bottom-(window.innerHeight-12));
-  }
-  if(Math.abs(delta)<8)return;
-  try{window.scrollBy({top:delta,behavior:reduce?'auto':'smooth'});}catch(_){
-   try{element.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}catch(__){}
+  // scrollIntoView encontra o contentor efetivamente rolável, incluindo os navegadores móveis.
+  element.style.scrollMarginTop=safeTop+'px';
+  try{element.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start',inline:'nearest'});}catch(_){
+   const rect=element.getBoundingClientRect();
+   window.scrollBy({top:rect.top-safeTop,behavior:reduce?'auto':'smooth'});
   }
  }
  function waitForSpeechEnd(){
@@ -6770,10 +6766,15 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
   speechWaitTimer=setTimeout(()=>{speechWaitTimer=0;waitForSpeechEnd();},250);
  }
  function scrollForCurrentAction(){
-  if(!gameIsVisible()||userIsBusy())return;
+  if(!gameIsVisible())return;
   try{if(window.speechSynthesis&&window.speechSynthesis.speaking){waitForSpeechEnd();return;}}catch(_){}
   const next=$id('nextClue');
   const answer=$id('answer');
+  if(next&&!next.disabled){
+   const visibleClues=clues.querySelectorAll('.clue-revealed');
+   if(visibleClues.length){scrollToElement(visibleClues[visibleClues.length-1],true);return;}
+  }
+  if(userIsBusy())return;
   const solution=$id('solutionImage');
   const continueButton=$id('continue');
   const pass=$id('pass');
