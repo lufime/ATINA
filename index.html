@@ -3577,7 +3577,7 @@ function atinaSyncClueVisibility(count,reset=false){
   toggle.addEventListener('click',()=>{
    const expanded=toggle.dataset.expanded!=='1';
    toggle.dataset.expanded=expanded?'1':'0';
-   atinaSyncClueVisibility(revealed,true);
+   atinaSyncClueVisibility(revealed,false);
   });
   container.parentNode.insertBefore(toggle,container);
  }
