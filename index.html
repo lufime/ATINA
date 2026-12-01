@@ -3559,19 +3559,45 @@ function atinaScheduleAutoReveal(){}
 let atinaRoundStartingScores=[0,0];
 function atinaSyncClueVisibility(count,reset=false){
  const container=$('clues');if(!container)return;
- const legacy=$('atinaPreviousCluesToggle')||$('atinaCluesToggle');
- if(legacy)legacy.remove();
  const total=container.children.length;
  const revealedCount=Math.max(0,Math.min(total,Number(count)||0));
+ const card=container.closest('#game .card');
+ const panel=document.getElementById('atinaStickyActiveClue');
+ const active= revealedCount>0 ? container.children[revealedCount-1] : null;
+ if(panel){
+  panel.textContent=active?String(active.textContent||'').trim():'';
+  panel.hidden=!panel.textContent;
+ }
+ let toggle=document.getElementById('atinaClueHistoryToggle');
+ if(!toggle){
+  toggle=document.createElement('button');
+  toggle.type='button';toggle.id='atinaClueHistoryToggle';
+  toggle.className='btn secondary';
+  toggle.style.cssText='display:none;width:100%;margin:8px 0 4px;min-height:42px;font-size:13px';
+  toggle.addEventListener('click',()=>{
+   const expanded=toggle.dataset.expanded!=='1';
+   toggle.dataset.expanded=expanded?'1':'0';
+   atinaSyncClueVisibility(revealed,false);
+  });
+  container.parentNode.insertBefore(toggle,container);
+ }
+ if(reset||revealedCount===0)toggle.dataset.expanded='0';
+ const expanded=toggle.dataset.expanded==='1';
+ toggle.hidden=revealedCount<2;
+ toggle.style.display=revealedCount<2?'none':'block';
+ toggle.textContent=expanded?'Ocultar pistas anteriores':'Consultar pistas anteriores';
  for(let i=0;i<total;i++){
   const clue=container.children[i];
-  const visible=i===revealedCount-1&&revealedCount>0;
+  const visible=expanded&&i<revealedCount-1;
   clue.classList.toggle('atina-clue-history-hidden',!visible);
   clue.hidden=!visible;
-  if(visible)clue.style.removeProperty('display');
-  else clue.style.setProperty('display','none','important');
+  clue.setAttribute('aria-hidden',visible?'false':'true');
+  clue.style.setProperty('display',visible?'block':'none','important');
  }
- container.classList.remove('atina-clues-collapsed','atina-clues-expanded');
+ container.hidden=!expanded;
+ container.style.setProperty('display',expanded?'grid':'none','important');
+ container.classList.toggle('atina-clues-expanded',expanded);
+ container.classList.toggle('atina-clues-collapsed',!expanded);
 }
 function atinaUpdateStickyActiveClue(text){const panel=document.getElementById('atinaStickyActiveClue');if(!panel)return;panel.textContent=String(text||'').trim();panel.hidden=!panel.textContent;}
 
