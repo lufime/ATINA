@@ -87,4 +87,4 @@ assert(applyStart>=0&&applyEnd>applyStart,'server state renderer exists');
 const applyBody=serverClient.slice(applyStart,applyEnd);
 assert(serverClient.includes('function atinaServerRenderHud(state) {'),'safe server HUD renderer exists');
 assert(applyBody.includes('atinaServerRenderHud(state);'),'server state uses its own HUD renderer');
-assert(!/\\bupdate\\(\\);\\s*board\\(\\);/.test(applyBody),'server state does not invoke the legacy local queue renderer');
+assert(!applyBody.includes('update();') && !applyBody.includes('board();'),'server state does not invoke the legacy local queue renderer');
