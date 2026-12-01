@@ -1789,6 +1789,48 @@ body.atina-tv-landscape #screenShareHelp .clues{grid-template-columns:repeat(2,m
   .home-welcome h2 { font-size: 21px !important; }
 }
 </style>
+
+<style id="atina-player-notice-compact-20261201">
+/* Aviso dos jogadores: faixa compacta, com título mais destacado e legível. */
+#atinaUpdateNotice {
+  box-sizing:border-box!important;
+  height:auto!important; min-height:0!important;
+  margin:6px 0 8px!important; padding:0!important;
+  border-radius:14px!important; overflow:hidden!important;
+}
+#atinaUpdateNoticeDetails { display:block!important; margin:0!important; padding:0!important; }
+#atinaUpdateNotice summary {
+  box-sizing:border-box!important; display:flex!important;
+  align-items:center!important; justify-content:flex-start!important;
+  gap:9px!important; width:100%!important;
+  min-height:56px!important; height:auto!important;
+  margin:0!important; padding:10px 14px!important;
+  font-size:17px!important; line-height:1.2!important;
+  list-style:none!important; cursor:pointer!important;
+}
+#atinaUpdateNotice summary::-webkit-details-marker { display:none!important; }
+#atinaUpdateNotice summary>span:first-child { flex:0 0 auto!important; font-size:21px!important; }
+#atinaUpdateNotice summary strong {
+  flex:0 1 auto!important; font-size:17px!important;
+  line-height:1.2!important; font-weight:950!important;
+  letter-spacing:.025em!important;
+}
+#atinaUpdateNotice .atina-notice-hint {
+  flex:0 0 auto!important; margin-left:auto!important;
+  font-size:12px!important; line-height:1.2!important;
+  font-weight:850!important; white-space:nowrap!important;
+}
+#atinaUpdateNotice #atinaUpdateNoticeMessage {
+  box-sizing:border-box!important; padding:9px 13px 12px!important;
+  font-size:13px!important; line-height:1.45!important;
+}
+@media(max-width:420px) {
+  #atinaUpdateNotice summary { min-height:52px!important; padding:9px 11px!important; gap:7px!important; }
+  #atinaUpdateNotice summary strong { font-size:16px!important; }
+  #atinaUpdateNotice summary>span:first-child { font-size:19px!important; }
+  #atinaUpdateNotice .atina-notice-hint { font-size:11px!important; }
+}
+</style>
 </head>
 <body><main class="wrap">
 <div id="atinaUpdateNotice" class="hidden" role="status" aria-live="polite">
