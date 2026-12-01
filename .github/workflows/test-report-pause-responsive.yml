@@ -22,9 +22,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Instalar Playwright
+      - name: Instalar Playwright e Chromium
         run: |
           npm install --no-save --no-package-lock playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Testar UI de reporte em mobile e desktop
         run: node scripts/test-report-pause-responsive.mjs
