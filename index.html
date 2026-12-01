@@ -7208,6 +7208,49 @@ body.atina-screen-game #game .atina-game-final-actions #continue{min-height:46px
 }
 </style>
 
+
+
+<!-- ATINA — destaque visual reforçado das pistas -->
+<style id="atina-clues-stand-out-20261201">
+/* As pistas são o foco informativo do desafio: destacar do fundo e dos restantes cartões. */
+body.atina-screen-game #game #atinaClueCarousel{
+ border:1px solid #55d8d0!important;
+ background:linear-gradient(145deg,#123b50 0%,#102b42 58%,#0d2438 100%)!important;
+ box-shadow:0 0 0 1px rgba(85,216,208,.16),0 8px 22px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.07)!important;
+ padding:10px!important;
+}
+body.atina-screen-game #game .atina-clue-reel-card{
+ position:relative!important;
+ border:1px solid rgba(105,226,218,.42)!important;
+ border-left:4px solid #65e2d7!important;
+ border-radius:11px!important;
+ background:linear-gradient(110deg,#173e55 0%,#123149 100%)!important;
+ color:#f5fcff!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.08),0 4px 12px rgba(0,0,0,.2)!important;
+ padding:11px 12px!important;
+}
+body.atina-screen-game #game .atina-clue-reel-label{
+ color:#83f0e5!important;
+ font-size:11px!important;font-weight:950!important;letter-spacing:.12em!important;
+ text-shadow:0 1px 5px rgba(0,0,0,.35)!important;
+}
+body.atina-screen-game #game .atina-clue-reel-card p{
+ color:#f5fcff!important;font-size:15px!important;font-weight:750!important;line-height:1.45!important;
+}
+body.atina-screen-game #game .clue,
+body.atina-screen-game #game .clue p,
+body.atina-screen-game #game #clues>*{
+ border:1px solid rgba(105,226,218,.38)!important;
+ border-left:4px solid #65e2d7!important;
+ border-radius:11px!important;
+ background:linear-gradient(110deg,#173e55 0%,#123149 100%)!important;
+ color:#f5fcff!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.18)!important;
+}
+body.atina-screen-game #game .clue{padding:11px 12px!important;font-size:15px!important;line-height:1.45!important}
+body.atina-screen-game #game .clue p{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+</style>
+
 </body>
 </html>
 
