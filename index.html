@@ -3331,7 +3331,6 @@ function atinaSyncContextualGameControls(){
  $('voice')?.classList.remove('hidden');
  // Só pedir confirmação quando existe texto escrito para enviar.
  $('submit')?.classList.toggle('hidden',!active);
- if($('submit'))$('submit').disabled=!active||!answerText;
  $('pass')?.classList.toggle('hidden',!active);
  $('continue')?.classList.toggle('hidden',active);
  $('listenAnswer')?.classList.toggle('hidden',active);
