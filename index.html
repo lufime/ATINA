@@ -6802,6 +6802,22 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
 #game .atina-clue-reel-card p{margin:0;font-size:clamp(14px,3.8vw,17px);font-weight:750;line-height:1.35}
 @media(prefers-reduced-motion:no-preference){#game .atina-clue-reel{scroll-behavior:smooth}}
 </style>
+
+<style id="atina-clue-reel-layout-fix-20261201">
+/* O relógio e o rolo ocupam linhas separadas; o rolo fica sempre por baixo do relógio. */
+#game .atina-timer-stack{
+ display:flex!important;flex-wrap:wrap!important;align-items:stretch!important;
+ min-width:0!important;
+}
+#game .atina-timer-stack>.atina-clock-face{
+ flex:1 1 100%!important;width:100%!important;min-width:0!important;
+}
+#game .atina-timer-stack>#atinaStickyActiveClue{
+ flex:0 0 100%!important;width:100%!important;min-width:0!important;
+ margin:7px 0 0!important;
+}
+#game .atina-timer-stack>#atinaStickyActiveClue[hidden]{display:none!important}
+</style>
 </body>
 </html>
 
