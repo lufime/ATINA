@@ -14,6 +14,7 @@ assert.ok(Array.isArray(solutionImageCatalog.images), 'Catálogo de imagens deve
 assert.ok(!solutionImageCatalog.images.some(item => String(item.image || '').includes('http://') || String(item.image || '').includes('https://')), 'Catálogo de soluções não deve conter imagens externas.');
 const serverClient = await readFile(new URL('../atina-server-client.js', import.meta.url), 'utf8');
 const roomRuntime = await readFile(new URL('../assets/network-room-runtime.js', import.meta.url), 'utf8');
+const smartNavigation = await readFile(new URL('../assets/atina-smart-navigation.js', import.meta.url), 'utf8');
 const server = createServer((request, response) => {
   const pathname = new URL(request.url || '/', 'http://127.0.0.1').pathname;
   if (pathname === '/' || pathname === '/index.html') {
@@ -25,6 +26,9 @@ const server = createServer((request, response) => {
   } else if (pathname === '/assets/network-room-runtime.js') {
     response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
     response.end(roomRuntime);
+  } else if (pathname === '/assets/atina-smart-navigation.js') {
+    response.writeHead(200, { 'content-type': 'text/javascript' });
+    response.end(smartNavigation);
   } else { response.writeHead(404); response.end('Not found'); }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -141,6 +145,8 @@ try {
   }
     await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'load'});
   await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.evaluate(() => window.__atinaSmartGameNavigationV1), true,
+    'O módulo real de navegação inteligente deve ser carregado no teste de browser.');
   const catalogVisibility = await page.evaluate(() => {
     const catalogGamePanel = document.createElement('section');
     catalogGamePanel.className = 'card';
@@ -229,6 +235,8 @@ try {
   }
   assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel-card').count(), 3,
     'O rolo deve conter apenas as três pistas já reveladas pelo servidor.');
+  assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel').getAttribute('data-selected-index'), '2',
+    'A navegação inteligente deve selecionar a pista mais recente depois da revelação.');
   assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel-card').nth(2).textContent(), 'PISTA 3Pista de teste número 3',
     'A última pista revelada deve ser a posição inicial do rolo.');
   assert.equal(await page.locator('#atinaClueCarousel').evaluate(el => el.closest('.atina-timer-stack')!==null), true,
