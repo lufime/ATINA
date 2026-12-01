@@ -3562,7 +3562,7 @@ function atinaSyncClueVisibility(count,reset=false){
    const sourceClue=source.children[i];if(!sourceClue)continue;
    const card=document.createElement('article');card.className='atina-clue-reel-card';card.setAttribute('aria-label','Pista '+(i+1));
    const label=document.createElement('span');label.className='atina-clue-reel-label';label.textContent='PISTA '+(i+1);
-   const content=document.createElement('p');content.textContent=String(sourceClue.textContent||'').replace(/^Pista\\s+\\d+\\s*:\\s*/i,'').trim();
+   const content=document.createElement('p');content.textContent=String(sourceClue.textContent||'').replace(/^Pista\s+\d+\s*:\s*/i,'').trim();
    card.append(label,content);reel.appendChild(card);
   }
   panel.dataset.revealedCount=String(revealedCount);
