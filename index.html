@@ -3394,19 +3394,7 @@ function screen(id){
     gameCard.insertBefore(stickyHeader,gameHud);
    }
    if(gameHud.parentElement!==stickyHeader)stickyHeader.appendChild(gameHud);
-   // Mostrar a última pista revelada dentro do painel fixo, imediatamente abaixo do relógio.
-   let activeCluePanel=gameHud.querySelector('#atinaStickyActiveClue');
-   if(!activeCluePanel){
-    activeCluePanel=document.createElement('div');
-    activeCluePanel.id='atinaStickyActiveClue';
-    activeCluePanel.className='atina-sticky-active-clue';
-    activeCluePanel.setAttribute('aria-live','polite');
-    activeCluePanel.setAttribute('aria-label','Última pista revelada');
-    activeCluePanel.hidden=true;
-   }
-   const clockFace=gameHud.querySelector('.atina-clock-face');
-   if(clockFace&&activeCluePanel.parentElement!==gameHud)clockFace.insertAdjacentElement('afterend',activeCluePanel);
-   else if(clockFace&&clockFace.nextElementSibling!==activeCluePanel)clockFace.insertAdjacentElement('afterend',activeCluePanel);
+   // O painel único é criado e posicionado por atinaSyncClueVisibility().
    const categoryRow=Array.from(gameCard.children).find(el=>el!==stickyHeader&&el.matches('.row')&&el.querySelector('#category'));
    if(categoryRow&&categoryRow.parentElement!==stickyHeader)stickyHeader.appendChild(categoryRow);
    let modeBadge=stickyHeader.querySelector('#atinaGameModeLabel');
@@ -3539,7 +3527,10 @@ function atinaSyncClueVisibility(count,reset=false){
  const total=container.children.length;
  const revealedCount=Math.max(0,Math.min(total,Number(count)||0));
  const timerStack=$('game')?.querySelector('.atina-timer-stack');
- let panel=document.getElementById('atinaStickyActiveClue');
+ // O painel é único: remover restos criados por reconstruções anteriores do cabeçalho.
+ const panels=Array.from(document.querySelectorAll('[id="atinaStickyActiveClue"]'));
+ let panel=(timerStack&&panels.find(node=>timerStack.contains(node)))||panels[0]||null;
+ for(const duplicate of panels){if(duplicate!==panel)duplicate.remove();}
  if(!panel){
   panel=document.createElement('section');
   panel.id='atinaStickyActiveClue';panel.className='atina-sticky-active-clue';
