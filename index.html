@@ -7291,6 +7291,29 @@ body.atina-screen-game #game .game-operation-controls #voice{min-height:40px!imp
 #game:not(.hidden) .game-operation-controls #submit:disabled{opacity:.55!important}
 </style>
 
+
+<style id="atina-align-submit-and-clue-right-20261201">
+/* Alinhar à direita apenas os dois controlos pedidos. */
+#game:not(.hidden) .game-operation-controls>.operation-submit-row,
+#game:not(.hidden) .game-operation-controls>.operation-clue-row{
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;
+ width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
+}
+#game:not(.hidden) .game-operation-controls>.operation-submit-row>#submit,
+#game:not(.hidden) .game-operation-controls>.operation-clue-row>#nextClue{
+ display:flex!important;flex:0 1 50%!important;width:50%!important;max-width:50%!important;
+ min-width:0!important;margin:0!important;position:static!important;float:none!important;
+ transform:none!important;grid-area:auto!important;grid-column:auto!important;grid-row:auto!important;
+ box-sizing:border-box!important;justify-content:center!important;text-align:center!important;
+}
+@media(max-width:380px){
+ #game:not(.hidden) .game-operation-controls>.operation-submit-row>#submit,
+ #game:not(.hidden) .game-operation-controls>.operation-clue-row>#nextClue{
+  flex-basis:58%!important;width:58%!important;max-width:58%!important;
+ }
+}
+</style>
+
 </body>
 </html>
 
