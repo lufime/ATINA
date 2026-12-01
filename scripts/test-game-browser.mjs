@@ -222,38 +222,35 @@ try {
   assert.equal(await page.evaluate(() => window.__rpcCalls.find(call => call.name === 'atina_v2_start_local_game')?.args.p_only_with_images), true,
     'A partida Solo deve aplicar o filtro de desafios com imagens.');
 
-  // Regressão: as pistas reveladas são percorridas num rolo horizontal no painel do relógio.
-  await page.evaluate(() => {
-    const list=document.querySelector('#clues');
-    list.replaceChildren();
-    for(let i=1;i<=5;i++){const node=document.createElement('div');node.className='clue';node.textContent='Pista '+i+': texto de teste '+i;list.appendChild(node);}
-    revealed=3;
-    atinaSyncClueVisibility(3,true);
-  });
-  assert.equal(await page.locator('#atinaStickyActiveClue .atina-clue-reel-card').count(), 3,
-    'O rolo deve conter apenas as três pistas já reveladas.');
-  assert.equal(await page.locator('#atinaStickyActiveClue .atina-clue-reel-card').nth(2).textContent(), 'PISTA 3texto de teste 3',
+  // Regressão: as pistas reveladas pelo servidor são percorridas num rolo horizontal.
+  for(let i=0;i<3;i++) await page.locator('#nextClue').click();
+  await page.waitForFunction(() => document.querySelectorAll('#atinaClueCarousel .atina-clue-reel-card').length === 3, null, {timeout:5000});
+  assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel-card').count(), 3,
+    'O rolo deve conter apenas as três pistas já reveladas pelo servidor.');
+  assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel-card').nth(2).textContent(), 'PISTA 3Pista de teste número 3',
     'A última pista revelada deve ser a posição inicial do rolo.');
-  assert.equal(await page.locator('#atinaStickyActiveClue').evaluate(el => el.closest('.atina-timer-stack')!==null), true,
+  assert.equal(await page.locator('#atinaClueCarousel').evaluate(el => el.closest('.atina-timer-stack')!==null), true,
     'O rolo deve ficar no painel do relógio.');
   assert.equal(await page.locator('#clues').evaluate(el => getComputedStyle(el).display), 'none',
     'A lista antiga deve permanecer oculta.');
-  assert.equal(await page.locator('#atinaStickyActiveClue [data-clue-reel-prev]').isEnabled(), true,
+  const reelArrows=page.locator('#atinaClueCarousel .atina-clue-reel-arrow');
+  assert.equal(await reelArrows.nth(0).isEnabled(), true,
     'Deve ser possível voltar às pistas anteriores.');
-  assert.equal(await page.locator('#atinaStickyActiveClue [data-clue-reel-next]').isEnabled(), false,
+  assert.equal(await reelArrows.nth(1).isEnabled(), false,
     'A última pista deve começar selecionada.');
-  await page.locator('#atinaStickyActiveClue [data-clue-reel-prev]').click();
+  await reelArrows.nth(0).click();
   await page.waitForTimeout(100);
-  assert.equal(await page.locator('#atinaStickyActiveClue .atina-clue-reel').evaluate(el => Math.round(el.scrollLeft/el.clientWidth)), 1,
+  assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel').evaluate(el => Math.round(el.scrollLeft/el.clientWidth)), 1,
     'A seta anterior deve deslocar o rolo uma pista para trás.');
-  await page.locator('#atinaStickyActiveClue [data-clue-reel-next]').click();
+  await reelArrows.nth(1).click();
   await page.waitForTimeout(100);
-  assert.equal(await page.locator('#atinaStickyActiveClue .atina-clue-reel').evaluate(el => Math.round(el.scrollLeft/el.clientWidth)), 2,
+  assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel').evaluate(el => Math.round(el.scrollLeft/el.clientWidth)), 2,
     'A seta seguinte deve voltar à pista mais recente.');
-  await page.evaluate(() => { revealed=4; atinaSyncClueVisibility(4,true); });
-  assert.equal(await page.locator('#atinaStickyActiveClue .atina-clue-reel-card').count(), 4,
-    'Uma nova pista deve ser acrescentada ao rolo.');
-  assert.equal(await page.locator('#atinaStickyActiveClue .atina-clue-reel-card').nth(3).textContent(), 'PISTA 4texto de teste 4',
+  await page.locator('#nextClue').click();
+  await page.waitForFunction(() => document.querySelectorAll('#atinaClueCarousel .atina-clue-reel-card').length === 4, null, {timeout:5000});
+  assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel-card').count(), 4,
+    'Uma nova pista do servidor deve ser acrescentada ao rolo.');
+  assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel-card').nth(3).textContent(), 'PISTA 4Pista de teste número 4',
     'A nova pista revelada deve ficar selecionada automaticamente.');
   assert.equal(await page.locator('#clues').evaluate(el => getComputedStyle(el).display), 'none',
     'A lista vertical deve continuar oculta após nova revelação.');
