@@ -1277,7 +1277,7 @@ submit = async function() {
       p_answer: answer
     });
     playAtinaSound(state.last_result?.outcome === 'correct' ? 'correct' : 'wrong');
-    $('answer').value = '';
+    if (typeof atinaMicClearAttemptText === 'function') atinaMicClearAttemptText(); else $('answer').value = '';
     atinaServerApplyState(state);
   } catch (error) { atinaServerMessage(error.message || 'Não foi possível validar a resposta.'); }
   finally { atinaServerBusy = false; }
@@ -1613,6 +1613,7 @@ networkSubmitAnswer = async function() {
       else if (result.status === 'wrong') playAtinaSound('wrong');
       $('answer').value = '';
     }
+    if (typeof atinaMicClearAttemptText === 'function') atinaMicClearAttemptText(); else $('answer').value = '';
     $('feedback').textContent = atinaNetworkFeedback;
     await networkRefreshRoom();
   } catch (error) {
