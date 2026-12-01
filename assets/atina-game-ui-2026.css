@@ -828,18 +828,18 @@ body.atina-screen-game #game #listenAnswer{min-height:34px!important;padding:5px
 body.atina-screen-game #game .footer{margin:5px 0!important;padding:4px!important;font-size:9px!important}
 
 /* Todas as restantes áreas da aplicação: listas, resultados, ranking e partilha. */
-body.atina-screen-game #result,body.atina-screen-game #rankingPage,
-body.atina-screen-game #networkLobby,body.atina-screen-game #networkScoreboard,
-body.atina-screen-game #mimicaGame>.card{padding:9px!important;margin:6px 0!important;border-radius:11px!important}
-body.atina-screen-game #result :where(p,li),
-body.atina-screen-game #rankingPage :where(p,li),
-body.atina-screen-game #networkLobby :where(p,li),
-body.atina-screen-game #networkScoreboard :where(p,li){font-size:12px!important;line-height:1.4!important}
+body #result,body #rankingPage,
+body #networkLobby,body #networkScoreboard,
+body #mimicaGame>.card{padding:9px!important;margin:6px 0!important;border-radius:11px!important}
+body #result :where(p,li),
+body #rankingPage :where(p,li),
+body #networkLobby :where(p,li),
+body #networkScoreboard :where(p,li){font-size:12px!important;line-height:1.4!important}
 body.atina-screen-game #atinaFooter{margin:8px 0!important;padding:8px 4px!important;gap:5px!important}
 body.atina-screen-game #atinaFooter .atina-footer-logo{max-height:54px!important;width:auto!important}
-body.atina-screen-game #atinaDailyHistory{padding:8px!important;margin:6px 0!important}
-body.atina-screen-game #atinaDailyHistory h3{font-size:12px!important;margin:0 0 4px!important}
-body.atina-screen-game #atinaDailyHistory p{font-size:11px!important;line-height:1.3!important;margin:3px 0!important}
+body #atinaDailyHistory{padding:8px!important;margin:6px 0!important}
+body #atinaDailyHistory h3{font-size:12px!important;margin:0 0 4px!important}
+body #atinaDailyHistory p{font-size:11px!important;line-height:1.3!important;margin:3px 0!important}
 
 @media(min-width:761px){
  body.atina-screen-game #game>.card{max-width:760px!important;padding:12px!important}
@@ -883,32 +883,32 @@ body.atina-screen-game #atinaDailyHistory p{font-size:11px!important;line-height
  }
 
  /* Resultados, ranking, sala e votação usam a mesma escala compacta. */
- body.atina-screen-game #result,body.atina-screen-game #rankingPage,
- body.atina-screen-game #networkLobby,body.atina-screen-game #networkScoreboard,
- body.atina-screen-game #mimicaGame>.card{
+ body #result,body #rankingPage,
+ body #networkLobby,body #networkScoreboard,
+ body #mimicaGame>.card{
   padding:9px!important;margin:6px 0!important;border-radius:10px!important;
  }
- body.atina-screen-game #result h1,body.atina-screen-game #result h2,
- body.atina-screen-game #rankingPage h1,body.atina-screen-game #rankingPage h2,
- body.atina-screen-game #networkLobby h2{font-size:16px!important;line-height:1.2!important;margin:5px 0!important}
- body.atina-screen-game #networkLobby h3,body.atina-screen-game #networkHostTools h3,
- body.atina-screen-game #teamVotePanel h3{font-size:13px!important;line-height:1.2!important;margin:5px 0!important}
- body.atina-screen-game #networkLobby p,body.atina-screen-game #networkHostTools p,
- body.atina-screen-game #networkLobby li,body.atina-screen-game #networkScoreboard li,
- body.atina-screen-game #teamVotePanel p{font-size:11px!important;line-height:1.35!important;margin:4px 0!important}
- body.atina-screen-game #networkLobby button,body.atina-screen-game #networkHostTools button,
- body.atina-screen-game #networkScoreboard button,body.atina-screen-game #teamVotePanel button,
- body.atina-screen-game #result button,body.atina-screen-game #rankingPage button,
- body.atina-screen-game #screenShareHelp button,body.atina-screen-game #atinaSocialShare button{
+ body #result h1,body #result h2,
+ body #rankingPage h1,body #rankingPage h2,
+ body #networkLobby h2{font-size:16px!important;line-height:1.2!important;margin:5px 0!important}
+ body #networkLobby h3,body #networkHostTools h3,
+ body #teamVotePanel h3{font-size:13px!important;line-height:1.2!important;margin:5px 0!important}
+ body #networkLobby p,body #networkHostTools p,
+ body #networkLobby li,body #networkScoreboard li,
+ body #teamVotePanel p{font-size:11px!important;line-height:1.35!important;margin:4px 0!important}
+ body #networkLobby button,body #networkHostTools button,
+ body #networkScoreboard button,body #teamVotePanel button,
+ body #result button,body #rankingPage button,
+ body #screenShareHelp button,body #atinaSocialShare button{
   min-height:36px!important;padding:6px 8px!important;font-size:11px!important;line-height:1.15!important;border-radius:8px!important;
  }
- body.atina-screen-game #networkHostTools,body.atina-screen-game #teamVotePanel,
- body.atina-screen-game #screenShareHelp,body.atina-screen-game #atinaSocialShare,
- body.atina-screen-game #networkScoreboard{padding:8px!important;margin:6px 0!important;border-radius:10px!important}
- body.atina-screen-game #screenShareHelp .clue{padding:7px 8px!important;font-size:11px!important;line-height:1.3!important}
- body.atina-screen-game #atinaSocialShare h3{font-size:13px!important;margin:0 0 4px!important}
- body.atina-screen-game #atinaSocialShare p{font-size:11px!important;line-height:1.3!important;margin:4px 0!important}
- body.atina-screen-game #atinaDailyHistory{padding:8px!important;margin:6px 0!important}
- body.atina-screen-game #atinaDailyHistory h3{font-size:12px!important}
- body.atina-screen-game #atinaDailyHistory p{font-size:11px!important;line-height:1.3!important}
+ body #networkHostTools,body #teamVotePanel,
+ body #screenShareHelp,body #atinaSocialShare,
+ body #networkScoreboard{padding:8px!important;margin:6px 0!important;border-radius:10px!important}
+ body #screenShareHelp .clue{padding:7px 8px!important;font-size:11px!important;line-height:1.3!important}
+ body #atinaSocialShare h3{font-size:13px!important;margin:0 0 4px!important}
+ body #atinaSocialShare p{font-size:11px!important;line-height:1.3!important;margin:4px 0!important}
+ body #atinaDailyHistory{padding:8px!important;margin:6px 0!important}
+ body #atinaDailyHistory h3{font-size:12px!important}
+ body #atinaDailyHistory p{font-size:11px!important;line-height:1.3!important}
 }
