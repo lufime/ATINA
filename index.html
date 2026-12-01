@@ -3426,7 +3426,13 @@ function screen(id){
    if(!activeCluePanel){activeCluePanel=document.createElement('div');activeCluePanel.id='atinaStickyActiveClue';activeCluePanel.className='atina-sticky-active-clue';activeCluePanel.setAttribute('aria-live','polite');activeCluePanel.setAttribute('aria-label','Pista ativa');activeCluePanel.hidden=true;stickyHeader.appendChild(activeCluePanel);}
    const categoryRow=Array.from(gameCard.children).find(el=>el!==stickyHeader&&el.matches('.row')&&el.querySelector('#category'));
    if(categoryRow&&categoryRow.parentElement!==stickyHeader)stickyHeader.appendChild(categoryRow);
-   if(activeCluePanel&&categoryRow&&activeCluePanel.nextElementSibling!==categoryRow)stickyHeader.insertBefore(activeCluePanel,categoryRow);
+   const clockFace=gameHud.querySelector('.atina-clock-face');
+   // A pista pertence ao painel fixo do relógio: fica imediatamente após o mostrador,
+   // e não na lista de pistas que rola por baixo do cabeçalho.
+   if(clockFace&&activeCluePanel.parentElement!==gameHud)clockFace.insertAdjacentElement('afterend',activeCluePanel);
+   else if(clockFace&&clockFace.nextElementSibling!==activeCluePanel)clockFace.insertAdjacentElement('afterend',activeCluePanel);
+   else if(!clockFace&&activeCluePanel.parentElement!==stickyHeader)stickyHeader.insertBefore(activeCluePanel,categoryRow||null);
+   if(categoryRow&&categoryRow.parentElement!==stickyHeader)stickyHeader.appendChild(categoryRow);
    let modeBadge=stickyHeader.querySelector('#atinaGameModeLabel');
    if(!modeBadge){
     modeBadge=document.createElement('span');
@@ -6698,8 +6704,8 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
 
 <!-- ATINA: pista ativa visível imediatamente abaixo do relógio -->
 <style id="atina-sticky-active-clue-20261201">
-#game .atina-sticky-active-clue{display:block!important;width:100%;margin:2px 0 0;padding:9px 11px;border:1px solid #3c7187;border-left:4px solid #59d0ca;border-radius:10px;background:linear-gradient(110deg,#102b43,#173650);color:#f0f6fc;font-size:clamp(14px,3.8vw,17px);font-weight:750;line-height:1.35;overflow-wrap:anywhere}
-#game .atina-sticky-active-clue[hidden]{display:none!important}
+#game .atina-game-sticky-header .atina-timer-stack>.atina-sticky-active-clue{display:block!important;flex:0 0 100%!important;grid-column:1/-1!important;width:100%!important;box-sizing:border-box!important;margin:6px 0 0;padding:9px 11px;border:1px solid #3c7187;border-left:4px solid #59d0ca;border-radius:10px;background:linear-gradient(110deg,#102b43,#173650);color:#f0f6fc;font-size:clamp(14px,3.8vw,17px);font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+#game .atina-game-sticky-header>.atina-sticky-active-clue{display:block!important;width:100%!important;box-sizing:border-box!important;margin:6px 0 0;padding:9px 11px;border:1px solid #3c7187;border-left:4px solid #59d0ca;border-radius:10px;background:linear-gradient(110deg,#102b43,#173650);color:#f0f6fc;font-size:clamp(14px,3.8vw,17px);font-weight:750;line-height:1.35;overflow-wrap:anywhere}\n#game .atina-sticky-active-clue[hidden]{display:none!important}
 @media(max-width:420px){#game .atina-sticky-active-clue{padding:7px 9px;font-size:14px}}
 </style>
 
