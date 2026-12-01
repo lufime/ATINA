@@ -3566,11 +3566,13 @@ function atinaSyncClueVisibility(count,reset=false){
   reel=document.createElement('div');reel.className='atina-clue-reel';reel.setAttribute('role','region');reel.setAttribute('aria-label','Pistas reveladas. Desliza horizontalmente para mudar de pista.');
   previous.addEventListener('click',()=>reel.scrollBy({left:-reel.clientWidth,behavior:'smooth'}));
   next.addEventListener('click',()=>reel.scrollBy({left:reel.clientWidth,behavior:'smooth'}));
-  reel.addEventListener('scroll',()=>{
+  const syncReelNav=()=>{
    const index=Math.max(0,Math.min(reel.children.length-1,Math.round(reel.scrollLeft/Math.max(1,reel.clientWidth))));
    status.textContent='Pista '+(index+1)+' de '+reel.children.length;
    previous.disabled=index===0;next.disabled=index>=reel.children.length-1;
-  },{passive:true});
+  };
+  reel.addEventListener('scroll',syncReelNav,{passive:true});
+  panel._atinaSyncReelNav=syncReelNav;
   panel.append(nav,reel);
  }
  if(reset||countChanged){
@@ -3590,9 +3592,9 @@ function atinaSyncClueVisibility(count,reset=false){
  panel.style.setProperty('display',hasClues?'block':'none','important');
  container.hidden=true;
  container.style.setProperty('display','none','important');
- if(status)status.textContent=hasClues?'Pista '+revealedCount+' de '+revealedCount:'';
- if(previous)previous.disabled=revealedCount<=1;
- if(next)next.disabled=true;
+ if(panel._atinaSyncReelNav)panel._atinaSyncReelNav();
+ else if(status)status.textContent=hasClues?'Pista '+revealedCount+' de '+revealedCount:'';
+
 }
 
 function atinaUpdateStickyActiveClue(text){const panel=document.getElementById('atinaStickyActiveClue');if(!panel)return;panel.textContent=String(text||'').trim();panel.hidden=!panel.textContent;}
