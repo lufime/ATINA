@@ -670,3 +670,190 @@ button,.btn,input[type=button],input[type=submit],input[type=reset],.home-nav-bt
 #game .game-control-row .btn,#game .clue-controls .btn,#game .answer-controls .btn{min-height:42px!important;padding:8px 9px!important;font-size:13px!important}
 #game .atina-game-final-actions #continue{min-height:46px!important;padding:9px 12px!important;font-size:14px!important}
 @media(max-width:600px){button,.btn,input[type=button],input[type=submit],input[type=reset],.home-nav-btn,.home-nav-more>summary{min-height:40px!important;padding:7px 9px!important;font-size:12.5px!important}#atinaMainNav .home-nav-btn,.home-page-nav .home-nav-btn,#atinaMainNav .home-nav-more>summary,.home-nav-more>summary{min-height:36px!important;padding:6px 7px!important;font-size:11.5px!important}}
+
+
+/* ATINA MOBILE STANDARD 2026-12-01 — escala única para todas as áreas do jogo */
+/* Escala única mobile-first. Uma única origem de verdade para dimensões e tipografia. */
+:root{
+ --atina-space-1:4px;--atina-space-2:6px;--atina-space-3:8px;--atina-space-4:10px;
+ --atina-card-pad:10px;--atina-card-gap:8px;
+ --atina-font-body:13px;--atina-font-small:11px;--atina-font-title:18px;
+ --atina-control-h:36px;--atina-control-pad-y:6px;--atina-control-pad-x:8px;
+}
+html{scroll-padding-top:64px}
+body>.wrap{width:min(calc(100% - 16px),900px)!important;padding:8px 0 20px!important}
+body.atina-screen-game>.wrap{width:calc(100% - 12px)!important;max-width:900px!important;padding:5px 0 16px!important}
+
+/* Hierarquia tipográfica consistente em todos os ecrãs da aplicação. */
+body :where(h1){font-size:22px!important;line-height:1.16!important;margin:5px 0 7px!important}
+body :where(h2){font-size:18px!important;line-height:1.2!important;margin:5px 0 7px!important}
+body :where(h3){font-size:15px!important;line-height:1.22!important;margin:5px 0 6px!important}
+body :where(h4){font-size:13px!important;line-height:1.25!important;margin:4px 0 5px!important}
+body :where(p,li,label){font-size:13px;line-height:1.4}
+body :where(.muted,.small,.hint,.meta,.subtle){font-size:11px!important;line-height:1.35!important}
+body :where(.section){font-size:11px!important;line-height:1.25!important;margin:9px 0 6px!important;letter-spacing:.06em!important}
+body :where(.footer){font-size:10px!important;line-height:1.35!important;margin:10px 0!important}
+
+/* Cartões e painéis: altura ditada pelo conteúdo, padding reduzido e consistente. */
+body :where(.card,.panel,.home-block,.online-panel,.online-ranking,.daily-mission,.quick-match-panel,.home-welcome,#result,#rankingPage,#networkLobby,#networkScoreboard,#mimicaGame>.card,#atinaFaqPage,#atinaFriendsPage,#atinaAccessPage,#atinaHowToPage){
+ box-sizing:border-box!important;min-width:0!important;padding:var(--atina-card-pad)!important;
+ margin:7px 0!important;border-radius:12px!important;
+}
+body :where(.card .card,.panel .panel,.online-panel .online-panel){padding:8px!important;margin:6px 0!important;border-radius:10px!important}
+body :where(.row){gap:6px!important}
+body :where(.home-block,.home-page-panel,.daily-mission,.quick-match-panel){margin-block:7px!important}
+body :where(.home-welcome){padding:11px!important;margin:6px 0!important}
+body :where(.home-welcome p,.home-block p,.home-page-panel p){font-size:12px!important;line-height:1.4!important;margin:4px 0!important}
+
+/* Todos os botões seguem a mesma escala. 36 px é o mínimo compacto de toque. */
+body button,body .btn,body input[type=button],body input[type=submit],body input[type=reset],
+body .home-nav-btn,body .home-nav-more>summary,body .admin-nav .submenu a,body .page-link{
+ box-sizing:border-box!important;min-height:var(--atina-control-h)!important;height:auto!important;
+ padding:var(--atina-control-pad-y) var(--atina-control-pad-x)!important;
+ border-radius:9px!important;font-family:inherit!important;font-size:12px!important;
+ line-height:1.15!important;font-weight:750!important;letter-spacing:0!important;
+}
+body .home-page-nav,body #atinaMainNav{gap:4px!important;padding:4px!important;margin:6px 0!important}
+body .home-nav-btn,body .home-nav-more>summary{min-height:32px!important;padding:5px 7px!important;font-size:11px!important}
+body input:not([type=checkbox]):not([type=radio]),body select,body textarea{
+ box-sizing:border-box!important;min-height:40px!important;padding:7px 9px!important;
+ border-radius:9px!important;font-size:16px!important;line-height:1.3!important;
+}
+body textarea{min-height:72px!important}
+body label{font-size:12px!important;line-height:1.3!important;margin:7px 0 4px!important}
+body .pill{min-height:0!important;padding:4px 7px!important;font-size:10px!important;line-height:1.15!important}
+body .tile{min-height:0!important;padding:9px!important;border-radius:10px!important}
+body .tile>span{font-size:18px!important;line-height:1.1!important}
+body .tile b{font-size:12px!important;line-height:1.2!important;margin-top:3px!important}
+body .tile small{font-size:10px!important;line-height:1.25!important;margin-top:2px!important}
+
+/* Ecrã de jogo: cronómetro, HUD, pergunta, pistas e resposta compactos. */
+body.atina-screen-game #game>.card{
+ width:100%!important;max-width:none!important;padding:8px!important;margin:5px auto!important;
+ border-radius:12px!important;
+}
+body.atina-screen-game #game .atina-game-sticky-header{gap:5px!important;padding:6px!important;margin:0 0 6px!important}
+body.atina-screen-game #game .atina-timer-stack{gap:5px!important;margin:4px 0!important}
+body.atina-screen-game #game .atina-clock-face{
+ width:100%!important;max-width:none!important;padding:7px!important;gap:5px!important;
+ border-radius:10px!important;
+}
+body.atina-screen-game #game .atina-live-stats{gap:3px!important;margin:0!important;padding:4px!important}
+body.atina-screen-game #game .atina-live-stats span{padding:4px 2px!important;font-size:9px!important;line-height:1.15!important;border-radius:7px!important}
+body.atina-screen-game #game .atina-live-stats b{font-size:12px!important}
+body.atina-screen-game #game .atina-clock-face>strong{font-size:9px!important;letter-spacing:.08em!important}
+body.atina-screen-game #game #timerDisplay{
+ min-width:0!important;width:100%!important;min-height:46px!important;padding:5px 8px!important;
+ font-size:29px!important;line-height:1!important;border-radius:9px!important;
+}
+body.atina-screen-game #game .row:has(>#category){gap:4px!important;margin:4px 0!important}
+body.atina-screen-game #game #category,body.atina-screen-game #game #level{
+ padding:3px 6px!important;font-size:9px!important;line-height:1.1!important;
+}
+body.atina-screen-game #game #player{font-size:11px!important;margin:6px 0 2px!important}
+body.atina-screen-game #game #question{
+ max-width:none!important;font-size:18px!important;line-height:1.2!important;
+ margin:5px 0 7px!important;letter-spacing:-.02em!important;
+}
+body.atina-screen-game #game .visual{height:clamp(145px,44vw,230px)!important;margin:7px 0!important;border-radius:10px!important}
+body.atina-screen-game #game .clues,body.atina-screen-game #game #clues{gap:5px!important;margin:6px 0!important}
+body.atina-screen-game #game .clue,
+body.atina-screen-game #game .clue p,
+body.atina-screen-game #game #clues>*{
+ padding:8px 9px 8px 12px!important;font-size:13px!important;line-height:1.35!important;border-radius:8px!important;
+}
+body.atina-screen-game #game #atinaClueCarousel{
+ width:100%!important;max-width:none!important;margin:5px 0 0!important;padding:6px!important;
+ border-radius:10px!important;
+}
+body.atina-screen-game #game .atina-clue-reel-card{padding:8px 9px!important;border-left-width:4px!important;border-radius:8px!important}
+body.atina-screen-game #game .atina-clue-reel-label{font-size:9px!important;line-height:1.1!important}
+body.atina-screen-game #game .atina-clue-reel-card p{font-size:14px!important;line-height:1.35!important;font-weight:750!important}
+body.atina-screen-game #game label[for=answer]{font-size:10px!important;margin:7px 0 3px!important;letter-spacing:.06em!important}
+body.atina-screen-game #game #answer{
+ min-height:40px!important;padding:7px 9px!important;font-size:16px!important;border-radius:8px!important;
+}
+body.atina-screen-game #game #feedback{
+ min-height:0!important;margin:5px 0!important;padding:7px 8px!important;font-size:12px!important;line-height:1.35!important;border-radius:8px!important;
+}
+body.atina-screen-game #game #solutionImage,
+body.atina-screen-game #game #teamVotePanel,
+body.atina-screen-game #game #voiceTranscript{padding:8px!important;margin:6px 0!important;border-radius:9px!important}
+body.atina-screen-game #game #solutionImage p,
+body.atina-screen-game #game #solutionImage li{font-size:13px!important;line-height:1.4!important}
+
+/* Ações em ordem previsível; microfone sempre visível e semanticamente colorido. */
+body.atina-screen-game #game .game-operation-controls{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:5px!important;margin:6px 0!important;padding:0!important;
+}
+body.atina-screen-game #game .game-operation-controls>button,
+body.atina-screen-game #game .game-operation-controls>.btn{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;min-height:34px!important;max-height:none!important;
+ margin:0!important;padding:5px 6px!important;font-size:11px!important;line-height:1.1!important;
+ font-weight:800!important;white-space:normal!important;overflow-wrap:anywhere!important;border-radius:8px!important;
+}
+body.atina-screen-game #game .game-operation-controls #submit{
+ grid-column:1/-1!important;grid-row:1!important;min-height:38px!important;font-size:12px!important;
+}
+body.atina-screen-game #game .game-operation-controls #pass{grid-column:1!important;grid-row:2!important}
+body.atina-screen-game #game .game-operation-controls #voice{grid-column:2!important;grid-row:2!important}
+body.atina-screen-game #game .game-operation-controls #nextClue{grid-column:1/-1!important;grid-row:3!important}
+body.atina-screen-game #game .game-operation-controls #continue{
+ grid-column:1/-1!important;grid-row:4!important;min-height:38px!important;font-size:12px!important;
+}
+body.atina-screen-game #game .game-operation-controls #voice.is-mic-on{
+ background:#145b43!important;border:1px solid #45c98b!important;color:#e5fff1!important;
+}
+body.atina-screen-game #game .game-operation-controls #voice.is-mic-off{
+ background:#642d35!important;border:1px solid #e07878!important;color:#fff0f0!important;
+}
+body.atina-screen-game #game .game-operation-controls:has(#submit.hidden) #pass{grid-row:1!important}
+body.atina-screen-game #game .game-operation-controls:has(#submit.hidden) #voice{grid-row:1!important}
+body.atina-screen-game #game .game-operation-controls:has(#submit.hidden) #nextClue{grid-row:2!important}
+body.atina-screen-game #game .game-control-row{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;margin:4px 0!important;
+}
+body.atina-screen-game #game .game-control-row>.btn{
+ min-width:0!important;min-height:32px!important;padding:5px 6px!important;font-size:10px!important;line-height:1.1!important;
+}
+body.atina-screen-game #game .clue-controls,
+body.atina-screen-game #game .answer-controls,
+body.atina-screen-game #game .actions{gap:5px!important;margin:6px 0!important}
+body.atina-screen-game #game .clue-controls .btn,
+body.atina-screen-game #game .answer-controls .btn,
+body.atina-screen-game #game .actions .btn{min-height:34px!important;padding:5px 6px!important;font-size:11px!important}
+body.atina-screen-game #game #listenAnswer{min-height:34px!important;padding:5px 7px!important;font-size:11px!important}
+body.atina-screen-game #game .footer{margin:5px 0!important;padding:4px!important;font-size:9px!important}
+
+/* Todas as restantes áreas da aplicação: listas, resultados, ranking e partilha. */
+body.atina-screen-game #result,body.atina-screen-game #rankingPage,
+body.atina-screen-game #networkLobby,body.atina-screen-game #networkScoreboard,
+body.atina-screen-game #mimicaGame>.card{padding:9px!important;margin:6px 0!important;border-radius:11px!important}
+body.atina-screen-game #result :where(p,li),
+body.atina-screen-game #rankingPage :where(p,li),
+body.atina-screen-game #networkLobby :where(p,li),
+body.atina-screen-game #networkScoreboard :where(p,li){font-size:12px!important;line-height:1.4!important}
+body.atina-screen-game #atinaFooter{margin:8px 0!important;padding:8px 4px!important;gap:5px!important}
+body.atina-screen-game #atinaFooter .atina-footer-logo{max-height:54px!important;width:auto!important}
+body.atina-screen-game #atinaDailyHistory{padding:8px!important;margin:6px 0!important}
+body.atina-screen-game #atinaDailyHistory h3{font-size:12px!important;margin:0 0 4px!important}
+body.atina-screen-game #atinaDailyHistory p{font-size:11px!important;line-height:1.3!important;margin:3px 0!important}
+
+@media(min-width:761px){
+ body.atina-screen-game #game>.card{max-width:760px!important;padding:12px!important}
+ body.atina-screen-game #game .game-operation-controls>button,
+ body.atina-screen-game #game .game-operation-controls>.btn{font-size:12px!important;min-height:38px!important}
+}
+@media(max-width:390px){
+ body>.wrap{width:calc(100% - 12px)!important;padding:5px 0 14px!important}
+ body.atina-screen-game #game>.card{padding:6px!important}
+ body.atina-screen-game #game .atina-clock-face{padding:5px!important}
+ body.atina-screen-game #game .atina-live-stats span{font-size:8px!important;padding:3px 1px!important}
+ body.atina-screen-game #game #timerDisplay{min-height:42px!important;font-size:27px!important}
+ body.atina-screen-game #game #question{font-size:17px!important}
+ body.atina-screen-game #game .atina-clue-reel-card p{font-size:13px!important}
+ body.atina-screen-game #game .game-operation-controls>button,
+ body.atina-screen-game #game .game-operation-controls>.btn{min-height:32px!important;font-size:10.5px!important;padding:4px!important}
+}
