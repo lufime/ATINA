@@ -6,6 +6,7 @@ const { readFileSync } = require('node:fs');
 const path = require('node:path');
 
 const html = readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const serverClient = readFileSync(path.join(__dirname, '../atina-server-client.js'), 'utf8');
 const start = html.indexOf('let atinaSpeechQueue=[]');
 const end = html.indexOf('function timerTick()', start);
 assert.ok(start >= 0 && end > start, 'Bloco de síntese de voz encontrado no index.html');
@@ -286,4 +287,41 @@ test('mudar de desafio ou parar o microfone cancela um envio automático pendent
   vm.runInContext('atinaMicStop()',context);
   assert.equal(timers.size,0,'Parar o microfone deve cancelar o envio pendente');
   assert.equal(submissions,0);
+});
+
+
+test('cada tentativa validada limpa o campo e a transcrição acumulada sem desligar o microfone', () => {
+  const micStart = html.indexOf('let atinaMicEnabled=');
+  const micEnd = html.indexOf('let atinaSpeechQueue=', micStart);
+  assert.ok(micStart >= 0 && micEnd > micStart, 'Bloco do microfone encontrado');
+  const source = html.slice(micStart, micEnd);
+  const nodes = {
+    answer: {value:'resposta anterior'},
+    voiceTranscript: {classList:{hidden:false,add(){this.hidden=true;}}},
+    voiceTranscriptText: {textContent:'resposta anterior'}
+  };
+  const context = {
+    window:{},localStorage:{getItem:()=>null,setItem(){}},
+    $:id=>nodes[id]||null,clearTimeout(){},setTimeout(){return 1;},
+    console,Promise,String,Number,Math
+  };
+  vm.createContext(context);
+  vm.runInContext(source,context,{filename:'atina-microphone-runtime.js'});
+  vm.runInContext("atinaMicRoundTranscript='primeira tentativa';atinaMicInterimTranscript='segunda tentativa';atinaMicClearAttemptText();",context);
+  assert.equal(nodes.answer.value,'','O campo de resposta deve ficar vazio');
+  assert.equal(nodes.voiceTranscript.classList.hidden,true,'O painel da transcrição deve ficar oculto');
+  assert.equal(nodes.voiceTranscriptText.textContent,'','O texto reconhecido deve ser apagado');
+  assert.equal(vm.runInContext('atinaMicRoundTranscript',context),'','O acumulador final deve ser reiniciado');
+  assert.equal(vm.runInContext('atinaMicInterimTranscript',context),'','O acumulador provisório deve ser reiniciado');
+});
+
+test('os fluxos individual e de sala limpam a transcrição após cada resposta validada', () => {
+  const localStart=serverClient.indexOf('submit = async function() {');
+  const localEnd=serverClient.indexOf('reveal = async function()',localStart);
+  const local=serverClient.slice(localStart,localEnd);
+  assert.ok(local.includes('atinaMicClearAttemptText()'),'A validação individual deve limpar a tentativa anterior');
+  const roomStart=serverClient.indexOf('networkSubmitAnswer = async function() {');
+  const roomEnd=serverClient.indexOf('networkHostReveal = async function()',roomStart);
+  const room=serverClient.slice(roomStart,roomEnd);
+  assert.ok(room.includes('atinaMicClearAttemptText()'),'A validação em sala deve limpar a tentativa anterior');
 });
