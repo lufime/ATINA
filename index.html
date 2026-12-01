@@ -3559,40 +3559,18 @@ function atinaScheduleAutoReveal(){}
 let atinaRoundStartingScores=[0,0];
 function atinaSyncClueVisibility(count,reset=false){
  const container=$('clues');if(!container)return;
- const header=document.querySelector('#game .card>.row:has(#clueProgress)');
- if(!header)return;
- let toggle=$('atinaPreviousCluesToggle');
- if(!toggle){
-  const legacy=$('atinaCluesToggle');if(legacy)legacy.remove();
-  toggle=document.createElement('button');
-  toggle.type='button';toggle.id='atinaPreviousCluesToggle';
-  toggle.className='btn secondary';
-  toggle.setAttribute('aria-expanded','false');
-  header.insertBefore(toggle,$('clueProgress'));
-  toggle.addEventListener('click',()=>{
-   toggle.dataset.expanded=toggle.dataset.expanded==='true'?'false':'true';
-   atinaSyncClueVisibility(Number(toggle.dataset.count)||0);
-  });
- }
+ const legacy=$('atinaPreviousCluesToggle')||$('atinaCluesToggle');
+ if(legacy)legacy.remove();
  const total=container.children.length;
  const revealedCount=Math.max(0,Math.min(total,Number(count)||0));
- if(reset)toggle.dataset.expanded='false';
- const expanded=toggle.dataset.expanded==='true';
- toggle.dataset.count=String(revealedCount);
  for(let i=0;i<total;i++){
   const clue=container.children[i];
-  const visible=i<revealedCount&&(i===revealedCount-1||expanded);
+  const visible=i===revealedCount-1&&revealedCount>0;
   clue.classList.toggle('atina-clue-history-hidden',!visible);
   clue.hidden=!visible;
   if(visible)clue.style.removeProperty('display');
   else clue.style.setProperty('display','none','important');
  }
- const hasPrevious=revealedCount>1;
- toggle.hidden=!hasPrevious;
- toggle.style.display=hasPrevious?'':'none';
- toggle.setAttribute('aria-expanded',String(expanded&&hasPrevious));
- toggle.textContent=expanded?'Ocultar pistas anteriores':'Consultar pistas anteriores ('+(revealedCount-1)+')';
- if(!hasPrevious)toggle.dataset.expanded='false';
  container.classList.remove('atina-clues-collapsed','atina-clues-expanded');
 }
 function atinaUpdateStickyActiveClue(text){const panel=document.getElementById('atinaStickyActiveClue');if(!panel)return;panel.textContent=String(text||'').trim();panel.hidden=!panel.textContent;}
@@ -6754,6 +6732,6 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
 
 
 
-<style id="atina-single-clue-history-final">#game #clues>.clue[hidden],#game #clues>.clue.atina-clue-history-hidden{display:none!important}#game #atinaPreviousCluesToggle[hidden]{display:none!important}</style>
+<style id="atina-single-clue-history-final">#game #clues>.clue[hidden],#game #clues>.clue.atina-clue-history-hidden{display:none!important}#game #atinaPreviousCluesToggle,#game #atinaCluesToggle{display:none!important}</style>
 </body>
 </html>
