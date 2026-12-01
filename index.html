@@ -6857,5 +6857,107 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
 })();
 </script>
 
+
+<style id="atina-sticky-latest-clue-20261201">
+/* Mostrar a última pista revelada logo abaixo do relógio, dentro do painel fixo. */
+#game .atina-sticky-latest-clue{
+ display:none;width:100%;min-width:0;margin:5px 0 0;padding:8px 10px;
+ border:1px solid #3c7280;border-radius:10px;
+ background:linear-gradient(110deg,#12344a,#10283d);
+ color:#eaf4f8;box-sizing:border-box;
+}
+#game .atina-sticky-latest-clue.is-visible{display:block}
+#game .atina-sticky-latest-clue-label{
+ display:block;margin:0 0 4px;color:#72d6cf;
+ font-size:9px;font-weight:900;letter-spacing:.09em;line-height:1.2;
+}
+#game .atina-sticky-latest-clue-text{
+ display:block;max-height:88px;overflow:auto;
+ color:#f4f7fb;font-size:clamp(12px,2.8vw,14px);
+ font-weight:650;line-height:1.35;overflow-wrap:anywhere;
+}
+@media(max-width:420px){
+ #game .atina-sticky-latest-clue{margin-top:4px;padding:7px 8px}
+ #game .atina-sticky-latest-clue-text{font-size:12px;max-height:76px}
+}
+</style>
+<script id="atina-sticky-latest-clue-20261201">
+(function(){
+ 'use strict';
+ if(window.__atinaStickyLatestClueV1)return;
+ window.__atinaStickyLatestClueV1=true;
+ const game=document.getElementById('game');
+ const clues=document.getElementById('clues');
+ if(!game||!clues)return;
+ const selector='.clue-revealed';
+ let lastChallengeKey='';
+ let panel=null;
+ let panelText=null;
+ function challengeKey(){
+  return [
+   document.getElementById('category')?.textContent||'',
+   document.getElementById('level')?.textContent||'',
+   document.getElementById('question')?.textContent||''
+  ].join('|');
+ }
+ function ensurePanel(){
+  const header=game.querySelector('.atina-game-sticky-header');
+  if(!header)return false;
+  if(!panel||!panel.isConnected){
+   panel=document.createElement('section');
+   panel.className='atina-sticky-latest-clue';
+   panel.setAttribute('aria-live','polite');
+   panel.setAttribute('aria-atomic','true');
+   const label=document.createElement('span');
+   label.className='atina-sticky-latest-clue-label';
+   label.textContent='ÚLTIMA PISTA REVELADA';
+   panelText=document.createElement('span');
+   panelText.className='atina-sticky-latest-clue-text';
+   panel.append(label,panelText);
+  }
+  const timerStack=header.querySelector('.atina-timer-stack');
+  const timerFace=header.querySelector('.atina-clock-face');
+  const anchor=timerStack||timerFace;
+  if(anchor){
+   let directChild=anchor;
+   while(directChild.parentElement&&directChild.parentElement!==header)directChild=directChild.parentElement;
+   if(directChild.parentElement===header&&directChild.nextElementSibling!==panel){
+    header.insertBefore(panel,directChild.nextElementSibling);
+   }
+  }else if(panel.parentElement!==header){
+   header.appendChild(panel);
+  }
+  return true;
+ }
+ function renderLatestClue(){
+  if(!ensurePanel())return;
+  const key=challengeKey();
+  if(lastChallengeKey&&key!==lastChallengeKey){
+   panelText.textContent='';
+   panel.classList.remove('is-visible');
+   lastChallengeKey=key;
+   return;
+  }
+  lastChallengeKey=key;
+  const revealed=clues.querySelectorAll(selector);
+  const latest=revealed.length?revealed[revealed.length-1]:null;
+  const value=latest?(latest.innerText||latest.textContent||'').trim():'';
+  if(value){
+   if(panelText.textContent!==value)panelText.textContent=value;
+   panel.classList.add('is-visible');
+  }else{
+   panelText.textContent='';
+   panel.classList.remove('is-visible');
+  }
+ }
+ const clueObserver=new MutationObserver(renderLatestClue);
+ clueObserver.observe(clues,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
+ const headerObserver=new MutationObserver(renderLatestClue);
+ headerObserver.observe(game,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ renderLatestClue();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderLatestClue();});
+})();
+</script>
+
 </body>
 </html>
