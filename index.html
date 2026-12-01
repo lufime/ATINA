@@ -1954,6 +1954,40 @@ body.atina-tv-landscape #screenShareHelp .clues{grid-template-columns:repeat(2,m
  #game label.section[for="answer"]{margin-top:7px!important;margin-bottom:4px!important;font-size:14px!important}
 }
 </style>
+
+<style id="atina-mix-header-and-fullwidth-notice-20261201">
+/* Garante o modo no primeiro lugar da faixa superior, imediatamente acima do relógio. */
+#game .atina-game-sticky-header>.atina-hud-topline{
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+ justify-content:flex-start!important;gap:5px!important;width:100%!important;
+}
+#game .atina-game-sticky-header>.atina-hud-topline>#atinaGameModeLabel{
+ display:inline-flex!important;order:-1!important;flex:0 0 auto!important;
+ visibility:visible!important;opacity:1!important;position:static!important;
+ min-width:0!important;width:auto!important;max-width:100%!important;
+ white-space:nowrap!important;margin:0!important;
+}
+#game.atina-mode-mix #player{display:none!important}
+/* Aviso ocupa toda a largura útil da página, com faixa baixa e título destacado. */
+#atinaUpdateNotice{
+ box-sizing:border-box!important;width:100%!important;max-width:none!important;
+ margin:4px 0 7px!important;padding:0!important;border-radius:12px!important;
+}
+#atinaUpdateNotice summary{
+ min-height:42px!important;height:auto!important;padding:5px 12px!important;
+ gap:8px!important;font-size:18px!important;line-height:1.1!important;
+}
+#atinaUpdateNotice summary>span:first-child{font-size:20px!important}
+#atinaUpdateNotice summary strong{font-size:18px!important;font-weight:950!important;line-height:1.1!important}
+#atinaUpdateNotice .atina-notice-hint{font-size:13px!important}
+@media(max-width:600px){
+ #atinaUpdateNotice{width:100%!important;max-width:none!important;margin:3px 0 6px!important}
+ #atinaUpdateNotice summary{min-height:40px!important;padding:5px 9px!important;gap:6px!important}
+ #atinaUpdateNotice summary strong{font-size:16px!important;letter-spacing:.01em!important}
+ #atinaUpdateNotice summary>span:first-child{font-size:18px!important}
+ #atinaUpdateNotice .atina-notice-hint{font-size:12px!important}
+}
+</style>
 </head>
 <body><main class="wrap">
 <div id="atinaUpdateNotice" class="hidden" role="status" aria-live="polite">
@@ -3633,12 +3667,13 @@ function screen(id){
     topLine.setAttribute('aria-label','Modo e estatísticas da partida');
     stickyHeader.insertBefore(topLine,gameHud);
    }
-   if(modeBadge&&modeBadge.parentElement!==topLine)topLine.appendChild(modeBadge);
+   topLine.prepend(modeBadge);
    if(liveStats){
     const completedCount=liveStats.querySelector('#atinaRoundNumber')?.parentElement;
     if(completedCount){completedCount.hidden=true;completedCount.style.setProperty('display','none','important');}
     if(liveStats.parentElement!==topLine)topLine.appendChild(liveStats);
    }
+   stickyHeader.insertBefore(topLine,gameHud);
    // O indicador visual de progresso da partida foi removido; a contagem interna mantém-se.
    gameCard.classList.toggle('atina-mode-mix',mode==='mix');
    gameSection.classList.toggle('atina-mode-mix',mode==='mix');
