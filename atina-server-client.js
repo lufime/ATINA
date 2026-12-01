@@ -1827,7 +1827,6 @@ atinaProgressBoot();
 void atinaProgressLoadPointsLeaderboard();
 void atinaProgressLoadQiLeaderboard();
 atinaOnlineCountBoot();
-let atinaServerStartRequested = false;
 (async function atinaServerBoot() {
   try {
     // Uma sessão individual nunca deve ser recuperada automaticamente ao abrir/atualizar a página.
