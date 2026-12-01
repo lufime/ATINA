@@ -1353,7 +1353,7 @@ stopTimer = function() {
   atinaServerTimer = null;
 };
 startTimer = function() { atinaServerStartTimers(); };
-$('listenCurrentClue').addEventListener('click', (event) => {
+$('listenCurrentClue')?.addEventListener('click', (event) => {
   event.preventDefault();
   event.stopImmediatePropagation();
   const clues = atinaServerState?.challenge?.clues || [];
