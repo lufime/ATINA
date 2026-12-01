@@ -175,16 +175,12 @@
   if(event.target.closest('#nextClue,#pass,#continue,#submit'))queueMicrotask(syncContextualControls);
  });
 
- const observer=new MutationObserver(records=>{
-  let refreshCarousel=false,refreshControls=false;
-  for(const record of records){
-   if(record.type==='childList')refreshCarousel=true;
-   if(record.type==='attributes'&&record.target===game)refreshControls=true;
-  }
-  if(refreshCarousel)syncCarousel();
-  if(refreshControls)syncContextualControls();
- });
- observer.observe(game,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+ // A sincronização do carrossel já é chamada diretamente quando uma pista muda.
+ // Observar todo o DOM da partida provocava trabalho repetido durante atualizações
+ // de feedback, imagem e controlos; aqui só precisamos de detetar a entrada/saída
+ // da página de jogo para atualizar a visibilidade dos controlos.
+ const observer=new MutationObserver(()=>syncContextualControls());
+ observer.observe(game,{attributes:true,attributeFilter:['class']});
 
  // Executa após o carregamento e em cada apresentação/retoma da partida.
  syncCarousel();
