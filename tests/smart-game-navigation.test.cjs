@@ -35,6 +35,12 @@ test('only the controls relevant to the current game phase are visible', () => {
   assert.match(navigation, /continueButton\.classList\.toggle\('hidden',!finished\)/);
 });
 
+test('the observer only watches game visibility, not every DOM update during clue reveal', () => {
+  assert.match(navigation, /observer\.observe\(game,\{attributes:true,attributeFilter:\['class'\]\}\)/);
+  assert.doesNotMatch(navigation, /observer\.observe\(game,\{subtree:true,childList:true/);
+  assert.match(navigation, /window\.atinaSyncClueVisibility=function\(\)[\s\S]*?syncCarousel\(\)/);
+});
+
 test('mobile, landscape and desktop layouts are included', () => {
   assert.match(navigation, /@media\(max-width:600px\)/);
   assert.match(navigation, /orientation:landscape/);
