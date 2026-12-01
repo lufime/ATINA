@@ -3009,6 +3009,13 @@ let atinaMicBackgroundFilterEnabled=(()=>{try{return localStorage.getItem('atina
 let atinaMicRecognition=null,atinaMicPausedForSpeech=false,atinaMicRoundTranscript='',atinaMicInterimTranscript='';
 let atinaMicAutoSubmitTimer=null,atinaMicAutoSubmitPending=false;
 function atinaMicClearAutoSubmit(){if(atinaMicAutoSubmitTimer!==null){clearTimeout(atinaMicAutoSubmitTimer);atinaMicAutoSubmitTimer=null;}}
+function atinaMicClearAttemptText(){
+ atinaMicClearAutoSubmit();
+ atinaMicRoundTranscript='';atinaMicInterimTranscript='';
+ const answer=$('answer');if(answer)answer.value='';
+ const transcript=$('voiceTranscript');if(transcript)transcript.classList.add('hidden');
+ const transcriptText=$('voiceTranscriptText');if(transcriptText)transcriptText.textContent='';
+}
 function atinaMicScheduleAutoSubmit(){
  atinaMicClearAutoSubmit();
  if(atinaMicAutoSubmitPending)return;
