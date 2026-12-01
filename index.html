@@ -3567,7 +3567,9 @@ function atinaSyncClueVisibility(count,reset=false){
   previous.addEventListener('click',()=>reel.scrollBy({left:-reel.clientWidth,behavior:'smooth'}));
   next.addEventListener('click',()=>reel.scrollBy({left:reel.clientWidth,behavior:'smooth'}));
   const syncReelNav=()=>{
-   const index=Math.max(0,Math.min(reel.children.length-1,Math.round(reel.scrollLeft/Math.max(1,reel.clientWidth))));
+   const measuredWidth=Math.max(1,reel.clientWidth);
+   const index=Math.max(0,Math.min(reel.children.length-1,Math.round(reel.scrollLeft/measuredWidth)));
+   reel.dataset.selectedIndex=String(index);
    status.textContent='Pista '+(index+1)+' de '+reel.children.length;
    previous.disabled=index===0;next.disabled=index>=reel.children.length-1;
   };
@@ -3591,13 +3593,25 @@ function atinaSyncClueVisibility(count,reset=false){
  panel.style.setProperty('display',hasClues?'block':'none','important');
  container.hidden=true;
  container.style.setProperty('display','none','important');
- if(reset||countChanged)reel.scrollTo({left:Math.max(0,revealedCount-1)*reel.clientWidth,behavior:'auto'});
- if(panel._atinaSyncReelNav)panel._atinaSyncReelNav();
+ if(reset||countChanged){
+  const targetIndex=Math.max(0,revealedCount-1);
+  reel.dataset.selectedIndex=String(targetIndex);
+  reel.style.scrollBehavior='auto';
+  reel.scrollLeft=targetIndex*reel.clientWidth;
+  reel.style.scrollBehavior='';
+ }
+ if(panel._atinaSyncReelNav){
+  const selected=Number(reel.dataset.selectedIndex);
+  if(Number.isInteger(selected)&&selected>=0&&selected<reel.children.length){
+   status.textContent='Pista '+(selected+1)+' de '+reel.children.length;
+   previous.disabled=selected===0;next.disabled=selected>=reel.children.length-1;
+  }else panel._atinaSyncReelNav();
+ }
  else if(status)status.textContent=hasClues?'Pista '+revealedCount+' de '+revealedCount:'';
 
 }
 
-function atinaUpdateStickyActiveClue(text){const panel=document.getElementById('atinaStickyActiveClue');if(!panel)return;panel.textContent=String(text||'').trim();panel.hidden=!panel.textContent;}
+function atinaUpdateStickyActiveClue(){/* O conteúdo do painel é reconstruído por atinaSyncClueVisibility. */}
 
 function reveal(){let totalClues=isImageChallenge(queue[pos])?6:5;if(locked||revealed>=totalClues)return;if(autoRevealTimeout!==null){clearTimeout(autoRevealTimeout);autoRevealTimeout=null;}if(autoRevealInterval!==null){clearInterval(autoRevealInterval);autoRevealInterval=null;}let g=games[queue[pos]],clueBox=$('clues').children[revealed];if(!g||!Array.isArray(g[2])||!g[2][revealed]||!clueBox){$('feedback').textContent='Não foi possível carregar esta pista. Tenta novamente.';return;}clueBox.classList.remove('hidden-clue');clueBox.classList.add('clue-revealed');clueBox.textContent='Pista '+(revealed+1)+': '+g[2][revealed];atinaUpdateStickyActiveClue(clueBox.textContent);atinaSpeakClue(clueBox.textContent);revealed++;atinaSyncClueVisibility(revealed,true);if(revealed===1){raceStart();startTimer();}$('clueProgress').textContent=revealed+' de '+totalClues+' reveladas';if(revealed===totalClues){$('nextClue').disabled=true;$('nextClue').textContent='Todas as pistas reveladas';}if(isImageChallenge(queue[pos])){renderPuzzle(revealed);let blur=revealed===6?0:Math.max(4,24-(revealed*4));$('veil').style.setProperty('--veil',revealed===6?'0':'.12');$('mysteryImage').style.setProperty('--blur',blur+'px');$('mysteryImage').alt='Imagem do desafio da categoria '+g[0]+(revealed===6?', totalmente revelada.':', parcialmente oculta.');$('revealLabel').textContent=revealed===6?'Imagem totalmente revelada':('Puzzle: '+Math.round(revealed*12/6)+' de 12 peças · desfocado');}atinaSyncContextualGameControls();saveLocalProgress();}
 
