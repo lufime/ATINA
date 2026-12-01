@@ -7482,31 +7482,15 @@ body.atina-screen-game #game .game-operation-controls #voice{min-height:40px!imp
 </style>
 
 <style id="atina-feedback-result-height-fix-20261201">
-/* Painel de resposta certa/errada com 65px de altura e texto a 40px. */
+/* Painel de resultado: 65px de altura e todos os textos internos a 40px. */
 #game #feedback.is-correct,
 #game #feedback.is-wrong {
-  display: flex !important;
-  box-sizing: border-box !important;
-  width: 100% !important;
-  height: 65px !important;
-  min-height: 65px !important;
-  max-height: 65px !important;
-  padding: 2px 8px !important;
-  margin: 12px 0 !important;
-  align-items: center !important;
-  justify-content: center !important;
-  overflow-y: auto !important;
-  overflow-wrap: anywhere !important;
-  text-align: center !important;
-  font-size: 40px !important;
-  line-height: 1 !important;
-  font-weight: 850 !important;
+ display:flex!important;box-sizing:border-box!important;width:100%!important;
+ height:65px!important;min-height:65px!important;max-height:65px!important;
+ padding:2px 8px!important;margin:12px 0!important;align-items:center!important;
+ justify-content:center!important;overflow-y:auto!important;overflow-wrap:anywhere!important;
+ text-align:center!important;font-size:40px!important;line-height:1!important;font-weight:850!important;
 }
-
-<style id="atina-feedback-result-text-40-final-20261201">
-/* Forçar 40px também no texto interno do resultado, incluindo a resposta revelada. */
-#game #feedback.is-correct,
-#game #feedback.is-wrong,
 #game #feedback.is-correct.solution-revealed,
 #game #feedback.is-wrong.solution-revealed,
 #game #feedback.is-correct .solution-feedback-lead,
@@ -7516,11 +7500,9 @@ body.atina-screen-game #game .game-operation-controls #voice{min-height:40px!imp
 #game #feedback.is-correct .solution-answer,
 #game #feedback.is-wrong .solution-answer,
 #game #feedback.is-correct .solution-answer-label,
-#game #feedback.is-wrong .solution-answer-label {
-  font-size: 40px !important;
-}
+#game #feedback.is-wrong .solution-answer-label {font-size:40px!important}
 </style>
-</style>
+
 </body>
 </html>
 
