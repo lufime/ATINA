@@ -1071,3 +1071,20 @@ body.atina-screen-game #game .atina-clock-face #timerDisplay.urgent{
 }
 body.atina-screen-game #game #timerDisplay.urgent .timer-prepare-label,
 body.atina-screen-game #game #timerDisplay.urgent .timer-prepare-count{color:#ff7777!important;}
+
+
+/* AVISO DE TEMPO — recuperar vermelho pulsante sem perder o som de contagem. */
+@keyframes atinaTimerUrgentPulse{
+ 0%,100%{color:#fff!important;background:#401923!important;border-color:#ff4d5b!important;box-shadow:0 0 0 2px rgba(255,77,91,.18),0 0 13px rgba(255,55,75,.48),inset 0 0 14px rgba(255,70,80,.2)!important;transform:scale(1)}
+ 50%{color:#fff!important;background:#761e2b!important;border-color:#ff9a9f!important;box-shadow:0 0 0 4px rgba(255,77,91,.2),0 0 25px rgba(255,55,75,.85),inset 0 0 18px rgba(255,70,80,.32)!important;transform:scale(1.012)}
+}
+body.atina-screen-game #game #timerDisplay.urgent{
+ color:#fff!important;
+ background:#541c28!important;
+ border:3px solid #ff5965!important;
+ animation:atinaTimerUrgentPulse .72s ease-in-out infinite!important;
+ text-shadow:0 0 10px rgba(255,120,130,.7)!important;
+}
+@media(prefers-reduced-motion:reduce){
+ body.atina-screen-game #game #timerDisplay.urgent{animation:none!important;background:#761e2b!important;border-color:#ff5965!important}
+}
