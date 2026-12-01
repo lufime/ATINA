@@ -1935,6 +1935,25 @@ body.atina-tv-landscape #screenShareHelp .clues{grid-template-columns:repeat(2,m
  #game .atina-clue-reel-card p{font-size:12px!important}
 }
 </style>
+
+<style id="atina-mix-answer-heading-inline-20261201">
+/* No Modo Mix, a identificação fica exclusivamente no cabeçalho superior. */
+#game.atina-mode-mix #player,
+#game .atina-mode-mix #player{display:none!important;visibility:hidden!important;height:0!important;margin:0!important;padding:0!important}
+#game .atina-game-sticky-header .atina-hud-topline #atinaGameModeLabel{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ align-self:center!important;flex:0 1 auto!important;width:auto!important;
+ min-height:27px!important;padding:4px 8px!important;margin:0!important;
+ font-size:11px!important;line-height:1.1!important;white-space:nowrap!important;
+}
+#game label.section[for="answer"]{margin-top:9px!important;margin-bottom:5px!important}
+@media(max-width:600px){
+ #game .atina-game-sticky-header .atina-hud-topline #atinaGameModeLabel{
+  min-height:25px!important;padding:3px 6px!important;font-size:10px!important
+ }
+ #game label.section[for="answer"]{margin-top:7px!important;margin-bottom:4px!important;font-size:14px!important}
+}
+</style>
 </head>
 <body><main class="wrap">
 <div id="atinaUpdateNotice" class="hidden" role="status" aria-live="polite">
@@ -3622,6 +3641,7 @@ function screen(id){
    }
    // O indicador visual de progresso da partida foi removido; a contagem interna mantém-se.
    gameCard.classList.toggle('atina-mode-mix',mode==='mix');
+   gameSection.classList.toggle('atina-mode-mix',mode==='mix');
 
   }
   gameSection.classList.toggle('atina-hud-active',id==='game');
