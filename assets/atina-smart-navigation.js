@@ -1,0 +1,195 @@
+/* ATINA — Navegação Inteligente da partida
+ * Mantém a pista ativa no carrossel por baixo do relógio, sem deslocar
+ * verticalmente a página nem retirar ao jogador o controlo do scroll.
+ */
+(function(){
+ 'use strict';
+ if(window.__atinaSmartGameNavigationV1)return;
+ window.__atinaSmartGameNavigationV1=true;
+
+ const game=document.getElementById('game');
+ if(!game)return;
+ const $=id=>document.getElementById(id);
+ const reduceMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const shown=el=>!!el&&!el.hidden&&!el.classList.contains('hidden')&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden';
+
+ function ensureCarousel(){
+  const stack=game.querySelector('.atina-timer-stack');
+  if(!stack)return null;
+  const clock=stack.querySelector('.atina-clock-face');
+  const panels=Array.from(game.querySelectorAll('#atinaClueCarousel'));
+  let panel=panels.find(node=>stack.contains(node))||panels[0]||null;
+  panels.forEach(node=>{if(node!==panel)node.remove();});
+  if(!panel)return null;
+  if(clock&&panel.parentElement!==stack)clock.insertAdjacentElement('afterend',panel);
+  else if(clock&&clock.nextElementSibling!==panel)clock.insertAdjacentElement('afterend',panel);
+  panel.setAttribute('aria-label','Carrossel de pistas reveladas');
+  panel.style.setProperty('flex-basis','100%');
+  panel.style.setProperty('width','100%');
+  panel.style.setProperty('min-width','0');
+  return panel;
+ }
+
+ function updateSelectedCard(reel,index,focus){
+  const cards=Array.from(reel.children);
+  if(!cards.length)return;
+  const target=Math.max(0,Math.min(cards.length-1,index));
+  const card=cards[target];
+  reel.dataset.selectedIndex=String(target);
+  cards.forEach((item,i)=>{
+   item.tabIndex=i===target?0:-1;
+   if(i===target)item.setAttribute('aria-current','true');
+   else item.removeAttribute('aria-current');
+  });
+  const left=card.getBoundingClientRect().left-reel.getBoundingClientRect().left+reel.scrollLeft;
+  if(Math.abs(reel.scrollLeft-left)>2){
+   reel.scrollTo({left,behavior:reduceMotion()?'auto':'smooth'});
+  }
+  const status=reel.parentElement?.querySelector('.atina-clue-reel-status');
+  if(status)status.textContent='Pista '+(target+1)+' de '+cards.length;
+  const previous=reel.parentElement?.querySelector('.atina-clue-reel-arrow[aria-label="Pista anterior"]');
+  const next=reel.parentElement?.querySelector('.atina-clue-reel-arrow[aria-label="Pista seguinte"]');
+  if(previous)previous.disabled=target===0;
+  if(next)next.disabled=target===cards.length-1;
+  if(focus)card.focus({preventScroll:true});
+ }
+
+ function syncCarousel(){
+  const panel=ensureCarousel();
+  const reel=panel?.querySelector('.atina-clue-reel');
+  if(!panel||!reel)return;
+  const cards=Array.from(reel.children);
+  const previousCount=Number(panel.dataset.smartNavigationCount||0);
+  const count=cards.length;
+  if(count>0){
+   cards.forEach((card,index)=>{
+    card.tabIndex=-1;
+    card.setAttribute('role','group');
+    card.setAttribute('aria-label','Pista '+(index+1)+' de '+count);
+   });
+   const newClue=count>previousCount;
+   const selected=newClue?count-1:Math.max(0,Math.min(count-1,Number(reel.dataset.selectedIndex)||0));
+   updateSelectedCard(reel,selected,false);
+  }
+  panel.dataset.smartNavigationCount=String(count);
+  panel.hidden=count===0;
+  panel.style.display=count?'block':'none';
+ }
+
+ function syncContextualControls(){
+  const continueButton=$('continue');
+  if(!shown(game)){
+   ['nextClue','submit','pass','continue','voice','listenAnswer'].forEach(id=>$(id)?.classList.add('hidden'));
+   return;
+  }
+  const finished=continueButton&&!continueButton.classList.contains('hidden');
+  const answer=$('answer');
+  const submit=$('submit');
+  const next=$('nextClue');
+  const pass=$('pass');
+  if(next)next.classList.toggle('hidden',finished||next.disabled);
+  if(pass)pass.classList.toggle('hidden',finished);
+  if(submit)submit.classList.toggle('hidden',finished||!String(answer?.value||'').trim());
+  if(continueButton)continueButton.classList.toggle('hidden',!finished);
+  const voice=$('voice');
+  if(voice&&finished)voice.classList.add('hidden');
+ }
+
+ const responsiveStyle=document.createElement('style');
+ responsiveStyle.id='atina-smart-navigation-responsive';
+ responsiveStyle.textContent=[
+ '#game .atina-game-sticky-header{width:100%;min-width:0;scroll-margin-top:8px}',
+ '#game .atina-timer-stack{width:100%;min-width:0;flex-wrap:wrap;align-items:stretch}',
+ '#game #atinaClueCarousel{box-sizing:border-box;flex:0 0 100%;width:100%;min-width:0;clear:both}',
+ '#game .atina-clue-reel-nav{align-items:center;gap:8px}',
+ '#game .atina-clue-reel-arrow{min-width:44px;min-height:44px;touch-action:manipulation}',
+ '#game .atina-clue-reel{min-width:0;max-width:100%;touch-action:pan-x;overscroll-behavior-x:contain}',
+ '#game .atina-clue-reel-card{flex:0 0 100%;width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}',
+ '#game .clue-controls,#game .answer-controls{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;min-width:0}',
+ '#game .clue-controls>.btn,#game .answer-controls>.btn{flex:1 1 180px;min-width:0;min-height:44px}',
+ '#game #answer{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}',
+ '@media(max-width:600px){#game .atina-game-sticky-header{padding:8px!important;gap:7px!important}#game #atinaClueCarousel{margin-top:6px!important;padding:7px!important}#game .atina-clue-reel-card{min-height:72px;padding:9px!important}#game .clue-controls>.btn,#game .answer-controls>.btn{flex:1 1 100%;width:100%}#game .game-control-row{flex-wrap:wrap;gap:7px}#game .game-control-row>.btn{flex:1 1 140px;min-width:0}}',
+ '@media(orientation:landscape) and (max-height:600px){#game .atina-game-sticky-header{gap:4px!important;padding:5px!important}#game .atina-timer-stack{margin:0!important}#game #atinaClueCarousel{margin-top:3px!important;padding:5px!important}#game .atina-clue-reel-card{min-height:48px;padding:6px 8px!important}#game .atina-clue-reel-card p{font-size:13px!important;line-height:1.25!important}#game .clue-controls,#game .answer-controls{gap:5px!important;margin:4px 0!important}#game .clue-controls>.btn,#game .answer-controls>.btn{min-height:36px;padding:5px 8px}}',
+ '@media(min-width:900px){#game>.card{max-width:1120px;margin-inline:auto}#game #atinaClueCarousel{max-width:100%}}'
+ ].join('\n');
+ document.head.appendChild(responsiveStyle);
+
+ const originalClueSync=window.atinaSyncClueVisibility;
+ if(typeof originalClueSync==='function'){
+  window.atinaSyncClueVisibility=function(){
+   const result=originalClueSync.apply(this,arguments);
+   syncCarousel();
+   return result;
+  };
+ }
+ const originalControlSync=window.atinaSyncContextualGameControls;
+ if(typeof originalControlSync==='function'){
+  window.atinaSyncContextualGameControls=function(){
+   const result=originalControlSync.apply(this,arguments);
+   syncContextualControls();
+   return result;
+  };
+ }
+
+ const reel=()=>game.querySelector('.atina-clue-reel');
+ game.addEventListener('scroll',event=>{
+  const currentReel=event.target;
+  if(!currentReel?.classList?.contains('atina-clue-reel'))return;
+  const cards=Array.from(currentReel.children);
+  if(!cards.length)return;
+  const left=currentReel.getBoundingClientRect().left;
+  let selected=0,best=Infinity;
+  cards.forEach((card,index)=>{
+   const distance=Math.abs(card.getBoundingClientRect().left-left);
+   if(distance<best){best=distance;selected=index;}
+  });
+  currentReel.dataset.selectedIndex=String(selected);
+  cards.forEach((card,index)=>{
+   if(index===selected)card.setAttribute('aria-current','true');
+   else card.removeAttribute('aria-current');
+  });
+  const status=currentReel.parentElement?.querySelector('.atina-clue-reel-status');
+  if(status)status.textContent='Pista '+(selected+1)+' de '+cards.length;
+  const previous=currentReel.parentElement?.querySelector('.atina-clue-reel-arrow[aria-label="Pista anterior"]');
+  const next=currentReel.parentElement?.querySelector('.atina-clue-reel-arrow[aria-label="Pista seguinte"]');
+  if(previous)previous.disabled=selected===0;
+  if(next)next.disabled=selected===cards.length-1;
+ },true);
+ game.addEventListener('keydown',event=>{
+  const active=event.target.closest('.atina-clue-reel-card');
+  if(!active||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+  const currentReel=active.closest('.atina-clue-reel');
+  if(!currentReel)return;
+  const cards=Array.from(currentReel.children);
+  const current=cards.indexOf(active);
+  const target=event.key==='Home'?0:event.key==='End'?cards.length-1:current+(event.key==='ArrowRight'?1:-1);
+  if(target<0||target>=cards.length)return;
+  event.preventDefault();
+  updateSelectedCard(currentReel,target,true);
+ });
+
+ game.addEventListener('input',event=>{
+  if(event.target?.id==='answer')syncContextualControls();
+ });
+ game.addEventListener('click',event=>{
+  if(event.target.closest('#nextClue,#pass,#continue,#submit'))queueMicrotask(syncContextualControls);
+ });
+
+ const observer=new MutationObserver(records=>{
+  let refreshCarousel=false,refreshControls=false;
+  for(const record of records){
+   if(record.type==='childList')refreshCarousel=true;
+   if(record.type==='attributes'&&record.target===game)refreshControls=true;
+  }
+  if(refreshCarousel)syncCarousel();
+  if(refreshControls)syncContextualControls();
+ });
+ observer.observe(game,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+
+ // Executa após o carregamento e em cada apresentação/retoma da partida.
+ syncCarousel();
+ syncContextualControls();
+ window.addEventListener('pageshow',()=>{syncCarousel();syncContextualControls();});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncCarousel();syncContextualControls();}});
+ window.addEventListener('resize',()=>{const current=reel();if(current){const index=Math.max(0,Number(current.dataset.selectedIndex)||0);updateSelectedCard(current,index,false);}},{passive:true});
+})();

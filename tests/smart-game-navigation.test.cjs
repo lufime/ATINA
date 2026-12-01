@@ -1,0 +1,48 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const html = fs.readFileSync('index.html', 'utf8');
+const navigation = fs.readFileSync('assets/atina-smart-navigation.js', 'utf8');
+
+test('the smart navigation module is loaded by the game page', () => {
+  assert.match(html, /assets\/atina-smart-navigation\.js\?v=/);
+  assert.match(html, /Como funciona a navegação durante a partida/);
+  assert.match(html, /A página não faz saltos verticais automáticos/);
+});
+
+test('the active clue carousel stays directly below the game clock', () => {
+  assert.match(navigation, /const stack=game\.querySelector\('\.atina-timer-stack'\)/);
+  assert.match(navigation, /clock\.insertAdjacentElement\('afterend',panel\)/);
+  assert.match(navigation, /panels\.forEach\(node=>\{if\(node!==panel\)node\.remove\(\);\}\)/);
+  assert.match(navigation, /const newClue=count>previousCount/);
+  assert.match(navigation, /updateSelectedCard\(reel,selected,false\)/);
+});
+
+test('clue navigation is horizontal and never moves the page vertically', () => {
+  assert.match(navigation, /reel\.scrollTo\(\{left,behavior:/);
+  assert.doesNotMatch(navigation, /(?:window|document)\.scrollTo|scrollIntoView|scrollBy\(/);
+  assert.match(navigation, /ArrowLeft/);
+  assert.match(navigation, /ArrowRight/);
+  assert.match(navigation, /Pista '\+\(selected\+1\)\+' de '\+cards\.length/);
+});
+
+test('only the controls relevant to the current game phase are visible', () => {
+  assert.match(navigation, /function syncContextualControls\(\)/);
+  assert.match(navigation, /next\.classList\.toggle\('hidden',finished\|\|next\.disabled\)/);
+  assert.match(navigation, /pass\.classList\.toggle\('hidden',finished\)/);
+  assert.match(navigation, /submit\.classList\.toggle\('hidden',finished\|\|!String\(answer\?\.value\|\|''\)\.trim\(\)\)/);
+  assert.match(navigation, /continueButton\.classList\.toggle\('hidden',!finished\)/);
+});
+
+test('mobile, landscape and desktop layouts are included', () => {
+  assert.match(navigation, /@media\(max-width:600px\)/);
+  assert.match(navigation, /orientation:landscape/);
+  assert.match(navigation, /@media\(min-width:900px\)/);
+  assert.match(navigation, /min-height:44px/);
+});
+
+test('the player keeps manual page scrolling and the game copy stays within project rules', () => {
+  assert.doesNotMatch(navigation, /\bbots?\b/i);
+  assert.match(html, /mantém o scroll manual sob o teu controlo/);
+});
