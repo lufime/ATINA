@@ -3540,8 +3540,16 @@ function atinaSyncClueVisibility(count,reset=false){
   const previous=document.createElement('button');previous.type='button';previous.className='atina-clue-reel-arrow';previous.setAttribute('aria-label','Pista anterior');previous.textContent='‹';
   const status=document.createElement('span');status.className='atina-clue-reel-status';status.setAttribute('aria-live','polite');
   const next=document.createElement('button');next.type='button';next.className='atina-clue-reel-arrow';next.setAttribute('aria-label','Pista seguinte');next.textContent='›';
-  nav.append(previous,status,next);
-  reel=document.createElement('div');reel.className='atina-clue-reel';reel.setAttribute('role','region');reel.setAttribute('aria-label','Carrossel de pistas. Desliza horizontalmente para consultar.');
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='atina-clue-visibility-toggle';toggle.textContent='Ocultar pistas';toggle.setAttribute('aria-expanded','true');toggle.setAttribute('aria-controls','atina-clue-reel');
+  toggle.addEventListener('click',()=>{
+   const hidden=panel.dataset.cluesHidden!=='1';
+   panel.dataset.cluesHidden=hidden?'1':'0';
+   reel.hidden=hidden;
+   toggle.textContent=hidden?'Mostrar pistas':'Ocultar pistas';
+   toggle.setAttribute('aria-expanded',hidden?'false':'true');
+  });
+  nav.append(previous,status,next,toggle);
+  reel=document.createElement('div');reel.id='atina-clue-reel';reel.className='atina-clue-reel';reel.setAttribute('role','region');reel.setAttribute('aria-label','Carrossel de pistas. Desliza horizontalmente para consultar.');
   const syncNavigation=()=>{
    if(!reel.children.length){status.textContent='';previous.disabled=true;next.disabled=true;return;}
    const forcedIndex=Number(reel.dataset.forceSelectedIndex);let selected;
@@ -3559,6 +3567,7 @@ function atinaSyncClueVisibility(count,reset=false){
   panel._atinaSyncReelNav=syncNavigation;panel.append(nav,reel);
  }
  const countChanged=panel.dataset.revealedCount!==String(revealedCount);
+ if(reset){panel.dataset.cluesHidden='0';}
  if(reset||countChanged){
   reel.replaceChildren();
   for(let i=0;i<revealedCount;i++){
@@ -3571,6 +3580,10 @@ function atinaSyncClueVisibility(count,reset=false){
   panel.dataset.revealedCount=String(revealedCount);
  }
  panel.hidden=revealedCount===0;panel.style.display=revealedCount?'block':'none';
+ const visibilityToggle=panel.querySelector('.atina-clue-visibility-toggle');
+ const cluesHidden=panel.dataset.cluesHidden==='1';
+ reel.hidden=cluesHidden;
+ if(visibilityToggle){visibilityToggle.textContent=cluesHidden?'Mostrar pistas':'Ocultar pistas';visibilityToggle.setAttribute('aria-expanded',cluesHidden?'false':'true');}
  if((reset||countChanged)&&reel.lastElementChild){const last=reel.lastElementChild;reel.scrollLeft=last.getBoundingClientRect().left-reel.getBoundingClientRect().left+reel.scrollLeft;reel.dataset.forceSelectedIndex=String(reel.children.length-1);reel.dataset.selectedIndex=String(reel.children.length-1);}
  panel._atinaSyncReelNav?.();
 }
@@ -6732,6 +6745,8 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
 #game .atina-clue-reel-arrow{display:inline-flex;align-items:center;justify-content:center;width:36px;height:34px;border:1px solid #52758c;border-radius:8px;background:#1a3b54;color:#fff;font-size:23px;line-height:1;cursor:pointer}
 #game .atina-clue-reel-arrow:disabled{opacity:.3;cursor:default}
 #game .atina-clue-reel-status{color:#b9d5e5;font-size:11px;font-weight:800;letter-spacing:.04em}
+#game .atina-clue-visibility-toggle{flex:0 0 auto;min-height:36px;padding:7px 10px;border:1px solid #52758c;border-radius:8px;background:#1a3b54;color:#f0f6fc;font-size:11px;font-weight:800;cursor:pointer}
+#game .atina-clue-reel[hidden]{display:none!important}
 #game .atina-clue-reel{display:flex;gap:8px;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
 #game .atina-clue-reel::-webkit-scrollbar{display:none}
 #game .atina-clue-reel-card{flex:0 0 100%;min-width:0;box-sizing:border-box;min-height:64px;padding:8px 10px;border-left:3px solid #59d0ca;border-radius:8px;background:#0b2237;color:#f0f6fc;scroll-snap-align:start;overflow-wrap:anywhere}
