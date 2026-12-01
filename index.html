@@ -3585,13 +3585,13 @@ function atinaSyncClueVisibility(count,reset=false){
    card.append(label,content);reel.appendChild(card);
   }
   panel.dataset.revealedCount=String(revealedCount);
-  reel.scrollTo({left:Math.max(0,revealedCount-1)*reel.clientWidth,behavior:'auto'});
  }
  const hasClues=revealedCount>0;
  panel.hidden=!hasClues;
  panel.style.setProperty('display',hasClues?'block':'none','important');
  container.hidden=true;
  container.style.setProperty('display','none','important');
+ if(reset||countChanged)reel.scrollTo({left:Math.max(0,revealedCount-1)*reel.clientWidth,behavior:'auto'});
  if(panel._atinaSyncReelNav)panel._atinaSyncReelNav();
  else if(status)status.textContent=hasClues?'Pista '+revealedCount+' de '+revealedCount:'';
 
