@@ -222,6 +222,38 @@ try {
   assert.equal(await page.evaluate(() => window.__rpcCalls.find(call => call.name === 'atina_v2_start_local_game')?.args.p_only_with_images), true,
     'A partida Solo deve aplicar o filtro de desafios com imagens.');
 
+  // Regressão: a pista ativa fica no painel do relógio; o histórico só abre a pedido.
+  await page.evaluate(() => {
+    const list=document.querySelector('#clues');
+    list.replaceChildren();
+    for(let i=1;i<=5;i++){const node=document.createElement('div');node.className='clue';node.textContent='Pista '+i+': texto de teste '+i;list.appendChild(node);}
+    revealed=3;
+    atinaSyncClueVisibility(3,true);
+  });
+  assert.equal(await page.locator('#atinaStickyActiveClue').textContent(), 'Pista 3: texto de teste 3',
+    'O painel fixo deve apresentar a última pista revelada.');
+  assert.equal(await page.locator('#atinaStickyActiveClue').evaluate(el => el.closest('.atina-timer-stack')!==null), true,
+    'A pista ativa deve estar imediatamente no painel do relógio.');
+  assert.equal(await page.locator('#clues').evaluate(el => getComputedStyle(el).display), 'none',
+    'A lista antiga deve permanecer recolhida por defeito.');
+  assert.equal(await page.locator('#atinaClueHistoryToggle').isVisible(), true,
+    'O botão de consulta deve surgir a partir da segunda pista.');
+  await page.locator('#atinaClueHistoryToggle').click();
+  assert.equal(await page.locator('#clues').evaluate(el => getComputedStyle(el).display), 'grid',
+    'O histórico deve abrir apenas após pedido explícito.');
+  assert.equal(await page.locator('#clues .clue').nth(0).isVisible(), true);
+  assert.equal(await page.locator('#clues .clue').nth(1).isVisible(), true);
+  assert.equal(await page.locator('#clues .clue').nth(2).isVisible(), false,
+    'A pista ativa permanece no painel fixo e não se duplica no histórico.');
+  await page.locator('#atinaClueHistoryToggle').click();
+  assert.equal(await page.locator('#clues').evaluate(el => getComputedStyle(el).display), 'none',
+    'O histórico deve voltar a recolher.');
+  await page.evaluate(() => { revealed=4; atinaSyncClueVisibility(4,true); });
+  assert.equal(await page.locator('#atinaStickyActiveClue').textContent(), 'Pista 4: texto de teste 4',
+    'Uma nova pista substitui a anterior no painel fixo.');
+  assert.equal(await page.locator('#clues').evaluate(el => getComputedStyle(el).display), 'none',
+    'A revelação de uma nova pista recolhe automaticamente o histórico.');
+
   // Regressão crítica: Mix também tem de abrir uma partida renderizada.
   await page.evaluate(() => showHomePage('play'));
   await page.locator('#mix').click();
