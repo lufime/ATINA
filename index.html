@@ -1321,39 +1321,16 @@ label.section{line-height:1.35!important}
   #game #clues{top:151px!important;max-height:40vh!important}
 }
 
-/* Bloco original: atina-clues-collapse-v1 */
+/* Sistema único de consulta do histórico de pistas. */
 #game #clueProgress{margin-left:auto!important}
-#game #atinaCluesToggle{
-  border:1px solid #4d6c88!important;background:#18334b!important;color:#e3f0ff!important;
-  border-radius:9px!important;padding:7px 10px!important;min-height:36px!important;
-  font-size:12px!important;font-weight:800!important;white-space:nowrap!important;
+#game #atinaPreviousCluesToggle{
+ border:1px solid #4d6c88!important;background:#18334b!important;color:#e3f0ff!important;
+ border-radius:9px!important;padding:7px 10px!important;min-height:36px!important;
+ font-size:12px!important;font-weight:800!important;white-space:nowrap!important;
 }
-#game .card>.row:has(#clueProgress){display:flex!important;align-items:center!important;gap:8px!important}
-#game #clues.atina-clues-collapsed{display:none!important}
-#game #clues.atina-clues-expanded{display:block!important}
+#game #clues>.clue[hidden],
+#game #clues>.clue.atina-clue-history-hidden{display:none!important}
 </style>
-<script id="atina-clues-collapse-v1">
-(function(){
- function setupClueToggle(){
-  const header=document.querySelector('#game .card>.row:has(#clueProgress)');
-  const list=document.getElementById('clues');
-  if(!header||!list||header.querySelector('#atinaCluesToggle'))return;
-  const btn=document.createElement('button');btn.type='button';btn.id='atinaCluesToggle';
-  btn.setAttribute('aria-expanded','true');btn.textContent='▾ Recolher';
-  btn.addEventListener('click',()=>{
-   const collapsed=list.classList.toggle('atina-clues-collapsed');
-   list.classList.toggle('atina-clues-expanded',!collapsed);
-   btn.setAttribute('aria-expanded',String(!collapsed));
-   btn.textContent=collapsed?'▸ Mostrar pistas':'▾ Recolher';
-  });
-  header.insertBefore(btn,header.querySelector('#clueProgress'));
-  list.classList.add('atina-clues-expanded');
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setupClueToggle,{once:true});else setupClueToggle();
- const observer=new MutationObserver(setupClueToggle);
- observer.observe(document.documentElement,{childList:true,subtree:true});
-})();
-</script>
 <style id="atina-ui-layer-05">
 /* Bloco original: atina-clues-flow-fix-v1 */
 /* Keep clues in normal page flow; only the timer remains sticky. */
@@ -3582,18 +3559,18 @@ function atinaScheduleAutoReveal(){}
 let atinaRoundStartingScores=[0,0];
 function atinaSyncClueVisibility(count,reset=false){
  const container=$('clues');if(!container)return;
+ const header=document.querySelector('#game .card>.row:has(#clueProgress)');
+ if(!header)return;
  let toggle=$('atinaPreviousCluesToggle');
  if(!toggle){
+  const legacy=$('atinaCluesToggle');if(legacy)legacy.remove();
   toggle=document.createElement('button');
   toggle.type='button';toggle.id='atinaPreviousCluesToggle';
-  toggle.className='btn secondary full';
-  toggle.style.cssText='margin:4px 0 10px;min-height:42px';
+  toggle.className='btn secondary';
   toggle.setAttribute('aria-expanded','false');
-  container.insertAdjacentElement('afterend',toggle);
+  header.insertBefore(toggle,$('clueProgress'));
   toggle.addEventListener('click',()=>{
-   const expanded=toggle.dataset.expanded!=='true';
-   toggle.dataset.expanded=String(expanded);
-   toggle.setAttribute('aria-expanded',String(expanded));
+   toggle.dataset.expanded=toggle.dataset.expanded==='true'?'false':'true';
    atinaSyncClueVisibility(Number(toggle.dataset.count)||0);
   });
  }
@@ -3612,10 +3589,11 @@ function atinaSyncClueVisibility(count,reset=false){
  }
  const hasPrevious=revealedCount>1;
  toggle.hidden=!hasPrevious;
- if(hasPrevious)toggle.style.removeProperty('display');
- else toggle.style.setProperty('display','none','important');
+ toggle.style.display=hasPrevious?'':'none';
+ toggle.setAttribute('aria-expanded',String(expanded&&hasPrevious));
  toggle.textContent=expanded?'Ocultar pistas anteriores':'Consultar pistas anteriores ('+(revealedCount-1)+')';
- if(!hasPrevious){toggle.dataset.expanded='false';toggle.setAttribute('aria-expanded','false');}
+ if(!hasPrevious)toggle.dataset.expanded='false';
+ container.classList.remove('atina-clues-collapsed','atina-clues-expanded');
 }
 function atinaUpdateStickyActiveClue(text){const panel=document.getElementById('atinaStickyActiveClue');if(!panel)return;panel.textContent=String(text||'').trim();panel.hidden=!panel.textContent;}
 
@@ -6770,18 +6748,12 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
 
 
 
-<style id="atina-clue-history-single-control-fix-20261201">
-/* O controlo antigo expandia/recolhia a lista inteira e conflitava com o histórico seletivo. */
-#game #atinaCluesToggle{display:none!important}
-#game #clues.atina-clues-collapsed,
-#game #clues.atina-clues-expanded{display:grid!important}
-</style>
 
-<style id="atina-hide-future-clue-placeholders-20261201">
-/* Não mostrar cartões das pistas ainda não reveladas; apenas a última pista ativa e o histórico consultável. */
-#game #clues>.clue.hidden-clue{display:none!important}
-</style>
 
-<style id="atina-clue-history-enforced-20261201">#game #clues>.atina-clue-history-hidden{display:none!important}</style>
+
+
+
+
+<style id="atina-single-clue-history-final">#game #clues>.clue[hidden],#game #clues>.clue.atina-clue-history-hidden{display:none!important}#game #atinaPreviousCluesToggle[hidden]{display:none!important}</style>
 </body>
 </html>
