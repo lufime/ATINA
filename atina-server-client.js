@@ -1,4 +1,5 @@
 /* ATINA server-authoritative client. No answer keys are shipped to the browser. */
+let atinaServerStartRequested = false;
 const ATINA_SERVER_SESSION_KEY = 'atinaServerSessionV1';
 let atinaServerSession = null;
 let atinaServerState = null;
@@ -994,6 +995,40 @@ function atinaRenderChallengeCatalogProgress(data, selectedCategory, selectedDif
   panel.innerHTML = '<strong>📚 Progressão do catálogo</strong><div style="margin-top:8px">'+row('Total geral',data.total,data.seen,data.remaining)+'</div><div style="margin-top:8px"><strong>Por categoria</strong>'+categories.map(x=>row(String(x.category),x.total,x.seen,x.remaining)).join('')+'</div><div style="margin-top:8px"><strong>Por dificuldade</strong>'+difficulties.map(x=>row(({easy:'Fácil',medium:'Normal',hard:'Difícil',mixed:'Aleatória'})[x.difficulty]||x.difficulty,x.total,x.seen,x.remaining)).join('')+'</div>'+messages.map(m=>'<p style="margin:8px 0;color:#f2d38e" role="status">'+m+'</p>').join('');
 }
 
+function atinaServerRenderHud(state) {
+  const queueSize = Math.max(0, Number(state?.queue_size) || 0);
+  const completed = Math.max(0, Math.min(queueSize, Number(state?.answered_count) || 0));
+  const scoreValues = Array.isArray(state?.scores) ? state.scores.map(value => Number(value) || 0) : [0, 0];
+  const teamMode = state?.mode === 'duel' || state?.mode === 'party';
+  const totalScore = document.getElementById('totalScore');
+  const progress = document.getElementById('progress');
+  const scoreboard = document.getElementById('scoreboard');
+  if (totalScore) {
+    totalScore.textContent = teamMode
+      ? 'Equipa 1: ' + scoreValues[0] + ' · Equipa 2: ' + scoreValues[1]
+      : '⭐ ' + (scoreValues[0] || 0) + ' pontos';
+  }
+  if (progress) progress.textContent = completed + ' / ' + queueSize + ' desafios concluídos';
+  if (scoreboard) {
+    const base = teamMode
+      ? (state.mode === 'duel' ? 'Jogador 1: ' : 'Equipa 1: ') + scoreValues[0] + ' pontos · ' +
+        (state.mode === 'duel' ? 'Jogador 2: ' : 'Equipa 2: ') + scoreValues[1] + ' pontos'
+      : difficultyLabel(state.difficulty || difficultyMode);
+    scoreboard.dataset.base = base;
+    scoreboard.textContent = base;
+    if (typeof raceUpdate === 'function') raceUpdate();
+  }
+  const score = document.getElementById('atinaRoundScore');
+  const streak = document.getElementById('atinaRoundStreak');
+  const round = document.getElementById('atinaRoundNumber');
+  const total = document.getElementById('atinaRoundTotal');
+  const playerIndex = Math.max(0, Number(state?.current_player || 1) - 1);
+  if (score) score.textContent = String(scoreValues[teamMode ? playerIndex : 0] || 0);
+  if (streak) streak.textContent = String((Array.isArray(state?.streaks) ? Number(state.streaks[playerIndex]) : 0) || 0);
+  if (round) round.textContent = String(Math.min(Math.max(1, Number(state?.position) || 1), queueSize || 1));
+  if (total) total.textContent = String(queueSize || 1);
+}
+
 function atinaServerApplyState(state, announce = false) {
   if (!state?.challenge) throw new Error('O servidor devolveu um estado de jogo inválido.');
   const sameChallenge = !!(atinaServerState && atinaServerState.session_id === state.session_id && atinaServerState.position === state.position);
@@ -1041,6 +1076,7 @@ function atinaServerApplyState(state, announce = false) {
     item.textContent = clue === undefined ? 'Pista ' + (i + 1) + ': ainda escondida' : 'Pista ' + (i + 1) + ': ' + clue;
     $('clues').appendChild(item);
   }
+  if (typeof atinaSyncClueVisibility === 'function') atinaSyncClueVisibility(revealed, !sameChallenge);
   $('clueProgress').textContent = revealed + ' de ' + total + ' reveladas';
   $('nextClue').disabled = locked || revealed >= total;
   $('nextClue').textContent = revealed >= total ? 'Todas as pistas reveladas' : 'Revelar próxima pista';
@@ -1107,8 +1143,9 @@ function atinaServerApplyState(state, announce = false) {
   $('feedback').classList.remove('is-correct', 'is-wrong', 'is-info');
   $('feedback').classList.add(result.outcome === 'correct' ? 'is-correct' : result.outcome === 'wrong' || result.outcome === 'timeout' ? 'is-wrong' : 'is-info');
   $('networkScoreboard').classList.add('hidden');
-  update();
-  board();
+  // O estado do servidor usa IDs e filas próprios; não chamar o HUD legado,
+  // que interpreta os índices como posições do catálogo local.
+  atinaServerRenderHud(state);
   if (announce) screen('game');
   if (state.status === 'completed') {
     atinaServerStopTimers();
@@ -1318,7 +1355,7 @@ stopTimer = function() {
   atinaServerTimer = null;
 };
 startTimer = function() { atinaServerStartTimers(); };
-$('listenCurrentClue').addEventListener('click', (event) => {
+$('listenCurrentClue')?.addEventListener('click', (event) => {
   event.preventDefault();
   event.stopImmediatePropagation();
   const clues = atinaServerState?.challenge?.clues || [];
@@ -1793,7 +1830,6 @@ atinaProgressBoot();
 void atinaProgressLoadPointsLeaderboard();
 void atinaProgressLoadQiLeaderboard();
 atinaOnlineCountBoot();
-let atinaServerStartRequested = false;
 (async function atinaServerBoot() {
   try {
     // Uma sessão individual nunca deve ser recuperada automaticamente ao abrir/atualizar a página.

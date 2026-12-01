@@ -3544,13 +3544,16 @@ function atinaSyncClueVisibility(count,reset=false){
   reel=document.createElement('div');reel.className='atina-clue-reel';reel.setAttribute('role','region');reel.setAttribute('aria-label','Carrossel de pistas. Desliza horizontalmente para consultar.');
   const syncNavigation=()=>{
    if(!reel.children.length){status.textContent='';previous.disabled=true;next.disabled=true;return;}
-   const left=reel.getBoundingClientRect().left;let selected=0,best=Infinity;
-   Array.from(reel.children).forEach((card,index)=>{const distance=Math.abs(card.getBoundingClientRect().left-left);if(distance<best){best=distance;selected=index;}});
+   const forcedIndex=Number(reel.dataset.forceSelectedIndex);let selected;
+   if(Number.isInteger(forcedIndex)&&forcedIndex>=0&&forcedIndex<reel.children.length){selected=forcedIndex;delete reel.dataset.forceSelectedIndex;}
+   else{const left=reel.getBoundingClientRect().left;selected=0;let best=Infinity;
+    Array.from(reel.children).forEach((card,index)=>{const distance=Math.abs(card.getBoundingClientRect().left-left);if(distance<best){best=distance;selected=index;}});
+   }
    reel.dataset.selectedIndex=String(selected);status.textContent='Pista '+(selected+1)+' de '+reel.children.length;previous.disabled=selected===0;next.disabled=selected===reel.children.length-1;
   };
   const move=direction=>{
    const current=Math.max(0,Number(reel.dataset.selectedIndex)||0),target=Math.max(0,Math.min(reel.children.length-1,current+direction)),card=reel.children[target];
-   if(!card)return;reel.scrollTo({left:card.getBoundingClientRect().left-reel.getBoundingClientRect().left+reel.scrollLeft,behavior:'smooth'});reel.dataset.selectedIndex=String(target);syncNavigation();
+   if(!card)return;reel.scrollTo({left:card.getBoundingClientRect().left-reel.getBoundingClientRect().left+reel.scrollLeft,behavior:'smooth'});reel.dataset.forceSelectedIndex=String(target);reel.dataset.selectedIndex=String(target);syncNavigation();
   };
   previous.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));reel.addEventListener('scroll',syncNavigation,{passive:true});
   panel._atinaSyncReelNav=syncNavigation;panel.append(nav,reel);
@@ -3562,13 +3565,13 @@ function atinaSyncClueVisibility(count,reset=false){
    const sourceClue=source.children[i];if(!sourceClue)continue;
    const card=document.createElement('article');card.className='atina-clue-reel-card';card.setAttribute('aria-label','Pista '+(i+1));
    const label=document.createElement('span');label.className='atina-clue-reel-label';label.textContent='PISTA '+(i+1);
-   const content=document.createElement('p');content.textContent=String(sourceClue.textContent||'').replace(/^Pista\\s+\\d+\\s*:\\s*/i,'').trim();
+   const content=document.createElement('p');content.textContent=String(sourceClue.textContent||'').replace(/^Pista\s+\d+\s*:\s*/i,'').trim();
    card.append(label,content);reel.appendChild(card);
   }
   panel.dataset.revealedCount=String(revealedCount);
  }
  panel.hidden=revealedCount===0;panel.style.display=revealedCount?'block':'none';
- if((reset||countChanged)&&reel.lastElementChild){const last=reel.lastElementChild;reel.scrollLeft=last.getBoundingClientRect().left-reel.getBoundingClientRect().left+reel.scrollLeft;reel.dataset.selectedIndex=String(reel.children.length-1);}
+ if((reset||countChanged)&&reel.lastElementChild){const last=reel.lastElementChild;reel.scrollLeft=last.getBoundingClientRect().left-reel.getBoundingClientRect().left+reel.scrollLeft;reel.dataset.forceSelectedIndex=String(reel.children.length-1);reel.dataset.selectedIndex=String(reel.children.length-1);}
  panel._atinaSyncReelNav?.();
 }
 function reveal(){let totalClues=isImageChallenge(queue[pos])?6:5;if(locked||revealed>=totalClues)return;if(autoRevealTimeout!==null){clearTimeout(autoRevealTimeout);autoRevealTimeout=null;}if(autoRevealInterval!==null){clearInterval(autoRevealInterval);autoRevealInterval=null;}let g=games[queue[pos]],clueBox=$('clues').children[revealed];if(!g||!Array.isArray(g[2])||!g[2][revealed]||!clueBox){$('feedback').textContent='Não foi possível carregar esta pista. Tenta novamente.';return;}clueBox.classList.remove('hidden-clue');clueBox.classList.add('clue-revealed');clueBox.textContent='Pista '+(revealed+1)+': '+g[2][revealed];atinaSpeakClue(clueBox.textContent);revealed++;atinaSyncClueVisibility(revealed,true);if(revealed===1){raceStart();startTimer();}$('clueProgress').textContent=revealed+' de '+totalClues+' reveladas';if(revealed===totalClues){$('nextClue').disabled=true;$('nextClue').textContent='Todas as pistas reveladas';}if(isImageChallenge(queue[pos])){renderPuzzle(revealed);let blur=revealed===6?0:Math.max(4,24-(revealed*4));$('veil').style.setProperty('--veil',revealed===6?'0':'.12');$('mysteryImage').style.setProperty('--blur',blur+'px');$('mysteryImage').alt='Imagem do desafio da categoria '+g[0]+(revealed===6?', totalmente revelada.':', parcialmente oculta.');$('revealLabel').textContent=revealed===6?'Imagem totalmente revelada':('Puzzle: '+Math.round(revealed*12/6)+' de 12 peças · desfocado');}atinaSyncContextualGameControls();saveLocalProgress();}
@@ -5733,7 +5736,7 @@ body.atina-logged-out .atina-legal-inline{margin:0!important;padding:15px!import
 <script id="atina-pregame-configuration-v1">
 (function(){
  const overlay=document.getElementById('atinaPregameOverlay'),count=document.getElementById('atinaPregameCount'),difficulty=document.getElementById('atinaPregameDifficulty'),summary=document.getElementById('atinaPregameSummary'),error=document.getElementById('atinaPregameError'),startBtn=document.getElementById('atinaPregameStart'),scopeSelect=document.getElementById('atinaGeographicScope'),scopeWrap=document.getElementById('atinaGeographicScopePicker');
- let mode='solo',category=null;const onlyImages=document.getElementById('atinaOnlyWithImages');let onlyWithImages=false;try{onlyWithImages=localStorage.getItem('atinaOnlyWithImages')==='1';}catch(_){}onlyImages.checked=onlyWithImages;const categoryWrap=document.getElementById('atinaSoloCategoryPicker'),categorySelect=document.getElementById('atinaSoloCategory');
+ let mode='solo',category=null;const onlyImages=document.getElementById('atinaOnlyWithImages');let onlyWithImages=false;try{onlyWithImages=localStorage.getItem('atinaOnlyWithImages')==='1';}catch(_){}if(onlyImages)onlyImages.checked=onlyWithImages;const categoryWrap=document.getElementById('atinaSoloCategoryPicker'),categorySelect=document.getElementById('atinaSoloCategory');
  function difficultyLabel(v){return ({easy:'Fácil',medium:'Média',hard:'Difícil',mixed:'Aleatória'})[v]||'Média';}
  function isServerMode(){return ['solo','mix','duel','party'].includes(mode);}
  let availableCount=null,availabilityRequest=0,availabilityFailed=false;
@@ -5756,17 +5759,17 @@ body.atina-logged-out .atina-legal-inline{margin:0!important;padding:15px!import
  function validate(){const n=Number(count.value),max=availableChallenges();startBtn.disabled=!(Number.isInteger(n)&&n>=1&&n<=1000&&max!==null&&n<=max&&(mode!=='solo'||!!category));}
  function openConfig(m,c){mode=m;category=c||null;scopeSelect.value='Todos';scopeWrap.style.display='block';scopeSelect.disabled=false;count.value=String(Math.max(1,Math.min(1000,Number(document.getElementById('challengeCount')?.value)||10)));difficulty.value=document.getElementById('difficultyMode')?.value||'medium';const networkDifficulty=document.getElementById('networkDifficultyMode');if(isServerMode()&&networkDifficulty)networkDifficulty.value=difficulty.value;refreshCategoryPicker();updateLimit();updateSummary();validate();void refreshAvailability();startBtn.textContent=mode==='solo'?'Iniciar Modalidades':mode==='mix'?'Iniciar Mix':'Continuar';overlay.classList.add('open');document.getElementById('atinaPregameMinus').focus();}
  function closeConfig(){overlay.classList.remove('open');}
- document.getElementById('atinaPregameCancel').addEventListener('click',closeConfig);
+ document.getElementById('atinaPregameCancel')?.addEventListener('click',closeConfig);
  document.querySelectorAll('#atinaPregameModes [data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;category=mode==='mix'?null:category;scopeWrap.style.display='block';scopeSelect.disabled=false;refreshCategoryPicker();updateLimit();updateSummary();validate();void refreshAvailability();startBtn.textContent=mode==='solo'?'Iniciar Modalidades':'Iniciar Mix';}));
- categorySelect.addEventListener('change',()=>{category=categorySelect.value||null;void refreshAvailability();});scopeSelect.addEventListener('change',()=>{refreshCategoryPicker();void refreshAvailability();});window.addEventListener('atina-correct-challenges-updated',()=>{if(overlay.classList.contains('open')){refreshCategoryPicker();void refreshAvailability();}});
- count.addEventListener('input',()=>{updateSummary();validate();});difficulty.addEventListener('change',()=>{refreshCategoryPicker();void refreshAvailability();});
- onlyImages.addEventListener('change',()=>{onlyWithImages=onlyImages.checked;try{localStorage.setItem('atinaOnlyWithImages',onlyWithImages?'1':'0');}catch(_){}void refreshAvailability();});
- document.getElementById('atinaPregameMinus').addEventListener('click',()=>{count.value=String(Math.max(Number(count.min)||1,(Number(count.value)||1)-1));count.dispatchEvent(new Event('input'));});
- document.getElementById('atinaPregamePlus').addEventListener('click',()=>{count.value=String(Math.min(Number(count.max)||1000,(Number(count.value)||0)+1));count.dispatchEvent(new Event('input'));});
- startBtn.addEventListener('click',()=>{const n=Number(count.value);if(!Number.isInteger(n)||n<1||n>1000||availableChallenges()===null||n>availableChallenges()||(mode==='solo'&&!category)){error.textContent='Revê categoria, filtros e quantidade de desafios.';validate();return;}const c=document.getElementById('challengeCount'),d=document.getElementById('difficultyMode');if(c){c.value=String(n);c.dispatchEvent(new Event('change'));}if(d){d.value=difficulty.value;d.dispatchEvent(new Event('change'));}try{localStorage.setItem('atinaChallengeCount',String(n));localStorage.setItem('atinaDifficultyMode',difficulty.value);}catch(e){}closeConfig();if(mode==='solo'||mode==='mix'){if(typeof atinaServerStart==='function'){void atinaServerStart(mode,category,scopeSelect.value||'Todos',onlyWithImages);return;}error.textContent='Não foi possível iniciar a ligação segura. Atualiza a página e tenta novamente.';return;}error.textContent='Este modo já não está disponível.';});
+ categorySelect?.addEventListener('change',()=>{category=categorySelect.value||null;void refreshAvailability();});scopeSelect?.addEventListener('change',()=>{refreshCategoryPicker();void refreshAvailability();});window.addEventListener('atina-correct-challenges-updated',()=>{if(overlay.classList.contains('open')){refreshCategoryPicker();void refreshAvailability();}});
+ count?.addEventListener('input',()=>{updateSummary();validate();});difficulty?.addEventListener('change',()=>{refreshCategoryPicker();void refreshAvailability();});
+ onlyImages?.addEventListener('change',()=>{onlyWithImages=onlyImages.checked;try{localStorage.setItem('atinaOnlyWithImages',onlyWithImages?'1':'0');}catch(_){}void refreshAvailability();});
+ document.getElementById('atinaPregameMinus')?.addEventListener('click',()=>{count.value=String(Math.max(Number(count.min)||1,(Number(count.value)||1)-1));count.dispatchEvent(new Event('input'));});
+ document.getElementById('atinaPregamePlus')?.addEventListener('click',()=>{count.value=String(Math.min(Number(count.max)||1000,(Number(count.value)||0)+1));count.dispatchEvent(new Event('input'));});
+ startBtn?.addEventListener('click',()=>{const n=Number(count.value);if(!Number.isInteger(n)||n<1||n>1000||availableChallenges()===null||n>availableChallenges()||(mode==='solo'&&!category)){error.textContent='Revê categoria, filtros e quantidade de desafios.';validate();return;}const c=document.getElementById('challengeCount'),d=document.getElementById('difficultyMode');if(c){c.value=String(n);c.dispatchEvent(new Event('change'));}if(d){d.value=difficulty.value;d.dispatchEvent(new Event('change'));}try{localStorage.setItem('atinaChallengeCount',String(n));localStorage.setItem('atinaDifficultyMode',difficulty.value);}catch(e){}closeConfig();if(mode==='solo'||mode==='mix'){if(typeof atinaServerStart==='function'){void atinaServerStart(mode,category,scopeSelect.value||'Todos',onlyWithImages);return;}error.textContent='Não foi possível iniciar a ligação segura. Atualiza a página e tenta novamente.';return;}error.textContent='Este modo já não está disponível.';});
  const soloButton=document.getElementById('solo');if(soloButton)soloButton.onclick=()=>openConfig('solo',null);const mixButton=document.getElementById('mix');if(mixButton)mixButton.onclick=()=>openConfig('mix',null);
  const cats=document.getElementById('categories');if(cats)cats.addEventListener('click',e=>{const tile=e.target.closest('[data-category]');if(!tile)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openConfig('solo',tile.dataset.category);},true);
- overlay.addEventListener('click',e=>{if(e.target===overlay)closeConfig();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))closeConfig();});
+ overlay?.addEventListener('click',e=>{if(e.target===overlay)closeConfig();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))closeConfig();});
 })();
 </script>
 <style id="atina-ui-layer-11">
