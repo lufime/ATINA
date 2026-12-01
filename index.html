@@ -6702,7 +6702,8 @@ body.atina-screen-game .brand .stats #progress{display:none!important}
   const rect=element.getBoundingClientRect();
   let delta=rect.top-safeTop;
   if(rect.height<window.innerHeight-safeTop-24&&rect.bottom>window.innerHeight-12){
-   delta=rect.bottom-(window.innerHeight-12);
+   /* Ao alinhar pela margem inferior, nunca deixar o destino por baixo do cabeçalho fixo. */
+   delta=Math.max(delta,rect.bottom-(window.innerHeight-12));
   }
   if(Math.abs(delta)<8)return;
   try{window.scrollBy({top:delta,behavior:reduce?'auto':'smooth'});}catch(_){
