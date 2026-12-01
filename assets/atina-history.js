@@ -19,7 +19,7 @@
   return score;
  }
  const MIN_MAJOR_SCORE=4;
- const STORAGE_KEY='atina-history-major-last-good-v1',HOUR=60*60*1000;
+ const STORAGE_KEY='atina-history-major-last-good-pt-v2',HOUR=60*60*1000;
  const localDate=()=>{
   const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const get=t=>parts.find(p=>p.type===t).value;
@@ -67,8 +67,9 @@
   refreshing=true;lastRefresh=Date.now();
   const today=localDate(),last=readLast();
   try{
-   const [pt,en]=await Promise.all([fetchLanguage('pt',today),fetchLanguage('en',today)]);
-   const all=[...prepare(pt),...prepare(en)];
+   // A secção é integralmente em português de Portugal: não misturar resultados do feed inglês.
+   const pt=await fetchLanguage('pt',today);
+   const all=prepare(pt);
    const portugal=all.filter(e=>e.portugal).map(e=>({...e,score:majorScore(e)})).filter(e=>e.score>=MIN_MAJOR_SCORE).sort((a,b)=>b.score-a.score);
    const international=all.filter(e=>!e.portugal).map(e=>({...e,score:majorScore(e)})).filter(e=>e.score>=MIN_MAJOR_SCORE).sort((a,b)=>b.score-a.score);
    const nextPT=nextDifferent(portugal,last&&last.selection&&last.selection.portugal);
