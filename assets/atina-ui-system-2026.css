@@ -2362,3 +2362,14 @@ html,body{
   background-image:none!important;
   background:#071321!important;
 }
+
+
+/* ATINA — compactação global dos botões, mantendo leitura e toque confortável. */
+button,.btn,input[type=button],input[type=submit],input[type=reset],.home-nav-btn,
+.home-nav-more>summary,.admin-nav .submenu a,.page-link{
+ min-height:40px!important;padding:8px 11px!important;font-size:13px!important;line-height:1.2!important;border-radius:10px!important;
+}
+#atinaMainNav .home-nav-btn,.home-page-nav .home-nav-btn,#atinaMainNav .home-nav-more>summary,.home-nav-more>summary{min-height:38px!important;padding:7px 9px!important;font-size:12px!important}
+#game .game-control-row .btn,#game .clue-controls .btn,#game .answer-controls .btn{min-height:42px!important;padding:8px 9px!important;font-size:13px!important}
+#game .atina-game-final-actions #continue{min-height:46px!important;padding:9px 12px!important;font-size:14px!important}
+@media(max-width:600px){button,.btn,input[type=button],input[type=submit],input[type=reset],.home-nav-btn,.home-nav-more>summary,.admin-nav .submenu a,.page-link{min-height:40px!important;padding:7px 9px!important;font-size:12.5px!important}#atinaMainNav .home-nav-btn,.home-page-nav .home-nav-btn,#atinaMainNav .home-nav-more>summary,.home-nav-more>summary{min-height:36px!important;padding:6px 7px!important;font-size:11.5px!important}}
