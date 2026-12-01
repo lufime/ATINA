@@ -1134,3 +1134,29 @@ body.atina-screen-game #game .game-operation-controls #continue:not(.hidden){gri
 body.atina-screen-game #game .game-operation-controls:has(#submit.hidden) #pass:not(.hidden),
 body.atina-screen-game #game .game-operation-controls:has(#submit.hidden) #voice:not(.hidden){grid-row:1!important}
 body.atina-screen-game #game .game-operation-controls:has(#submit.hidden) #nextClue:not(.hidden){grid-row:2!important}
+
+
+/* CRONÓMETRO — vermelho intermitente prioritário durante os últimos 10 segundos. */
+@keyframes atinaTimerRedFlash{
+ 0%,100%{background:#35121b!important;border-color:#ff4b59!important;color:#fff!important;box-shadow:0 0 10px rgba(255,60,75,.55),inset 0 0 12px rgba(255,60,75,.18)!important}
+ 50%{background:#8c1d2b!important;border-color:#ffb0b4!important;color:#fff!important;box-shadow:0 0 26px rgba(255,45,65,.95),inset 0 0 18px rgba(255,150,150,.25)!important}
+}
+#game #timerDisplay.urgent{
+ animation:atinaTimerRedFlash .65s steps(2,end) infinite!important;
+ color:#fff!important;border:3px solid #ff5361!important;background:#681b28!important;
+ text-shadow:0 0 10px rgba(255,255,255,.55)!important;
+}
+#game #timerDisplay.urgent *{color:#fff!important}
+@media(prefers-reduced-motion:reduce){#game #timerDisplay.urgent{animation:none!important;background:#8c1d2b!important;border-color:#ff5361!important}}
+/* Controlos da resposta: sem sobreposição, incluindo o estado pós-resposta. */
+#game .game-operation-controls{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px!important;width:100%!important;min-width:0!important;align-items:stretch!important}
+#game .game-operation-controls>button{position:static!important;inset:auto!important;float:none!important;transform:none!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important;white-space:normal!important;min-height:42px!important;padding:7px 8px!important;font-size:12px!important}
+#game .game-operation-controls>button.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#game .game-operation-controls>#submit:not(.hidden){grid-column:1/-1!important;grid-row:1!important;min-height:48px!important}
+#game .game-operation-controls>#pass:not(.hidden){grid-column:1!important;grid-row:2!important}
+#game .game-operation-controls>#voice:not(.hidden){grid-column:2!important;grid-row:2!important}
+#game .game-operation-controls>#nextClue:not(.hidden){grid-column:1/-1!important;grid-row:3!important;min-height:44px!important}
+#game .game-operation-controls>#continue:not(.hidden){grid-column:1/-1!important;grid-row:4!important}
+#game .game-operation-controls:has(#submit.hidden) #pass:not(.hidden),
+#game .game-operation-controls:has(#submit.hidden) #voice:not(.hidden){grid-row:1!important}
+#game .game-operation-controls:has(#submit.hidden) #nextClue:not(.hidden){grid-row:2!important}
