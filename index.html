@@ -3306,7 +3306,7 @@ function atinaMicScheduleAutoSubmit(){
 }
 function atinaMicInGame(){return !!($('game')&&!$('game').classList.contains('hidden')&&!locked);}
 function atinaMicSyncControls(){
- const label=atinaMicEnabled?'🎙 ON':'🔇 OFF';
+ const label=atinaMicEnabled?'🎙 ON':'🎙️🚫 OFF';
  const gameButton=$('voice'),settingButton=$('micSettingToggle');
  if(gameButton){
   gameButton.textContent=label;
@@ -3316,7 +3316,7 @@ function atinaMicSyncControls(){
   gameButton.setAttribute('title',atinaMicEnabled?'Microfone ligado':'Microfone desligado');
   gameButton.setAttribute('aria-pressed',String(atinaMicEnabled));
  }
- if(settingButton){settingButton.textContent=atinaMicEnabled?'🎙 Microfone: ON':'🔇 Microfone: OFF';settingButton.setAttribute('aria-pressed',String(atinaMicEnabled));}
+ if(settingButton){settingButton.textContent=atinaMicEnabled?'🎙 Microfone: ON':'🎙️🚫 Microfone: OFF';settingButton.setAttribute('aria-pressed',String(atinaMicEnabled));}
  const filterToggle=$('micBackgroundFilterToggle');if(filterToggle)filterToggle.checked=atinaMicBackgroundFilterEnabled;
 }
 function atinaSyncContextualGameControls(){
