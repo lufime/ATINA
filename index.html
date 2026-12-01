@@ -3564,8 +3564,19 @@ function atinaSyncClueVisibility(count,reset=false){
   next=document.createElement('button');next.type='button';next.className='atina-clue-reel-arrow';next.dataset.clueReelNext='1';next.setAttribute('aria-label','Ver pista seguinte');next.textContent='›';
   nav.append(previous,status,next);
   reel=document.createElement('div');reel.className='atina-clue-reel';reel.setAttribute('role','region');reel.setAttribute('aria-label','Pistas reveladas. Desliza horizontalmente para mudar de pista.');
-  previous.addEventListener('click',()=>reel.scrollBy({left:-reel.clientWidth,behavior:'smooth'}));
-  next.addEventListener('click',()=>reel.scrollBy({left:reel.clientWidth,behavior:'smooth'}));
+  const moveReel=(direction)=>{
+   const current=Math.max(0,Number(reel.dataset.selectedIndex)||0);
+   const target=Math.max(0,Math.min(reel.children.length-1,current+direction));
+   const styles=window.getComputedStyle(reel);
+   const gap=parseFloat(styles.columnGap||styles.gap)||0;
+   reel.style.scrollBehavior='auto';
+   reel.scrollLeft=target*(reel.clientWidth+gap);
+   reel.dataset.selectedIndex=String(target);
+   reel.style.scrollBehavior='';
+   panel._atinaSyncReelNav?.();
+  };
+  previous.addEventListener('click',()=>moveReel(-1));
+  next.addEventListener('click',()=>moveReel(1));
   const syncReelNav=()=>{
    const measuredWidth=Math.max(1,reel.clientWidth);
    const index=Math.max(0,Math.min(reel.children.length-1,Math.round(reel.scrollLeft/measuredWidth)));
