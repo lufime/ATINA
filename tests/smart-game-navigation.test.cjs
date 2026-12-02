@@ -17,6 +17,9 @@ test('passing a challenge follows the same result, solution and continue flow as
   assert.doesNotMatch(navigation, /if\(resultClass==='errada'\|\|resultClass==='passo'\)/);
   assert.match(navigation, /waitUntilVisible\(solution/);
   assert.match(navigation, /waitUntilVisible\(continueButton/);
+  assert.match(navigation, /scrollSlowlyTo\(continueButton,current,finish\)/);
+  assert.match(navigation, /duration=1100/);
+  assert.match(navigation, /cancelAnimationFrame\(scrollFrame\)/);
   assert.match(navigation, /!feedback\.classList\.contains\('is-pass'\)/);
 });
 test('the active clue carousel stays directly below the game clock', () => {
