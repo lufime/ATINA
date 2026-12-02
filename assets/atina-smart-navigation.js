@@ -235,7 +235,7 @@
    lastTouchAt=now;
    return;
   }
-  cancel();
+  return;
  }
  function handleTouch(){
   const now=Date.now();
@@ -244,9 +244,14 @@
  }
  const scrollTo=el=>{
   if(!visible(el))return false;
-  el.scrollIntoView({
-   behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
-   block:'center',inline:'nearest'
+  const targetRect=el.getBoundingClientRect();
+  const clock=game.querySelector('.atina-clock-face');
+  const clockRect=clock?.getBoundingClientRect();
+  const visibleTop=clockRect?Math.max(0,clockRect.bottom)+12:12;
+  const destination=Math.max(0,window.scrollY+targetRect.top-visibleTop);
+  window.scrollTo({
+   top:destination,
+   behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'
   });
   return true;
  };
@@ -266,7 +271,9 @@
  }
  function start(){
   if(active||!visible(game))return;
-  const resultClass=feedback.classList.contains('is-correct')?'certa':feedback.classList.contains('is-wrong')?'errada':feedback.classList.contains('is-pass')?'passo':'';
+  const feedbackText=String(feedback.textContent||'').toLocaleLowerCase('pt-PT');
+  const timedOut=/tempo esgotado|tempo terminou|tempo expirou|tempo acabou/.test(feedbackText);
+  const resultClass=timedOut?'fim-tempo':feedback.classList.contains('is-correct')?'certa':feedback.classList.contains('is-wrong')?'errada':feedback.classList.contains('is-pass')?'passo':'';
   if(!resultClass)return;
   const resultKey=[resultClass,feedback.textContent.trim(),solution.dataset.solutionKey||'',byId('question')?.textContent||''].join('|');
   if(resultKey===lastResultKey)return;
@@ -319,6 +326,12 @@
   const challengeObserver=new MutationObserver(()=>{
    if(active)cancel();
    lastResultKey='';
+   wait(()=>{
+    if(!visible(game))return;
+    const answer=byId('answer');
+    const label=game.querySelector('label[for="answer"]');
+    scrollTo(label||answer);
+   },180);
   });
   challengeObserver.observe(question,{childList:true,subtree:true,characterData:true});
  }
