@@ -21,7 +21,7 @@ test('the active clue carousel stays directly below the game clock', () => {
 
 test('clue carousel stays horizontal and answer flow scrolls smoothly between stages', () => {
   assert.match(navigation, /reel\.scrollTo\(\{left,behavior:/);
-  assert.match(navigation, /scrollIntoView\(\{behavior:/);
+  assert.match(navigation, /scrollIntoView\(\{\s*behavior:/);
   assert.match(navigation, /if\(active\|\|!visible\(game\)\)return/);
   assert.match(navigation, /scrollTo\(feedback\)/);
   assert.match(navigation, /waitUntilVisible\(solution/);
