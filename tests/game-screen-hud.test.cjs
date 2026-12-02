@@ -58,3 +58,19 @@ test('mode, category, difficulty and round stats share the same pill card', () =
   assert.match(html, /atina-game-hud-single-pill-row-20261130/);
   assert.match(html, /\.atina-game-sticky-header>\.row:has\(#category\)[\s\S]*?border-radius:16px/);
 });
+
+
+test('game feedback assigns distinct visual classes to pass and timeout states', () => {
+  const navigation = fs.readFileSync('assets/atina-smart-navigation.js', 'utf8');
+  const styles = fs.readFileSync('assets/atina-game-ui-2026.css', 'utf8');
+  assert.match(navigation, /classList\.toggle\('is-timeout'/);
+  assert.match(navigation, /classList\.toggle\('is-pass'/);
+  assert.match(styles, /#game #feedback\.is-pass/);
+  assert.match(styles, /#game #feedback\.is-timeout/);
+});
+
+test('the final game result has its own visual treatment', () => {
+  const styles = fs.readFileSync('assets/atina-game-ui-2026.css', 'utf8');
+  assert.match(styles, /#result\s*\{/);
+  assert.match(styles, /#result #resultText/);
+});
