@@ -77,6 +77,12 @@ test('timer expiry uses the same result and manual continue flow without auto-ad
   assert.match(html, /Após uma resposta, passagem ou fim do tempo/);
 });
 
+test('a new challenge resets the interrupted smart navigation flow', () => {
+  assert.match(navigation, /const question=byId\('question'\)/);
+  assert.match(navigation, /const challengeObserver=new MutationObserver\(\(\)=>\{\s*if\(active\)cancel\(\);\s*lastResultKey='';\s*\}\)/);
+  assert.match(navigation, /challengeObserver\.observe\(question,\{childList:true,subtree:true,characterData:true\}\)/);
+});
+
 test('touch cancels smart navigation only after a double tap', () => {
   assert.match(navigation, /let lastTouchAt=0/);
   assert.match(navigation, /if\(now-lastTouchAt<=450\)\{lastTouchAt=0;cancel\(\);return;\}/);
