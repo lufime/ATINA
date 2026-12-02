@@ -47,6 +47,7 @@ test('only the controls relevant to the current game phase are visible', () => {
 
 test('the observer only watches game visibility, not every DOM update during clue reveal', () => {
   assert.match(navigation, /observer\.observe\(game,\{attributes:true,attributeFilter:\['class'\]\}\)/);
+  assert.match(navigation, /clueObserver\.observe\(clueSource,\{childList:true,subtree:true,characterData:true\}\)/);
   assert.doesNotMatch(navigation, /observer\.observe\(game,\{subtree:true,childList:true/);
   assert.match(navigation, /window\.atinaSyncClueVisibility=function\(\)[\s\S]*?syncCarousel\(\)/);
 });
