@@ -195,61 +195,93 @@
 (function(){
  'use strict';
  const game=document.getElementById('game');
- if(!game||window.__atinaAnswerSmartFlowV1)return;
- window.__atinaAnswerSmartFlowV1=true;
+ if(!game||window.__atinaAnswerSmartFlowV2)return;
+ window.__atinaAnswerSmartFlowV2=true;
  const byId=id=>document.getElementById(id);
  const feedback=byId('feedback'),solution=byId('solutionImage'),continueButton=byId('continue');
  if(!feedback||!solution||!continueButton)return;
  let active=false,sequence=0,lastResultKey='',timers=[];
- const visible=el=>!!el&&!el.classList.contains('hidden')&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden';
+ const visible=el=>{
+  if(!el||!el.isConnected)return false;
+  for(let node=el;node&&node!==document;node=node.parentElement){
+   if(node.hidden||node.classList?.contains('hidden'))return false;
+   const style=getComputedStyle(node);
+   if(style.display==='none'||style.visibility==='hidden')return false;
+  }
+  return true;
+ };
  const wait=(fn,ms)=>{const id=setTimeout(fn,ms);timers.push(id);};
  const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];};
- const scrollTo=(el)=>{
-  if(!el||!el.isConnected)return;
-  el.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center',inline:'nearest'});
- };
- function cancel(){
-  if(!active)return;
-  active=false;sequence++;clearTimers();
+ const removeCancelListeners=()=>{
   document.removeEventListener('pointerdown',cancel,true);
   document.removeEventListener('touchstart',cancel,true);
   document.removeEventListener('keydown',cancel,true);
   document.removeEventListener('click',cancel,true);
+ };
+ const scrollTo=el=>{
+  if(!visible(el))return false;
+  el.scrollIntoView({
+   behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
+   block:'center',inline:'nearest'
+  });
+  return true;
+ };
+ function finish(){
+  active=false;clearTimers();removeCancelListeners();
+ }
+ function cancel(){
+  if(!active)return;
+  sequence++;
+  finish();
+ }
+ function waitUntilVisible(el,fn,remaining){
+  if(!active)return;
+  if(visible(el)){fn();return;}
+  if(remaining<=0){finish();return;}
+  wait(()=>waitUntilVisible(el,fn,remaining-200),200);
  }
  function start(){
-  if(active||!visible(game)||!visible(continueButton))return;
+  if(active||!visible(game))return;
   const resultClass=feedback.classList.contains('is-correct')?'certa':feedback.classList.contains('is-wrong')?'errada':'';
   if(!resultClass)return;
   const resultKey=[resultClass,feedback.textContent.trim(),solution.dataset.solutionKey||'',byId('question')?.textContent||''].join('|');
   if(resultKey===lastResultKey)return;
-  lastResultKey=resultKey;active=true;const current=++sequence;clearTimers();
+  lastResultKey=resultKey;
+  active=true;
+  const current=++sequence;
+  clearTimers();
   document.addEventListener('pointerdown',cancel,true);
   document.addEventListener('touchstart',cancel,{capture:true,passive:true});
   document.addEventListener('keydown',cancel,true);
   document.addEventListener('click',cancel,true);
+  scrollTo(feedback);
   wait(()=>{
    if(!active||current!==sequence)return;
-   if(visible(solution))scrollTo(solution);
-   wait(()=>{
+   waitUntilVisible(solution,()=>{
     if(!active||current!==sequence)return;
-    scrollTo(continueButton);
-    active=false;clearTimers();
-    document.removeEventListener('pointerdown',cancel,true);
-    document.removeEventListener('touchstart',cancel,true);
-    document.removeEventListener('keydown',cancel,true);
-    document.removeEventListener('click',cancel,true);
-   },3000);
+    scrollTo(solution);
+    wait(()=>{
+     if(!active||current!==sequence)return;
+     waitUntilVisible(continueButton,()=>{
+      if(!active||current!==sequence)return;
+      scrollTo(continueButton);
+      finish();
+     },15000);
+    },3000);
+   },10000);
   },2000);
  }
  const observer=new MutationObserver(()=>{
   if(!feedback.classList.contains('is-correct')&&!feedback.classList.contains('is-wrong')){
    lastResultKey='';
+   if(active)cancel();
    return;
   }
   start();
  });
- observer.observe(feedback,{attributes:true,childList:true,subtree:true,characterData:true,attributeFilter:['class']});
- observer.observe(continueButton,{attributes:true,attributeFilter:['class','hidden']});
+ observer.observe(feedback,{attributes:true,childList:true,subtree:true,characterData:true});
+ observer.observe(solution,{attributes:true,childList:true,subtree:true});
+ observer.observe(continueButton,{attributes:true,childList:true,subtree:true});
  continueButton.addEventListener('click',()=>{
   setTimeout(()=>{
    if(!visible(game))return;
@@ -261,5 +293,4 @@
   },180);
  });
 })();
-
 })();
