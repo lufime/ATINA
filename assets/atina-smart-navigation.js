@@ -305,6 +305,14 @@
  observer.observe(feedback,{attributes:true,childList:true,subtree:true,characterData:true});
  observer.observe(solution,{attributes:true,childList:true,subtree:true});
  observer.observe(continueButton,{attributes:true,childList:true,subtree:true});
+ const question=byId('question');
+ if(question){
+  const challengeObserver=new MutationObserver(()=>{
+   if(active)cancel();
+   lastResultKey='';
+  });
+  challengeObserver.observe(question,{childList:true,subtree:true,characterData:true});
+ }
  continueButton.addEventListener('click',()=>{
   setTimeout(()=>{
    if(!visible(game))return;
