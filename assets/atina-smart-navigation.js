@@ -69,7 +69,12 @@
    });
    const newClue=count>previousCount;
    const selected=newClue?count-1:Math.max(0,Math.min(count-1,Number(reel.dataset.selectedIndex)||0));
-   updateSelectedCard(reel,selected,false);
+   if(newClue&&typeof panel._atinaSyncReelNav==='function'){
+    reel.dataset.forceSelectedIndex=String(selected);
+    panel._atinaSyncReelNav();
+   }else{
+    updateSelectedCard(reel,selected,false);
+   }
   }
   panel.dataset.smartNavigationCount=String(count);
   panel.hidden=count===0;
