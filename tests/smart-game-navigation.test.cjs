@@ -101,7 +101,9 @@ test('an incorrect answer returns to the answer controls for another attempt', (
 
 test('a new challenge resets the interrupted smart navigation flow', () => {
   assert.match(navigation, /const question=byId\('question'\)/);
-  assert.match(navigation, /const challengeObserver=new MutationObserver\(\(\)=>\{\s*if\(active\)cancel\(\);\s*lastResultKey='';\s*\}\)/);
+  assert.match(navigation, /const challengeObserver=new MutationObserver\(\(\)=>\{\s*if\(active\)cancel\(\);\s*lastResultKey='';\s*wait\(\(\)=>\{/);
+  assert.match(navigation, /const answer=byId\('answer'\)/);
+  assert.match(navigation, /scrollTo\(label\|\|answer\)/);
   assert.match(navigation, /challengeObserver\.observe\(question,\{childList:true,subtree:true,characterData:true\}\)/);
 });
 
