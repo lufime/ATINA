@@ -11,6 +11,13 @@ test('the smart navigation module is loaded by the game page', () => {
   assert.match(html, /Após uma resposta, passagem ou fim do tempo, a página desliza automaticamente para o resultado/);
 });
 
+test('the pass action also returns navigation to the game controls', () => {
+  assert.match(navigation, /feedback\.classList\.contains\('is-pass'\)\?'passo'/);
+  assert.match(navigation, /if\(resultClass==='errada'\|\|resultClass==='passo'\)/);
+  assert.match(navigation, /game\.querySelector\('\.game-operation-controls'\)\|\|byId\('answer'\)/);
+  assert.match(navigation, /!feedback\.classList\.contains\('is-pass'\)/);
+});
+
 test('the active clue carousel stays directly below the game clock', () => {
   assert.match(navigation, /const stack=game\.querySelector\('\.atina-timer-stack'\)/);
   assert.match(navigation, /clock\.insertAdjacentElement\('afterend',panel\)/);
