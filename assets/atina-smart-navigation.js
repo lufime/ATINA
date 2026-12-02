@@ -278,6 +278,15 @@
   else document.addEventListener('touchstart',handleTouch,{capture:true,passive:true});
   document.addEventListener('keydown',cancel,true);
   scrollTo(feedback);
+  if(resultClass==='errada'&&!visible(continueButton)){
+   wait(()=>{
+    if(!active||current!==sequence)return;
+    const retryTarget=byId('answer')||byId('submit');
+    if(retryTarget)scrollTo(retryTarget);
+    finish();
+   },2000);
+   return;
+  }
   wait(()=>{
    if(!active||current!==sequence)return;
    waitUntilVisible(solution,()=>{
@@ -305,6 +314,14 @@
  observer.observe(feedback,{attributes:true,childList:true,subtree:true,characterData:true});
  observer.observe(solution,{attributes:true,childList:true,subtree:true});
  observer.observe(continueButton,{attributes:true,childList:true,subtree:true});
+ const question=byId('question');
+ if(question){
+  const challengeObserver=new MutationObserver(()=>{
+   if(active)cancel();
+   lastResultKey='';
+  });
+  challengeObserver.observe(question,{childList:true,subtree:true,characterData:true});
+ }
  continueButton.addEventListener('click',()=>{
   setTimeout(()=>{
    if(!visible(game))return;

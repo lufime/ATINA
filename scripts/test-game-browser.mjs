@@ -235,6 +235,7 @@ try {
   }
   assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel-card').count(), 3,
     'O rolo deve conter apenas as três pistas já reveladas pelo servidor.');
+  await page.waitForFunction(() => document.querySelector('#atinaClueCarousel .atina-clue-reel')?.dataset.selectedIndex === '2', null, {timeout:2000});
   assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel').getAttribute('data-selected-index'), '2',
     'A navegação inteligente deve selecionar a pista mais recente depois da revelação.');
   assert.equal(await page.locator('#atinaClueCarousel .atina-clue-reel-card').nth(2).textContent(), 'PISTA 3Pista de teste número 3',
