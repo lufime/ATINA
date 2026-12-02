@@ -29,7 +29,9 @@ test('the active clue carousel stays directly below the game clock', () => {
 
 test('clue carousel stays horizontal and answer flow scrolls smoothly between stages', () => {
   assert.match(navigation, /reel\.scrollTo\(\{left,behavior:/);
-  assert.match(navigation, /scrollIntoView\(\{\s*behavior:/);
+  assert.match(navigation, /const cluePanel=game\.querySelector\('#atinaClueCarousel'\)/);
+  assert.match(navigation, /const visibleTop=clueRect\?Math\.max\(0,clueRect\.bottom\)\+12:12/);
+  assert.doesNotMatch(navigation, /const clock=game\.querySelector\('\.atina-clock-face'\)/);
   assert.match(navigation, /if\(active\|\|!visible\(game\)\)return/);
   assert.match(navigation, /scrollTo\(feedback\)/);
   assert.match(navigation, /waitUntilVisible\(solution/);
@@ -37,6 +39,8 @@ test('clue carousel stays horizontal and answer flow scrolls smoothly between st
   assert.doesNotMatch(navigation, /!visible\(continueButton\)\)return/);
   assert.match(navigation, /\},2000\);/);
   assert.match(navigation, /\},3000\);/);
+  assert.match(navigation, /const timedOut=\/tempo esgotado\|tempo terminou\|tempo expirou\|tempo acabou\//);
+  assert.match(navigation, /const timeoutState=\/tempo esgotado\|tempo terminou\|tempo expirou\|tempo acabou\/i/);
   assert.match(navigation, /function handlePointer\(event\)/);
   assert.match(navigation, /event\.pointerType==='touch'/);
   assert.match(navigation, /now-lastTouchAt<=450/);
