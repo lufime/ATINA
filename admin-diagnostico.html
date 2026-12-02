@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14243a">
+<title>ATINA · Centro de diagnóstico</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#0b1421;color:#f3f0e8;--panel:#14243a;--line:#36516e;--gold:#d3ad68;--muted:#aab6c5}
+*{box-sizing:border-box}body{margin:0;padding:14px 10px 32px;background:radial-gradient(ellipse at top,#1b3049,#0b1421 65%)}main{max-width:900px;margin:auto}
+header,.panel{background:#122238;border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:21px;margin:0}h2{font-size:17px;color:var(--gold);margin:0 0 10px}p,.muted{color:var(--muted);font-size:13px;line-height:1.45}
+button,a.action{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 12px;border:1px solid var(--gold);border-radius:10px;background:var(--gold);color:#18212c;font-weight:800;font-size:13px;text-decoration:none;cursor:pointer}
+button.secondary,a.secondary{background:#20374f;color:#f3f0e8;border-color:#456078}button:disabled{opacity:.5;cursor:wait}
+input{display:block;width:100%;min-height:43px;padding:10px;border:1px solid #456078;border-radius:9px;background:#0b1d2d;color:white;font:inherit;margin:6px 0 12px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.stat,.item{background:#0b1d2d;border:1px solid #36516e;border-radius:10px;padding:10px}.stat strong{display:block;color:var(--gold);font-size:22px}.stat span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:3px 0 8px}.tabs button{flex:0 0 auto;background:#20374f;color:#f3f0e8;border-color:#456078}.tabs button[aria-selected=true]{background:var(--gold);color:#18212c;border-color:var(--gold)}
+.hidden{display:none!important}.status{padding:10px;border:1px solid #456078;border-radius:9px;background:#0b1d2d;font-size:13px;white-space:pre-wrap}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;margin:7px 0}.item small{display:block;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}.ok{color:#70d6a2}.warn{color:#f0c36b}.fail{color:#ff8e8e}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;background:#081522;border:1px solid #36516e;border-radius:9px;padding:10px;font:12px/1.5 ui-monospace,monospace}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{flex:1 1 160px}
+@media(max-width:520px){body{padding:7px 6px 24px}header,.panel{padding:11px 9px;margin:7px 0}h1{font-size:18px}.item{grid-template-columns:1fr}.actions button{flex:1 1 100%}}
+</style>
+</head>
+<body><main>
+<header><div><h1>ATINA · Centro de diagnóstico</h1><p style="margin:4px 0 0">Saúde, manutenção, cópias e qualidade do sistema</p></div><button id="logout" class="secondary hidden" type="button">Terminar sessão</button></header>
+<section class="panel" id="loginPanel"><h2>Acesso administrativo</h2><p>Entra com a conta autorizada para consultar dados de produção.</p><label for="email">Email</label><input id="email" type="email" autocomplete="username"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password"><button id="login" type="button">Entrar</button><p id="loginStatus" class="status" role="status">Aguardando autenticação.</p></section>
+<div id="workspace" class="hidden">
+<nav class="tabs" aria-label="Áreas da ferramenta"><button data-tab="diagnosis" aria-selected="true">Diagnóstico</button><button data-tab="errors" aria-selected="false">Erros</button><button data-tab="backup" aria-selected="false">Cópias</button><button data-tab="actions" aria-selected="false">Correções e melhorias</button></nav>
+<section class="panel" data-panel="diagnosis"><h2>Diagnóstico completo</h2><p>Verificações de ficheiros publicados, scripts, estilos, ligações, interface móvel, armazenamento e conectividade com a base de dados. As verificações são de leitura.</p><div class="actions"><button id="runDiagnosis" type="button">Executar diagnóstico</button><button id="copyReport" class="secondary" type="button" disabled>Copiar relatório</button></div><p id="diagStatus" class="status" role="status">Ainda não foi executado.</p><div class="grid" id="diagStats"></div><div id="diagItems"></div><h2 style="margin-top:16px">Relatório técnico</h2><pre id="diagReport">Sem relatório.</pre></section>
+<section class="panel hidden" data-panel="errors"><h2>Gestão de erros</h2><p>Consulta os reports submetidos e acompanha o estado. Esta área não altera nem elimina reports.</p><button id="loadErrors" type="button">Atualizar reports</button><p id="errorsStatus" class="status">Ainda não foram consultados.</p><div id="errorsList"></div></section>
+<section class="panel hidden" data-panel="backup"><h2>Cópias de segurança</h2><p>A exportação desta ferramenta inclui apenas configurações operacionais autorizadas. Não é uma cópia integral da base de dados nem substitui as cópias geridas pelo Supabase.</p><div class="actions"><button id="exportBackup" type="button">Exportar configurações</button><button id="validateBackup" class="secondary" type="button">Validar ficheiro</button></div><label for="backupFile">Ficheiro de cópia para validar</label><input id="backupFile" type="file" accept="application/json,.json"><p id="backupStatus" class="status">Nenhuma cópia exportada ou validada nesta sessão.</p><p><a class="action secondary" href="https://supabase.com/dashboard/project/qvvlqrgbtjujsejvenld" target="_blank" rel="noopener">Abrir painel de produção do Supabase</a></p><p class="muted">Para recuperação integral, usar a funcionalidade de backups geridos do projeto e testar a restauração. A importação de ficheiros nesta ferramenta está deliberadamente desativada para proteger os dados.</p></section>
+<section class="panel hidden" data-panel="actions"><h2>Plano de correções e melhorias</h2><p>As recomendações são geradas a partir dos resultados do diagnóstico. A ferramenta não aplica alterações automaticamente. Cada correção deve ser revista, testada e aprovada antes de ser publicada.</p><button id="makePlan" type="button">Gerar plano de ação</button><div id="planList"></div><button id="downloadPlan" class="secondary" type="button" disabled>Descarregar plano</button></section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+'use strict';
+const SUPABASE_URL='https://qvvlqrgbtjujsejvenld.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF2dmxxcmdidGp1anNlanZlbmxkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0ODMzMDksImV4cCI6MjEwOTA1OTMwOX0.k_3Q05KxqmAByJgPxDyWeWPnYYfkrPxkRjd60Bntn6w';
+const client=window.supabase.createClient(SUPABASE_URL,KEY);
+const $=id=>document.getElementById(id);
+let report=[],planText='',lastBackup=null;
+function setStatus(id,text){$(id).textContent=text;}
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function request(action){
+ const {data:{session}}=await client.auth.getSession();
+ if(!session)throw new Error('Sessão expirada. Entra novamente.');
+ const response=await fetch(SUPABASE_URL+'/functions/v1/atina-admin-db-explorer',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({action})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'Falha no serviço administrativo ('+response.status+').');
+ return data;
+}
+async function verifySession(){
+ const {data:{session}}=await client.auth.getSession();
+ if(!session){$('loginPanel').classList.remove('hidden');$('workspace').classList.add('hidden');$('logout').classList.add('hidden');return;}
+ try{await request('tables');$('loginPanel').classList.add('hidden');$('workspace').classList.remove('hidden');$('logout').classList.remove('hidden');}
+ catch(e){await client.auth.signOut();$('loginPanel').classList.remove('hidden');$('workspace').classList.add('hidden');setStatus('loginStatus',e.message);}
+}
+$('login').addEventListener('click',async()=>{
+ $('login').disabled=true;setStatus('loginStatus','A validar a conta…');
+ try{const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(!data.session)throw new Error('Não foi criada uma sessão.');await verifySession();}
+ catch(e){setStatus('loginStatus','Não foi possível entrar: '+e.message);}
+ finally{$('login').disabled=false;}
+});
+$('logout').addEventListener('click',async()=>{await client.auth.signOut();await verifySession();});
+document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b===button)));
+ document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==button.dataset.tab));
+}));
+function addResult(category,label,detail,status){
+ report.push({category,label,detail,status});
+}
+async function inspectResource(path,label){
+ try{const response=await fetch(path,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const text=await response.text();addResult('Ficheiros',label,'HTTP '+response.status+' · '+text.length+' caracteres','OK');return {text,response};}
+ catch(e){addResult('Ficheiros',label,e.message,'ERRO');return null;}
+}
+async function runDiagnosis(){
+ $('runDiagnosis').disabled=true;report=[];setStatus('diagStatus','A executar verificações…');$('diagItems').replaceChildren();$('diagStats').replaceChildren();
+ const started=Date.now();
+ try{
+  const main=await inspectResource('./index.html','Página principal');
+  if(main){
+   const doc=new DOMParser().parseFromString(main.text,'text/html');
+   const ids=[...doc.querySelectorAll('[id]')].map(e=>e.id),dupes=ids.filter((id,i)=>ids.indexOf(id)!==i);
+   addResult('Interface','Identificadores HTML',dupes.length?('Duplicados: '+[...new Set(dupes)].join(', ')):'Sem duplicados',''+(dupes.length?'AVISO':'OK'));
+   const viewport=doc.querySelector('meta[name="viewport"]');
+   addResult('Interface','Adaptação móvel',viewport?'Meta viewport presente':'Meta viewport em falta',viewport?'OK':'AVISO');
+   const images=[...doc.querySelectorAll('img')],missingAlt=images.filter(i=>!i.hasAttribute('alt'));
+   addResult('Acessibilidade','Texto alternativo das imagens',missingAlt.length+' de '+images.length+' imagens sem atributo alt',missingAlt.length?'AVISO':'OK');
+   const scripts=[...doc.querySelectorAll('script[src]')],styles=[...doc.querySelectorAll('link[rel="stylesheet"][href]')];
+   for(const s of scripts){
+    const src=s.getAttribute('src');if(!src||/^https?:\/\//i.test(src))continue;
+    const loaded=await inspectResource(new URL(src,location.href).href,'Script '+src);
+    if(loaded&&(!s.type||s.type==='text/javascript'||s.type==='application/javascript')){
+     try{if(/\b(import|export)\s/.test(loaded.text))addResult('Scripts','Sintaxe '+src,'Verificação estática parcial; contém sintaxe de módulo.','INFO');else{new Function(loaded.text);addResult('Scripts','Sintaxe '+src,'Sintaxe clássica válida.','OK');}}
+     catch(e){addResult('Scripts','Sintaxe '+src,e.message,'ERRO');}
+    }
+   }
+   for(const link of styles){const href=link.getAttribute('href');if(href&&!/^https?:\/\//i.test(href))await inspectResource(new URL(href,location.href).href,'CSS '+href);}
+   const anchors=[...doc.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(h=>h&&!h.startsWith('#')&&!/^(https?:|mailto:|tel:|javascript:)/i.test(h));
+   for(const href of [...new Set(anchors)].slice(0,40)){try{const u=new URL(href,location.href);const res=await fetch(u.href,{method:'HEAD',cache:'no-store'});addResult('Navegação','Ligação '+href,'HTTP '+res.status,res.ok?'OK':'AVISO');}catch(e){addResult('Navegação','Ligação '+href,e.message,'AVISO');}}
+  }
+  const sw=await inspectResource('./sw.js','Service worker');if(!sw)addResult('PWA','Service worker','Não foi possível confirmar o ficheiro.','INFO');
+  try{const estimate=await navigator.storage?.estimate?.();if(estimate)addResult('Dispositivo','Armazenamento local',Math.round((estimate.usage||0)/1048576)+' MB usados de '+Math.round((estimate.quota||0)/1048576)+' MB','OK');}catch(e){addResult('Dispositivo','Armazenamento local',e.message,'INFO');}
+  try{const db=await request('diagnostics');for(const t of db.tables||[])addResult('Supabase',t.label,t.error||((t.count??'—')+' registos'),t.error?'AVISO':'OK');addResult('Supabase','Ligação à produção','Consulta administrativa concluída às '+new Date(db.checked_at).toLocaleString('pt-PT'),'OK');}
+  catch(e){addResult('Supabase','Ligação à produção',e.message,'ERRO');}
+ }catch(e){addResult('Diagnóstico','Execução geral',e.message,'ERRO');}
+ const errors=report.filter(x=>x.status==='ERRO').length,warnings=report.filter(x=>x.status==='AVISO').length,ok=report.filter(x=>x.status==='OK').length;
+ const stats=[['Verificações',report.length],['OK',ok],['Avisos',warnings],['Erros',errors]];
+ for(const [name,value] of stats){const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+value+'</strong><span>'+name+'</span>';$('diagStats').append(d);}
+ for(const item of report){const d=document.createElement('div');d.className='item';d.innerHTML='<div><strong>'+safe(item.label)+'</strong><small>'+safe(item.category)+' · '+safe(item.detail)+'</small></div><strong class="'+(item.status==='OK'?'ok':item.status==='ERRO'?'fail':item.status==='AVISO'?'warn':'muted')+'">'+safe(item.status)+'</strong>';$('diagItems').append(d);}
+ const lines=['ATINA — RELATÓRIO DE DIAGNÓSTICO','Data: '+new Date().toLocaleString('pt-PT'),'Duração: '+(Date.now()-started)+' ms','Resumo: '+ok+' OK · '+warnings+' avisos · '+errors+' erros','',...report.map(x=>'['+x.status+'] '+x.category+' / '+x.label+' — '+x.detail)];
+ $('diagReport').textContent=lines.join('\n');$('copyReport').disabled=false;
+ setStatus('diagStatus',errors?'Concluído com '+errors+' erro(s) e '+warnings+' aviso(s).':warnings?'Concluído com '+warnings+' aviso(s).':'Concluído sem erros detetados.');
+ $('runDiagnosis').disabled=false;
+}
+$('runDiagnosis').addEventListener('click',runDiagnosis);
+$('copyReport').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('diagReport').textContent);setStatus('diagStatus','Relatório copiado.');}catch(e){setStatus('diagStatus','Não foi possível copiar automaticamente. Seleciona o relatório.');}});
+$('loadErrors').addEventListener('click',async()=>{
+ $('loadErrors').disabled=true;setStatus('errorsStatus','A consultar reports…');$('errorsList').replaceChildren();
+ try{const {data:{session}}=await client.auth.getSession();if(!session)throw new Error('Sessão expirada.');const res=await fetch(SUPABASE_URL+'/functions/v1/atina-error-reports-admin',{headers:{Authorization:'Bearer '+session.access_token,apikey:KEY}});const data=await res.json();if(!res.ok)throw new Error(data.error||'Falha ao consultar reports.');
+ const rows=data.reports||[];setStatus('errorsStatus',rows.length+' reports encontrados · '+new Date().toLocaleString('pt-PT'));
+ const counts={new:0,in_review:0,fixing:0,resolved:0,archived:0};rows.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
+ const summary=document.createElement('div');summary.className='grid';Object.entries(counts).forEach(([k,v])=>{const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+v+'</strong><span>'+safe(k)+'</span>';summary.append(d);});$('errorsList').append(summary);
+ rows.forEach(r=>{const d=document.createElement('div');d.className='item';const left=document.createElement('div');const title=document.createElement('strong');title.textContent=(r.category||'Sem categoria')+' · '+(r.status||'sem estado');const detail=document.createElement('small');detail.textContent=(r.created_at?new Date(r.created_at).toLocaleString('pt-PT'):'Data indisponível')+' · '+(r.game_area||'Área não indicada')+' · '+(r.description||'Sem descrição');left.append(title,detail);const right=document.createElement('strong');right.textContent=r.report_id||'';d.append(left,right);$('errorsList').append(d);});
+ }catch(e){setStatus('errorsStatus','Não foi possível carregar: '+e.message);}
+ finally{$('loadErrors').disabled=false;}
+});
+$('exportBackup').addEventListener('click',async()=>{
+ $('exportBackup').disabled=true;setStatus('backupStatus','A preparar exportação…');
+ try{const data=await request('backup-config');lastBackup=data;const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ATINA_configuracoes_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();URL.revokeObjectURL(url);setStatus('backupStatus','Exportação concluída: '+Object.keys(data.tables||{}).join(', ')+'. Cópia parcial de configurações; não contém os dados integrais do jogo.');}
+ catch(e){setStatus('backupStatus','Falha na exportação: '+e.message);}
+ finally{$('exportBackup').disabled=false;}
+});
+$('validateBackup').addEventListener('click',async()=>{
+ const file=$('backupFile').files?.[0];if(!file){setStatus('backupStatus','Seleciona primeiro um ficheiro JSON.');return;}
+ try{const data=JSON.parse(await file.text());const valid=data&&data.format==='atina-config-backup-v1'&&data.tables&&typeof data.tables==='object'&&data.tables.atina_site_notice&&Array.isArray(data.tables.atina_social_game_catalog);setStatus('backupStatus',valid?'Ficheiro válido. Exportado em '+(data.exported_at||'data não indicada')+'. A validação não restaura nem altera dados.':'Estrutura inválida ou formato não reconhecido.');}
+ catch(e){setStatus('backupStatus','Ficheiro inválido: '+e.message);}
+});
+$('makePlan').addEventListener('click',()=>{
+ if(!report.length){$('planList').textContent='Executa primeiro o diagnóstico.';return;}
+ const issues=report.filter(x=>x.status==='ERRO'||x.status==='AVISO');
+ const lines=['# ATINA — Plano de correção e melhoria','', 'Gerado em: '+new Date().toLocaleString('pt-PT'),'','## Resumo',issues.length+' itens para revisão.',''];
+ planText=lines.join('\n')+(issues.length?issues.map((x,i)=>'## '+(i+1)+'. '+x.label+'\n- Gravidade: '+x.status+'\n- Área: '+x.category+'\n- Evidência: '+x.detail+'\n- Ação sugerida: investigar a causa, preparar a alteração mínima, validar em testes e só depois publicar.\n').join('\n'):'Sem erros ou avisos. Recomenda-se manter as verificações periódicas.');
+ $('planList').textContent=issues.length?issues.map(x=>x.status+' · '+x.category+' · '+x.label+' — '+x.detail).join('\n'):'Sem itens de correção identificados nesta execução.';
+ $('downloadPlan').disabled=false;
+});
+$('downloadPlan').addEventListener('click',()=>{if(!planText)return;const url=URL.createObjectURL(new Blob([planText],{type:'text/markdown;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='ATINA_plano_manutencao.md';a.click();URL.revokeObjectURL(url);});
+verifySession();
+})();
+</script>
+</body></html>

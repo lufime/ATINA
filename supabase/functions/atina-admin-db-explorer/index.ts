@@ -48,6 +48,41 @@ Deno.serve(async (request: Request) => {
     if (adminError) throw adminError;
     if (!admin) return json({ error: "Acesso reservado à administração." }, 403);
     const body = await request.json().catch(() => ({}));
+
+    if (body.action === "diagnostics") {
+      const checks = [
+        ["Salas de jogo", "atina_v2_rooms"],
+        ["Participantes", "atina_v2_room_players"],
+        ["Respostas registadas", "atina_v2_room_answers"],
+        ["Resultados", "atina_v2_room_results"],
+        ["Avisos do site", "atina_site_notice"],
+        ["Classificação", "atina_points_ranking"],
+        ["Catálogo social", "atina_social_game_catalog"],
+        ["Reports de erros", "atina_error_reports"],
+        ["Auditoria administrativa", "atina_admin_db_explorer_audit"]
+      ] as const;
+      const tables = await Promise.all(checks.map(async ([label, table]) => {
+        const { count, error } = await db.from(table).select("*", { count: "exact", head: true });
+        return { label, table, count: error ? null : count ?? 0, error: error ? "Consulta indisponível (" + (error.code || "DB_ERROR") + ")" : null };
+      }));
+      return json({ checked_at: new Date().toISOString(), tables });
+    }
+    if (body.action === "backup-config") {
+      const [notice, catalog] = await Promise.all([
+        db.from("atina_site_notice").select("id,active,message,updated_at").limit(10),
+        db.from("atina_social_game_catalog").select("game_code,display_name,default_duration_seconds,supports_teams,active,created_at").order("game_code").limit(100)
+      ]);
+      if (notice.error || catalog.error) throw notice.error || catalog.error;
+      return json({
+        format: "atina-config-backup-v1",
+        exported_at: new Date().toISOString(),
+        scope: "Configurações operacionais selecionadas; não é uma cópia integral da base de dados.",
+        tables: {
+          atina_site_notice: notice.data ?? [],
+          atina_social_game_catalog: catalog.data ?? []
+        }
+      });
+    }
     if (body.action === "tables") return json({ tables: Object.entries(TABLES).map(([name, config]) => ({ name, label: config.label, columns: config.columns, key: config.key, editable: config.editable })) });
     if (typeof body.table !== "string" || !Object.prototype.hasOwnProperty.call(TABLES, body.table)) return json({ error: "Tabela não autorizada." }, 400);
     const table = body.table as TableName;
