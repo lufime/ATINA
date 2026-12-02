@@ -77,6 +77,13 @@ test('timer expiry uses the same result and manual continue flow without auto-ad
   assert.match(html, /Após uma resposta, passagem ou fim do tempo/);
 });
 
+test('an incorrect answer returns to the answer controls for another attempt', () => {
+  assert.match(navigation, /if\(resultClass==='errada'&&!visible\(continueButton\)\)/);
+  assert.match(navigation, /const retryTarget=byId\('answer'\)\|\|byId\('submit'\)/);
+  assert.match(navigation, /if\(retryTarget\)scrollTo\(retryTarget\)/);
+  assert.match(navigation, /\},2000\);\s*return;/);
+});
+
 test('a new challenge resets the interrupted smart navigation flow', () => {
   assert.match(navigation, /const question=byId\('question'\)/);
   assert.match(navigation, /const challengeObserver=new MutationObserver\(\(\)=>\{\s*if\(active\)cancel\(\);\s*lastResultKey='';\s*\}\)/);
