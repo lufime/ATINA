@@ -278,6 +278,15 @@
   else document.addEventListener('touchstart',handleTouch,{capture:true,passive:true});
   document.addEventListener('keydown',cancel,true);
   scrollTo(feedback);
+  if(resultClass==='errada'&&!visible(continueButton)){
+   wait(()=>{
+    if(!active||current!==sequence)return;
+    const retryTarget=byId('answer')||byId('submit');
+    if(retryTarget)scrollTo(retryTarget);
+    finish();
+   },2000);
+   return;
+  }
   wait(()=>{
    if(!active||current!==sequence)return;
    waitUntilVisible(solution,()=>{
