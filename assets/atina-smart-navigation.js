@@ -278,7 +278,7 @@
   else document.addEventListener('touchstart',handleTouch,{capture:true,passive:true});
   document.addEventListener('keydown',cancel,true);
   scrollTo(feedback);
-  if(resultClass==='errada'||resultClass==='passo'){
+  if(resultClass==='errada'){
    wait(()=>{
     if(!active||current!==sequence)return;
     const retryTarget=game.querySelector('.game-operation-controls')||byId('answer')||byId('submit');
