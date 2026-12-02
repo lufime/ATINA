@@ -8,7 +8,7 @@ const navigation = fs.readFileSync('assets/atina-smart-navigation.js', 'utf8');
 test('the smart navigation module is loaded by the game page', () => {
   assert.match(html, /assets\/atina-smart-navigation\.js\?v=/);
   assert.match(html, /Como funciona a navegação durante a partida/);
-  assert.match(html, /A página não faz saltos verticais automáticos/);
+  assert.match(html, /Após uma resposta, a página desliza automaticamente para o resultado/);
 });
 
 test('the active clue carousel stays directly below the game clock', () => {
@@ -19,9 +19,14 @@ test('the active clue carousel stays directly below the game clock', () => {
   assert.match(navigation, /updateSelectedCard\(reel,selected,false\)/);
 });
 
-test('clue navigation is horizontal and never moves the page vertically', () => {
+test('clue carousel stays horizontal and answer flow scrolls smoothly between stages', () => {
   assert.match(navigation, /reel\.scrollTo\(\{left,behavior:/);
-  assert.doesNotMatch(navigation, /(?:window|document)\.scrollTo|scrollIntoView|scrollBy\(/);
+  assert.match(navigation, /scrollIntoView\(\{behavior:/);
+  assert.match(navigation, /\},2000\);/);
+  assert.match(navigation, /\},3000\);/);
+  assert.match(navigation, /document\.addEventListener\('pointerdown',cancel,true\)/);
+  assert.match(navigation, /document\.addEventListener\('keydown',cancel,true\)/);
+  assert.match(navigation, /document\.addEventListener\('click',cancel,true\)/);
   assert.match(navigation, /ArrowLeft/);
   assert.match(navigation, /ArrowRight/);
   assert.match(navigation, /Pista '\+\(selected\+1\)\+' de '\+cards\.length/);
@@ -50,5 +55,5 @@ test('mobile, landscape and desktop layouts are included', () => {
 
 test('the player keeps manual page scrolling and the game copy stays within project rules', () => {
   assert.doesNotMatch(navigation, /\bbots?\b/i);
-  assert.match(html, /mantém o scroll manual sob o teu controlo/);
+  assert.match(html, /devolve-te o controlo manual/);
 });
