@@ -29,9 +29,13 @@ test('clue carousel stays horizontal and answer flow scrolls smoothly between st
   assert.doesNotMatch(navigation, /!visible\(continueButton\)\)return/);
   assert.match(navigation, /\},2000\);/);
   assert.match(navigation, /\},3000\);/);
-  assert.match(navigation, /document\.addEventListener\('pointerdown',cancel,true\)/);
+  assert.match(navigation, /function handlePointer\(event\)/);
+  assert.match(navigation, /event\.pointerType==='touch'/);
+  assert.match(navigation, /now-lastTouchAt<=450/);
+  assert.match(navigation, /document\.addEventListener\('pointerdown',handlePointer,true\)/);
+  assert.match(navigation, /document\.addEventListener\('touchstart',handleTouch/);
   assert.match(navigation, /document\.addEventListener\('keydown',cancel,true\)/);
-  assert.match(navigation, /document\.addEventListener\('click',cancel,true\)/);
+  assert.doesNotMatch(navigation, /document\.addEventListener\('click',cancel,true\)/);
   assert.match(navigation, /ArrowLeft/);
   assert.match(navigation, /ArrowRight/);
   assert.match(navigation, /Pista '\+\(selected\+1\)\+' de '\+cards\.length/);
@@ -71,4 +75,10 @@ test('timer expiry uses the same result and manual continue flow without auto-ad
   assert.match(timerTick[1], /Carrega em Continuar para avançar/);
   assert.doesNotMatch(timerTick[1], /autoNextTimeout\s*=\s*setTimeout/);
   assert.match(html, /Após uma resposta, passagem ou fim do tempo/);
+});
+
+test('touch cancels smart navigation only after a double tap', () => {
+  assert.match(navigation, /let lastTouchAt=0/);
+  assert.match(navigation, /if\(now-lastTouchAt<=450\)\{lastTouchAt=0;cancel\(\);return;\}/);
+  assert.match(navigation, /if\('PointerEvent' in window\)document\.addEventListener\('pointerdown',handlePointer,true\)/);
 });
