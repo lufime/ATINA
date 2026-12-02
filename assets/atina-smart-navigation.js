@@ -189,4 +189,77 @@
  window.addEventListener('pageshow',()=>{syncCarousel();syncContextualControls();});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncCarousel();syncContextualControls();}});
  window.addEventListener('resize',()=>{const current=reel();if(current){const index=Math.max(0,Number(current.dataset.selectedIndex)||0);updateSelectedCard(current,index,false);}},{passive:true});
+
+/* Sequência automática após a validação: resultado 2 s, solução 3 s,
+   depois posiciona o botão Continuar. Qualquer interação interrompe-a. */
+(function(){
+ 'use strict';
+ const game=document.getElementById('game');
+ if(!game||window.__atinaAnswerSmartFlowV1)return;
+ window.__atinaAnswerSmartFlowV1=true;
+ const byId=id=>document.getElementById(id);
+ const feedback=byId('feedback'),solution=byId('solutionImage'),continueButton=byId('continue');
+ if(!feedback||!solution||!continueButton)return;
+ let active=false,sequence=0,lastResultKey='',timers=[];
+ const visible=el=>!!el&&!el.classList.contains('hidden')&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden';
+ const wait=(fn,ms)=>{const id=setTimeout(fn,ms);timers.push(id);};
+ const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];};
+ const scrollTo=(el)=>{
+  if(!el||!el.isConnected)return;
+  el.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center',inline:'nearest'});
+ };
+ function cancel(){
+  if(!active)return;
+  active=false;sequence++;clearTimers();
+  document.removeEventListener('pointerdown',cancel,true);
+  document.removeEventListener('touchstart',cancel,true);
+  document.removeEventListener('keydown',cancel,true);
+  document.removeEventListener('click',cancel,true);
+ }
+ function start(){
+  if(active||!visible(game)||!visible(continueButton))return;
+  const resultClass=feedback.classList.contains('is-correct')?'certa':feedback.classList.contains('is-wrong')?'errada':'';
+  if(!resultClass)return;
+  const resultKey=[resultClass,feedback.textContent.trim(),solution.dataset.solutionKey||'',byId('question')?.textContent||''].join('|');
+  if(resultKey===lastResultKey)return;
+  lastResultKey=resultKey;active=true;const current=++sequence;clearTimers();
+  document.addEventListener('pointerdown',cancel,true);
+  document.addEventListener('touchstart',cancel,{capture:true,passive:true});
+  document.addEventListener('keydown',cancel,true);
+  document.addEventListener('click',cancel,true);
+  wait(()=>{
+   if(!active||current!==sequence)return;
+   if(visible(solution))scrollTo(solution);
+   wait(()=>{
+    if(!active||current!==sequence)return;
+    scrollTo(continueButton);
+    active=false;clearTimers();
+    document.removeEventListener('pointerdown',cancel,true);
+    document.removeEventListener('touchstart',cancel,true);
+    document.removeEventListener('keydown',cancel,true);
+    document.removeEventListener('click',cancel,true);
+   },3000);
+  },2000);
+ }
+ const observer=new MutationObserver(()=>{
+  if(!feedback.classList.contains('is-correct')&&!feedback.classList.contains('is-wrong')){
+   lastResultKey='';
+   return;
+  }
+  start();
+ });
+ observer.observe(feedback,{attributes:true,childList:true,subtree:true,characterData:true,attributeFilter:['class']});
+ observer.observe(continueButton,{attributes:true,attributeFilter:['class','hidden']});
+ continueButton.addEventListener('click',()=>{
+  setTimeout(()=>{
+   if(!visible(game))return;
+   const answer=byId('answer');
+   if(answer&&!answer.disabled&&String(answer.value||'').trim()===''){
+    const label=game.querySelector('label[for="answer"]');
+    scrollTo(label||answer);
+   }
+  },180);
+ });
+})();
+
 })();
