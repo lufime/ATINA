@@ -19,12 +19,17 @@ test('the active clue carousel stays directly below the game clock', () => {
   assert.match(navigation, /updateSelectedCard\(reel,selected,false\)/);
 });
 
-test('clue navigation is horizontal and never moves the page vertically', () => {
-  assert.match(navigation, /reel\.scrollTo\(\{left,behavior:/);
-  assert.doesNotMatch(navigation, /(?:window|document)\.scrollTo|scrollIntoView|scrollBy\(/);
+test('clue carousel stays horizontal and answer flow scrolls smoothly between stages', () => {
+  assert.match(navigation, /reel\\.scrollTo\\(\\{left,behavior:/);
+  assert.match(navigation, /scrollIntoView\\(\\{behavior:/);
+  assert.match(navigation, /\\},2000\\);/);
+  assert.match(navigation, /\\},3000\\);/);
+  assert.match(navigation, /document\\.addEventListener\\('pointerdown',cancel,true\\)/);
+  assert.match(navigation, /document\\.addEventListener\\('keydown',cancel,true\\)/);
+  assert.match(navigation, /document\\.addEventListener\\('click',cancel,true\\)/);
   assert.match(navigation, /ArrowLeft/);
   assert.match(navigation, /ArrowRight/);
-  assert.match(navigation, /Pista '\+\(selected\+1\)\+' de '\+cards\.length/);
+  assert.match(navigation, /Pista '\\+\\(selected\\+1\\)\\+' de '\\+cards\\.length/);
 });
 
 test('only the controls relevant to the current game phase are visible', () => {
@@ -50,5 +55,5 @@ test('mobile, landscape and desktop layouts are included', () => {
 
 test('the player keeps manual page scrolling and the game copy stays within project rules', () => {
   assert.doesNotMatch(navigation, /\bbots?\b/i);
-  assert.match(html, /mantém o scroll manual sob o teu controlo/);
+  assert.match(html, /devolve-te o controlo manual/);
 });
