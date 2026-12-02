@@ -43,6 +43,6 @@ jobs:
       - name: Instalar Playwright para testes reais de browser
         run: npm install --no-save playwright
       - name: Instalar Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Testar fluxos completos no browser
         run: node scripts/test-game-browser.mjs
