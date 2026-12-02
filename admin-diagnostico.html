@@ -38,7 +38,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <script>
 (function(){
 'use strict';
-const URL='https://qvvlqrgbtjujsejvenld.supabase.co';
+const SUPABASE_URL='https://qvvlqrgbtjujsejvenld.supabase.co';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF2dmxxcmdidGp1anNlanZlbmxkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0ODMzMDksImV4cCI6MjEwOTA1OTMwOX0.k_3Q05KxqmAByJgPxDyWeWPnYYfkrPxkRjd60Bntn6w';
 const client=window.supabase.createClient(URL,KEY);
 const $=id=>document.getElementById(id);
@@ -48,7 +48,7 @@ function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 async function request(action){
  const {data:{session}}=await client.auth.getSession();
  if(!session)throw new Error('Sessão expirada. Entra novamente.');
- const response=await fetch(URL+'/functions/v1/atina-admin-db-explorer',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({action})});
+ const response=await fetch(SUPABASE_URL+'/functions/v1/atina-admin-db-explorer',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({action})});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.error||'Falha no serviço administrativo ('+response.status+').');
  return data;
@@ -121,7 +121,7 @@ $('runDiagnosis').addEventListener('click',runDiagnosis);
 $('copyReport').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('diagReport').textContent);setStatus('diagStatus','Relatório copiado.');}catch(e){setStatus('diagStatus','Não foi possível copiar automaticamente. Seleciona o relatório.');}});
 $('loadErrors').addEventListener('click',async()=>{
  $('loadErrors').disabled=true;setStatus('errorsStatus','A consultar reports…');$('errorsList').replaceChildren();
- try{const {data:{session}}=await client.auth.getSession();if(!session)throw new Error('Sessão expirada.');const res=await fetch(URL+'/functions/v1/atina-error-reports-admin',{headers:{Authorization:'Bearer '+session.access_token,apikey:KEY}});const data=await res.json();if(!res.ok)throw new Error(data.error||'Falha ao consultar reports.');
+ try{const {data:{session}}=await client.auth.getSession();if(!session)throw new Error('Sessão expirada.');const res=await fetch(SUPABASE_URL+'/functions/v1/atina-error-reports-admin',{headers:{Authorization:'Bearer '+session.access_token,apikey:KEY}});const data=await res.json();if(!res.ok)throw new Error(data.error||'Falha ao consultar reports.');
  const rows=data.reports||[];setStatus('errorsStatus',rows.length+' reports encontrados · '+new Date().toLocaleString('pt-PT'));
  const counts={new:0,in_review:0,fixing:0,resolved:0,archived:0};rows.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
  const summary=document.createElement('div');summary.className='grid';Object.entries(counts).forEach(([k,v])=>{const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+v+'</strong><span>'+safe(k)+'</span>';summary.append(d);});$('errorsList').append(summary);
