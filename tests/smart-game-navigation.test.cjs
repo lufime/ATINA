@@ -20,16 +20,16 @@ test('the active clue carousel stays directly below the game clock', () => {
 });
 
 test('clue carousel stays horizontal and answer flow scrolls smoothly between stages', () => {
-  assert.match(navigation, /reel\\.scrollTo\\(\\{left,behavior:/);
-  assert.match(navigation, /scrollIntoView\\(\\{behavior:/);
-  assert.match(navigation, /\\},2000\\);/);
-  assert.match(navigation, /\\},3000\\);/);
-  assert.match(navigation, /document\\.addEventListener\\('pointerdown',cancel,true\\)/);
-  assert.match(navigation, /document\\.addEventListener\\('keydown',cancel,true\\)/);
-  assert.match(navigation, /document\\.addEventListener\\('click',cancel,true\\)/);
+  assert.match(navigation, /reel\.scrollTo\(\{left,behavior:/);
+  assert.match(navigation, /scrollIntoView\(\{behavior:/);
+  assert.match(navigation, /\},2000\);/);
+  assert.match(navigation, /\},3000\);/);
+  assert.match(navigation, /document\.addEventListener\('pointerdown',cancel,true\)/);
+  assert.match(navigation, /document\.addEventListener\('keydown',cancel,true\)/);
+  assert.match(navigation, /document\.addEventListener\('click',cancel,true\)/);
   assert.match(navigation, /ArrowLeft/);
   assert.match(navigation, /ArrowRight/);
-  assert.match(navigation, /Pista '\\+\\(selected\\+1\\)\\+' de '\\+cards\\.length/);
+  assert.match(navigation, /Pista '\+\(selected\+1\)\+' de '\+cards\.length/);
 });
 
 test('only the controls relevant to the current game phase are visible', () => {
