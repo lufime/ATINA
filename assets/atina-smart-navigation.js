@@ -210,7 +210,7 @@
  const byId=id=>document.getElementById(id);
  const feedback=byId('feedback'),solution=byId('solutionImage'),continueButton=byId('continue');
  if(!feedback||!solution||!continueButton)return;
- let active=false,sequence=0,lastResultKey='',timers=[];
+ let active=false,sequence=0,lastResultKey='',timers=[],scrollFrame=0;
  const visible=el=>{
   if(!el||!el.isConnected)return false;
   for(let node=el;node&&node!==document;node=node.parentElement){
@@ -221,7 +221,7 @@
   return true;
  };
  const wait=(fn,ms)=>{const id=setTimeout(fn,ms);timers.push(id);};
- const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];};
+ const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];if(scrollFrame){cancelAnimationFrame(scrollFrame);scrollFrame=0;}};
  let lastTouchAt=0;
  const removeCancelListeners=()=>{
   document.removeEventListener('pointerdown',handlePointer,true);
@@ -242,18 +242,35 @@
   if(now-lastTouchAt<=450){lastTouchAt=0;cancel();return;}
   lastTouchAt=now;
  }
- const scrollTo=el=>{
-  if(!visible(el))return false;
+ const destinationFor=el=>{
   const targetRect=el.getBoundingClientRect();
   const cluePanel=game.querySelector('#atinaClueCarousel');
   const clueRect=cluePanel&&shown(cluePanel)?cluePanel.getBoundingClientRect():null;
   const visibleTop=clueRect?Math.max(0,clueRect.bottom)+12:12;
-  const destination=Math.max(0,window.scrollY+targetRect.top-visibleTop);
+  return Math.max(0,window.scrollY+targetRect.top-visibleTop);
+ };
+ const scrollTo=el=>{
+  if(!visible(el))return false;
+  const destination=destinationFor(el);
   window.scrollTo({
    top:destination,
    behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'
   });
   return true;
+ };
+ const scrollSlowlyTo=(el,current,done)=>{
+  if(!visible(el)){done();return;}
+  if(reduceMotion()){scrollTo(el);done();return;}
+  const start=window.scrollY,target=destinationFor(el),distance=target-start,duration=1100,started=performance.now();
+  const frame=now=>{
+   if(!active||current!==sequence){scrollFrame=0;return;}
+   const progress=Math.min(1,(now-started)/duration);
+   const eased=progress<.5?4*progress*progress*progress:1-Math.pow(-2*progress+2,3)/2;
+   window.scrollTo(0,start+distance*eased);
+   if(progress<1)scrollFrame=requestAnimationFrame(frame);
+   else{scrollFrame=0;done();}
+  };
+  scrollFrame=requestAnimationFrame(frame);
  };
  function finish(){
   active=false;clearTimers();removeCancelListeners();
@@ -303,8 +320,7 @@
      if(!active||current!==sequence)return;
      waitUntilVisible(continueButton,()=>{
       if(!active||current!==sequence)return;
-      scrollTo(continueButton);
-      finish();
+      scrollSlowlyTo(continueButton,current,finish);
      },15000);
     },3000);
    },10000);
