@@ -21,7 +21,12 @@ test('the active clue carousel stays directly below the game clock', () => {
 
 test('clue carousel stays horizontal and answer flow scrolls smoothly between stages', () => {
   assert.match(navigation, /reel\.scrollTo\(\{left,behavior:/);
-  assert.match(navigation, /scrollIntoView\(\{behavior:/);
+  assert.match(navigation, /scrollIntoView\(\{\s*behavior:/);
+  assert.match(navigation, /if\(active\|\|!visible\(game\)\)return/);
+  assert.match(navigation, /scrollTo\(feedback\)/);
+  assert.match(navigation, /waitUntilVisible\(solution/);
+  assert.match(navigation, /waitUntilVisible\(continueButton/);
+  assert.doesNotMatch(navigation, /!visible\(continueButton\)\)return/);
   assert.match(navigation, /\},2000\);/);
   assert.match(navigation, /\},3000\);/);
   assert.match(navigation, /document\.addEventListener\('pointerdown',cancel,true\)/);
@@ -42,6 +47,7 @@ test('only the controls relevant to the current game phase are visible', () => {
 
 test('the observer only watches game visibility, not every DOM update during clue reveal', () => {
   assert.match(navigation, /observer\.observe\(game,\{attributes:true,attributeFilter:\['class'\]\}\)/);
+  assert.match(navigation, /clueObserver\.observe\(clueSource,\{childList:true,subtree:true,characterData:true\}\)/);
   assert.doesNotMatch(navigation, /observer\.observe\(game,\{subtree:true,childList:true/);
   assert.match(navigation, /window\.atinaSyncClueVisibility=function\(\)[\s\S]*?syncCarousel\(\)/);
 });
