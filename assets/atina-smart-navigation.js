@@ -304,3 +304,18 @@
  });
 })();
 })();
+
+/* Classificação visual dos resultados PASSO e tempo esgotado.
+   A lógica da partida e a pontuação permanecem inalteradas. */
+(function(){
+ 'use strict';
+ const feedback=document.getElementById('feedback');
+ if(!feedback)return;
+ const classify=()=>{
+  const text=String(feedback.textContent||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-PT');
+  feedback.classList.toggle('is-timeout',/tempo esgotado|tempo terminou|tempo expirou/.test(text));
+  feedback.classList.toggle('is-pass',/\\bpassaste\\b|\\bpassou\\b|\\bpasso\\b|\\bdesafio passado\\b/.test(text)&&!feedback.classList.contains('is-timeout'));
+ };
+ new MutationObserver(classify).observe(feedback,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
+ classify();
+})();
