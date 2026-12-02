@@ -30,7 +30,7 @@
   return panel;
  }
 
- function updateSelectedCard(reel,index,focus){
+ function updateSelectedCard(reel,index,focus,immediate=false){
   const cards=Array.from(reel.children);
   if(!cards.length)return;
   const target=Math.max(0,Math.min(cards.length-1,index));
@@ -43,7 +43,7 @@
   });
   const left=card.getBoundingClientRect().left-reel.getBoundingClientRect().left+reel.scrollLeft;
   if(Math.abs(reel.scrollLeft-left)>2){
-   reel.scrollTo({left,behavior:reduceMotion()?'auto':'smooth'});
+   reel.scrollTo({left,behavior:immediate||reduceMotion()?'auto':'smooth'});
   }
   const status=reel.parentElement?.querySelector('.atina-clue-reel-status');
   if(status)status.textContent='Pista '+(target+1)+' de '+cards.length;
@@ -69,9 +69,12 @@
    });
    const newClue=count>previousCount;
    const selected=newClue?count-1:Math.max(0,Math.min(count-1,Number(reel.dataset.selectedIndex)||0));
-   if(newClue&&typeof panel._atinaSyncReelNav==='function'){
+   if(newClue){
     reel.dataset.forceSelectedIndex=String(selected);
-    panel._atinaSyncReelNav();
+    panel._atinaSyncReelNav?.();
+    // A nova pista deve ficar selecionada e visível imediatamente, sem depender
+    // do fim de uma animação de scroll nem da medição intermédia do browser.
+    updateSelectedCard(reel,selected,false,true);
    }else{
     updateSelectedCard(reel,selected,false);
    }
