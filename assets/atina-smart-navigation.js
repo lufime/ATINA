@@ -266,7 +266,7 @@
  }
  function start(){
   if(active||!visible(game))return;
-  const resultClass=feedback.classList.contains('is-correct')?'certa':feedback.classList.contains('is-wrong')?'errada':'';
+  const resultClass=feedback.classList.contains('is-correct')?'certa':feedback.classList.contains('is-wrong')?'errada':feedback.classList.contains('is-pass')?'passo':'';
   if(!resultClass)return;
   const resultKey=[resultClass,feedback.textContent.trim(),solution.dataset.solutionKey||'',byId('question')?.textContent||''].join('|');
   if(resultKey===lastResultKey)return;
@@ -278,10 +278,10 @@
   else document.addEventListener('touchstart',handleTouch,{capture:true,passive:true});
   document.addEventListener('keydown',cancel,true);
   scrollTo(feedback);
-  if(resultClass==='errada'&&!visible(continueButton)){
+  if(resultClass==='errada'||resultClass==='passo'){
    wait(()=>{
     if(!active||current!==sequence)return;
-    const retryTarget=byId('answer')||byId('submit');
+    const retryTarget=game.querySelector('.game-operation-controls')||byId('answer')||byId('submit');
     if(retryTarget)scrollTo(retryTarget);
     finish();
    },2000);
@@ -304,7 +304,7 @@
   },2000);
  }
  const observer=new MutationObserver(()=>{
-  if(!feedback.classList.contains('is-correct')&&!feedback.classList.contains('is-wrong')){
+  if(!feedback.classList.contains('is-correct')&&!feedback.classList.contains('is-wrong')&&!feedback.classList.contains('is-pass')){
    lastResultKey='';
    if(active)cancel();
    return;
