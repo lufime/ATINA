@@ -63,3 +63,12 @@ test('the player keeps manual page scrolling and the game copy stays within proj
   assert.doesNotMatch(navigation, /\bbots?\b/i);
   assert.match(html, /devolve-te o controlo manual/);
 });
+
+test('timer expiry uses the same result and manual continue flow without auto-advancing', () => {
+  const timerTick = html.match(/function timerTick\(\)\{([\s\S]*?)function startTimer/);
+  assert.ok(timerTick, 'timerTick function should exist');
+  assert.match(timerTick[1], /end\('⏰ Tempo esgotado!/);
+  assert.match(timerTick[1], /Carrega em Continuar para avançar/);
+  assert.doesNotMatch(timerTick[1], /autoNextTimeout\s*=\s*setTimeout/);
+  assert.match(html, /Após uma resposta, passagem ou fim do tempo/);
+});
