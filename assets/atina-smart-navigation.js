@@ -245,9 +245,9 @@
  const scrollTo=el=>{
   if(!visible(el))return false;
   const targetRect=el.getBoundingClientRect();
-  const clock=game.querySelector('.atina-clock-face');
-  const clockRect=clock?.getBoundingClientRect();
-  const visibleTop=clockRect?Math.max(0,clockRect.bottom)+12:12;
+  const cluePanel=game.querySelector('#atinaClueCarousel');
+  const clueRect=cluePanel&&shown(cluePanel)?cluePanel.getBoundingClientRect():null;
+  const visibleTop=clueRect?Math.max(0,clueRect.bottom)+12:12;
   const destination=Math.max(0,window.scrollY+targetRect.top-visibleTop);
   window.scrollTo({
    top:destination,
@@ -311,7 +311,8 @@
   },2000);
  }
  const observer=new MutationObserver(()=>{
-  if(!feedback.classList.contains('is-correct')&&!feedback.classList.contains('is-wrong')&&!feedback.classList.contains('is-pass')){
+  const timeoutState=/tempo esgotado|tempo terminou|tempo expirou|tempo acabou/i.test(String(feedback.textContent||''))||feedback.classList.contains('is-timeout');
+  if(!feedback.classList.contains('is-correct')&&!feedback.classList.contains('is-wrong')&&!feedback.classList.contains('is-pass')&&!timeoutState){
    lastResultKey='';
    if(active)cancel();
    return;
