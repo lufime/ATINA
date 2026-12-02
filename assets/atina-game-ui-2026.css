@@ -1175,19 +1175,9 @@ body.atina-screen-game #game .game-operation-controls:has(#submit.hidden) #nextC
 #game #feedback.is-timeout{
  box-sizing:border-box!important;
  width:100%!important;
- height:150px!important;
- min-height:150px!important;
- max-height:150px!important;
+ height:60px!important;
+ min-height:60px!important;
+ max-height:60px!important;
  overflow-y:auto!important;
  overflow-x:hidden!important;
-}
-@media(max-width:600px){
- #game #feedback.is-correct,
- #game #feedback.is-wrong,
- #game #feedback.is-pass,
- #game #feedback.is-timeout{
-  height:120px!important;
-  min-height:120px!important;
-  max-height:120px!important;
- }
 }
