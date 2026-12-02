@@ -8,7 +8,7 @@ const navigation = fs.readFileSync('assets/atina-smart-navigation.js', 'utf8');
 test('the smart navigation module is loaded by the game page', () => {
   assert.match(html, /assets\/atina-smart-navigation\.js\?v=/);
   assert.match(html, /Como funciona a navegação durante a partida/);
-  assert.match(html, /Após uma resposta, a página desliza automaticamente para o resultado/);
+  assert.match(html, /Após uma resposta, passagem ou fim do tempo, a página desliza automaticamente para o resultado/);
 });
 
 test('the active clue carousel stays directly below the game clock', () => {
@@ -62,4 +62,13 @@ test('mobile, landscape and desktop layouts are included', () => {
 test('the player keeps manual page scrolling and the game copy stays within project rules', () => {
   assert.doesNotMatch(navigation, /\bbots?\b/i);
   assert.match(html, /devolve-te o controlo manual/);
+});
+
+test('timer expiry uses the same result and manual continue flow without auto-advancing', () => {
+  const timerTick = html.match(/function timerTick\(\)\{([\s\S]*?)function startTimer/);
+  assert.ok(timerTick, 'timerTick function should exist');
+  assert.match(timerTick[1], /end\('⏰ Tempo esgotado!/);
+  assert.match(timerTick[1], /Carrega em Continuar para avançar/);
+  assert.doesNotMatch(timerTick[1], /autoNextTimeout\s*=\s*setTimeout/);
+  assert.match(html, /Após uma resposta, passagem ou fim do tempo/);
 });
