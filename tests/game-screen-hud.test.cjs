@@ -74,3 +74,14 @@ test('the final game result has its own visual treatment', () => {
   assert.match(styles, /#result\s*\{/);
   assert.match(styles, /#result #resultText/);
 });
+
+
+test('all four game feedback states share the same fixed height', () => {
+  const styles = fs.readFileSync('assets/atina-game-ui-2026.css', 'utf8');
+  const block = styles.slice(styles.lastIndexOf('/* ALTURA UNIFORME'));
+  for (const state of ['is-correct','is-wrong','is-pass','is-timeout']) {
+    assert.match(block, new RegExp('#game #feedback\\.' + state));
+  }
+  assert.match(block, /height:150px!important/);
+  assert.match(block, /height:120px!important/);
+});
