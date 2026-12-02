@@ -18,8 +18,8 @@
   if(String(event.text).length>180)score+=1;
   return score;
  }
- const MIN_MAJOR_SCORE=4;
- const STORAGE_KEY='atina-history-major-last-good-pt-v2',HOUR=60*60*1000;
+ const MIN_MAJOR_SCORE=5;
+ const STORAGE_KEY='atina-history-major-last-good-pt-v2',HOUR=60*60*1000,TWO_HOURS=2*HOUR;
  const localDate=()=>{
   const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const get=t=>parts.find(p=>p.type===t).value;
@@ -64,7 +64,7 @@
  let refreshing=false,lastRefresh=0,lastRefreshDate='';
  async function refresh(card,force){
   const today=localDate();
-  if(refreshing||(!force&&today.key===lastRefreshDate&&Date.now()-lastRefresh<HOUR))return;
+  if(refreshing||(!force&&today.key===lastRefreshDate&&Date.now()-lastRefresh<TWO_HOURS))return;
   refreshing=true;lastRefresh=Date.now();lastRefreshDate=today.key;
   const stored=readLast(),last=stored&&stored.date===today.key&&stored.selection?stored:null;
   try{
