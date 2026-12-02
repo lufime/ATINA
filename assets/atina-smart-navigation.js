@@ -201,7 +201,7 @@
  window.addEventListener('resize',()=>{const current=reel();if(current){const index=Math.max(0,Number(current.dataset.selectedIndex)||0);updateSelectedCard(current,index,false);}},{passive:true});
 
 /* Sequência automática após a validação: resultado 2 s, solução 3 s,
-   depois posiciona o controlo Continuar. Qualquer interação interrompe-a. */
+   depois posiciona Continuar. Duplo toque ou tecla interrompem-na. */
 (function(){
  'use strict';
  const game=document.getElementById('game');
@@ -222,12 +222,26 @@
  };
  const wait=(fn,ms)=>{const id=setTimeout(fn,ms);timers.push(id);};
  const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];};
+ let lastTouchAt=0;
  const removeCancelListeners=()=>{
-  document.removeEventListener('pointerdown',cancel,true);
-  document.removeEventListener('touchstart',cancel,true);
+  document.removeEventListener('pointerdown',handlePointer,true);
+  document.removeEventListener('touchstart',handleTouch,true);
   document.removeEventListener('keydown',cancel,true);
-  document.removeEventListener('click',cancel,true);
  };
+ function handlePointer(event){
+  if(event.pointerType==='touch'){
+   const now=Date.now();
+   if(now-lastTouchAt<=450){lastTouchAt=0;cancel();return;}
+   lastTouchAt=now;
+   return;
+  }
+  cancel();
+ }
+ function handleTouch(){
+  const now=Date.now();
+  if(now-lastTouchAt<=450){lastTouchAt=0;cancel();return;}
+  lastTouchAt=now;
+ }
  const scrollTo=el=>{
   if(!visible(el))return false;
   el.scrollIntoView({
@@ -260,10 +274,9 @@
   active=true;
   const current=++sequence;
   clearTimers();
-  document.addEventListener('pointerdown',cancel,true);
-  document.addEventListener('touchstart',cancel,{capture:true,passive:true});
+  if('PointerEvent' in window)document.addEventListener('pointerdown',handlePointer,true);
+  else document.addEventListener('touchstart',handleTouch,{capture:true,passive:true});
   document.addEventListener('keydown',cancel,true);
-  document.addEventListener('click',cancel,true);
   scrollTo(feedback);
   wait(()=>{
    if(!active||current!==sequence)return;
