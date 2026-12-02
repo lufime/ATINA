@@ -61,11 +61,12 @@
  function nextDifferent(items,previous){
   return items.find(item=>!previous||item.year!==previous.year||item.title!==previous.title||item.text!==previous.text)||null;
  }
- let refreshing=false,lastRefresh=0;
+ let refreshing=false,lastRefresh=0,lastRefreshDate='';
  async function refresh(card,force){
-  if(refreshing||(!force&&Date.now()-lastRefresh<HOUR))return;
-  refreshing=true;lastRefresh=Date.now();
-  const today=localDate(),last=readLast();
+  const today=localDate();
+  if(refreshing||(!force&&today.key===lastRefreshDate&&Date.now()-lastRefresh<HOUR))return;
+  refreshing=true;lastRefresh=Date.now();lastRefreshDate=today.key;
+  const stored=readLast(),last=stored&&stored.date===today.key&&stored.selection?stored:null;
   try{
    // A secção é integralmente em português de Portugal: não misturar resultados do feed inglês.
    const pt=await fetchLanguage('pt',today);
@@ -91,10 +92,10 @@
  }
  function start(){
   const card=document.getElementById('atinaDailyHistory');if(!card)return;
-  const last=readLast();
-  if(last&&last.selection)render(card,last.selection,localDate());
+  const today=localDate(),stored=readLast(),last=stored&&stored.date===today.key&&stored.selection?stored:null;
+  if(last)render(card,last.selection,today);
   else{
-   const h=document.createElement('h3');h.textContent='📜 Neste dia na História · '+localDate().label;
+   const h=document.createElement('h3');h.textContent='📜 Neste dia na História · '+today.label;
    const p=document.createElement('p');p.textContent='A pesquisar acontecimentos históricos…';
    card.replaceChildren(h,p);
   }
