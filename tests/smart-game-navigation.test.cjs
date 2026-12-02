@@ -11,13 +11,14 @@ test('the smart navigation module is loaded by the game page', () => {
   assert.match(html, /Após uma resposta, passagem ou fim do tempo, a página desliza automaticamente para o resultado/);
 });
 
-test('the pass action also returns navigation to the game controls', () => {
+test('passing a challenge follows the same result, solution and continue flow as a correct answer', () => {
   assert.match(navigation, /feedback\.classList\.contains\('is-pass'\)\?'passo'/);
-  assert.match(navigation, /if\(resultClass==='errada'\|\|resultClass==='passo'\)/);
-  assert.match(navigation, /game\.querySelector\('\.game-operation-controls'\)\|\|byId\('answer'\)/);
+  assert.match(navigation, /if\(resultClass==='errada'\)\{/);
+  assert.doesNotMatch(navigation, /if\(resultClass==='errada'\|\|resultClass==='passo'\)/);
+  assert.match(navigation, /waitUntilVisible\(solution/);
+  assert.match(navigation, /waitUntilVisible\(continueButton/);
   assert.match(navigation, /!feedback\.classList\.contains\('is-pass'\)/);
 });
-
 test('the active clue carousel stays directly below the game clock', () => {
   assert.match(navigation, /const stack=game\.querySelector\('\.atina-timer-stack'\)/);
   assert.match(navigation, /clock\.insertAdjacentElement\('afterend',panel\)/);
@@ -85,8 +86,8 @@ test('timer expiry uses the same result and manual continue flow without auto-ad
 });
 
 test('an incorrect answer returns to the answer controls for another attempt', () => {
-  assert.match(navigation, /if\(resultClass==='errada'&&!visible\(continueButton\)\)/);
-  assert.match(navigation, /const retryTarget=byId\('answer'\)\|\|byId\('submit'\)/);
+  assert.match(navigation, /if\(resultClass==='errada'\)\{/);
+  assert.match(navigation, /const retryTarget=game\.querySelector\('\.game-operation-controls'\)\|\|byId\('answer'\)\|\|byId\('submit'\)/);
   assert.match(navigation, /if\(retryTarget\)scrollTo\(retryTarget\)/);
   assert.match(navigation, /\},2000\);\s*return;/);
 });
