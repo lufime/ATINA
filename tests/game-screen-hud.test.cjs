@@ -70,9 +70,9 @@ test('game feedback assigns distinct visual classes to pass and timeout states',
 });
 
 test('the final game result has its own visual treatment', () => {
-  const styles = fs.readFileSync('assets/atina-game-ui-2026.css', 'utf8');
-  assert.match(styles, /#result\s*\{/);
-  assert.match(styles, /#result #resultText/);
+  // Estes estilos estão definidos no próprio index.html, não na folha externa.
+  assert.match(html, /#result\s*\{/);
+  assert.match(html, /#result #resultText/);
 });
 
 

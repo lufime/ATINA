@@ -11,13 +11,17 @@ test('the smart navigation module is loaded by the game page', () => {
   assert.match(html, /Após uma resposta, passagem ou fim do tempo, a página desliza automaticamente para o resultado/);
 });
 
-test('the pass action also returns navigation to the game controls', () => {
+test('passing a challenge follows the same result, solution and continue flow as a correct answer', () => {
   assert.match(navigation, /feedback\.classList\.contains\('is-pass'\)\?'passo'/);
-  assert.match(navigation, /if\(resultClass==='errada'\|\|resultClass==='passo'\)/);
-  assert.match(navigation, /game\.querySelector\('\.game-operation-controls'\)\|\|byId\('answer'\)/);
+  assert.match(navigation, /if\(resultClass==='errada'\)\{/);
+  assert.doesNotMatch(navigation, /if\(resultClass==='errada'\|\|resultClass==='passo'\)/);
+  assert.match(navigation, /waitUntilVisible\(solution/);
+  assert.match(navigation, /waitUntilVisible\(continueButton/);
+  assert.match(navigation, /scrollSlowlyTo\(continueButton,current,finish\)/);
+  assert.match(navigation, /duration=1100/);
+  assert.match(navigation, /cancelAnimationFrame\(scrollFrame\)/);
   assert.match(navigation, /!feedback\.classList\.contains\('is-pass'\)/);
 });
-
 test('the active clue carousel stays directly below the game clock', () => {
   assert.match(navigation, /const stack=game\.querySelector\('\.atina-timer-stack'\)/);
   assert.match(navigation, /clock\.insertAdjacentElement\('afterend',panel\)/);
@@ -28,7 +32,9 @@ test('the active clue carousel stays directly below the game clock', () => {
 
 test('clue carousel stays horizontal and answer flow scrolls smoothly between stages', () => {
   assert.match(navigation, /reel\.scrollTo\(\{left,behavior:/);
-  assert.match(navigation, /scrollIntoView\(\{\s*behavior:/);
+  assert.match(navigation, /const cluePanel=game\.querySelector\('#atinaClueCarousel'\)/);
+  assert.match(navigation, /const visibleTop=clueRect\?Math\.max\(0,clueRect\.bottom\)\+12:12/);
+  assert.doesNotMatch(navigation, /const clock=game\.querySelector\('\.atina-clock-face'\)/);
   assert.match(navigation, /if\(active\|\|!visible\(game\)\)return/);
   assert.match(navigation, /scrollTo\(feedback\)/);
   assert.match(navigation, /waitUntilVisible\(solution/);
@@ -36,6 +42,8 @@ test('clue carousel stays horizontal and answer flow scrolls smoothly between st
   assert.doesNotMatch(navigation, /!visible\(continueButton\)\)return/);
   assert.match(navigation, /\},2000\);/);
   assert.match(navigation, /\},3000\);/);
+  assert.match(navigation, /const timedOut=\/tempo esgotado\|tempo terminou\|tempo expirou\|tempo acabou\//);
+  assert.match(navigation, /const timeoutState=\/tempo esgotado\|tempo terminou\|tempo expirou\|tempo acabou\/i/);
   assert.match(navigation, /function handlePointer\(event\)/);
   assert.match(navigation, /event\.pointerType==='touch'/);
   assert.match(navigation, /now-lastTouchAt<=450/);
@@ -85,15 +93,17 @@ test('timer expiry uses the same result and manual continue flow without auto-ad
 });
 
 test('an incorrect answer returns to the answer controls for another attempt', () => {
-  assert.match(navigation, /if\(resultClass==='errada'&&!visible\(continueButton\)\)/);
-  assert.match(navigation, /const retryTarget=byId\('answer'\)\|\|byId\('submit'\)/);
+  assert.match(navigation, /if\(resultClass==='errada'\)\{/);
+  assert.match(navigation, /const retryTarget=game\.querySelector\('\.game-operation-controls'\)\|\|byId\('answer'\)\|\|byId\('submit'\)/);
   assert.match(navigation, /if\(retryTarget\)scrollTo\(retryTarget\)/);
   assert.match(navigation, /\},2000\);\s*return;/);
 });
 
 test('a new challenge resets the interrupted smart navigation flow', () => {
   assert.match(navigation, /const question=byId\('question'\)/);
-  assert.match(navigation, /const challengeObserver=new MutationObserver\(\(\)=>\{\s*if\(active\)cancel\(\);\s*lastResultKey='';\s*\}\)/);
+  assert.match(navigation, /const challengeObserver=new MutationObserver\(\(\)=>\{\s*if\(active\)cancel\(\);\s*lastResultKey='';\s*wait\(\(\)=>\{/);
+  assert.match(navigation, /const answer=byId\('answer'\)/);
+  assert.match(navigation, /scrollTo\(label\|\|answer\)/);
   assert.match(navigation, /challengeObserver\.observe\(question,\{childList:true,subtree:true,characterData:true\}\)/);
 });
 

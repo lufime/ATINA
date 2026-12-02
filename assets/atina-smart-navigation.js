@@ -30,7 +30,7 @@
   return panel;
  }
 
- function updateSelectedCard(reel,index,focus){
+ function updateSelectedCard(reel,index,focus,immediate=false){
   const cards=Array.from(reel.children);
   if(!cards.length)return;
   const target=Math.max(0,Math.min(cards.length-1,index));
@@ -43,7 +43,7 @@
   });
   const left=card.getBoundingClientRect().left-reel.getBoundingClientRect().left+reel.scrollLeft;
   if(Math.abs(reel.scrollLeft-left)>2){
-   reel.scrollTo({left,behavior:reduceMotion()?'auto':'smooth'});
+   reel.scrollTo({left,behavior:immediate||reduceMotion()?'auto':'smooth'});
   }
   const status=reel.parentElement?.querySelector('.atina-clue-reel-status');
   if(status)status.textContent='Pista '+(target+1)+' de '+cards.length;
@@ -69,9 +69,12 @@
    });
    const newClue=count>previousCount;
    const selected=newClue?count-1:Math.max(0,Math.min(count-1,Number(reel.dataset.selectedIndex)||0));
-   if(newClue&&typeof panel._atinaSyncReelNav==='function'){
+   if(newClue){
     reel.dataset.forceSelectedIndex=String(selected);
-    panel._atinaSyncReelNav();
+    panel._atinaSyncReelNav?.();
+    // A nova pista deve ficar selecionada e visível imediatamente, sem depender
+    // do fim de uma animação de scroll nem da medição intermédia do browser.
+    updateSelectedCard(reel,selected,false,true);
    }else{
     updateSelectedCard(reel,selected,false);
    }
@@ -210,7 +213,7 @@
  const byId=id=>document.getElementById(id);
  const feedback=byId('feedback'),solution=byId('solutionImage'),continueButton=byId('continue');
  if(!feedback||!solution||!continueButton)return;
- let active=false,sequence=0,lastResultKey='',timers=[];
+ let active=false,sequence=0,lastResultKey='',timers=[],scrollFrame=0;
  const visible=el=>{
   if(!el||!el.isConnected)return false;
   for(let node=el;node&&node!==document;node=node.parentElement){
@@ -221,7 +224,7 @@
   return true;
  };
  const wait=(fn,ms)=>{const id=setTimeout(fn,ms);timers.push(id);};
- const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];};
+ const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];if(scrollFrame){cancelAnimationFrame(scrollFrame);scrollFrame=0;}};
  let lastTouchAt=0;
  const removeCancelListeners=()=>{
   document.removeEventListener('pointerdown',handlePointer,true);
@@ -235,20 +238,42 @@
    lastTouchAt=now;
    return;
   }
-  cancel();
+  return;
  }
  function handleTouch(){
   const now=Date.now();
   if(now-lastTouchAt<=450){lastTouchAt=0;cancel();return;}
   lastTouchAt=now;
  }
+ const destinationFor=el=>{
+  const targetRect=el.getBoundingClientRect();
+  const cluePanel=game.querySelector('#atinaClueCarousel');
+  const clueRect=cluePanel&&shown(cluePanel)?cluePanel.getBoundingClientRect():null;
+  const visibleTop=clueRect?Math.max(0,clueRect.bottom)+12:12;
+  return Math.max(0,window.scrollY+targetRect.top-visibleTop);
+ };
  const scrollTo=el=>{
   if(!visible(el))return false;
-  el.scrollIntoView({
-   behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
-   block:'center',inline:'nearest'
+  const destination=destinationFor(el);
+  window.scrollTo({
+   top:destination,
+   behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'
   });
   return true;
+ };
+ const scrollSlowlyTo=(el,current,done)=>{
+  if(!visible(el)){done();return;}
+  if(reduceMotion()){scrollTo(el);done();return;}
+  const start=window.scrollY,target=destinationFor(el),distance=target-start,duration=1100,started=performance.now();
+  const frame=now=>{
+   if(!active||current!==sequence){scrollFrame=0;return;}
+   const progress=Math.min(1,(now-started)/duration);
+   const eased=progress<.5?4*progress*progress*progress:1-Math.pow(-2*progress+2,3)/2;
+   window.scrollTo(0,start+distance*eased);
+   if(progress<1)scrollFrame=requestAnimationFrame(frame);
+   else{scrollFrame=0;done();}
+  };
+  scrollFrame=requestAnimationFrame(frame);
  };
  function finish(){
   active=false;clearTimers();removeCancelListeners();
@@ -266,7 +291,9 @@
  }
  function start(){
   if(active||!visible(game))return;
-  const resultClass=feedback.classList.contains('is-correct')?'certa':feedback.classList.contains('is-wrong')?'errada':feedback.classList.contains('is-pass')?'passo':'';
+  const feedbackText=String(feedback.textContent||'').toLocaleLowerCase('pt-PT');
+  const timedOut=/tempo esgotado|tempo terminou|tempo expirou|tempo acabou/.test(feedbackText);
+  const resultClass=timedOut?'fim-tempo':feedback.classList.contains('is-correct')?'certa':feedback.classList.contains('is-wrong')?'errada':feedback.classList.contains('is-pass')?'passo':'';
   if(!resultClass)return;
   const resultKey=[resultClass,feedback.textContent.trim(),solution.dataset.solutionKey||'',byId('question')?.textContent||''].join('|');
   if(resultKey===lastResultKey)return;
@@ -278,7 +305,7 @@
   else document.addEventListener('touchstart',handleTouch,{capture:true,passive:true});
   document.addEventListener('keydown',cancel,true);
   scrollTo(feedback);
-  if(resultClass==='errada'||resultClass==='passo'){
+  if(resultClass==='errada'){
    wait(()=>{
     if(!active||current!==sequence)return;
     const retryTarget=game.querySelector('.game-operation-controls')||byId('answer')||byId('submit');
@@ -296,15 +323,15 @@
      if(!active||current!==sequence)return;
      waitUntilVisible(continueButton,()=>{
       if(!active||current!==sequence)return;
-      scrollTo(continueButton);
-      finish();
+      scrollSlowlyTo(continueButton,current,finish);
      },15000);
     },3000);
    },10000);
   },2000);
  }
  const observer=new MutationObserver(()=>{
-  if(!feedback.classList.contains('is-correct')&&!feedback.classList.contains('is-wrong')&&!feedback.classList.contains('is-pass')){
+  const timeoutState=/tempo esgotado|tempo terminou|tempo expirou|tempo acabou/i.test(String(feedback.textContent||''))||feedback.classList.contains('is-timeout');
+  if(!feedback.classList.contains('is-correct')&&!feedback.classList.contains('is-wrong')&&!feedback.classList.contains('is-pass')&&!timeoutState){
    lastResultKey='';
    if(active)cancel();
    return;
@@ -319,6 +346,12 @@
   const challengeObserver=new MutationObserver(()=>{
    if(active)cancel();
    lastResultKey='';
+   wait(()=>{
+    if(!visible(game))return;
+    const answer=byId('answer');
+    const label=game.querySelector('label[for="answer"]');
+    scrollTo(label||answer);
+   },180);
   });
   challengeObserver.observe(question,{childList:true,subtree:true,characterData:true});
  }
