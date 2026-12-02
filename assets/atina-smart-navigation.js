@@ -182,7 +182,7 @@
  // da página de jogo para atualizar a visibilidade dos controlos.
  const observer=new MutationObserver(()=>syncContextualControls());
  observer.observe(game,{attributes:true,attributeFilter:['class']});
- const clueSource=byId('clues');
+ const clueSource=$('clues');
  if(clueSource){
   const clueObserver=new MutationObserver(()=>syncCarousel());
   clueObserver.observe(clueSource,{childList:true,subtree:true,characterData:true});
