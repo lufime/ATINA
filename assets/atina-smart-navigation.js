@@ -335,17 +335,21 @@
 })();
 })();
 
-/* Classificação visual dos resultados PASSO e tempo esgotado.
-   A lógica da partida e a pontuação permanecem inalteradas. */
+/* Estados visuais exclusivos de PASSO e fim de tempo. */
 (function(){
  'use strict';
  const feedback=document.getElementById('feedback');
+ const passButton=document.getElementById('pass');
  if(!feedback)return;
+ let passRequested=false;
  const classify=()=>{
   const text=String(feedback.textContent||'').toLocaleLowerCase('pt-PT');
-  feedback.classList.toggle('is-timeout',/tempo esgotado|tempo terminou|tempo expirou/.test(text));
-  feedback.classList.toggle('is-pass',/(?:passaste|passou|passo|desafio passado)/.test(text)&&!feedback.classList.contains('is-timeout'));
+  const timeout=/tempo esgotado|tempo terminou|tempo expirou|tempo acabou/.test(text);
+  if(!text.trim()){passRequested=false;feedback.classList.remove('is-pass','is-timeout');return;}
+  feedback.classList.toggle('is-timeout',timeout);
+  feedback.classList.toggle('is-pass',!timeout&&passRequested);
  };
- new MutationObserver(classify).observe(feedback,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
+ passButton?.addEventListener('click',()=>{passRequested=true;feedback.classList.remove('is-timeout');feedback.classList.add('is-pass');},true);
+ new MutationObserver(classify).observe(feedback,{subtree:true,childList:true,characterData:true});
  classify();
-})();
+})();;
