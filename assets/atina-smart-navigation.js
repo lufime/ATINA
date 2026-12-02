@@ -1,6 +1,6 @@
 /* ATINA — Navegação Inteligente da partida
- * Mantém a pista ativa no carrossel por baixo do relógio, sem deslocar
- * verticalmente a página nem retirar ao jogador o controlo do scroll.
+ * Mantém a pista ativa por baixo do relógio e orienta a página entre
+ * resultado, solução e continuação, preservando o controlo manual.
  */
 (function(){
  'use strict';
