@@ -191,7 +191,7 @@
  window.addEventListener('resize',()=>{const current=reel();if(current){const index=Math.max(0,Number(current.dataset.selectedIndex)||0);updateSelectedCard(current,index,false);}},{passive:true});
 
 /* Sequência automática após a validação: resultado 2 s, solução 3 s,
-   depois posiciona o botão Continuar. Qualquer interação interrompe-a. */
+   depois posiciona o controlo Continuar. Qualquer interação interrompe-a. */
 (function(){
  'use strict';
  const game=document.getElementById('game');
