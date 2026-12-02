@@ -82,6 +82,7 @@ test('all four game feedback states share the same fixed height', () => {
   for (const state of ['is-correct','is-wrong','is-pass','is-timeout']) {
     assert.match(block, new RegExp('#game #feedback\\.' + state));
   }
-  assert.match(block, /height:150px!important/);
-  assert.match(block, /height:120px!important/);
+  assert.match(block, /height:60px!important/);
+  assert.match(block, /min-height:60px!important/);
+  assert.match(block, /max-height:60px!important/);
 });
