@@ -8,7 +8,7 @@ const navigation = fs.readFileSync('assets/atina-smart-navigation.js', 'utf8');
 test('the smart navigation module is loaded by the game page', () => {
   assert.match(html, /assets\/atina-smart-navigation\.js\?v=/);
   assert.match(html, /Como funciona a navegação durante a partida/);
-  assert.match(html, /Após uma resposta, a página desliza automaticamente para o resultado/);
+  assert.match(html, /Após uma resposta, passagem ou fim do tempo, a página desliza automaticamente para o resultado/);
 });
 
 test('the active clue carousel stays directly below the game clock', () => {
