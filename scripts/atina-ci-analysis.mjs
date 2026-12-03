@@ -109,6 +109,18 @@ for (const item of textFiles) {
 }
 for (const group of hashes.values()) if (group.length > 1) add('Manutenção','low',path.join(root,group[0]),null,'Ficheiros com conteúdo idêntico',group.join(' · '),'forte');
 
+let previousReport = null;
+try { previousReport = JSON.parse(fs.readFileSync(path.join(outputDir,'previous-report.json'),'utf8')); } catch {}
+const fingerprint = f => [f.category,f.severity,f.file,f.title,f.evidence].join('|');
+const previousSet = new Set((previousReport?.findings || []).map(fingerprint));
+const currentSet = new Set(findings.map(fingerprint));
+const comparison = previousReport ? {
+  available:true,
+  previousGeneratedAt:previousReport.generatedAt || null,
+  previousFindings:(previousReport.findings || []).length,
+  newFindings:findings.filter(f => !previousSet.has(fingerprint(f))),
+  resolvedFindings:(previousReport.findings || []).filter(f => !currentSet.has(fingerprint(f)))
+} : { available:false, reason:'Ainda não existe uma execução anterior guardada para esta branch.' };
 const bySeverity = Object.fromEntries(['high','medium','low'].map(s => [s,findings.filter(f => f.severity===s).length]));
 const report = {
   generatedAt:new Date().toISOString(),
@@ -118,6 +130,7 @@ const report = {
   textFilesAnalyzed:textFiles.length,
   findings:findings.length,
   bySeverity,
+  comparison,
   extensions:Object.fromEntries([...extensions.entries()].sort((a,b)=>b[1]-a[1])),
   inventory,
   findings
@@ -140,6 +153,16 @@ const markdown = [
   '## Resultados',
   ...(findings.length ? findings.map((f,i)=>(i+1)+'. ['+f.severity.toUpperCase()+'] '+f.category+' — '+f.title+' | '+f.file+(f.line?':'+f.line:'')+' — '+f.evidence) : ['Sem sinais detetados pelas regras ativas.']),
   '',
+  '## Comparação com a execução anterior',
+  ...(comparison.available ? [
+    '- Execução anterior: ' + comparison.previousGeneratedAt,
+    '- Sinais anteriores: ' + comparison.previousFindings,
+    '- Novos sinais: ' + comparison.newFindings.length,
+    '- Sinais resolvidos: ' + comparison.resolvedFindings.length,
+    ...(comparison.newFindings.length ? comparison.newFindings.map(f => '- NOVO: ' + f.category + ' — ' + f.title + ' (' + f.file + ')') : ['- Sem novos sinais.']),
+    ...(comparison.resolvedFindings.length ? comparison.resolvedFindings.map(f => '- RESOLVIDO: ' + f.category + ' — ' + f.title + ' (' + f.file + ')') : ['- Sem sinais resolvidos.'])
+  ] : ['- ' + comparison.reason]),
+  '',
   '## Limitações',
   '- Referências dinâmicas e rotas condicionais podem não ser detetadas.',
   '- Não mede cobertura real nem confirma vulnerabilidades.',
@@ -152,3 +175,4 @@ fs.writeFileSync(path.join(outputDir,'report.json'),JSON.stringify(report,null,2
 fs.writeFileSync(path.join(outputDir,'report.md'),markdown+'\n');
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,markdown+'\n');
 process.stdout.write('ATINA CI: ' + report.files + ' ficheiros inventariados, ' + report.textFilesAnalyzed + ' analisados, ' + report.findings + ' sinais. Relatórios em artifacts/atina-ci-analysis/.\n');
+if (findings.some(f => f.category === 'Sintaxe' && f.severity === 'high')) process.exitCode = 1;
