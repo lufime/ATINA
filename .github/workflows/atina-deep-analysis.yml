@@ -1,0 +1,62 @@
+name: ATINA — Análise profunda CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atina-ci-analysis-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-analysis:
+    name: Inventário, arquitetura, segurança e manutenção
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Recuperar relatório anterior desta branch
+        uses: actions/cache/restore@v4
+        with:
+          path: artifacts/atina-ci-analysis/previous-report.json
+          key: atina-analysis-baseline-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            atina-analysis-baseline-${{ github.ref_name }}-
+
+      - name: Executar análise profunda
+        run: node scripts/atina-ci-analysis.mjs
+
+      - name: Atualizar histórico desta branch
+        if: success()
+        run: cp artifacts/atina-ci-analysis/report.json artifacts/atina-ci-analysis/previous-report.json
+
+      - name: Guardar histórico para a próxima execução
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: artifacts/atina-ci-analysis/previous-report.json
+          key: atina-analysis-baseline-${{ github.ref_name }}-${{ github.run_id }}
+
+      - name: Guardar relatórios detalhados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atina-ci-analysis-${{ github.run_number }}
+          path: artifacts/atina-ci-analysis/
+          if-no-files-found: warn
+          retention-days: 30
