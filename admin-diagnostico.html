@@ -27,7 +27,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <header><div><h1>ATINA · Análise e manutenção</h1><p style="margin:4px 0 0">Área única de análise técnica, erros, cópias e melhorias</p></div><button id="logout" class="secondary hidden" type="button">Terminar sessão</button></header>
 <section class="panel" id="loginPanel"><h2>Acesso administrativo</h2><p>Entra com a conta autorizada para consultar dados de produção.</p><label for="email">Email</label><input id="email" type="email" autocomplete="username"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password"><button id="login" type="button">Entrar</button><p id="loginStatus" class="status" role="status">Aguardando autenticação.</p></section>
 <div id="workspace" class="hidden">
-<nav class="tabs" aria-label="Áreas da ferramenta"><button data-tab="diagnosis" aria-selected="true">Diagnóstico</button><button data-tab="errors" aria-selected="false">Erros</button><button data-tab="backup" aria-selected="false">Cópias</button><button data-tab="actions" aria-selected="false">Correções e melhorias</button><button data-tab="codeAudit" aria-selected="false">Auditoria de código</button></nav>
+<nav class="tabs" aria-label="Áreas da ferramenta"><button data-tab="diagnosis" aria-selected="true">Diagnóstico</button><button data-tab="errors" aria-selected="false">Erros</button><button data-tab="backup" aria-selected="false">Cópias</button><button data-tab="actions" aria-selected="false">Correções e melhorias</button><button data-tab="codeAudit" aria-selected="false">Auditoria de código</button><button data-tab="functionalAudit" aria-selected="false">Auditoria funcional</button></nav>
 <section class="panel" data-panel="diagnosis"><h2>Diagnóstico completo</h2><p>Verificações de ficheiros publicados, scripts, estilos, ligações, interface móvel, armazenamento e conectividade com a base de dados. As verificações são de leitura.</p><div class="actions"><button id="runDiagnosis" type="button">Executar diagnóstico</button><button id="copyReport" class="secondary" type="button" disabled>Copiar relatório</button></div><p id="diagStatus" class="status" role="status">Ainda não foi executado.</p><div class="grid" id="diagStats"></div><div id="diagItems"></div><h2 style="margin-top:16px">Relatório técnico</h2><pre id="diagReport">Sem relatório.</pre></section>
 <section class="panel hidden" data-panel="errors"><h2>Gestão de erros</h2><p>Consulta os reports submetidos e acompanha o estado. Esta área não altera nem elimina reports.</p><button id="loadErrors" type="button">Atualizar reports</button><p id="errorsStatus" class="status">Ainda não foram consultados.</p><div id="errorsList"></div></section>
 <section class="panel hidden" data-panel="backup"><h2>Cópias de segurança</h2><p>A exportação desta ferramenta inclui apenas configurações operacionais autorizadas. Não é uma cópia integral da base de dados nem substitui as cópias geridas pelo Supabase.</p><div class="actions"><button id="exportBackup" type="button">Exportar configurações</button><button id="validateBackup" class="secondary" type="button">Validar ficheiro</button></div><label for="backupFile">Ficheiro de cópia para validar</label><input id="backupFile" type="file" accept="application/json,.json"><p id="backupStatus" class="status">Nenhuma cópia exportada ou validada nesta sessão.</p><p><a class="action secondary" href="https://supabase.com/dashboard/project/qvvlqrgbtjujsejvenld" target="_blank" rel="noopener">Abrir painel de produção do Supabase</a></p><p class="muted">Para recuperação integral, usar a funcionalidade de backups geridos do projeto e testar a restauração. A importação de ficheiros nesta ferramenta está deliberadamente desativada para proteger os dados.</p></section>
@@ -50,6 +50,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <h2 style="margin-top:16px">Testes e cobertura estrutural</h2><div id="codeAuditTests"></div>
 <h2 style="margin-top:16px">Configuração e dependências</h2><div id="codeAuditConfig"></div>
 <h2 style="margin-top:16px">Relatório técnico completo</h2><pre id="codeAuditReport">Sem relatório.</pre>
+</section>
+<section class="panel hidden" data-panel="functionalAudit">
+<h2>Auditoria funcional do site publicado</h2>
+<p>Executa verificações reais, apenas de leitura, sobre as páginas publicadas na branch principal: resposta HTTP, conteúdo HTML, título, idioma, adaptação móvel, identificadores, acessibilidade básica e recursos locais. Não inicia sessões de jogadores, não submete formulários e não altera dados.</p>
+<div class="actions"><button id="runFunctionalAudit" type="button">Executar testes funcionais</button><button id="copyFunctionalAudit" class="secondary" type="button" disabled>Copiar relatório</button></div>
+<p id="functionalAuditStatus" class="status" role="status">Os testes ainda não foram executados.</p>
+<div class="grid" id="functionalAuditStats"></div>
+<h2 style="margin-top:16px">Páginas e carregamento</h2><div id="functionalAuditPages"></div>
+<h2 style="margin-top:16px">Recursos locais</h2><div id="functionalAuditAssets"></div>
+<h2 style="margin-top:16px">Interface e acessibilidade</h2><div id="functionalAuditAccessibility"></div>
+<h2 style="margin-top:16px">Testes e automação existentes</h2><div id="functionalAuditSuites"></div>
+<h2 style="margin-top:16px">Relatório funcional completo</h2><pre id="functionalAuditReport">Sem relatório.</pre>
 </section>
 <section class="panel hidden" data-panel="actions"><h2>Plano de correções e melhorias</h2><p>As recomendações são geradas a partir dos resultados do diagnóstico. A ferramenta não aplica alterações automaticamente. Cada correção deve ser revista, testada e aprovada antes de ser publicada.</p><button id="makePlan" type="button">Gerar plano de ação</button><div id="planList"></div><button id="downloadPlan" class="secondary" type="button" disabled>Descarregar plano</button></section>
 </div>
@@ -194,6 +206,129 @@ function auditCard(root,title,detail,kind){
  const status=document.createElement('strong');status.className=kind||'warn';status.textContent=kind==='ok'?'OK':kind==='fail'?'Erro':'Rever';
  d.append(left,status);root.append(d);
 }
+let functionalAuditText='';
+async function runFunctionalAudit(){
+ const button=$('runFunctionalAudit');button.disabled=true;functionalAuditText='';
+ const roots=['functionalAuditPages','functionalAuditAssets','functionalAuditAccessibility','functionalAuditSuites','functionalAuditStats'];
+ for(const id of roots)$(id).replaceChildren();
+ $('functionalAuditReport').textContent='A preparar testes…';$('copyFunctionalAudit').disabled=true;
+ setStatus('functionalAuditStatus','A consultar a árvore principal e a preparar verificações do site publicado…');
+ const started=Date.now(),results={pages:[],assets:[],accessibility:[],suites:[]};
+ const add=(bucket,title,detail,status)=>results[bucket].push({title,detail,status});
+ const render=(id,items)=>{
+  const root=$(id);
+  if(!items.length){root.textContent='Nenhum resultado nesta categoria.';return;}
+  for(const item of items.slice(0,500)){
+   const d=document.createElement('div');d.className='item';
+   const left=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');
+   strong.textContent=item.title;small.textContent=item.detail;left.append(strong,small);
+   const state=document.createElement('strong');state.className=item.status==='OK'?'ok':item.status==='ERRO'?'fail':item.status==='AVISO'?'warn':'muted';state.textContent=item.status;
+   d.append(left,state);root.append(d);
+  }
+  if(items.length>500){const d=document.createElement('p');d.className='muted';d.textContent=(items.length-500)+' resultados adicionais apenas no relatório.';root.append(d);}
+ };
+ try{
+  const headers={Accept:'application/vnd.github+json'};
+  const repoResponse=await fetch('https://api.github.com/repos/'+AUDIT_REPO,{headers});
+  if(!repoResponse.ok)throw new Error('Não foi possível consultar o repositório (HTTP '+repoResponse.status+').');
+  const repo=await repoResponse.json(),branch=repo.default_branch;
+  if(!branch)throw new Error('A branch principal não foi identificada.');
+  const treeResponse=await fetch('https://api.github.com/repos/'+AUDIT_REPO+'/git/trees/'+encodeURIComponent(branch)+'?recursive=1',{headers});
+  if(!treeResponse.ok)throw new Error('Não foi possível obter a árvore do repositório (HTTP '+treeResponse.status+').');
+  const tree=await treeResponse.json();
+  if(tree.truncated)throw new Error('A árvore do repositório foi truncada pelo GitHub; execução interrompida para evitar resultados incompletos.');
+  const files=(tree.tree||[]).filter(x=>x.type==='blob'),known=new Set(files.map(x=>x.path));
+  const htmlFiles=files.filter(x=>/\.html?$/i.test(x.path)&&!/(^|\/)(node_modules|vendor|dist|build|coverage|\.git|\.atina-interno)(\/|$)/i.test(x.path));
+  const selected=htmlFiles.slice(0,160);
+  if(!selected.length)throw new Error('Não foram encontradas páginas HTML para testar.');
+  if(htmlFiles.length>selected.length)add('pages','Limite de páginas','Foram encontradas '+htmlFiles.length+' páginas; esta execução testa as primeiras '+selected.length+'.','AVISO');
+  const pageResults=[];
+  for(let i=0;i<selected.length;i+=6){
+   const batch=selected.slice(i,i+6);
+   const checked=await Promise.all(batch.map(async file=>{
+    const encoded=file.path.split('/').map(encodeURIComponent).join('/');
+    const url=new URL('./'+encoded,location.href);
+    try{
+     const response=await fetch(url.href,{cache:'no-store'});
+     const body=await response.text();
+     if(!response.ok)return {file,ok:false,status:response.status,detail:'HTTP '+response.status+' · '+body.length+' caracteres',body:'',url:url.href};
+     const type=response.headers.get('content-type')||'';
+     if(type&&!/html|text\/plain/i.test(type))return {file,ok:false,status:response.status,detail:'Resposta não parece HTML ('+type+').',body,url:url.href};
+     const doc=new DOMParser().parseFromString(body,'text/html');
+     if(!doc.documentElement||!/<html[\s>]/i.test(body))return {file,ok:false,status:response.status,detail:'Resposta sem estrutura HTML reconhecível.',body,url:url.href};
+     return {file,ok:true,status:response.status,detail:'HTTP '+response.status+' · '+body.length+' caracteres · '+(doc.title||'sem título'),body,doc,url:url.href};
+    }catch(e){return {file,ok:false,status:0,detail:e.message,body:'',url:url.href};}
+   }));
+   pageResults.push(...checked);
+   setStatus('functionalAuditStatus','A testar páginas publicadas… '+pageResults.length+'/'+selected.length);
+  }
+  const assetQueue=new Map();
+  for(const page of pageResults){
+   if(!page.ok){add('pages',page.file.path,page.detail,'ERRO');continue;}
+   add('pages',page.file.path,page.detail,'OK');
+   const doc=page.doc,ids=[...doc.querySelectorAll('[id]')].map(el=>el.id),dupes=[...new Set(ids.filter((id,index)=>ids.indexOf(id)!==index))];
+   if(!doc.title.trim())add('accessibility',page.file.path,'Documento sem título.','AVISO');
+   if(!doc.documentElement.getAttribute('lang'))add('accessibility',page.file.path,'Atributo lang ausente no elemento html.','AVISO');
+   if(!doc.querySelector('meta[name="viewport"]'))add('accessibility',page.file.path,'Meta viewport ausente; verificar adaptação móvel.','AVISO');
+   if(dupes.length)add('accessibility',page.file.path,'IDs duplicados: '+dupes.slice(0,12).join(', '),'ERRO');
+   const missingAlt=[...doc.querySelectorAll('img:not([alt])')].length;
+   if(missingAlt)add('accessibility',page.file.path,missingAlt+' imagem(ns) sem atributo alt.','AVISO');
+   const unnamed=[...doc.querySelectorAll('button')].filter(el=>!((el.textContent||'').trim()||el.getAttribute('aria-label')||el.getAttribute('title'))).length;
+   if(unnamed)add('accessibility',page.file.path,unnamed+' botão(ões) sem nome acessível detetável.','AVISO');
+   for(const el of doc.querySelectorAll('script[src],link[rel~="stylesheet"][href],img[src]')){
+    const raw=el.getAttribute('src')||el.getAttribute('href');if(!raw||/^(?:#|https?:|\/\/|data:|blob:|mailto:|javascript:)/i.test(raw))continue;
+    try{const u=new URL(raw,page.url);if(u.origin!==location.origin)continue;const key=u.href;if(!assetQueue.has(key))assetQueue.set(key,{url:key,from:page.file.path,kind:el.tagName.toLowerCase()});}
+    catch(e){}
+   }
+   for(const a of doc.querySelectorAll('a[href]')){
+    const raw=a.getAttribute('href');if(!raw||/^(?:#|https?:|\/\/|mailto:|tel:|javascript:)/i.test(raw))continue;
+    try{
+     const u=new URL(raw,page.url);if(u.origin!==location.origin)continue;
+     const path=decodeURIComponent(u.pathname.split('/').filter(Boolean).slice(-1)[0]||'');
+     if(/\.html?$/i.test(path)){
+      const repoPath=decodeURIComponent(u.pathname).replace(/^\/ATINA\//,'').replace(/^\//,'');
+      if(!known.has(repoPath)&&!known.has(path))add('pages',page.file.path,'Ligação interna não corresponde a ficheiro HTML conhecido: '+raw,'AVISO');
+     }
+    }catch(e){}
+   }
+  }
+  const assetList=[...assetQueue.values()].slice(0,300);
+  if(assetQueue.size>assetList.length)add('assets','Limite de recursos','Foram detetados '+assetQueue.size+' recursos locais; foram testados '+assetList.length+'.','AVISO');
+  for(let i=0;i<assetList.length;i+=8){
+   const batch=assetList.slice(i,i+8);
+   const checked=await Promise.all(batch.map(async asset=>{
+    try{
+     let response=await fetch(asset.url,{method:'HEAD',cache:'no-store'});
+     if(response.status===405||response.status===501)response=await fetch(asset.url,{cache:'no-store'});
+     return {...asset,status:response.status,ok:response.ok};
+    }catch(e){return {...asset,status:0,ok:false,error:e.message};}
+   }));
+   for(const asset of checked)add('assets',asset.url,asset.from+' · '+asset.kind+' · HTTP '+asset.status+(asset.error?' · '+asset.error:''),asset.ok?'OK':'ERRO');
+   setStatus('functionalAuditStatus','A verificar recursos locais… '+Math.min(i+8,assetList.length)+'/'+assetList.length);
+  }
+  const tests=files.filter(x=>/(^|\/)(__tests__|tests?|specs?)(\/|$)|\.(test|spec)\.[cm]?[jt]sx?$/i.test(x.path));
+  const workflows=files.filter(x=>/^\.github\/workflows\/.+\.ya?ml$/i.test(x.path));
+  add('suites','Ficheiros de teste',tests.length+' ficheiro(s) encontrados. O inventário não representa cobertura executada.','INFO');
+  add('suites','Workflows de CI',workflows.length+' workflow(s) encontrados. Os resultados de execução não são consultados nesta verificação.','INFO');
+  for(const f of tests.slice(0,100))add('suites',f.path,'Ficheiro de teste identificado na branch '+branch+'.','INFO');
+  for(const f of workflows)add('suites',f.path,'Workflow de integração contínua identificado.','INFO');
+  const counts={};
+  for(const [key,items] of Object.entries(results))counts[key]={ok:items.filter(x=>x.status==='OK').length,warn:items.filter(x=>x.status==='AVISO').length,error:items.filter(x=>x.status==='ERRO').length,total:items.length};
+  const total=Object.values(counts).reduce((n,x)=>n+x.total,0),ok=Object.values(counts).reduce((n,x)=>n+x.ok,0),warn=Object.values(counts).reduce((n,x)=>n+x.warn,0),errors=Object.values(counts).reduce((n,x)=>n+x.error,0);
+  const stats=[['Páginas testadas',pageResults.length],['Páginas com resposta',pageResults.filter(x=>x.ok).length],['Recursos locais',assetList.length],['Falhas detetadas',errors],['Avisos de interface',warn],['Ficheiros de teste',tests.length],['Workflows CI',workflows.length]];
+  for(const [name,value] of stats){const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+value+'</strong><span>'+safe(name)+'</span>';$('functionalAuditStats').append(d);}
+  render('functionalAuditPages',results.pages);render('functionalAuditAssets',results.assets);render('functionalAuditAccessibility',results.accessibility);render('functionalAuditSuites',results.suites);
+  const lines=['ATINA — AUDITORIA FUNCIONAL DO SITE PUBLICADO','Data: '+new Date().toLocaleString('pt-PT'),'Branch: '+branch,'Commit da árvore: '+tree.sha,'Duração: '+(Date.now()-started)+' ms','Páginas HTML encontradas: '+htmlFiles.length,'Páginas testadas: '+pageResults.length,'Recursos locais testados: '+assetList.length,'Resumo: '+ok+' OK · '+warn+' avisos · '+errors+' erros','',...Object.entries(results).flatMap(([key,items])=>['',key.toUpperCase(),...(items.length?items.map(x=>'['+x.status+'] '+x.title+' — '+x.detail):['Sem ocorrências.'])]),'','LIMITAÇÕES','- Testes de leitura HTTP e inspeção estrutural; não simulam ações autenticadas nem percursos completos de jogadores.','- Não submetem formulários, não criam contas, não escrevem na base de dados e não alteram estado do jogo.','- Páginas e recursos podem variar consoante autenticação, região, cache, políticas do navegador ou disponibilidade momentânea.','- A presença de ficheiros de teste/workflows não significa que tenham sido executados nesta auditoria.','- Falhas devem ser reproduzidas antes de serem classificadas como defeitos confirmados.'];
+  functionalAuditText=lines.join('\n');$('functionalAuditReport').textContent=functionalAuditText;$('copyFunctionalAudit').disabled=false;
+  setStatus('functionalAuditStatus','Auditoria concluída: '+pageResults.length+' páginas e '+assetList.length+' recursos testados · '+errors+' falhas detetadas · '+warn+' avisos. Nenhum dado foi alterado.');
+ }catch(e){
+  setStatus('functionalAuditStatus','Auditoria interrompida: '+e.message+' Não foram feitas alterações.');
+  $('functionalAuditReport').textContent='EXECUÇÃO NÃO CONCLUÍDA\n'+e.message+'\nOs resultados parciais não devem ser tratados como auditoria concluída.';
+ }finally{button.disabled=false;}
+}
+$('runFunctionalAudit').addEventListener('click',runFunctionalAudit);
+$('copyFunctionalAudit').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(functionalAuditText);setStatus('functionalAuditStatus','Relatório funcional copiado.');}catch(e){setStatus('functionalAuditStatus','Não foi possível copiar automaticamente; seleciona o relatório.');}});
+
 async function runCodeAudit(){
  const button=$('runCodeAudit');button.disabled=true;
  for(const id of ['codeAuditCandidates','codeAuditDuplicates','codeAuditInventory','codeAuditBroken','codeAuditCycles','codeAuditStats','codeAuditSecurity','codeAuditQuality','codeAuditSql','codeAuditAccessibility','codeAuditIntegrations','codeAuditTests','codeAuditConfig'])$(id).replaceChildren();
