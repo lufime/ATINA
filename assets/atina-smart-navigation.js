@@ -332,7 +332,7 @@
   },2000);
  }
  const observer=new MutationObserver(()=>{
-  const normalizedFeedback=String(feedback.textContent||'').toLocaleLowerCase('pt-PT').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+  const normalizedFeedback=String(feedback.textContent||'').toLocaleLowerCase('pt-PT').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const timeoutState=/tempo esgotado|tempo terminou|tempo expirou|tempo acabou/.test(normalizedFeedback)||feedback.classList.contains('is-timeout');
   const passState=feedback.classList.contains('is-pass')||/\bpass(?:o|ou|aste|ar)?\b|\bdesistiu\b|\bsaltou\b|\bnao respondeu\b/.test(normalizedFeedback);
   if(!feedback.classList.contains('is-correct')&&!feedback.classList.contains('is-wrong')&&!passState&&!timeoutState){
