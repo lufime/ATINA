@@ -1,0 +1,48 @@
+name: ATINA — Auditoria profunda contínua
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atina-deep-audit-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deep-audit:
+    name: Análise estática, segurança, cobertura e regressões
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Executar auditoria profunda de leitura
+        run: node scripts/ci-deep-audit.mjs --output reports/ci-audit
+
+      - name: Verificar sintaxe do auditor
+        run: node --check scripts/ci-deep-audit.mjs
+
+      - name: Publicar relatório JSON e Markdown
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atina-deep-audit-\${{ github.run_number }}
+          path: reports/ci-audit/
+          if-no-files-found: warn
+          retention-days: 30
