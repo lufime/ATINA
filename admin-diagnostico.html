@@ -133,59 +133,87 @@ let codeAuditText='';
 function auditEscape(v){return safe(v);}
 async function runCodeAudit(){
  const button=$('runCodeAudit');button.disabled=true;
- setStatus('codeAuditStatus','A obter inventário do GitHub…');
+ setStatus('codeAuditStatus','A obter a árvore completa do repositório…');
  $('codeAuditCandidates').replaceChildren();$('codeAuditDuplicates').replaceChildren();$('codeAuditStats').replaceChildren();
  try{
   const treeResponse=await fetch('https://api.github.com/repos/'+AUDIT_REPO+'/git/trees/'+encodeURIComponent(AUDIT_REF)+'?recursive=1',{headers:{Accept:'application/vnd.github+json'}});
   if(!treeResponse.ok)throw new Error('GitHub respondeu HTTP '+treeResponse.status+'.');
-  const tree=await treeResponse.json();if(tree.truncated)throw new Error('O inventário do repositório foi truncado pelo GitHub; análise incompleta.');
+  const tree=await treeResponse.json();if(tree.truncated)throw new Error('A árvore do repositório foi truncada pelo GitHub; análise incompleta.');
   const all=(tree.tree||[]).filter(x=>x.type==='blob');
-  const sourceFiles=all.filter(x=>/\.(html?|js|mjs|cjs|css)$/i.test(x.path)&&!/(^|\/)(vendor|node_modules|dist|build|\.git)(\/|$)/i.test(x.path));
-  const scanFiles=sourceFiles.slice(0,140);
-  if(sourceFiles.length>scanFiles.length)throw new Error('O repositório tem '+sourceFiles.length+' ficheiros de código; limite seguro desta análise é 140. Nenhum resultado parcial foi apresentado.');
-  setStatus('codeAuditStatus','A ler '+scanFiles.length+' ficheiros para cruzar referências…');
+  const textExt=/\.(html?|[cm]?js|tsx?|jsx?|css|json|ya?ml|toml|sql|md|sh|mjs)$/i;
+  const ignored=/(^|\/)(node_modules|vendor|dist|build|coverage|\.git|imagens-originais)(\/|$)/i;
+  const textual=all.filter(x=>textExt.test(x.path)&&!ignored.test(x.path)&&x.size<=1500000);
+  const skipped=all.filter(x=>textExt.test(x.path)&&x.size>1500000);
+  setStatus('codeAuditStatus','A ler '+textual.length+' ficheiros textuais, incluindo configuração, testes e SQL…');
   const contents=[];
-  for(let i=0;i<scanFiles.length;i+=8){
-   const batch=scanFiles.slice(i,i+8);
-   const values=await Promise.all(batch.map(async f=>{
-    const url='https://raw.githubusercontent.com/'+AUDIT_REPO+'/'+AUDIT_REF+'/'+f.path.split('/').map(encodeURIComponent).join('/');
+  for(let i=0;i<textual.length;i+=8){
+   const batch=textual.slice(i,i+8);
+   const values=await Promise.all(batch.map(async file=>{
+    const url='https://raw.githubusercontent.com/'+AUDIT_REPO+'/'+AUDIT_REF+'/'+file.path.split('/').map(encodeURIComponent).join('/');
     const response=await fetch(url,{cache:'no-store'});
-    if(!response.ok)throw new Error('Falha ao ler '+f.path+' (HTTP '+response.status+').');
-    return {path:f.path,text:await response.text(),sha:f.sha,size:f.size};
+    if(!response.ok)throw new Error('Falha ao ler '+file.path+' (HTTP '+response.status+').');
+    return {path:file.path,text:await response.text(),sha:file.sha,size:file.size};
    }));
    contents.push(...values);
-   setStatus('codeAuditStatus','A analisar ficheiros… '+contents.length+'/'+scanFiles.length);
+   setStatus('codeAuditStatus','A construir mapa de dependências… '+contents.length+'/'+textual.length);
   }
-  const normalized=contents.map(f=>({...f,lower:f.text.toLowerCase()}));
-  const candidates=[];
-  for(const file of normalized){
-   const ext=file.path.split('.').pop().toLowerCase();
-   if(!['html','htm','js','mjs','cjs','css'].includes(ext))continue;
+  const lower=contents.map(x=>({...x,lower:x.text.toLowerCase()}));
+  const candidates=[],edges=[],unresolved=[],sqlFunctions=[];
+  const pathSet=new Set(contents.map(x=>x.path));
+  const normalizePath=(base,target)=>{
+   try{
+    if(/^(https?:|data:|mailto:|#|\/)/i.test(target))return null;
+    const clean=target.split(/[?#]/)[0];if(!clean)return null;
+    const parts=(base.includes('/')?base.slice(0,base.lastIndexOf('/')+1):'')+clean;
+    const stack=[];for(const p of parts.split('/')){if(!p||p==='.')continue;if(p==='..')stack.pop();else stack.push(p);}
+    let value=stack.join('/');
+    if(pathSet.has(value))return value;
+    for(const suffix of ['/index.html','/index.js','/index.mjs'])if(pathSet.has(value+suffix))return value+suffix;
+    if(!/\.[a-z0-9]+$/i.test(value)){for(const ext of ['.js','.mjs','.cjs','.ts','.json','.css','.html'])if(pathSet.has(value+ext))return value+ext;}
+    return null;
+   }catch(_){return null;}
+  };
+  const pathPattern=/(?:from\s*|import\s*\(|require\s*\(|src\s*=\s*|href\s*=\s*|fetch\s*\(\s*|navigator\.serviceWorker\.register\s*\(\s*)['"]([^'"]+)['"]/g;
+  for(const file of contents){
+   let match;
+   while((match=pathPattern.exec(file.text))!==null){
+    const target=match[1],resolved=normalizePath(file.path,target);
+    if(resolved&&resolved!==file.path)edges.push({from:file.path,to:resolved,kind:target});
+    else if(target.startsWith('.')&&!resolved)unresolved.push({from:file.path,target});
+   }
+   if(/\.sql$/i.test(file.path)){
+    const re=/create\s+(?:or\s+replace\s+)?function\s+([a-z0-9_."]+)/ig;let m;
+    while((m=re.exec(file.text))!==null)sqlFunctions.push({name:m[1].replace(/"/g,''),file:file.path});
+   }
+  }
+  const inbound=new Map();for(const e of edges)inbound.set(e.to,(inbound.get(e.to)||0)+1);
+  for(const file of contents){
    const base=file.path.split('/').pop().toLowerCase();
-   const refs=normalized.filter(other=>other.path!==file.path).reduce((count,other)=>count+(other.lower.includes(base)?1:0),0);
-   const legacy=/(old|legacy|deprecated|obsolete|backup|backup-|v[0-9]+|diagnostic|diagnostico|teste-antigo|temp)/i.test(base);
-   if(refs===0||legacy)candidates.push({path:file.path,refs,legacy,size:file.size,reason:refs===0?'Sem referência textual encontrada nos ficheiros analisados':'Nome sugere versão antiga ou temporária; confirmar utilização'});
+   const mentions=lower.reduce((count,other)=>count+(other.path!==file.path&&other.lower.includes(base)?1:0),0);
+   const pathRefs=inbound.get(file.path)||0;
+   const protectedKind=/(^|\/)(tests?|__tests__|scripts|supabase\/migrations|supabase\/archive)(\/|$)/i.test(file.path);
+   const legacy=/(old|legacy|deprecated|obsolete|backup|diagnostic|diagnostico|prototype|prototypes|temp)/i.test(base);
+   if((pathRefs===0&&mentions===0)||legacy)candidates.push({path:file.path,refs:pathRefs+mentions,legacy,protectedKind,size:file.size,reason:legacy?'Nome contém indicador de versão antiga ou temporária':'Sem dependência ou referência textual identificada'});
   }
-  const hashes=new Map();
-  for(const f of all){if(!hashes.has(f.sha))hashes.set(f.sha,[]);hashes.get(f.sha).push(f.path);}
+  const hashes=new Map();for(const file of all){if(!hashes.has(file.sha))hashes.set(file.sha,[]);hashes.get(file.sha).push(file.path);}
   const duplicates=[...hashes.values()].filter(group=>group.length>1);
-  const stats=[['Ficheiros no repositório',all.length],['Ficheiros de código lidos',contents.length],['Candidatos a revisão',candidates.length],['Grupos de duplicados exatos',duplicates.length]];
-  for(const [name,value] of stats){const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+value+'</strong><span>'+name+'</span>';$('codeAuditStats').append(d);}
-  function addAuditItem(root,title,detail,kind){
+  const sqlUsage=sqlFunctions.map(fn=>{const short=fn.name.split('.').pop().replace(/[.*+?^|[\]\\]/g,'\\$&');return {...fn,used:lower.some(file=>!file.path.endsWith('.sql')&&new RegExp('\\b'+short+'\\b','i').test(file.text))};});
+  const stats=[['Ficheiros no repositório',all.length],['Ficheiros textuais analisados',contents.length],['Ligações internas encontradas',edges.length],['Candidatos a revisão',candidates.length],['Grupos de duplicados exatos',duplicates.length],['Funções SQL identificadas',sqlFunctions.length]];
+  for(const [name,value] of stats){const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+value+'</strong><span>'+safe(name)+'</span>';$('codeAuditStats').append(d);}
+  function addAuditItem(root,title,detail,kind,label){
    const d=document.createElement('div');d.className='item';
    const left=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');
    strong.textContent=title;small.textContent=detail;left.append(strong,small);
-   const status=document.createElement('strong');status.className=kind||'warn';status.textContent=kind==='ok'?'Duplicado exato':'Rever';
-   d.append(left,status);root.append(d);
+   const status=document.createElement('strong');status.className=kind||'warn';status.textContent=label||'Rever';d.append(left,status);root.append(d);
   }
   candidates.sort((a,b)=>a.refs-b.refs||a.path.localeCompare(b.path));
-  if(!candidates.length){$('codeAuditCandidates').textContent='Não foram encontrados candidatos nesta análise.';}
-  else for(const c of candidates)addAuditItem($('codeAuditCandidates'),c.path,c.reason+' · '+c.size+' bytes · '+c.refs+' referências encontradas', 'warn');
-  if(!duplicates.length){$('codeAuditDuplicates').textContent='Não foram encontrados ficheiros com conteúdo idêntico.';}
-  else for(const group of duplicates)addAuditItem($('codeAuditDuplicates'),group.length+' ficheiros com o mesmo conteúdo',group.join(' · '),'ok');
-  const lines=['ATINA — AUDITORIA DE CÓDIGO E ARQUITETURA','Data: '+new Date().toLocaleString('pt-PT'),'Branch analisado: '+AUDIT_REF,'Ficheiros no repositório: '+all.length,'Ficheiros de código analisados: '+contents.length,'','CANDIDATOS A REVISÃO',...(candidates.length?candidates.map(c=>'- '+c.path+' | '+c.reason+' | '+c.refs+' referências | '+c.size+' bytes'):['- Nenhum candidato encontrado']),'','DUPLICADOS EXATOS',...(duplicates.length?duplicates.map(g=>'- '+g.join(' | ')):['- Nenhum encontrado']),'','LIMITAÇÕES','- Pesquisa textual nos ficheiros HTML, JS, MJS, CJS e CSS; não é análise semântica completa.','- Não deteta com segurança importação dinâmica, caminhos construídos em runtime, referências na base de dados, configurações externas ou carregamento por convenção.','- Código sem referências é apenas candidato; não deve ser apagado sem validação de dependências e testes.','- Auditoria apenas de leitura; não altera ficheiros nem dados.'];
+  if(!candidates.length)$('codeAuditCandidates').textContent='Não foram encontrados candidatos nesta análise.';
+  else for(const c of candidates)addAuditItem($('codeAuditCandidates'),c.path,c.reason+' · '+c.size+' bytes · '+c.refs+' referências · '+(c.protectedKind?'zona protegida: não sugerir remoção automática':'validar antes de qualquer remoção'),'warn',c.protectedKind?'Preservar / validar':'Investigar');
+  if(!duplicates.length)$('codeAuditDuplicates').textContent='Não foram encontrados ficheiros com conteúdo idêntico.';
+  else for(const group of duplicates)addAuditItem($('codeAuditDuplicates'),group.length+' ficheiros com o mesmo conteúdo',group.join(' · '),'ok','Duplicado exato');
+  const lines=['ATINA — AUDITORIA DE CÓDIGO E ARQUITETURA','Data: '+new Date().toLocaleString('pt-PT'),'Branch analisado: '+AUDIT_REF,'Ficheiros no repositório: '+all.length,'Ficheiros textuais analisados: '+contents.length,'Ligações internas encontradas: '+edges.length,'Funções SQL identificadas: '+sqlFunctions.length,'Ficheiros textuais omitidos por tamanho: '+skipped.length,'','CANDIDATOS A REVISÃO',...(candidates.length?candidates.map(c=>'- '+c.path+' | '+c.reason+' | '+c.refs+' referências | '+(c.protectedKind?'PRESERVAR / VALIDAR':'investigar')+' | '+c.size+' bytes'):['- Nenhum candidato encontrado']),'','DUPLICADOS EXATOS',...(duplicates.length?duplicates.map(g=>'- '+g.join(' | ')):['- Nenhum encontrado']),'','DEPENDÊNCIAS INTERNAS',...(edges.length?edges.slice(0,500).map(e=>'- '+e.from+' -> '+e.to):['- Nenhuma ligação interna reconhecida pelos padrões estáticos']),'','CAMINHOS RELATIVOS NÃO RESOLVIDOS',...(unresolved.length?unresolved.slice(0,300).map(e=>'- '+e.from+' -> '+e.target):['- Nenhum']),'','FUNÇÕES SQL E REFERÊNCIAS',...(sqlUsage.length?sqlUsage.map(x=>'- '+x.name+' | '+x.file+' | '+(x.used?'possível chamada fora de SQL':'sem chamada textual detetada; confirmar RPC e chamadas dinâmicas')):['- Nenhuma função SQL identificada']),'','LIMITAÇÕES E SEGURANÇA','- Auditoria estática; não executa código nem faz alterações.','- As referências dinâmicas, convenções de runtime, chamadas montadas por concatenação e dependências externas podem não ser detetadas.','- Testes, scripts e migrações são preservados como candidatos de revisão, nunca como remoção automática.','- Duplicados SQL não são removidos: é necessário confirmar o histórico real de migrações no Supabase de produção.','- A ausência de referências não prova que um ficheiro esteja obsoleto.','- Nenhum dado ou registo de produção foi alterado.'];
   codeAuditText=lines.join('\n');$('codeAuditReport').textContent=codeAuditText;$('copyCodeAudit').disabled=false;
-  setStatus('codeAuditStatus','Auditoria concluída. '+candidates.length+' candidatos a revisão e '+duplicates.length+' grupos de duplicados exatos. Nenhum ficheiro foi removido.');
+  setStatus('codeAuditStatus','Auditoria estática concluída: '+contents.length+' ficheiros analisados, '+edges.length+' ligações internas, '+candidates.length+' candidatos e '+duplicates.length+' grupos de duplicados. Nenhuma alteração foi efetuada.');
  }catch(e){setStatus('codeAuditStatus','Auditoria não concluída: '+e.message+' Não foram feitas alterações.');}
  finally{button.disabled=false;}
 }
