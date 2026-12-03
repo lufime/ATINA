@@ -28,7 +28,7 @@ assert.match(client, /function atinaRenderChallengeCatalogProgress\(data, select
 assert.match(client, /Já completaste todos os desafios desta categoria/);
 assert.match(client, /Já completaste todos os desafios desta dificuldade/);
 assert.match(client, /Contacta o administrador para adicionar novos desafios/);
-const syncSql = await readFile(new URL('../supabase/migrations/20261203104500_atina_correct_challenges_sync_across_devices.sql', import.meta.url), 'utf8');
+const syncSql = await readFile(new URL('../supabase/migrations/20261203103938_atina_correct_challenges_sync_across_devices.sql', import.meta.url), 'utf8');
 assert.match(syncSql, /create table if not exists private\.atina_room_correct_challenges/i);
 assert.match(syncSql, /create trigger atina_record_room_correct_challenge/i);
 assert.match(syncSql, /account_player_id/i);
