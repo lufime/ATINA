@@ -52,6 +52,9 @@
     $('networkAutoTeams').addEventListener('click', networkAutoTeams);
     $('networkStartGame').addEventListener('click', networkStartGame);
     $('leaveNetworkRoom').addEventListener('click', networkLeaveRoom);
+    $('resultHome')?.addEventListener('click', () => {
+      if (localStorage.getItem('atinaNetworkRoom')) void networkLeaveRoom();
+    });
 
     $('networkDifficultyMode').value = $('difficultyMode')?.value || 'medium';
     $('networkTimerMode').value = $('timerMode')?.value || '60';
