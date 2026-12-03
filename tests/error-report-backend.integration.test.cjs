@@ -63,28 +63,38 @@ test('Submit endpoint validates category, nickname, description and origin', {sk
 
 test('Admin updates a submitted report and subsequent GET confirms persistence', {skip:skipReason}, async () => {
   const nickname = 'backend-test-' + Date.now().toString(36).slice(-8);
-  const submission = await request(submitEndpoint, '', 'POST', {
-    nickname, category:'technical', description:'Isolated integration report for update and persistence validation.'
-  });
-  assert.equal(submission.status, 200);
-  const submitted = await submission.json();
-  assert.equal(submitted.success, true);
-  assert.ok(submitted.report_id);
+  let reportId = null;
+  try {
+    const submission = await request(submitEndpoint, '', 'POST', {
+      nickname, category:'technical', description:'Isolated integration report for update and persistence validation.'
+    });
+    assert.equal(submission.status, 200);
+    const submitted = await submission.json();
+    assert.equal(submitted.success, true);
+    assert.ok(submitted.report_id);
+    reportId = submitted.report_id;
 
-  const patch = await request(adminEndpoint, adminToken, 'PATCH', {
-    report_id: submitted.report_id, status:'in_review', internal_note:'Integration test persistence marker.'
-  });
-  assert.equal(patch.status, 200);
-  const updated = (await patch.json()).report;
-  assert.equal(updated.report_id, submitted.report_id);
-  assert.equal(updated.status, 'in_review');
-  assert.equal(updated.internal_note, 'Integration test persistence marker.');
+    const patch = await request(adminEndpoint, adminToken, 'PATCH', {
+      report_id: reportId, status:'in_review', internal_note:'Integration test persistence marker.'
+    });
+    assert.equal(patch.status, 200);
+    const updated = (await patch.json()).report;
+    assert.equal(updated.report_id, reportId);
+    assert.equal(updated.status, 'in_review');
+    assert.equal(updated.internal_note, 'Integration test persistence marker.');
 
-  const listing = await request(adminEndpoint, adminToken);
-  assert.equal(listing.status, 200);
-  const reports = (await listing.json()).reports;
-  const persisted = reports.find((item) => item.report_id === submitted.report_id);
-  assert.ok(persisted, 'report must be returned by subsequent Admin GET');
-  assert.equal(persisted.status, 'in_review');
-  assert.equal(persisted.internal_note, 'Integration test persistence marker.');
+    const listing = await request(adminEndpoint, adminToken);
+    assert.equal(listing.status, 200);
+    const reports = (await listing.json()).reports;
+    const persisted = reports.find((item) => item.report_id === reportId);
+    assert.ok(persisted, 'report must be returned by subsequent Admin GET');
+    assert.equal(persisted.status, 'in_review');
+    assert.equal(persisted.internal_note, 'Integration test persistence marker.');
+  } finally {
+    // Keep the isolated integration project clean, even when an assertion fails.
+    if (reportId) {
+      const cleanup = await request(adminEndpoint, adminToken, 'DELETE', { report_id: reportId });
+      assert.equal(cleanup.status, 200, 'integration report must be deleted during cleanup');
+    }
+  }
 });
