@@ -35,7 +35,7 @@ function resolveLocal(from, raw) {
   const options = [candidate, candidate + '.html', candidate + '.js', candidate + '.mjs', candidate + '.css', path.join(candidate, 'index.html'), path.join(candidate, 'index.js')];
   return options.some(p => { try { return fs.statSync(p).isFile(); } catch { return false; } });
 }
-function scan(file, text, allFiles) {
+function scan(file, text, allFiles, textFiles) {
   const rules = [
     ['Segurança','high',/\beval\s*\(/g,'Uso de eval()','Rever execução dinâmica de código.'],
     ['Segurança','high',/\bnew\s+Function\s*\(/g,'Construção dinâmica de funções','Rever a origem e a necessidade do código compilado.'],
@@ -78,7 +78,7 @@ function scan(file, text, allFiles) {
 
   const base = path.basename(file).replace(/\.[^.]+$/,'');
   if (base.length > 5 && !/^(index|main|app|config|vite|next|eslint|prettier)$/i.test(base) && !/^(test|validate|generate|prepare)-/i.test(base)) {
-    const used = allFiles.some(other => other !== file && path.basename(other).includes(base));
+    const used = allFiles.some(other => other !== file && path.basename(other).includes(base)) || textFiles.some(other => other.file !== file && other.text.includes(base));
     if (!used) add('Arquitetura','low',file,null,'Possível ficheiro sem referência pelo nome','Pode ser usado por carregamento dinâmico ou rotas; não prova obsolescência.');
   }
 }
@@ -101,7 +101,7 @@ for (const file of files) {
   } catch (error) { add('Inventário','low',file,null,'Falha ao ler ficheiro',error.message); }
 }
 for (const item of textFiles) {
-  scan(item.file,item.text,files);
+  scan(item.file,item.text,files,textFiles);
   if (/\.(?:mjs|cjs)$/i.test(item.file)) {
     const result = spawnSync(process.execPath,['--check',item.file],{cwd:root,encoding:'utf8'});
     if (result.status !== 0) add('Sintaxe','high',item.file,null,'Erro de sintaxe JavaScript',(result.stderr||result.stdout||'Sem detalhe.').trim().split('\n').slice(0,4).join(' '),'forte');
@@ -122,6 +122,7 @@ const comparison = previousReport ? {
   resolvedFindings:(previousReport.findings || []).filter(f => !currentSet.has(fingerprint(f)))
 } : { available:false, reason:'Ainda não existe uma execução anterior guardada para esta branch.' };
 const bySeverity = Object.fromEntries(['high','medium','low'].map(s => [s,findings.filter(f => f.severity===s).length]));
+const byCategory = Object.fromEntries([...new Set(findings.map(f => f.category))].sort().map(category => [category,findings.filter(f => f.category===category).length]));
 const report = {
   generatedAt:new Date().toISOString(),
   branch:process.env.GITHUB_REF_NAME||'local',
@@ -130,6 +131,7 @@ const report = {
   textFilesAnalyzed:textFiles.length,
   findings:findings.length,
   bySeverity,
+  byCategory,
   comparison,
   extensions:Object.fromEntries([...extensions.entries()].sort((a,b)=>b[1]-a[1])),
   inventory,
@@ -149,6 +151,9 @@ const markdown = [
   '',
   '## Inventário por extensão',
   ...Object.entries(report.extensions).map(([ext,count])=>'- ' + ext + ': ' + count),
+  '',
+  '## Resumo por categoria',
+  ...Object.entries(byCategory).map(([category,count]) => '- ' + category + ': ' + count),
   '',
   '## Resultados',
   ...(findings.length ? findings.map((f,i)=>(i+1)+'. ['+f.severity.toUpperCase()+'] '+f.category+' — '+f.title+' | '+f.file+(f.line?':'+f.line:'')+' — '+f.evidence) : ['Sem sinais detetados pelas regras ativas.']),
