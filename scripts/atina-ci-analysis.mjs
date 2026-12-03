@@ -55,15 +55,16 @@ function scan(file, text, allFiles, textFiles) {
     for (const match of text.matchAll(regex)) add(category,severity,file,lineAt(text,match.index),title,advice);
   }
   if (/\.html?$/i.test(file)) {
+    const markup = text.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, match => match.replace(/[^\n]/g, ' ')).replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, match => match.replace(/[^\n]/g, ' '));
     const ids = new Set();
-    for (const match of text.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)) {
+    for (const match of markup.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)) {
       if (ids.has(match[1])) add('Interface','medium',file,lineAt(text,match.index),'Identificador HTML duplicado','id="' + match[1] + '" repetido.','forte');
       ids.add(match[1]);
     }
-    if (!/<html\b[^>]*\blang\s*=/i.test(text)) add('Acessibilidade','medium',file,1,'Documento sem idioma','Adicionar lang ao elemento html.','forte');
-    if (!/<meta\b[^>]*name\s*=\s*["']viewport["']/i.test(text)) add('Interface','low',file,1,'Meta viewport ausente','Confirmar adaptação móvel.');
-    for (const m of text.matchAll(/<img\b[^>]*>/gi)) if (!/\balt\s*=/i.test(m[0])) add('Acessibilidade','low',file,lineAt(text,m.index),'Imagem sem alt','Adicionar texto alternativo ou alt vazio se decorativa.');
-    for (const m of text.matchAll(/<a\b[^>]*target\s*=\s*["']_blank["'][^>]*>/gi)) if (!/\brel\s*=\s*["'][^"']*(?:noopener|noreferrer)/i.test(m[0])) add('Segurança','low',file,lineAt(text,m.index),'Ligação _blank sem noopener','Adicionar rel="noopener".');
+    if (!/<html\b[^>]*\blang\s*=/i.test(markup)) add('Acessibilidade','medium',file,1,'Documento sem idioma','Adicionar lang ao elemento html.','forte');
+    if (!/<meta\b[^>]*name\s*=\s*["']viewport["']/i.test(markup)) add('Interface','low',file,1,'Meta viewport ausente','Confirmar adaptação móvel.');
+    for (const m of markup.matchAll(/<img\b[^>]*>/gi)) if (!/\balt\s*=/i.test(m[0])) add('Acessibilidade','low',file,lineAt(text,m.index),'Imagem sem alt','Adicionar texto alternativo ou alt vazio se decorativa.');
+    for (const m of markup.matchAll(/<a\b[^>]*target\s*=\s*["']_blank["'][^>]*>/gi)) if (!/\brel\s*=\s*["'][^"']*(?:noopener|noreferrer)/i.test(m[0])) add('Segurança','low',file,lineAt(text,m.index),'Ligação _blank sem noopener','Adicionar rel="noopener".');
   }
   if (/\.sql$/i.test(file) && !relative(file).startsWith('supabase/archive/')) {
     const sqlText = text.replace(/--[^\n]*/g, match => ' '.repeat(match.length)).replace(/\/\*[\s\S]*?\*\//g, match => match.replace(/[^\n]/g, ' '));
