@@ -42,6 +42,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <h2 style="margin-top:16px">Ciclos de dependências</h2><div id="codeAuditCycles"></div>
 <h2 style="margin-top:16px">Ficheiros potencialmente isolados ou legados</h2><div id="codeAuditCandidates"></div>
 <h2 style="margin-top:16px">Duplicados exatos</h2><div id="codeAuditDuplicates"></div>
+<h2 style="margin-top:16px">Segurança e exposição</h2><div id="codeAuditSecurity"></div>
+<h2 style="margin-top:16px">Qualidade e manutenção</h2><div id="codeAuditQuality"></div>
+<h2 style="margin-top:16px">SQL e Supabase</h2><div id="codeAuditSql"></div>
+<h2 style="margin-top:16px">Acessibilidade e interface</h2><div id="codeAuditAccessibility"></div>
+<h2 style="margin-top:16px">Integrações e serviços externos</h2><div id="codeAuditIntegrations"></div>
+<h2 style="margin-top:16px">Testes e cobertura estrutural</h2><div id="codeAuditTests"></div>
+<h2 style="margin-top:16px">Configuração e dependências</h2><div id="codeAuditConfig"></div>
 <h2 style="margin-top:16px">Relatório técnico completo</h2><pre id="codeAuditReport">Sem relatório.</pre>
 </section>
 <section class="panel hidden" data-panel="actions"><h2>Plano de correções e melhorias</h2><p>As recomendações são geradas a partir dos resultados do diagnóstico. A ferramenta não aplica alterações automaticamente. Cada correção deve ser revista, testada e aprovada antes de ser publicada.</p><button id="makePlan" type="button">Gerar plano de ação</button><div id="planList"></div><button id="downloadPlan" class="secondary" type="button" disabled>Descarregar plano</button></section>
@@ -189,7 +196,7 @@ function auditCard(root,title,detail,kind){
 }
 async function runCodeAudit(){
  const button=$('runCodeAudit');button.disabled=true;
- for(const id of ['codeAuditCandidates','codeAuditDuplicates','codeAuditInventory','codeAuditBroken','codeAuditCycles','codeAuditStats'])$(id).replaceChildren();
+ for(const id of ['codeAuditCandidates','codeAuditDuplicates','codeAuditInventory','codeAuditBroken','codeAuditCycles','codeAuditStats','codeAuditSecurity','codeAuditQuality','codeAuditSql','codeAuditAccessibility','codeAuditIntegrations','codeAuditTests','codeAuditConfig'])$(id).replaceChildren();
  $('codeAuditReport').textContent='A preparar análise…';$('copyCodeAudit').disabled=true;
  setStatus('codeAuditStatus','A identificar a branch principal e a obter a árvore completa do GitHub…');
  const started=Date.now();
@@ -255,7 +262,98 @@ async function runCodeAudit(){
   const totalBytes=all.reduce((n,f)=>n+(f.size||0),0);
   const largest=[...all].sort((a,b)=>(b.size||0)-(a.size||0)).slice(0,10);
   const highConfidenceBroken=broken.filter(x=>x.kind==='import');
-  const stats=[['Ficheiros totais',all.length],['Ficheiros de texto analisados',contents.length],['Referências locais', [...refsByFile.values()].reduce((n,a)=>n+a.length,0)],['Referências não resolvidas',broken.length],['Ciclos estáticos',cycles.length],['Potenciais isolados',isolated.length],['Duplicados exatos',duplicates.length],['Ficheiros > 1 MB não lidos',tooLarge.length]];
+  const security=[],quality=[],sqlFindings=[],accessibility=[],integrations=[],testFindings=[],configFindings=[];
+  const pushFinding=(arr,file,line,kind,detail,confidence='Média')=>arr.push({file,line,kind,detail,confidence});
+  const externalHosts=new Map(),endpointRefs=new Map(),testFiles=contents.filter(f=>/(^|\/)(__tests__|tests?|specs?)(\/|$)|\.(test|spec)\.[cm]?[jt]sx?$/i.test(f.path));
+  const sourceFiles=contents.filter(f=>/\.(html?|js|mjs|cjs|jsx|ts|tsx|css|sql)$/i.test(f.path));
+  const testCoverageRatio=sourceFiles.length?Math.round(testFiles.length/sourceFiles.length*100):0;
+  const manifestFiles=contents.filter(f=>/(^|\/)(package\.json|deno\.jsonc?|composer\.json|requirements\.txt|pyproject\.toml|Cargo\.toml|go\.mod)$/i.test(f.path));
+  const lockFiles=contents.filter(f=>/(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|poetry\.lock|Pipfile\.lock|Cargo\.lock|composer\.lock)$/i.test(f.path));
+  const sqlFiles=contents.filter(f=>/\.sql$/i.test(f.path));
+  const htmlFiles=contents.filter(f=>/\.html?$/i.test(f.path));
+  const addLineFindings=(file,arr,patterns)=>{
+   const lines=file.text.split(/\r?\n/);
+   for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+    for(const p of patterns)if(p.re.test(line)){
+     const detail=p.secret?'Possível credencial embutida; conteúdo ocultado por segurança.':p.detail;
+     pushFinding(arr,file.path,i+1,p.kind,detail,p.confidence||'Média');
+    }
+   }
+  };
+  for(const file of contents){
+   const lines=file.text.split(/\r?\n/);
+   addLineFindings(file,security,[
+    {re:/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,kind:'Chave privada',detail:'Bloco de chave privada presente.',confidence:'Alta',secret:true},
+    {re:/\bAKIA[0-9A-Z]{16}\b/,kind:'Credencial cloud',detail:'Padrão compatível com identificador de chave AWS.',confidence:'Alta',secret:true},
+    {re:/\b(?:ghp|github_pat|glpat)-[A-Za-z0-9_-]{20,}\b/,kind:'Token de código',detail:'Padrão compatível com token de acesso.',confidence:'Alta',secret:true},
+    {re:/\b(?:sk_live_|rk_live_|xox[baprs]-)[A-Za-z0-9_-]{12,}/,kind:'Token de serviço',detail:'Padrão compatível com credencial de serviço.',confidence:'Alta',secret:true},
+    {re:/\b(?:password|passwd|client_secret|api_secret)\s*[:=]\s*['"][^'"]{8,}['"]/i,kind:'Segredo em código',detail:'Atribuição com aspeto de segredo; confirmar se é credencial real.',confidence:'Média',secret:true},
+    {re:/\beval\s*\(/,kind:'Execução dinâmica',detail:'Uso de eval pode executar conteúdo não confiável.',confidence:'Média'},
+    {re:/new\s+Function\s*\(/,kind:'Execução dinâmica',detail:'Construtor Function cria código em runtime.',confidence:'Média'},
+    {re:/document\.write\s*\(/,kind:'Inserção no documento',detail:'document.write pode introduzir conteúdo inseguro.',confidence:'Média'},
+    {re:/\b(?:innerHTML|outerHTML)\s*=/,kind:'Destino HTML dinâmico',detail:'Atribuição HTML dinâmica; confirmar sanitização da origem.',confidence:'Média'},
+    {re:/\bpostMessage\s*\([^,\n]+,\s*['"]\*['"]/,kind:'Origem permissiva',detail:'postMessage usa origem wildcard.',confidence:'Média'}
+   ]);
+   addLineFindings(file,quality,[
+    {re:/\b(TODO|FIXME|HACK|XXX)\b/,kind:'Trabalho pendente',detail:'Marcador de manutenção por resolver.',confidence:'Alta'},
+    {re:/\bdebugger\s*;/,kind:'Depuração residual',detail:'Instrução debugger presente no código.',confidence:'Alta'},
+    {re:/\bconsole\.(?:log|debug|info)\s*\(/,kind:'Logging de desenvolvimento',detail:'Logging de consola; avaliar se deve permanecer em produção.',confidence:'Baixa'},
+    {re:/\son(?:click|load|error|change|submit)\s*=\s*['"]/i,kind:'Evento inline',detail:'Manipulador inline dificulta CSP e separação de responsabilidades.',confidence:'Média'}
+   ]);
+   const extMatches=file.text.matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})(?=[:/\\'"\s])/gi);
+   for(const m of extMatches){const host=m[1].toLowerCase();externalHosts.set(host,(externalHosts.get(host)||0)+1);}
+   for(const m of file.text.matchAll(/(?:\/functions\/v1\/|functions\.invoke\s*\(\s*['"])([A-Za-z0-9_/-]+)/g)){const ep=m[1].replace(/\/$/,'');endpointRefs.set(ep,(endpointRefs.get(ep)||0)+1);}
+   if(/\.(?:test|spec)\.[cm]?[jt]sx?$/i.test(file.path)||/(^|\/)(__tests__|tests?|specs?)(\/|$)/i.test(file.path))continue;
+   if(/\.(?:js|mjs|cjs|jsx|ts|tsx)$/i.test(file.path)&&lines.some(l=>l.length>500))pushFinding(quality,file.path,0,'Linhas extensas','Uma ou mais linhas excedem 500 caracteres; rever legibilidade e geração de código.','Baixa');
+   if(file.size>300000)pushFinding(quality,file.path,0,'Ficheiro volumoso','Ficheiro superior a 300 KB; avaliar divisão por responsabilidades.','Baixa');
+  }
+  for(const file of sqlFiles){
+   addLineFindings(file,sqlFindings,[
+    {re:/\bALTER\s+TABLE\b.*\bDISABLE\s+ROW\s+LEVEL\s+SECURITY\b/i,kind:'RLS desativado',detail:'Comando desativa RLS; confirmar intenção e exposição da tabela.',confidence:'Alta'},
+    {re:/\bUSING\s*\(\s*true\s*\)|\bWITH\s+CHECK\s*\(\s*true\s*\)/i,kind:'Política permissiva',detail:'Política aceita todas as linhas; confirmar papel e finalidade.',confidence:'Média'},
+    {re:/\bSECURITY\s+DEFINER\b/i,kind:'Função SECURITY DEFINER',detail:'Requer revisão de privilégios, validação de entrada e search_path.',confidence:'Média'},
+    {re:/\bGRANT\s+ALL\b.*\bTO\s+(?:anon|public)\b/i,kind:'Privilégios amplos',detail:'GRANT ALL para anon/public exige revisão imediata.',confidence:'Alta'},
+    {re:/\bCREATE\s+POLICY\b/i,kind:'Política RLS',detail:'Política encontrada; verificar USING, WITH CHECK e papéis aplicados.',confidence:'Baixa'}
+   ]);
+   if(/\bSECURITY\s+DEFINER\b/i.test(file.text)&&!/SET\s+search_path\s*=/i.test(file.text))pushFinding(sqlFindings,file.path,0,'search_path não explícito','Ficheiro contém SECURITY DEFINER sem SET search_path explícito detetado; rever resolução de objetos.','Média');
+  }
+  for(const file of htmlFiles){
+   const doc=new DOMParser().parseFromString(file.text,'text/html');
+   const ids=[...doc.querySelectorAll('[id]')].map(e=>e.id),dupeIds=[...new Set(ids.filter((id,i)=>ids.indexOf(id)!==i))];
+   if(dupeIds.length)pushFinding(accessibility,file.path,0,'IDs HTML duplicados',dupeIds.slice(0,8).join(', '),'Alta');
+   const noAlt=[...doc.querySelectorAll('img:not([alt])')].length;
+   if(noAlt)pushFinding(accessibility,file.path,0,'Imagens sem alt',noAlt+' imagem(ns) sem atributo alt.','Alta');
+   const unnamedButtons=[...doc.querySelectorAll('button')].filter(b=>!((b.textContent||'').trim()||b.getAttribute('aria-label')||b.getAttribute('title'))).length;
+   if(unnamedButtons)pushFinding(accessibility,file.path,0,'Botões sem nome acessível',unnamedButtons+' botão(ões) sem texto, aria-label ou title.','Média');
+   const blankLinks=[...doc.querySelectorAll('a[target="_blank"]:not([rel~="noopener"])')].length;
+   if(blankLinks)pushFinding(accessibility,file.path,0,'Links sem noopener',blankLinks+' link(s) target=_blank sem rel noopener detetado.','Média');
+   const unlabeledInputs=[...doc.querySelectorAll('input:not([type="hidden"]),select,textarea')].filter(el=>{const id=el.id;return !(id&&doc.querySelector('label[for="'+CSS.escape(id)+'"]'))&&!el.closest('label')&&!el.getAttribute('aria-label')&&!el.getAttribute('aria-labelledby');}).length;
+   if(unlabeledInputs)pushFinding(accessibility,file.path,0,'Controlos sem label',unlabeledInputs+' campo(s) sem associação de label explícita detetada.','Média');
+   const missingLang=!doc.documentElement.getAttribute('lang');
+   if(missingLang)pushFinding(accessibility,file.path,0,'Idioma do documento ausente','Elemento html sem atributo lang.','Baixa');
+  }
+  for(const file of contents.filter(f=>/(^|\/)(package\.json|deno\.jsonc?|composer\.json|requirements\.txt|pyproject\.toml|Cargo\.toml|go\.mod)$/i.test(f.path))){
+   if(/package\.json$/i.test(file.path)){try{const pkg=JSON.parse(file.text);for(const [name,version] of Object.entries({...pkg.dependencies,...pkg.devDependencies})){if(/^(?:\*|latest|x)$/i.test(String(version).trim()))pushFinding(configFindings,file.path,0,'Versão não fixada',name+' usa '+version+'.','Média');}}catch(e){pushFinding(configFindings,file.path,0,'Manifesto inválido','Não foi possível interpretar o JSON do manifesto.','Alta');}}
+  }
+  if(manifestFiles.length&&!lockFiles.length)pushFinding(configFindings,'(repositório)',0,'Lockfile não detetado','Existe manifesto de dependências mas não foi encontrado lockfile reconhecido.','Média');
+  if(!contents.some(f=>/(^|\/)(\.github\/workflows\/|.*\.ya?ml$)/i.test(f.path)))pushFinding(configFindings,'(repositório)',0,'CI não detetado','Não foram encontrados workflows YAML ou configurações YAML analisáveis.','Baixa');
+  if(!contents.some(f=>/(^|\/)(\.gitignore|\.npmrc|\.nvmrc|\.node-version)$/i.test(f.path)))pushFinding(configFindings,'(repositório)',0,'Configuração base ausente','Não foi encontrado nenhum dos ficheiros comuns .gitignore/.npmrc/.nvmrc/.node-version.','Baixa');
+  for(const host of [...externalHosts.keys()].sort())pushFinding(integrations,'(referências externas)',0,'Host externo',host+' · '+externalHosts.get(host)+' referência(s).','Informativa');
+  for(const ep of [...endpointRefs.keys()].sort())pushFinding(integrations,'(endpoints)',0,'Endpoint de serviço',ep+' · '+endpointRefs.get(ep)+' referência(s).','Informativa');
+  if(testFiles.length===0)pushFinding(testFindings,'(repositório)',0,'Testes não localizados','Não foram detetados ficheiros/pastas com convenções comuns de teste.','Média');
+  else pushFinding(testFindings,'(repositório)',0,'Inventário de testes',testFiles.length+' ficheiro(s) de teste face a '+sourceFiles.length+' ficheiros de código; rácio estrutural indicativo '+testCoverageRatio+'%. Não mede cobertura de execução.','Informativa');
+  const findingTotal=security.length+quality.length+sqlFindings.length+accessibility.length+integrations.length+testFindings.length+configFindings.length;
+  const renderFindings=(id,items)=>{
+   const root=$(id);
+   if(!items.length){root.textContent='Não foram encontrados sinais pelos critérios desta categoria.';return;}
+   for(const item of items.slice(0,250)){
+    const line=item.line?' · linha '+item.line:'';
+    auditCard(root,item.kind+' — '+item.file+line,item.detail+' · confiança '+item.confidence,item.confidence==='Alta'?'fail':item.confidence==='Informativa'?'ok':'warn');
+   }
+   if(items.length>250)auditCard(root,'Resultados adicionais', (items.length-250)+' ocorrências omitidas da vista; constam do relatório completo.','');
+  };
+  const stats=[['Ficheiros totais',all.length],['Ficheiros de texto analisados',contents.length],['Referências locais', [...refsByFile.values()].reduce((n,a)=>n+a.length,0)],['Referências não resolvidas',broken.length],['Ciclos estáticos',cycles.length],['Potenciais isolados',isolated.length],['Duplicados exatos',duplicates.length],['Ficheiros > 1 MB não lidos',tooLarge.length],['Sinais de segurança',security.length],['Qualidade/manutenção',quality.length],['Sinais SQL/Supabase',sqlFindings.length],['Acessibilidade',accessibility.length],['Hosts externos',externalHosts.size],['Ficheiros de teste',testFiles.length],['Configuração',configFindings.length]];
   for(const [name,value] of stats){const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+value+'</strong><span>'+safe(name)+'</span>';$('codeAuditStats').append(d);}
   $('codeAuditInventory').appendChild((()=>{const d=document.createElement('div');d.className='status';d.textContent='Branch: '+ref+' · Commit da árvore: '+tree.sha+' · Tamanho total: '+(totalBytes/1048576).toFixed(2)+' MB · Tipos: '+Object.entries(extCounts).sort((a,b)=>b[1]-a[1]).map(([e,n])=>e+': '+n).join(' | ');return d;})());
   for(const f of largest)auditCard($('codeAuditInventory'),f.path,(f.size/1024).toFixed(1)+' KB · '+f.sha.slice(0,10),'');
@@ -268,6 +366,13 @@ async function runCodeAudit(){
   if(!isolated.length&&!legacy.length)$('codeAuditCandidates').textContent='Não foram encontrados candidatos por estes critérios.';
   if(duplicates.length)for(const group of duplicates)auditCard($('codeAuditDuplicates'),group.length+' ficheiros com o mesmo blob SHA',group.join(' · '),'ok');
   else $('codeAuditDuplicates').textContent='Não foram encontrados duplicados exatos.';
+  renderFindings('codeAuditSecurity',security);
+  renderFindings('codeAuditQuality',quality);
+  renderFindings('codeAuditSql',sqlFindings);
+  renderFindings('codeAuditAccessibility',accessibility);
+  renderFindings('codeAuditIntegrations',integrations);
+  renderFindings('codeAuditTests',testFindings);
+  renderFindings('codeAuditConfig',configFindings);
   const lines=[
    'ATINA — AUDITORIA PROFUNDA DE CÓDIGO E ARQUITETURA',
    'Data: '+new Date().toLocaleString('pt-PT'),'Branch principal: '+ref,'Commit da árvore: '+tree.sha,
@@ -281,6 +386,13 @@ async function runCodeAudit(){
    '','MARCADORES NOMINAIS DE LEGADO',...(legacy.length?legacy.map(f=>'- '+f.path+' ('+f.size+' bytes)'):['- Nenhum']),
    '','DUPLICADOS EXATOS',...(duplicates.length?duplicates.map(g=>'- '+g.join(' | ')):['- Nenhum']),
    '','10 FICHEIROS MAIORES',...largest.map(f=>'- '+f.path+' — '+(f.size/1024).toFixed(1)+' KB'),
+   '','SEGURANÇA E EXPOSIÇÃO',...(security.length?security.map(x=>'- '+x.file+(x.line?' linha '+x.line:'')+' · '+x.kind+' · '+x.detail+' · confiança '+x.confidence):['- Nenhum sinal detetado pelos padrões usados']),
+   '','QUALIDADE E MANUTENÇÃO',...(quality.length?quality.map(x=>'- '+x.file+(x.line?' linha '+x.line:'')+' · '+x.kind+' · '+x.detail):['- Nenhum sinal detetado']),
+   '','SQL E SUPABASE',...(sqlFindings.length?sqlFindings.map(x=>'- '+x.file+(x.line?' linha '+x.line:'')+' · '+x.kind+' · '+x.detail):['- Nenhum sinal detetado']),
+   '','ACESSIBILIDADE E INTERFACE',...(accessibility.length?accessibility.map(x=>'- '+x.file+' · '+x.kind+' · '+x.detail):['- Nenhum sinal detetado']),
+   '','INTEGRAÇÕES E SERVIÇOS EXTERNOS',...integrations.map(x=>'- '+x.kind+' · '+x.detail),
+   '','TESTES',...testFindings.map(x=>'- '+x.kind+' · '+x.detail),
+   '','CONFIGURAÇÃO E DEPENDÊNCIAS',...(configFindings.length?configFindings.map(x=>'- '+x.file+' · '+x.kind+' · '+x.detail):['- Nenhum sinal detetado']),
    '','LIMITAÇÕES E INTERPRETAÇÃO',
    '- A auditoria lê a branch principal indicada pelo GitHub no momento da execução; não usa uma branch de trabalho fixa.',
    '- A análise de dependências é estática e baseada em padrões de import/export, require, HTML, CSS e URLs explícitos.',
@@ -292,7 +404,7 @@ async function runCodeAudit(){
    '- A auditoria não substitui testes funcionais, análise semântica, revisão humana nem validação no ambiente publicado.'
   ];
   codeAuditText=lines.join('\n');$('codeAuditReport').textContent=codeAuditText;$('copyCodeAudit').disabled=false;
-  setStatus('codeAuditStatus','Auditoria concluída: '+all.length+' ficheiros inventariados, '+contents.length+' analisados, '+broken.length+' referências por confirmar, '+cycles.length+' ciclos, '+isolated.length+' potenciais isolados e '+duplicates.length+' grupos duplicados. Nenhuma alteração foi feita.');
+  setStatus('codeAuditStatus','Auditoria concluída: '+all.length+' ficheiros inventariados, '+contents.length+' analisados, '+broken.length+' referências por confirmar, '+cycles.length+' ciclos, '+isolated.length+' potenciais isolados, '+duplicates.length+' grupos duplicados e '+findingTotal+' sinais adicionais. Nenhuma alteração foi feita.');
  }catch(e){setStatus('codeAuditStatus','Auditoria não concluída: '+e.message+' Não foram feitas alterações.');$('codeAuditReport').textContent='A execução foi interrompida. Não apresentar resultados parciais como auditoria concluída.\nMotivo: '+e.message;}
  finally{button.disabled=false;}
 }
