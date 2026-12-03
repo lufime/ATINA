@@ -30,7 +30,7 @@
     entry.id = 'networkEntry'; entry.className = 'card hidden'; entry.style.margin = '14px 0';
     entry.innerHTML = '<div class="row"><h2 style="margin:0">Modo Sala</h2><button type="button" class="btn secondary" id="networkEntryBack">Voltar</button></div>' +
       '<p class="muted small">Cria uma sala e partilha o código, ou entra numa sala existente.</p>' +
-      '<div class="section">Pseudónimo</div><div id="networkNickname" class="muted" aria-live="polite" style="padding:8px 0 14px;font-size:1.15rem;font-weight:700"></div>' +
+      '<div class="section" style="margin-bottom:7px">O TEU PSEUDÓNIMO</div><div class="card" style="margin:0 0 14px;padding:14px 16px;border:2px solid #eac05d;background:linear-gradient(135deg,#243f5b,#142b43);text-align:center;box-shadow:0 0 0 2px #eac05d22"><div id="networkNickname" aria-live="polite" style="font-size:clamp(22px,5vw,28px);line-height:1.2;font-weight:900;letter-spacing:.02em;color:#ffdc82;overflow-wrap:anywhere">A carregar…</div></div>' +
       '<label class="section" for="networkMaxPlayers">Máximo de jogadores</label><select id="networkMaxPlayers" class="answer">' +
       '<option value="2">2 jogadores</option><option value="4" selected>4 jogadores</option><option value="6">6 jogadores</option><option value="8">8 jogadores</option><option value="10">10 jogadores</option><option value="12">12 jogadores</option></select>' +
       '<button type="button" class="btn full" id="networkCreateRoom">Criar sala</button><div style="height:1px;background:var(--line);margin:16px 0"></div>' +
