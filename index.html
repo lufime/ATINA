@@ -1937,21 +1937,24 @@ body.atina-tv-landscape #screenShareHelp .clues{grid-template-columns:repeat(2,m
 </style>
 
 <style id="atina-mix-answer-heading-inline-20261201">
-/* No Modo Mix, a identificação fica exclusivamente no cabeçalho superior. */
+/* No Modo Mix, mostrar a identificação junto ao título do campo de resposta. */
 #game.atina-mode-mix #player,
 #game .atina-mode-mix #player{display:none!important;visibility:hidden!important;height:0!important;margin:0!important;padding:0!important}
-#game .atina-game-sticky-header .atina-hud-topline #atinaGameModeLabel{
- display:inline-flex!important;align-items:center!important;justify-content:center!important;
- align-self:center!important;flex:0 1 auto!important;width:auto!important;
- min-height:27px!important;padding:4px 8px!important;margin:0!important;
- font-size:11px!important;line-height:1.1!important;white-space:nowrap!important;
+#game.atina-mode-mix label[for="answer"]{
+ display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+ gap:7px!important;margin:10px 0 6px!important;line-height:1.2!important;
 }
-#game label.section[for="answer"]{margin-top:9px!important;margin-bottom:5px!important}
+#game.atina-mode-mix label[for="answer"] #atinaGameModeLabel{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 auto!important;width:auto!important;min-height:0!important;
+ padding:3px 8px!important;margin:0!important;border-radius:7px!important;
+ border:1px solid #8c7546!important;background:#3a321f!important;
+ color:#f4d17c!important;font-size:11px!important;line-height:1.15!important;
+ font-weight:850!important;white-space:nowrap!important;
+}
 @media(max-width:600px){
- #game .atina-game-sticky-header .atina-hud-topline #atinaGameModeLabel{
-  min-height:25px!important;padding:3px 6px!important;font-size:10px!important
- }
- #game label.section[for="answer"]{margin-top:7px!important;margin-bottom:4px!important;font-size:14px!important}
+ #game.atina-mode-mix label[for="answer"]{gap:6px!important;margin:7px 0 4px!important;font-size:14px!important}
+ #game.atina-mode-mix label[for="answer"] #atinaGameModeLabel{font-size:10px!important;padding:3px 7px!important}
 }
 </style>
 
@@ -3678,7 +3681,9 @@ function screen(id){
     topLine.setAttribute('aria-label','Modo e estatísticas da partida');
     stickyHeader.insertBefore(topLine,gameHud);
    }
-   topLine.prepend(modeBadge);
+   const answerLabel=gameCard.querySelector('label[for="answer"]');
+   if(mode==='mix'&&answerLabel)answerLabel.appendChild(modeBadge);
+   else topLine.prepend(modeBadge);
    if(liveStats){
     const completedCount=liveStats.querySelector('#atinaRoundNumber')?.parentElement;
     if(completedCount){completedCount.hidden=true;completedCount.style.setProperty('display','none','important');}
