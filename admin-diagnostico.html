@@ -339,11 +339,11 @@ async function runCodeAudit(){
   if(manifestFiles.length&&!lockFiles.length)pushFinding(configFindings,'(repositório)',0,'Lockfile não detetado','Existe manifesto de dependências mas não foi encontrado lockfile reconhecido.','Média');
   if(!contents.some(f=>/(^|\/)(\.github\/workflows\/|.*\.ya?ml$)/i.test(f.path)))pushFinding(configFindings,'(repositório)',0,'CI não detetado','Não foram encontrados workflows YAML ou configurações YAML analisáveis.','Baixa');
   if(!contents.some(f=>/(^|\/)(\.gitignore|\.npmrc|\.nvmrc|\.node-version)$/i.test(f.path)))pushFinding(configFindings,'(repositório)',0,'Configuração base ausente','Não foi encontrado nenhum dos ficheiros comuns .gitignore/.npmrc/.nvmrc/.node-version.','Baixa');
-  const findingTotal=security.length+quality.length+sqlFindings.length+accessibility.length+integrations.length+testFindings.length+configFindings.length;
   for(const host of [...externalHosts.keys()].sort())pushFinding(integrations,'(referências externas)',0,'Host externo',host+' · '+externalHosts.get(host)+' referência(s).','Informativa');
   for(const ep of [...endpointRefs.keys()].sort())pushFinding(integrations,'(endpoints)',0,'Endpoint de serviço',ep+' · '+endpointRefs.get(ep)+' referência(s).','Informativa');
   if(testFiles.length===0)pushFinding(testFindings,'(repositório)',0,'Testes não localizados','Não foram detetados ficheiros/pastas com convenções comuns de teste.','Média');
   else pushFinding(testFindings,'(repositório)',0,'Inventário de testes',testFiles.length+' ficheiro(s) de teste face a '+sourceFiles.length+' ficheiros de código; rácio estrutural indicativo '+testCoverageRatio+'%. Não mede cobertura de execução.','Informativa');
+  const findingTotal=security.length+quality.length+sqlFindings.length+accessibility.length+integrations.length+testFindings.length+configFindings.length;
   const renderFindings=(id,items)=>{
    const root=$(id);
    if(!items.length){root.textContent='Não foram encontrados sinais pelos critérios desta categoria.';return;}
