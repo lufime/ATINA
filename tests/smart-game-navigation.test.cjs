@@ -43,7 +43,10 @@ test('clue carousel stays horizontal and answer flow scrolls smoothly between st
   assert.match(navigation, /\},2000\);/);
   assert.match(navigation, /\},3000\);/);
   assert.match(navigation, /const timedOut=\/tempo esgotado\|tempo terminou\|tempo expirou\|tempo acabou\//);
-  assert.match(navigation, /const timeoutState=\/tempo esgotado\|tempo terminou\|tempo expirou\|tempo acabou\/i/);
+  assert.match(navigation, /const timeoutState=\/tempo esgotado\|tempo terminou\|tempo expirou\|tempo acabou\//);
+  assert.match(navigation, /const passed=feedback\.classList\.contains\('is-pass'\)\|\|/);
+  assert.match(navigation, /const passState=feedback\.classList\.contains\('is-pass'\)\|\|/);
+  assert.match(navigation, /normalizedFeedback=feedbackText\.normalize\('NFD'\)/);
   assert.match(navigation, /function handlePointer\(event\)/);
   assert.match(navigation, /event\.pointerType==='touch'/);
   assert.match(navigation, /now-lastTouchAt<=450/);
@@ -111,4 +114,12 @@ test('touch cancels smart navigation only after a double tap', () => {
   assert.match(navigation, /let lastTouchAt=0/);
   assert.match(navigation, /if\(now-lastTouchAt<=450\)\{lastTouchAt=0;cancel\(\);return;\}/);
   assert.match(navigation, /if\('PointerEvent' in window\)document\.addEventListener\('pointerdown',handlePointer,true\)/);
+});
+
+test('network game pass and timeout results enter the shared smart navigation flow', () => {
+  assert.match(navigation, /const passed=feedback\.classList\.contains\('is-pass'\)\|\|/);
+  assert.match(navigation, /\\\\bpass\(\?:o\|ou\|aste\|ar\)\?\\\\b/);
+  assert.match(navigation, /const passState=feedback\.classList\.contains\('is-pass'\)\|\|/);
+  assert.match(navigation, /!passState&&!timeoutState/);
+  assert.match(navigation, /const resultClass=timedOut\?'fim-tempo':passed\?'passo'/);
 });
