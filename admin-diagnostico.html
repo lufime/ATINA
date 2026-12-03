@@ -659,7 +659,7 @@ async function runCodeAudit(){
   const symbolGroups=[
    ['Símbolos em ficheiros/páginas ligados a HTML',symbolUsage.filter(x=>x.entry)],
    ['Funções ligadas a eventos',symbolUsage.filter(x=>x.eventBound)],
-   ['Exports sem consumidor detetado',symbolUsage.filter(x=>x.exported&&!x.imported&&x.mentions===0&&x.calls===0&&!x.globalExposure&&!x.entry)],
+   ['Exports sem consumidor detetado',symbolUsage.filter(x=>x.exported&&!x.imported&&x.mentions===0&&x.calls===0&&!x.globalExposure&&!x.entry&&!x.eventBound)],
    ['Símbolos com referências',symbolUsage.filter(x=>!x.entry&&!x.eventBound&&(x.mentions>0||x.calls>0||x.imported||x.globalExposure))],
    ['Sem evidência estática',symbolUsage.filter(x=>!x.entry&&!x.eventBound&&x.mentions===0&&x.calls===0&&!x.imported&&!x.globalExposure&&!x.exported)]
   ];
@@ -670,7 +670,7 @@ async function runCodeAudit(){
   if(!symbolUsage.length)$('codeAuditSymbols').textContent='Não foram encontradas declarações de símbolos nos padrões analisados.';
   for(const item of symbolUsage.slice(0,250)){
    const locations=item.declarations.map(d=>d.file+' · '+d.kind).join(' | ');
-   const evidence=item.mentions+' referência(s), '+item.calls+' chamada(s), '+item.files+' ficheiro(s) com ocorrência'+(item.exported?', export detetado':'')+(item.globalExposure?', exposição global detetada':'');
+   const evidence=item.mentions+' referência(s), '+item.calls+' chamada(s), '+item.files+' ficheiro(s) com ocorrência'+(item.exported?', export detetado':'')+(item.globalExposure?', exposição global detetada':'')+(item.eventBound?', ligado a '+item.eventRefs.map(r=>r.event).join('/'):'');
    const color=item.entry||item.eventBound||item.imported||item.globalExposure||item.mentions>0?'ok':item.exported?'warn':'warn';
    auditCard($('codeAuditSymbols'),item.name+' — '+item.classification,locations+' · '+evidence,color);
   }
@@ -697,7 +697,7 @@ async function runCodeAudit(){
    '','INVENTÁRIO POR EXTENSÃO',...Object.entries(extCounts).sort((a,b)=>b[1]-a[1]).map(([e,n])=>'- '+e+': '+n),
    '','REFERÊNCIAS LOCAIS NÃO RESOLVIDAS',...(broken.length?broken.map(x=>'- '+x.from+' → '+x.raw+' ('+x.kind+'); esperado: '+x.target):['- Nenhuma encontrada']),
    '','CICLOS DE IMPORTAÇÃO',...(cycles.length?cycles.map(x=>'- '+x):['- Nenhum detetado']),
-   '','MAPA DE SÍMBOLOS',...symbolUsage.map(x=>'- '+x.name+' · '+x.classification+' · '+x.declarations.map(d=>d.file+' ['+d.kind+']').join(', ')+' · '+x.mentions+' referência(s) · '+x.calls+' chamada(s) · '+x.files+' ficheiro(s) com ocorrência'+(x.exported?' · export':'')+(x.globalExposure?' · global':'')),
+   '','MAPA DE SÍMBOLOS',...symbolUsage.map(x=>'- '+x.name+' · '+x.classification+' · '+x.declarations.map(d=>d.file+' ['+d.kind+']').join(', ')+' · '+x.mentions+' referência(s) · '+x.calls+' chamada(s) · '+x.files+' ficheiro(s) com ocorrência'+(x.exported?' · export':'')+(x.globalExposure?' · global':'')+(x.eventBound?' · evento '+x.eventRefs.map(r=>r.event).join('/'):' ')),
    '','FLUXO DE EXECUÇÃO E EVENTOS',...(eventHandlerRefs.length?eventHandlerRefs.map(x=>'- '+x.name+' · '+x.event+' · '+x.file+' · '+x.kind):['- Nenhuma ligação nominal a evento detetada']),
    '','CARREGAMENTOS INDIRETOS',...(indirectLoadHints.length?indirectLoadHints.map(x=>'- '+x.file+' linha '+x.line+' · '+x.kind+' · '+x.target):['- Nenhum padrão detetado']),
    '','PISTAS TEXTUAIS DE REFERÊNCIAS DINÂMICAS',...(dynamicHints.size?[...dynamicHints].map(([target,sources])=>'- '+target+' ← '+[...sources].join(', ')):['- Nenhuma encontrada']),
