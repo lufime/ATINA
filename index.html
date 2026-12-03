@@ -2989,7 +2989,8 @@ async function networkStartGame(){
     p_room_id:networkRoom.room_id,p_token:networkRoom.token,
     p_difficulty:difficulty,p_duration_seconds:duration,
     p_category:category,p_geographic_scope:geographicScope,
-    p_challenge_count:challengeCount
+    p_challenge_count:challengeCount,
+    p_only_with_images:$('networkOnlyWithImages')?.checked===true
    });
    state=result?.state;
    if(category&&String(state?.category||'').trim()!==category){
