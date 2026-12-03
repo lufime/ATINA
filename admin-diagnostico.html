@@ -462,30 +462,59 @@ async function runCodeAudit(){
     const raw=p.kind==='dataset'?m[1]:m[2];dataAccess.push({file:file.path,line:file.text.slice(0,m.index).split(/\r?\n/).length,kind:p.kind,attr:p.convert(raw)});
    }}
   }
-  const symbolMap=new Map(),entryPoints=new Set(),symbolFiles=contents.filter(f=>/\\.(?:html?|js|mjs|cjs|jsx|ts|tsx)$/i.test(f.path));
+  const symbolMap=new Map(),entryPoints=new Set(),symbolFiles=contents.filter(f=>/\.(?:html?|js|mjs|cjs|jsx|ts|tsx)$/i.test(f.path));
   const symbolPatterns=[
-   {kind:'function',re:/\\b(?:export\\s+)?(?:default\\s+)?(?:async\\s+)?function\\s*\\*?\\s+([A-Za-z_$][\\w$]*)/g},
-   {kind:'class',re:/\\b(?:export\\s+)?class\\s+([A-Za-z_$][\\w$]*)/g},
-   {kind:'arrow/function const',re:/\\b(?:export\\s+)?(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*(?:async\\s*)?(?:function\\b|\\([^)]*\\)\\s*=>|[A-Za-z_$][\\w$]*\\s*=>)/g}
+   {kind:'function',re:/\b(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\*?\s+([A-Za-z_$][\w$]*)/g},
+   {kind:'class',re:/\b(?:export\s+)?class\s+([A-Za-z_$][\w$]*)/g},
+   {kind:'arrow/function const',re:/\b(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)/g}
   ];
   for(const file of symbolFiles){
    for(const pattern of symbolPatterns){let match;while((match=pattern.re.exec(file.text))!==null){
-    const name=match[1],before=file.text.slice(Math.max(0,match.index-24),match.index);
-    const exported=/\\bexport\\s+(?:default\\s+)?(?:async\\s+)?(?:function|class|const|let|var)\\s*$/.test(before);
+    const name=match[1],before=file.text.slice(Math.max(0,match.index-32),match.index);
+    const exported=/\bexport\s+(?:default\s+)?(?:async\s+)?(?:function|class|const|let|var)\s*$/.test(before);
     if(!symbolMap.has(name))symbolMap.set(name,[]);
     symbolMap.get(name).push({name,file:file.path,kind:pattern.kind,exported});
    }}
-   if(/\\.html?$/i.test(file.path)){
+   if(/\.html?$/i.test(file.path)){
     const doc=new DOMParser().parseFromString(file.text,'text/html');
     for(const script of doc.querySelectorAll('script[src]')){
      const raw=script.getAttribute('src');const resolved=auditResolve(file.path,raw,'asset',known);
-     if(!resolved.skip&&!resolved.missing&&/\\.(?:js|mjs|cjs)$/i.test(resolved.target))entryPoints.add(resolved.target);
+     if(!resolved.skip&&!resolved.missing&&/\.(?:js|mjs|cjs)$/i.test(resolved.target))entryPoints.add(resolved.target);
     }
    }
   }
   const symbolUsage=[];
   for(const [name,declarations] of symbolMap){
-   const escaped=name.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\  const unresolvedDom=domSelectors.filter(x=>!domIds.has(x.target));');
+   const escaped=name.replace(/[.*+?^$()|[\]\\]/g,'\\$&');
+   const tokenRe=new RegExp('\\b'+escaped+'\\b','g');
+   const callRe=new RegExp('\\b'+escaped+'\\s*\\(','g');
+   let mentions=0,calls=0,externalFiles=new Set(),imported=false,globalExposure=false;
+   for(const file of symbolFiles){
+    const matches=file.text.match(tokenRe)||[];
+    let count=matches.length;
+    if(declarations.some(d=>d.file===file.path))count=Math.max(0,count-declarations.filter(d=>d.file===file.path).length);
+    if(count){mentions+=count;externalFiles.add(file.path);}
+    calls+=(file.text.match(callRe)||[]).length;
+    if(new RegExp('\\b(?:window|globalThis)\\s*\\.\\s*'+escaped+'\\b').test(file.text))globalExposure=true;
+    if(new RegExp('\\bimport\\b[\\s\\S]{0,500}\\b'+escaped+'\\b').test(file.text)||new RegExp('\\b(?:exports|module\\.exports)\\s*\\.\\s*'+escaped+'\\b').test(file.text))imported=true;
+   }
+   const entry=declarations.some(d=>entryPoints.has(d.file));
+   const exported=declarations.some(d=>d.exported);
+   let classification='Sem evidência estática suficiente';
+   if(entry)classification='Definição num ponto de entrada HTML';
+   else if(imported||globalExposure)classification='Export/import ou exposição global detetada';
+   else if(mentions>0||calls>0)classification='Referências textuais detetadas';
+   else if(exported)classification='Export sem consumidor estático detetado';
+   symbolUsage.push({name,declarations,mentions,calls,files:externalFiles.size,entry,exported,imported,globalExposure,classification});
+  }
+  const symbolTotals={
+   declarations:symbolUsage.length,
+   exported:symbolUsage.filter(x=>x.exported).length,
+   referenced:symbolUsage.filter(x=>x.mentions>0||x.calls>0||x.imported||x.globalExposure).length,
+   entryFiles:entryPoints.size,
+   noEvidence:symbolUsage.filter(x=>x.mentions===0&&x.calls===0&&!x.imported&&!x.globalExposure&&!x.entry).length
+  };
+  const unresolvedDom=domSelectors.filter(x=>!domIds.has(x.target));');
    const tokenRe=new RegExp('\\\\b'+escaped+'\\\\b','g');
    const callRe=new RegExp('\\\\b'+escaped+'\\\\s*\\\\(','g');
    let mentions=0,calls=0,externalFiles=new Set(),imported=false,globalExposure=false;
