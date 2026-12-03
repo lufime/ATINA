@@ -9,8 +9,8 @@ const roomRuntime = fs.readFileSync('assets/network-room-runtime.js', 'utf8');
 test('Solo, Mix e Sala estão disponíveis como modos de jogo', () => {
   assert.match(html, /id="solo"/);
   assert.match(html, /id="mix"/);
-  assert.match(roomUi, /id = 'networkMode'/);
-  assert.match(roomUi, /id = 'networkLobby'/);
+  assert.match(roomUi, /roomButton\.id = 'networkMode'/);
+  assert.match(roomUi, /lobby\.id = 'networkLobby'/);
 });
 
 test('Modo Sala reutiliza o ecrã de jogo e identifica a modalidade', () => {
