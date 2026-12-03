@@ -15,6 +15,16 @@
       atinaFillNetworkNickname(); $('networkNickname').focus();
     });
     play.querySelector('.actions')?.appendChild(roomButton);
+    const quickPlay = document.querySelector('.atina-fast-play-grid');
+    if (quickPlay) {
+      const quickRoomButton = roomButton.cloneNode(true);
+      quickRoomButton.id = 'networkModeQuick';
+      quickRoomButton.addEventListener('click', () => {
+        $('networkEntry').classList.remove('hidden');
+        atinaFillNetworkNickname(); $('networkNickname').focus();
+      });
+      quickPlay.appendChild(quickRoomButton);
+    }
 
     const entry = document.createElement('section');
     entry.id = 'networkEntry'; entry.className = 'card hidden'; entry.style.margin = '14px 0';
