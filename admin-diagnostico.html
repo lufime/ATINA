@@ -40,6 +40,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <h2 style="margin-top:16px">Inventário e arquitetura</h2><div id="codeAuditInventory"></div>
 <h2 style="margin-top:16px">Referências locais não resolvidas</h2><div id="codeAuditBroken"></div>
 <h2 style="margin-top:16px">Ciclos de dependências</h2><div id="codeAuditCycles"></div>
+<h2 style="margin-top:16px">Pistas de referências dinâmicas</h2><div id="codeAuditDynamic"></div>
 <h2 style="margin-top:16px">Ficheiros potencialmente isolados ou legados</h2><div id="codeAuditCandidates"></div>
 <h2 style="margin-top:16px">Duplicados exatos</h2><div id="codeAuditDuplicates"></div>
 <h2 style="margin-top:16px">Segurança e exposição</h2><div id="codeAuditSecurity"></div>
@@ -345,7 +346,7 @@ $('copyFunctionalAudit').addEventListener('click',async()=>{try{await navigator.
 
 async function runCodeAudit(){
  const button=$('runCodeAudit');button.disabled=true;
- for(const id of ['codeAuditCandidates','codeAuditDuplicates','codeAuditInventory','codeAuditBroken','codeAuditCycles','codeAuditStats','codeAuditSecurity','codeAuditQuality','codeAuditSql','codeAuditAccessibility','codeAuditIntegrations','codeAuditTests','codeAuditConfig'])$(id).replaceChildren();
+ for(const id of ['codeAuditCandidates','codeAuditDynamic','codeAuditDuplicates','codeAuditInventory','codeAuditBroken','codeAuditCycles','codeAuditStats','codeAuditSecurity','codeAuditQuality','codeAuditSql','codeAuditAccessibility','codeAuditIntegrations','codeAuditTests','codeAuditConfig'])$(id).replaceChildren();
  $('codeAuditReport').textContent='A preparar análise…';$('copyCodeAudit').disabled=true;
  setStatus('codeAuditStatus','A identificar a branch principal e a obter a árvore completa do GitHub…');
  const started=Date.now();
@@ -379,9 +380,19 @@ async function runCodeAudit(){
    contents.push(...values);
    setStatus('codeAuditStatus','A ler e cruzar dependências… '+contents.length+'/'+scanFiles.length);
   }
-  const known=new Set(all.map(x=>x.path)),incoming=new Map(),edges=new Map(),broken=[],refsByFile=new Map();
+  const known=new Set(all.map(x=>x.path)),incoming=new Map(),edges=new Map(),broken=[],refsByFile=new Map(),dynamicHints=new Map();
   for(const file of contents){
    const refs=auditExtractRefs(file,known);refsByFile.set(file.path,refs);
+   const pathLiteral=/['\"]((?:\.\.?\/|\/)?(?:[A-Za-z0-9_.@-]+\/)*[A-Za-z0-9_.@-]+\.(?:html?|js|mjs|cjs|css|json|svg|webp|png|jpe?g|woff2?|ttf|wasm))['\"]/gi;
+   let pathMatch;
+   while((pathMatch=pathLiteral.exec(file.text))!==null){
+    const raw=pathMatch[1].replace(/\\\\/g,'/');
+    const resolved=auditResolve(file.path,raw,'asset',known);
+    if(!resolved.skip&&!resolved.missing&&resolved.target!==file.path){
+     if(!dynamicHints.has(resolved.target))dynamicHints.set(resolved.target,new Set());
+     dynamicHints.get(resolved.target).add(file.path);
+    }
+   }
    for(const r of refs){
     if(r.missing){broken.push({from:file.path,raw:r.raw,target:r.target,kind:r.kind});continue;}
     if(r.target&&known.has(r.target)){
@@ -404,7 +415,7 @@ async function runCodeAudit(){
   const duplicates=[...hashGroups.values()].filter(g=>g.length>1);
   const sourceExt=/\.(html?|js|mjs|cjs|jsx|ts|tsx|css|svg)$/i;
   const protectedEntry=/(^|\/)(index|main|app|administrator|admin-diagnostico|sw|service-worker|vite\.config|webpack\.config|rollup\.config|next\.config)\.[^.]+$/i;
-  const isolated=contents.filter(f=>sourceExt.test(f.path)&&!incoming.has(f.path)&&!protectedEntry.test(f.path)&&!/(^|\/)(tests?|specs?|__tests__|fixtures|examples|docs?)(\/|$)/i.test(f.path));
+  const isolated=contents.filter(f=>sourceExt.test(f.path)&&!incoming.has(f.path)&&!dynamicHints.has(f.path)&&!protectedEntry.test(f.path)&&!/(^|\/)(tests?|specs?|__tests__|fixtures|examples|docs?)(\/|$)/i.test(f.path));
   const legacy=contents.filter(f=>/(^|[-_.])(old|legacy|deprecated|obsolete|backup|bak|temp|tmp|archive|v[0-9]+)([-_.]|$)/i.test(f.path));
   const extCounts={};
   for(const f of all){const ext=(f.path.match(/\.([^.\/]+)$/)||[])[1]||'(sem extensão)';extCounts[ext.toLowerCase()]=(extCounts[ext.toLowerCase()]||0)+1;}
@@ -502,7 +513,7 @@ async function runCodeAudit(){
    }
    if(items.length>250)auditCard(root,'Resultados adicionais', (items.length-250)+' ocorrências omitidas da vista; constam do relatório completo.','');
   };
-  const stats=[['Ficheiros totais',all.length],['Ficheiros de texto analisados',contents.length],['Referências locais', [...refsByFile.values()].reduce((n,a)=>n+a.length,0)],['Referências não resolvidas',broken.length],['Ciclos estáticos',cycles.length],['Potenciais isolados',isolated.length],['Duplicados exatos',duplicates.length],['Ficheiros > 1 MB não lidos',tooLarge.length],['Sinais de segurança',security.length],['Qualidade/manutenção',quality.length],['Sinais SQL/Supabase',sqlFindings.length],['Acessibilidade',accessibility.length],['Hosts externos',externalHosts.size],['Ficheiros de teste',testFiles.length],['Configuração',configFindings.length]];
+  const stats=[['Ficheiros totais',all.length],['Ficheiros de texto analisados',contents.length],['Referências locais', [...refsByFile.values()].reduce((n,a)=>n+a.length,0)],['Pistas textuais de referências dinâmicas',dynamicHints.size],['Referências não resolvidas',broken.length],['Ciclos estáticos',cycles.length],['Potenciais isolados',isolated.length],['Duplicados exatos',duplicates.length],['Ficheiros > 1 MB não lidos',tooLarge.length],['Sinais de segurança',security.length],['Qualidade/manutenção',quality.length],['Sinais SQL/Supabase',sqlFindings.length],['Acessibilidade',accessibility.length],['Hosts externos',externalHosts.size],['Ficheiros de teste',testFiles.length],['Configuração',configFindings.length]];
   for(const [name,value] of stats){const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+value+'</strong><span>'+safe(name)+'</span>';$('codeAuditStats').append(d);}
   $('codeAuditInventory').appendChild((()=>{const d=document.createElement('div');d.className='status';d.textContent='Branch: '+ref+' · Commit da árvore: '+tree.sha+' · Tamanho total: '+(totalBytes/1048576).toFixed(2)+' MB · Tipos: '+Object.entries(extCounts).sort((a,b)=>b[1]-a[1]).map(([e,n])=>e+': '+n).join(' | ');return d;})());
   for(const f of largest)auditCard($('codeAuditInventory'),f.path,(f.size/1024).toFixed(1)+' KB · '+f.sha.slice(0,10),'');
@@ -510,7 +521,9 @@ async function runCodeAudit(){
   else $('codeAuditBroken').textContent='Não foram encontradas referências locais explícitas não resolvidas nos padrões analisados.';
   if(cycles.length)for(const c of cycles)auditCard($('codeAuditCycles'),c,'Ciclo no grafo de imports estáticos; confirmar se é intencional.','warn');
   else $('codeAuditCycles').textContent='Não foram detetados ciclos no grafo de imports estáticos.';
-  if(isolated.length)for(const f of isolated)auditCard($('codeAuditCandidates'),f.path,'Sem referências de entrada detetadas · '+f.size+' bytes · candidato de baixa confiança; pode ser carregado por rota, convenção ou configuração.','warn');
+  for(const [target,sources] of dynamicHints){auditCard($('codeAuditDynamic'),target,'Referência textual em '+[...sources].slice(0,5).join(', ')+(sources.size>5?' e mais '+(sources.size-5):'')+' · pista de carregamento/rota dinâmica; confirmar execução.','');}
+  if(!dynamicHints.size)$('codeAuditDynamic').textContent='Não foram encontradas pistas adicionais em literais de caminhos.';
+  if(isolated.length)for(const f of isolated)auditCard($('codeAuditCandidates'),f.path,'Sem import, referência estática ou pista textual de caminho detetada · '+f.size+' bytes · candidato de baixa confiança; pode ser entrada direta, endpoint, convenção ou configuração externa.','warn');
   if(legacy.length)for(const f of legacy)auditCard($('codeAuditCandidates'),f.path,'Nome contém marcador de legado · '+f.size+' bytes · indício nominal, não prova de obsolescência.','warn');
   if(!isolated.length&&!legacy.length)$('codeAuditCandidates').textContent='Não foram encontrados candidatos por estes critérios.';
   if(duplicates.length)for(const group of duplicates)auditCard($('codeAuditDuplicates'),group.length+' ficheiros com o mesmo blob SHA',group.join(' · '),'ok');
@@ -531,7 +544,8 @@ async function runCodeAudit(){
    '','INVENTÁRIO POR EXTENSÃO',...Object.entries(extCounts).sort((a,b)=>b[1]-a[1]).map(([e,n])=>'- '+e+': '+n),
    '','REFERÊNCIAS LOCAIS NÃO RESOLVIDAS',...(broken.length?broken.map(x=>'- '+x.from+' → '+x.raw+' ('+x.kind+'); esperado: '+x.target):['- Nenhuma encontrada']),
    '','CICLOS DE IMPORTAÇÃO',...(cycles.length?cycles.map(x=>'- '+x):['- Nenhum detetado']),
-   '','FICHEIROS POTENCIALMENTE ISOLADOS',...(isolated.length?isolated.map(f=>'- '+f.path+' ('+f.size+' bytes; sem referência de entrada detetada)'):['- Nenhum']),
+   '','PISTAS TEXTUAIS DE REFERÊNCIAS DINÂMICAS',...(dynamicHints.size?[...dynamicHints].map(([target,sources])=>'- '+target+' ← '+[...sources].join(', ')):['- Nenhuma encontrada']),
+   '','FICHEIROS POTENCIALMENTE ISOLADOS',...(isolated.length?isolated.map(f=>'- '+f.path+' ('+f.size+' bytes; sem import, referência estática ou pista textual detetada)'):['- Nenhum']),
    '','MARCADORES NOMINAIS DE LEGADO',...(legacy.length?legacy.map(f=>'- '+f.path+' ('+f.size+' bytes)'):['- Nenhum']),
    '','DUPLICADOS EXATOS',...(duplicates.length?duplicates.map(g=>'- '+g.join(' | ')):['- Nenhum']),
    '','10 FICHEIROS MAIORES',...largest.map(f=>'- '+f.path+' — '+(f.size/1024).toFixed(1)+' KB'),
@@ -544,7 +558,8 @@ async function runCodeAudit(){
    '','CONFIGURAÇÃO E DEPENDÊNCIAS',...(configFindings.length?configFindings.map(x=>'- '+x.file+' · '+x.kind+' · '+x.detail):['- Nenhum sinal detetado']),
    '','LIMITAÇÕES E INTERPRETAÇÃO',
    '- A auditoria lê a branch principal indicada pelo GitHub no momento da execução; não usa uma branch de trabalho fixa.',
-   '- A análise de dependências é estática e baseada em padrões de import/export, require, HTML, CSS e URLs explícitos.',
+   '- A análise de dependências cruza import/export, require, HTML, CSS, URLs explícitos e literais de caminhos que podem indicar rotas/carregamentos dinâmicos.',
+   '- As pistas textuais não provam execução; comentários, documentação, testes e strings sem utilização podem gerar falsos positivos.',
    '- Referências construídas dinamicamente, rotas SPA, carregamento por convenção, plugins, configurações remotas, código gerado e dependências em runtime podem não ser detetados.',
    '- Um ficheiro sem referência de entrada não é automaticamente obsoleto; pode ser uma página de entrada, endpoint, recurso carregado externamente ou alvo de configuração.',
    '- Referências não resolvidas podem ser rotas, aliases do bundler, recursos remotos ou caminhos relativos ao runtime; confirmar antes de corrigir.',
