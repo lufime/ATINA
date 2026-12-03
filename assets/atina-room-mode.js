@@ -43,7 +43,8 @@
       '<label class="section" for="networkChallengeCategory">Categoria</label><select id="networkChallengeCategory" class="answer"><option value="">Todas as categorias</option></select>' +
       '<label class="section" for="networkGeographicScope">Âmbito geográfico</label><select id="networkGeographicScope" class="answer"><option value="Todos">Todos</option><option value="Portugal">Portugal</option><option value="Internacional">Internacional</option><option value="Universal">Universal</option></select>' +
       '<button type="button" class="btn secondary full" id="networkAutoTeams">Distribuir jogadores pelas equipas</button><button type="button" class="btn full" id="networkStartGame">Iniciar partida</button></div></div>';
-    document.body.insertBefore(lobby, $('game'));
+    const gameScreen = $('game');
+    gameScreen.parentElement.insertBefore(lobby, gameScreen);
 
     $('networkEntryBack').addEventListener('click', () => entry.classList.add('hidden'));
     $('networkCreateRoom').addEventListener('click', networkCreateRoom);
