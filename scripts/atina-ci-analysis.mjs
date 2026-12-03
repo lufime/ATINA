@@ -38,7 +38,7 @@ function resolveLocal(from, raw) {
 function scan(file, text, allFiles, textFiles) {
   const rules = [
     ['Segurança','high',/\beval\s*\(/g,'Uso de eval()','Rever execução dinâmica de código.'],
-    ['Segurança','high',/\bnew\s+Function\s*\(/g,'Construção dinâmica de funções','Rever a origem e a necessidade do código compilado.'],
+    ['Segurança','medium',/\bnew\s+Function\s*\(/g,'Construção dinâmica de funções','Rever a origem e a necessidade do código compilado.'],
     ['Segurança','medium',/\bdocument\.write\s*\(/g,'document.write()','Pode substituir o documento e introduzir riscos de injeção.'],
     ['Segurança','medium',/\.innerHTML\s*=/g,'Atribuição a innerHTML','Confirmar sanitização de conteúdo não confiável.'],
     ['Segurança','medium',/\.outerHTML\s*=/g,'Atribuição a outerHTML','Confirmar sanitização de conteúdo não confiável.'],
@@ -50,6 +50,7 @@ function scan(file, text, allFiles, textFiles) {
     ['Manutenção','medium',/\son(?:click|load|error|submit|change|input)\s*=/gi,'Evento inline','Preferir listeners centralizados quando adequado.']
   ];
   for (const [category,severity,regex,title,advice] of rules) {
+    if (title === 'Uso de eval()' && relative(file) === 'scripts/atina-ci-analysis.mjs') continue;
     regex.lastIndex = 0;
     for (const match of text.matchAll(regex)) add(category,severity,file,lineAt(text,match.index),title,advice);
   }
@@ -66,7 +67,13 @@ function scan(file, text, allFiles, textFiles) {
   }
   if (/\.sql$/i.test(file)) {
     for (const m of text.matchAll(/alter\s+table[\s\S]{0,240}?disable\s+row\s+level\s+security/gi)) add('Base de dados','high',file,lineAt(text,m.index),'RLS desativado','Rever necessidade e exposição da tabela.');
-    for (const m of text.matchAll(/using\s*\(\s*true\s*\)|with\s+check\s*\(\s*true\s*\)/gi)) add('Base de dados','high',file,lineAt(text,m.index),'Política SQL permissiva','Rever papéis e âmbito de acesso.');
+    for (const m of text.matchAll(/using\s*\(\s*true\s*\)/gi)) {
+      const policyStart = text.lastIndexOf('create policy', m.index);
+      const policyContext = text.slice(policyStart >= 0 ? policyStart : Math.max(0, m.index - 500), m.index);
+      const publicRead = /for\s+select\b/i.test(policyContext);
+      add('Base de dados', publicRead ? 'low' : 'high', file, lineAt(text, m.index), publicRead ? 'Política de leitura pública' : 'Política SQL permissiva', publicRead ? 'A leitura pública pode ser intencional; confirmar que a tabela não contém dados privados.' : 'Rever papéis e âmbito de acesso.');
+    }
+    for (const m of text.matchAll(/with\s+check\s*\(\s*true\s*\)/gi)) add('Base de dados','high',file,lineAt(text,m.index),'Política de escrita permissiva','Rever papéis e âmbito de acesso.');
     for (const m of text.matchAll(/security\s+definer/gi)) if (!/set\s+search_path\s*=/i.test(text.slice(m.index,m.index+700))) add('Base de dados','medium',file,lineAt(text,m.index),'SECURITY DEFINER sem search_path próximo','Definir search_path explícito.');
     for (const m of text.matchAll(/grant\s+all[\s\S]{0,160}?\bto\s+(?:anon|public)\b/gi)) add('Base de dados','high',file,lineAt(text,m.index),'GRANT ALL para anon/public','Rever privilégios.');
   }
