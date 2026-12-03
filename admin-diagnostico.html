@@ -635,6 +635,13 @@ async function runCodeAudit(){
    auditCard($('codeAuditSymbols'),label+' · '+items.length,items.slice(0,18).map(x=>x.name+' ('+x.declarations.map(d=>d.file).join(', ')+')').join(' · ')+(items.length>18?' · e mais '+(items.length-18):''),label==='Sem evidência estática'||label==='Exports sem consumidor detetado'?'warn':'ok');
   }
   if(!symbolUsage.length)$('codeAuditSymbols').textContent='Não foram encontradas declarações de símbolos nos padrões analisados.';
+  for(const item of symbolUsage.slice(0,250)){
+   const locations=item.declarations.map(d=>d.file+' · '+d.kind).join(' | ');
+   const evidence=item.mentions+' referência(s), '+item.calls+' chamada(s), '+item.files+' ficheiro(s) com ocorrência'+(item.exported?', export detetado':'')+(item.globalExposure?', exposição global detetada':'');
+   const color=item.entry||item.imported||item.globalExposure||item.mentions>0?'ok':item.exported?'warn':'';
+   auditCard($('codeAuditSymbols'),item.name+' — '+item.classification,locations+' · '+evidence,color);
+  }
+  if(symbolUsage.length>250)auditCard($('codeAuditSymbols'),'Símbolos adicionais',(symbolUsage.length-250)+' declarações adicionais constam do relatório completo.','');
   auditCard($('codeAuditSymbols'),'Critério de interpretação','O mapa usa padrões textuais e não um parser completo. Contagens podem incluir comentários, strings, propriedades ou referências indiretas; ausência de ocorrência não prova código abandonado.','');
   if(isolated.length)for(const f of isolated)auditCard($('codeAuditCandidates'),f.path,'Sem import, referência estática ou pista textual de caminho detetada · '+f.size+' bytes · candidato de baixa confiança; pode ser entrada direta, endpoint, convenção ou configuração externa.','warn');
   if(legacy.length)for(const f of legacy)auditCard($('codeAuditCandidates'),f.path,'Nome contém marcador de legado · '+f.size+' bytes · indício nominal, não prova de obsolescência.','warn');
@@ -657,6 +664,7 @@ async function runCodeAudit(){
    '','INVENTÁRIO POR EXTENSÃO',...Object.entries(extCounts).sort((a,b)=>b[1]-a[1]).map(([e,n])=>'- '+e+': '+n),
    '','REFERÊNCIAS LOCAIS NÃO RESOLVIDAS',...(broken.length?broken.map(x=>'- '+x.from+' → '+x.raw+' ('+x.kind+'); esperado: '+x.target):['- Nenhuma encontrada']),
    '','CICLOS DE IMPORTAÇÃO',...(cycles.length?cycles.map(x=>'- '+x):['- Nenhum detetado']),
+   '','MAPA DE SÍMBOLOS',...symbolUsage.map(x=>'- '+x.name+' · '+x.classification+' · '+x.declarations.map(d=>d.file+' ['+d.kind+']').join(', ')+' · '+x.mentions+' referência(s) · '+x.calls+' chamada(s) · '+x.files+' ficheiro(s) com ocorrência'+(x.exported?' · export':'')+(x.globalExposure?' · global':'')),
    '','PISTAS TEXTUAIS DE REFERÊNCIAS DINÂMICAS',...(dynamicHints.size?[...dynamicHints].map(([target,sources])=>'- '+target+' ← '+[...sources].join(', ')):['- Nenhuma encontrada']),
    '','LIGAÇÕES DOM E EVENTOS',
    '- Seletores DOM literais: '+domSelectors.length,
