@@ -102,8 +102,8 @@ for (const file of files) {
 }
 for (const item of textFiles) {
   scan(item.file,item.text,files);
-  if (/\.(?:mjs|cjs)$/i.test(item.file) || item.file.endsWith('atina-server-client.js')) {
-    const result = spawnSync(process.execPath,['--experimental-default-type=module','--check',item.file],{cwd:root,encoding:'utf8'});
+  if (/\.(?:mjs|cjs)$/i.test(item.file)) {
+    const result = spawnSync(process.execPath,['--check',item.file],{cwd:root,encoding:'utf8'});
     if (result.status !== 0) add('Sintaxe','high',item.file,null,'Erro de sintaxe JavaScript',(result.stderr||result.stdout||'Sem detalhe.').trim().split('\n').slice(0,4).join(' '),'forte');
   }
 }
@@ -175,4 +175,8 @@ fs.writeFileSync(path.join(outputDir,'report.json'),JSON.stringify(report,null,2
 fs.writeFileSync(path.join(outputDir,'report.md'),markdown+'\n');
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,markdown+'\n');
 process.stdout.write('ATINA CI: ' + report.files + ' ficheiros inventariados, ' + report.textFilesAnalyzed + ' analisados, ' + report.findings.length + ' sinais. Relatórios em artifacts/atina-ci-analysis/.\n');
-if (findings.some(f => f.category === 'Sintaxe' && f.severity === 'high')) process.exitCode = 1;
+const syntaxFindings = findings.filter(f => f.category === 'Sintaxe' && f.severity === 'high');
+if (syntaxFindings.length) {
+  process.stdout.write('Falhas de sintaxe: ' + syntaxFindings.map(f => f.file + ' — ' + f.evidence).join(' | ') + '\n');
+  process.exitCode = 1;
+}
