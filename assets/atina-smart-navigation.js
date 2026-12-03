@@ -171,12 +171,19 @@
    if(!reel?.isConnected)return;
    const cards=Array.from(reel.children);
    if(!cards.length)return;
-   const left=reel.getBoundingClientRect().left;
-   let selected=0,best=Infinity;
-   cards.forEach((card,index)=>{
-    const distance=Math.abs(card.getBoundingClientRect().left-left);
-    if(distance<best){best=distance;selected=index;}
-   });
+   const forced=Number(reel.dataset.smartNavigationProgrammaticIndex);
+   let selected;
+   if(Number.isInteger(forced)&&forced>=0&&forced<cards.length){
+    selected=forced;
+    delete reel.dataset.smartNavigationProgrammaticIndex;
+   }else{
+    const left=reel.getBoundingClientRect().left;
+    selected=0;let best=Infinity;
+    cards.forEach((card,index)=>{
+     const distance=Math.abs(card.getBoundingClientRect().left-left);
+     if(distance<best){best=distance;selected=index;}
+    });
+   }
    reel.dataset.selectedIndex=String(selected);
    cards.forEach((card,index)=>{
     if(index===selected)card.setAttribute('aria-current','true');
