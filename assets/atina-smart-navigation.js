@@ -107,6 +107,9 @@
  responsiveStyle.id='atina-smart-navigation-responsive';
  responsiveStyle.textContent=[
  '#game .atina-game-sticky-header{width:100%;min-width:0;scroll-margin-top:8px}',
+ '#game{scroll-padding-top:12px;scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom))}',
+ '#game>.card{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}',
+ '#game #feedback,#game #solutionImage,#game .atina-game-final-actions,#game #continue{scroll-margin-top:14px;scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom))}',
  '#game .atina-game-sticky-header,#game .card>.row:has(#timerDisplay),#game .card>.row:has(#clueProgress){position:static!important;top:auto!important;z-index:auto!important;isolation:auto!important}',
  '#game .atina-game-sticky-header .atina-clock-face,#game .atina-clock-face{position:static!important;top:auto!important;z-index:auto!important}',
  '#game .atina-timer-stack,#game #atinaClueCarousel{position:static!important;top:auto!important;z-index:auto!important}',
@@ -269,7 +272,14 @@
   const cluePanel=game.querySelector('#atinaClueCarousel');
   const clueRect=cluePanel&&shown(cluePanel)?cluePanel.getBoundingClientRect():null;
   const visibleTop=clueRect?Math.max(0,clueRect.bottom)+12:12;
-  return Math.max(0,window.scrollY+targetRect.top-visibleTop);
+  // Reserva a zona inferior ocupada pelos controlos fixos do telemóvel.
+  const bottomInset=Math.min(120,Math.max(88,Math.round(window.innerHeight*.16)))+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-bottom'))||0);
+  const visibleBottom=window.innerHeight-bottomInset;
+  let destination=window.scrollY+targetRect.top-visibleTop;
+  if(targetRect.bottom>visibleBottom){
+   destination=window.scrollY+targetRect.bottom-visibleBottom;
+  }
+  return Math.max(0,destination);
  };
  const scrollTo=el=>{
   if(!visible(el))return false;
