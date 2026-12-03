@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14243a">
-<title>ATINA · Centro de diagnóstico</title>
+<title>ATINA · Análise e manutenção</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#0b1421;color:#f3f0e8;--panel:#14243a;--line:#36516e;--gold:#d3ad68;--muted:#aab6c5}
 *{box-sizing:border-box}body{margin:0;padding:14px 10px 32px;background:radial-gradient(ellipse at top,#1b3049,#0b1421 65%)}main{max-width:900px;margin:auto}
@@ -24,7 +24,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 </style>
 </head>
 <body><main>
-<header><div><h1>ATINA · Centro de diagnóstico</h1><p style="margin:4px 0 0">Saúde, manutenção, cópias e qualidade do sistema</p></div><button id="logout" class="secondary hidden" type="button">Terminar sessão</button></header>
+<header><div><h1>ATINA · Análise e manutenção</h1><p style="margin:4px 0 0">Área única de análise técnica, erros, cópias e melhorias</p></div><button id="logout" class="secondary hidden" type="button">Terminar sessão</button></header>
 <section class="panel" id="loginPanel"><h2>Acesso administrativo</h2><p>Entra com a conta autorizada para consultar dados de produção.</p><label for="email">Email</label><input id="email" type="email" autocomplete="username"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password"><button id="login" type="button">Entrar</button><p id="loginStatus" class="status" role="status">Aguardando autenticação.</p></section>
 <div id="workspace" class="hidden">
 <nav class="tabs" aria-label="Áreas da ferramenta"><button data-tab="diagnosis" aria-selected="true">Diagnóstico</button><button data-tab="errors" aria-selected="false">Erros</button><button data-tab="backup" aria-selected="false">Cópias</button><button data-tab="actions" aria-selected="false">Correções e melhorias</button></nav>
