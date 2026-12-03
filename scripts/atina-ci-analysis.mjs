@@ -66,16 +66,17 @@ function scan(file, text, allFiles, textFiles) {
     for (const m of text.matchAll(/<a\b[^>]*target\s*=\s*["']_blank["'][^>]*>/gi)) if (!/\brel\s*=\s*["'][^"']*(?:noopener|noreferrer)/i.test(m[0])) add('Segurança','low',file,lineAt(text,m.index),'Ligação _blank sem noopener','Adicionar rel="noopener".');
   }
   if (/\.sql$/i.test(file) && !relative(file).startsWith('supabase/archive/')) {
-    for (const m of text.matchAll(/alter\s+table[\s\S]{0,240}?disable\s+row\s+level\s+security/gi)) add('Base de dados','high',file,lineAt(text,m.index),'RLS desativado','Rever necessidade e exposição da tabela.');
-    for (const m of text.matchAll(/using\s*\(\s*true\s*\)/gi)) {
-      const policyStart = text.lastIndexOf('create policy', m.index);
-      const policyContext = text.slice(policyStart >= 0 ? policyStart : Math.max(0, m.index - 500), m.index);
+    const sqlText = text.replace(/--[^\n]*/g, match => ' '.repeat(match.length)).replace(/\/\*[\s\S]*?\*\//g, match => match.replace(/[^\n]/g, ' '));
+    for (const m of sqlText.matchAll(/alter\s+table[\s\S]{0,240}?disable\s+row\s+level\s+security/gi)) add('Base de dados','high',file,lineAt(text,m.index),'RLS desativado','Rever necessidade e exposição da tabela.');
+    for (const m of sqlText.matchAll(/using\s*\(\s*true\s*\)/gi)) {
+      const policyStart = sqlText.lastIndexOf('create policy', m.index);
+      const policyContext = sqlText.slice(policyStart >= 0 ? policyStart : Math.max(0, m.index - 500), m.index);
       const publicRead = /for\s+select\b/i.test(policyContext);
       add('Base de dados', publicRead ? 'low' : 'high', file, lineAt(text, m.index), publicRead ? 'Política de leitura pública' : 'Política SQL permissiva', publicRead ? 'A leitura pública pode ser intencional; confirmar que a tabela não contém dados privados.' : 'Rever papéis e âmbito de acesso.');
     }
-    for (const m of text.matchAll(/with\s+check\s*\(\s*true\s*\)/gi)) add('Base de dados','high',file,lineAt(text,m.index),'Política de escrita permissiva','Rever papéis e âmbito de acesso.');
-    for (const m of text.matchAll(/security\s+definer/gi)) if (!/set\s+search_path\s*(?:=|to)\s*/i.test(text.slice(m.index,m.index+1000))) add('Base de dados','medium',file,lineAt(text,m.index),'SECURITY DEFINER sem search_path próximo','Definir search_path explícito.');
-    for (const m of text.matchAll(/grant\s+all[\s\S]{0,160}?\bto\s+(?:anon|public)\b/gi)) add('Base de dados','high',file,lineAt(text,m.index),'GRANT ALL para anon/public','Rever privilégios.');
+    for (const m of sqlText.matchAll(/with\s+check\s*\(\s*true\s*\)/gi)) add('Base de dados','high',file,lineAt(text,m.index),'Política de escrita permissiva','Rever papéis e âmbito de acesso.');
+    for (const m of sqlText.matchAll(/security\s+definer/gi)) if (!/set\s+search_path\s*(?:=|to)\s*/i.test(sqlText.slice(m.index,m.index+1000))) add('Base de dados','medium',file,lineAt(text,m.index),'SECURITY DEFINER sem search_path próximo','Definir search_path explícito.');
+    for (const m of sqlText.matchAll(/grant\s+all[\s\S]{0,160}?\bto\s+(?:anon|public)\b/gi)) add('Base de dados','high',file,lineAt(text,m.index),'GRANT ALL para anon/public','Rever privilégios.');
   }
   const refs = [];
   if (/\.html?$/i.test(file)) for (const m of text.matchAll(/\b(?:src|href)\s*=\s*["']([^"']+)["']/gi)) refs.push(m);
