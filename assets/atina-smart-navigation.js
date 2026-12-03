@@ -292,8 +292,10 @@
  function start(){
   if(active||!visible(game))return;
   const feedbackText=String(feedback.textContent||'').toLocaleLowerCase('pt-PT');
-  const timedOut=/tempo esgotado|tempo terminou|tempo expirou|tempo acabou/.test(feedbackText);
-  const resultClass=timedOut?'fim-tempo':feedback.classList.contains('is-correct')?'certa':feedback.classList.contains('is-wrong')?'errada':feedback.classList.contains('is-pass')?'passo':'';
+  const normalizedFeedback=feedbackText.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+  const timedOut=/tempo esgotado|tempo terminou|tempo expirou|tempo acabou/.test(normalizedFeedback);
+  const passed=feedback.classList.contains('is-pass')||/\\bpass(?:o|ou|aste|ar)?\\b|\\bdesistiu\\b|\\bsaltou\\b|\\bnao respondeu\\b/.test(normalizedFeedback);
+  const resultClass=timedOut?'fim-tempo':passed?'passo':feedback.classList.contains('is-correct')?'certa':feedback.classList.contains('is-wrong')?'errada':'';
   if(!resultClass)return;
   const resultKey=[resultClass,feedback.textContent.trim(),solution.dataset.solutionKey||'',byId('question')?.textContent||''].join('|');
   if(resultKey===lastResultKey)return;
@@ -330,8 +332,10 @@
   },2000);
  }
  const observer=new MutationObserver(()=>{
-  const timeoutState=/tempo esgotado|tempo terminou|tempo expirou|tempo acabou/i.test(String(feedback.textContent||''))||feedback.classList.contains('is-timeout');
-  if(!feedback.classList.contains('is-correct')&&!feedback.classList.contains('is-wrong')&&!feedback.classList.contains('is-pass')&&!timeoutState){
+  const normalizedFeedback=String(feedback.textContent||'').toLocaleLowerCase('pt-PT').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+  const timeoutState=/tempo esgotado|tempo terminou|tempo expirou|tempo acabou/.test(normalizedFeedback)||feedback.classList.contains('is-timeout');
+  const passState=feedback.classList.contains('is-pass')||/\\bpass(?:o|ou|aste|ar)?\\b|\\bdesistiu\\b|\\bsaltou\\b|\\bnao respondeu\\b/.test(normalizedFeedback);
+  if(!feedback.classList.contains('is-correct')&&!feedback.classList.contains('is-wrong')&&!passState&&!timeoutState){
    lastResultKey='';
    if(active)cancel();
    return;
