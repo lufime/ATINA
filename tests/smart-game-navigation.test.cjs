@@ -118,7 +118,7 @@ test('touch cancels smart navigation only after a double tap', () => {
 
 test('network game pass and timeout results enter the shared smart navigation flow', () => {
   assert.match(navigation, /const passed=feedback\.classList\.contains\('is-pass'\)\|\|/);
-  assert.match(navigation, /\\\\bpass\(\?:o\|ou\|aste\|ar\)\?\\\\b/);
+  assert.ok(navigation.includes(String.raw`\bpass(?:o|ou|aste|ar)?\b`));
   assert.match(navigation, /const passState=feedback\.classList\.contains\('is-pass'\)\|\|/);
   assert.match(navigation, /!passState&&!timeoutState/);
   assert.match(navigation, /const resultClass=timedOut\?'fim-tempo':passed\?'passo'/);
