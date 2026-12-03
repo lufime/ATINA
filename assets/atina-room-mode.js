@@ -52,6 +52,7 @@
       '<label class="section" for="networkChallengeCount">Número de desafios</label><input id="networkChallengeCount" class="answer" type="number" min="1" max="1000" step="1" value="10">' +
       '<label class="section" for="networkChallengeCategory">Categoria</label><select id="networkChallengeCategory" class="answer"><option value="">Todas as categorias</option></select>' +
       '<label class="section" for="networkGeographicScope">Âmbito geográfico</label><select id="networkGeographicScope" class="answer"><option value="Todos">Todos</option><option value="Portugal">Portugal</option><option value="Internacional">Internacional</option><option value="Universal">Universal</option></select>' +
+      '<label class="atina-room-image-filter" for="networkOnlyWithImages" style="display:flex;align-items:center;gap:10px;margin:12px 0;padding:11px 12px;border:1px solid #38536e;border-radius:12px;background:#1a2b40"><input id="networkOnlyWithImages" type="checkbox" style="width:20px;height:20px;accent-color:#45c9c1"> Só desafios com imagens</label>' +
       '<button type="button" class="btn secondary full" id="networkAutoTeams">Distribuir jogadores pelas equipas</button><button type="button" class="btn full" id="networkStartGame">Iniciar partida</button></div></div>';
     const gameScreen = $('game');
     gameScreen.parentElement.insertBefore(lobby, gameScreen);
@@ -70,6 +71,9 @@
     $('networkDifficultyMode').value = $('difficultyMode')?.value || 'medium';
     $('networkTimerMode').value = $('timerMode')?.value || '60';
     $('networkChallengeCount').value = $('challengeCount')?.value || '10';
+    const imageFilter = $('networkOnlyWithImages');
+    try { if (imageFilter) imageFilter.checked = localStorage.getItem('atinaOnlyWithImages') === '1'; } catch (_) {}
+    imageFilter?.addEventListener('change', () => { try { localStorage.setItem('atinaOnlyWithImages', imageFilter.checked ? '1' : '0'); } catch (_) {} });
     $('networkDifficultyMode').addEventListener('change', e => { if ($('difficultyMode')) $('difficultyMode').value = e.target.value; });
     $('networkTimerMode').addEventListener('change', e => { if ($('timerMode')) $('timerMode').value = e.target.value; });
     $('networkChallengeCount').addEventListener('change', e => { if ($('challengeCount')) $('challengeCount').value = e.target.value; });
