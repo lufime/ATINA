@@ -12,7 +12,7 @@ test('the smart navigation module is loaded by the game page', () => {
 });
 
 test('passing a challenge follows the same result, solution and continue flow as a correct answer', () => {
-  assert.match(navigation, /feedback\.classList\.contains\('is-pass'\)\?'passo'/);
+  assert.match(navigation, /const resultClass=timedOut\?'fim-tempo':passed\?'passo'/);
   assert.match(navigation, /if\(resultClass==='errada'\)\{/);
   assert.doesNotMatch(navigation, /if\(resultClass==='errada'\|\|resultClass==='passo'\)/);
   assert.match(navigation, /waitUntilVisible\(solution/);
