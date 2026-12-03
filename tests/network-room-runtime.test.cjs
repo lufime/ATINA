@@ -10,7 +10,8 @@ test('Solo, Mix e Sala estão disponíveis como modos de jogo', () => {
   assert.match(html, /id="solo"/);
   assert.match(html, /id="mix"/);
   assert.match(roomUi, /roomButton\.id = 'networkMode'/);
-  assert.match(roomUi, /lobby\.id = 'networkLobby'/);\n  assert.match(roomUi, /gameScreen\.parentElement\.insertBefore\(lobby, gameScreen\)/);
+  assert.match(roomUi, /lobby\.id = 'networkLobby'/);
+  assert.match(roomUi, /gameScreen\.parentElement\.insertBefore\(lobby, gameScreen\)/);
 });
 
 test('Modo Sala reutiliza o ecrã de jogo e identifica a modalidade', () => {
