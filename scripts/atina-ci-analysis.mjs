@@ -35,13 +35,33 @@ function resolveLocal(from, raw) {
   const options = [candidate, candidate + '.html', candidate + '.js', candidate + '.mjs', candidate + '.css', path.join(candidate, 'index.html'), path.join(candidate, 'index.js')];
   return options.some(p => { try { return fs.statSync(p).isFile(); } catch { return false; } });
 }
+function inspectHtmlSinks(file, text) {
+  if (relative(file) === 'scripts/atina-ci-analysis.mjs') return;
+  const pattern = /\b([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\.(innerHTML|outerHTML)\s*(?:\+=|=(?!=|>))\s*/g;
+  for (const match of text.matchAll(pattern)) {
+    const start = match.index + match[0].length;
+    const expression = (text.slice(start, start + 500).split(/[;\n]/, 1)[0] || '').trim();
+    const staticLiteral = /^(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')$/.test(expression);
+    const sanitizer = /^(?:window\.)?(?:DOMPurify\.sanitize|sanitizeHTML|sanitizeHtml|escapeHTML|escapeHtml)\s*\(/.test(expression);
+    const severity = staticLiteral || sanitizer ? 'low' : 'medium';
+    const title = staticLiteral ? 'HTML estático atribuído ao DOM' : sanitizer ? 'Sanitizador explícito antes da atribuição HTML' : 'Atribuição HTML com conteúdo dinâmico';
+    const evidence = staticLiteral ? 'O valor parece ser uma literal sem interpolação; confirmar que não incorpora dados externos.' : sanitizer ? 'Foi reconhecida uma chamada de sanitização; rever a implementação e a configuração do sanitizador.' : 'O valor não foi reconhecido como literal estática nem como sanitização explícita; verificar a origem e a codificação do conteúdo.';
+    add('Segurança', severity, file, lineAt(text, match.index), title, match[2] + ' — ' + evidence, staticLiteral ? 'forte' : 'heurístico');
+  }
+  const insertion = /\b([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\.insertAdjacentHTML\s*\(\s*(['"])(?:beforebegin|afterbegin|beforeend|afterend)\2\s*,/g;
+  for (const match of text.matchAll(insertion)) {
+    const start = match.index + match[0].length;
+    const expression = (text.slice(start, start + 500).split(/[;\n]/, 1)[0] || '').trim();
+    const staticLiteral = /^(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')$/.test(expression);
+    add('Segurança', staticLiteral ? 'low' : 'medium', file, lineAt(text, match.index), staticLiteral ? 'HTML estático em insertAdjacentHTML' : 'Conteúdo dinâmico em insertAdjacentHTML', staticLiteral ? 'O valor parece literal; confirmar que não incorpora dados externos.' : 'Verificar a origem e a sanitização do HTML inserido.');
+  }
+}
 function scan(file, text, allFiles, textFiles) {
+  inspectHtmlSinks(file, text);
   const rules = [
     ['Segurança','high',/\beval\s*\(/g,'Uso de eval()','Rever execução dinâmica de código.'],
     ['Segurança','medium',/\bnew\s+Function\s*\(/g,'Construção dinâmica de funções','Rever a origem e a necessidade do código compilado.'],
     ['Segurança','medium',/\bdocument\.write\s*\(/g,'document.write()','Pode substituir o documento e introduzir riscos de injeção.'],
-    ['Segurança','medium',/\.innerHTML\s*=/g,'Atribuição a innerHTML','Confirmar sanitização de conteúdo não confiável.'],
-    ['Segurança','medium',/\.outerHTML\s*=/g,'Atribuição a outerHTML','Confirmar sanitização de conteúdo não confiável.'],
     ['Segurança','high',/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g,'Possível chave privada embutida','Verificar sem expor o conteúdo detetado.'],
     ['Segurança','high',/\b(?:ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|sk_live_[A-Za-z0-9]{16,})\b/g,'Possível credencial embutida','Verificar a ocorrência sem incluir o valor no relatório.'],
     ['Manutenção','low',/\bTODO\b|\bFIXME\b|\bHACK\b|\bXXX\b/g,'Marcador de trabalho pendente','Confirmar se continua válido.'],
