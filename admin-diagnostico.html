@@ -162,11 +162,7 @@ async function runCodeAudit(){
    const ext=file.path.split('.').pop().toLowerCase();
    if(!['html','htm','js','mjs','cjs','css'].includes(ext))continue;
    const base=file.path.split('/').pop().toLowerCase();
-   const refs=normalized.filter(other=>other.path!==file.path).reduce((count,other)=>{
-    const escaped=base.replace(/[.*+?^${}()|[\]\\]/g,'\\$('runDiagnosis').addEventListener('click',runDiagnosis);');
-    const re=new RegExp('(^|[^a-z0-9_-])'+escaped.replace(/\.(?=[^.]+$)/,'\\.')+'([^a-z0-9_-]|$)','i');
-    return count+(re.test(other.text)?1:0);
-   },0);
+   const refs=normalized.filter(other=>other.path!==file.path).reduce((count,other)=>count+(other.lower.includes(base)?1:0),0);
    const legacy=/(old|legacy|deprecated|obsolete|backup|backup-|v[0-9]+|diagnostic|diagnostico|teste-antigo|temp)/i.test(base);
    if(refs===0||legacy)candidates.push({path:file.path,refs,legacy,size:file.size,reason:refs===0?'Sem referência textual encontrada nos ficheiros analisados':'Nome sugere versão antiga ou temporária; confirmar utilização'});
   }
