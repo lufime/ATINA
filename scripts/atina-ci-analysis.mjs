@@ -74,7 +74,7 @@ function scan(file, text, allFiles, textFiles) {
       add('Base de dados', publicRead ? 'low' : 'high', file, lineAt(text, m.index), publicRead ? 'Política de leitura pública' : 'Política SQL permissiva', publicRead ? 'A leitura pública pode ser intencional; confirmar que a tabela não contém dados privados.' : 'Rever papéis e âmbito de acesso.');
     }
     for (const m of text.matchAll(/with\s+check\s*\(\s*true\s*\)/gi)) add('Base de dados','high',file,lineAt(text,m.index),'Política de escrita permissiva','Rever papéis e âmbito de acesso.');
-    for (const m of text.matchAll(/security\s+definer/gi)) if (!/set\s+search_path\s*=/i.test(text.slice(m.index,m.index+700))) add('Base de dados','medium',file,lineAt(text,m.index),'SECURITY DEFINER sem search_path próximo','Definir search_path explícito.');
+    for (const m of text.matchAll(/security\s+definer/gi)) if (!/set\s+search_path\s*(?:=|to)\s*/i.test(text.slice(m.index,m.index+1000))) add('Base de dados','medium',file,lineAt(text,m.index),'SECURITY DEFINER sem search_path próximo','Definir search_path explícito.');
     for (const m of text.matchAll(/grant\s+all[\s\S]{0,160}?\bto\s+(?:anon|public)\b/gi)) add('Base de dados','high',file,lineAt(text,m.index),'GRANT ALL para anon/public','Rever privilégios.');
   }
   const refs = [];
