@@ -3670,7 +3670,7 @@ function screen(id){
     modeBadge.setAttribute('aria-label','Modo de jogo');
     categoryRow?.insertBefore(modeBadge,categoryRow.firstChild);
    }
-   const modeNames={solo:'Jogar sozinho',mix:'Modo Mix',duel:'Duelo',party:'Equipas'};
+   const modeNames={solo:'Jogar sozinho',mix:'Modo Mix',duel:'Duelo',party:'Equipas',room:'Modo Sala'};
    modeBadge.textContent=modeNames[mode]||'Jogar sozinho';
    // Organizar o cabeçalho em três níveis: estatísticas, progresso e categoria/dificuldade.
    const liveStats=gameHud.querySelector('.atina-live-stats');
