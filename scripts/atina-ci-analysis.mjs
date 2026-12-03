@@ -85,10 +85,12 @@ function scan(file, text, allFiles, textFiles) {
   if (/\.(?:mjs|cjs|js|jsx|ts|tsx)$/i.test(file)) for (const m of text.matchAll(/\b(?:import|export)\s+(?:[^'"]*?\s+from\s+)?["'](\.[^"']+)["']|\brequire\s*\(\s*["'](\.[^"']+)["']\s*\)/g)) refs.push({0:m[0],index:m.index,1:m[1]||m[2]});
   for (const m of refs) if (!resolveLocal(file,m[1])) add('Arquitetura','medium',file,lineAt(text,m.index),'Referência local não resolvida',m[1],'heurístico');
 
-  const base = path.basename(file).replace(/\.[^.]+$/,'');
-  if (base.length > 5 && !/^(index|main|app|config|vite|next|eslint|prettier)$/i.test(base) && !/^(test|validate|generate|prepare)-/i.test(base)) {
-    const used = allFiles.some(other => other !== file && path.basename(other).includes(base)) || textFiles.some(other => other.file !== file && other.text.includes(base));
-    if (!used) add('Arquitetura','low',file,null,'Possível ficheiro sem referência pelo nome','Pode ser usado por carregamento dinâmico ou rotas; não prova obsolescência.');
+  if (/\.(?:mjs|cjs|js|css|html?)$/i.test(file)) {
+    const base = path.basename(file).replace(/\.[^.]+$/,'');
+    if (base.length > 5 && !/^(index|main|app|config|vite|next|eslint|prettier)$/i.test(base) && !/^(test|validate|generate|prepare)-/i.test(base)) {
+      const used = allFiles.some(other => other !== file && path.basename(other).includes(base)) || textFiles.some(other => other.file !== file && other.text.includes(base));
+      if (!used) add('Arquitetura','low',file,null,'Possível ficheiro sem referência pelo nome','Pode ser usado por carregamento dinâmico ou rotas; não prova obsolescência.');
+    }
   }
 }
 
