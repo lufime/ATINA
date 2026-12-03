@@ -59,13 +59,13 @@ for (const challenge of input) {
       for (const {page, info} of await commonsSearch(term)) {
         if (seen.has(page.pageid)) continue;
         seen.add(page.pageid);
-        const title = clean(page.title.replace(/^File:/, '').replace(/\\.[^.]+$/, ''));
+        const title = clean(page.title.replace(/^File:/, '').replace(/\.[^.]+$/, ''));
         const mime = info.mime ?? '';
         const license = metadata(info, 'LicenseShortName');
         const author = metadata(info, 'Artist');
         const licenseUrl = metadata(info, 'LicenseUrl');
         const description = metadata(info, 'ImageDescription');
-        if (!/^image\\/(jpeg|png|webp)$/i.test(mime)) continue;
+        if (!/^image\/(jpeg|png|webp)$/i.test(mime)) continue;
         if (!allowedLicense(license) || !author || !licenseUrl) continue;
         const haystack = norm(title + ' ' + description);
         const answerTokens = norm(answer).split(/[^a-z0-9]+/).filter(t => t.length > 2);
