@@ -1,7 +1,7 @@
 {
-  "version": "v1.4.84",
+  "version": "v1.4.85",
   "change_size": "pequena",
-  "updated_at": "2026-12-03T15:19:50+00:00",
-  "updated_at_display": "03/12/2026 às 15:19 (Portugal continental)",
-  "commit_sha": "69db9cac8111c24648dc6b2e0f5ee2607ffb7f3e"
+  "updated_at": "2026-12-03T15:25:31+00:00",
+  "updated_at_display": "03/12/2026 às 15:25 (Portugal continental)",
+  "commit_sha": "cacdfdba3e669a05c05d9b2f7717af0df9c6ad10"
 }
