@@ -21,7 +21,7 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;background:#081522;border:1px solid #36516e;border-radius:9px;padding:10px;font:12px/1.5 ui-monospace,monospace}
 .actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{flex:1 1 160px}
 @media(max-width:520px){body{padding:7px 6px 24px}header,.panel{padding:11px 9px;margin:7px 0}h1{font-size:18px}.item{grid-template-columns:1fr}.actions button{flex:1 1 100%}}
-.graph-tools{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,220px) auto;gap:8px;align-items:end;margin:10px 0}.graph-tools input,.graph-tools select{margin:0;min-width:0}.graph-wrap{overflow:auto;background:#081522;border:1px solid #36516e;border-radius:10px;padding:8px;min-height:220px}.dependency-graph{display:block;min-width:680px;width:100%;height:auto}.dependency-graph text{font:11px system-ui;fill:#f3f0e8}.dependency-graph .edge{stroke:#7890a8;stroke-width:1.4;opacity:.72}.dependency-graph .edge.import{stroke:#70b7ff}.dependency-graph .edge.dynamic{stroke:#d3ad68;stroke-dasharray:5 4}.dependency-graph .edge.event{stroke:#70d6a2}.dependency-graph .edge.asset{stroke:#aab6c5}.dependency-graph .node rect{fill:#142b43;stroke:#58728e;stroke-width:1.2;rx:7}.dependency-graph .node.entry rect{stroke:#d3ad68;stroke-width:2}.dependency-graph .node.event rect{stroke:#70d6a2}.dependency-graph .node text{pointer-events:none}.graph-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}.graph-legend span:before{content:'';display:inline-block;width:17px;border-top:3px solid currentColor;margin:0 5px 3px 0}.graph-detail{max-height:260px;overflow:auto;margin-top:8px}@media(max-width:650px){.graph-tools{grid-template-columns:1fr}.graph-tools button{width:100%}}
+.graph-tools{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,220px) auto;gap:8px;align-items:end;margin:10px 0}.graph-tools input,.graph-tools select{margin:0;min-width:0}.graph-wrap{overflow:auto;background:#081522;border:1px solid #36516e;border-radius:10px;padding:8px;min-height:220px}.dependency-graph{display:block;min-width:680px;width:100%;height:auto}.dependency-graph text{font:11px system-ui;fill:#f3f0e8}.dependency-graph .edge{stroke:#7890a8;stroke-width:1.4;opacity:.72}.dependency-graph .edge.import{stroke:#70b7ff}.dependency-graph .edge.dynamic{stroke:#d3ad68;stroke-dasharray:5 4}.dependency-graph .edge.event{stroke:#70d6a2}.dependency-graph .edge.asset{stroke:#aab6c5}.dependency-graph .node rect{fill:#142b43;stroke:#58728e;stroke-width:1.2;rx:7}.dependency-graph .node.entry rect{stroke:#d3ad68;stroke-width:2}.dependency-graph .node.event rect{stroke:#70d6a2}.dependency-graph .node text{pointer-events:none}.dependency-paths{display:grid;gap:8px;margin-top:8px}.dependency-path{border:1px solid var(--border);border-radius:8px;padding:9px;background:var(--panel)}.dependency-path strong{display:block}.dependency-path small{display:block;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.dependency-paths-controls{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,220px);gap:8px;margin:10px 0}.dependency-paths-controls select{margin:0;min-width:0}@media(max-width:650px){.dependency-paths-controls{grid-template-columns:1fr}}.graph-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}.graph-legend span:before{content:'';display:inline-block;width:17px;border-top:3px solid currentColor;margin:0 5px 3px 0}.graph-detail{max-height:260px;overflow:auto;margin-top:8px}@media(max-width:650px){.graph-tools{grid-template-columns:1fr}.graph-tools button{width:100%}}
 </style>
 </head>
 <body><main>
@@ -45,7 +45,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <h2 style="margin-top:16px">Ligações DOM e eventos</h2><div id="codeAuditDom"></div>
 <h2 style="margin-top:16px">Mapa de símbolos e pontos de entrada</h2><div id="codeAuditSymbols"></div>
 <h2 style="margin-top:16px">Fluxo de execução e dependências indiretas</h2><div id="codeAuditFlow"></div>
-<h2 style="margin-top:16px">Grafo visual de dependências e percursos</h2><p>Explora relações entre páginas, módulos, recursos, carregamentos dinâmicos e callbacks. O grafo é limitado para manter a administração responsiva; os detalhes completos ficam no relatório.</p><div class="graph-tools"><div><label for="dependencySearch">Pesquisar ficheiro ou símbolo</label><input id="dependencySearch" type="search" placeholder="Ex.: administrator.js"></div><div><label for="dependencyType">Tipo de ligação</label><select id="dependencyType"><option value="all">Todas as ligações</option><option value="entry">Entrada HTML</option><option value="import">Import / require</option><option value="asset">Recursos</option><option value="dynamic">Carregamento dinâmico</option><option value="event">Eventos e callbacks</option></select></div><button id="dependencyReset" class="secondary" type="button">Limpar filtros</button></div><div class="graph-legend"><span style="color:#d3ad68">Entrada HTML</span><span style="color:#70b7ff">Importação</span><span style="color:#aab6c5">Recurso</span><span style="color:#d3ad68">Dinâmica</span><span style="color:#70d6a2">Evento</span></div><div id="dependencyGraph" class="graph-wrap" role="img" aria-label="Grafo visual de relações entre ficheiros e eventos">Executa primeiro a auditoria profunda.</div><div id="dependencyGraphSummary" class="status" style="margin-top:8px">O grafo será construído com os resultados da próxima auditoria.</div><div id="dependencyGraphDetails" class="graph-detail"></div>
+<h2 style="margin-top:16px">Grafo visual de dependências e percursos</h2><p>Explora relações entre páginas, módulos, recursos, carregamentos dinâmicos e callbacks. O grafo é limitado para manter a administração responsiva; os detalhes completos ficam no relatório.</p><div class="graph-tools"><div><label for="dependencySearch">Pesquisar ficheiro ou símbolo</label><input id="dependencySearch" type="search" placeholder="Ex.: administrator.js"></div><div><label for="dependencyType">Tipo de ligação</label><select id="dependencyType"><option value="all">Todas as ligações</option><option value="entry">Entrada HTML</option><option value="import">Import / require</option><option value="asset">Recursos</option><option value="dynamic">Carregamento dinâmico</option><option value="event">Eventos e callbacks</option><option value="operation">Operações</option></select></div><button id="dependencyReset" class="secondary" type="button">Limpar filtros</button></div><div class="graph-legend"><span style="color:#d3ad68">Entrada HTML</span><span style="color:#70b7ff">Importação</span><span style="color:#aab6c5">Recurso</span><span style="color:#d3ad68">Dinâmica</span><span style="color:#70d6a2">Evento</span></div><div id="dependencyGraph" class="graph-wrap" role="img" aria-label="Grafo visual de relações entre ficheiros e eventos">Executa primeiro a auditoria profunda.</div><div id="dependencyGraphSummary" class="status" style="margin-top:8px">O grafo será construído com os resultados da próxima auditoria.</div><div id="dependencyGraphDetails" class="graph-detail"></div>
+<h3 style="margin-top:14px">Percursos funcionais encontrados</h3><p>Mostra cadeias estáticas desde páginas de entrada até operações identificadas no código, incluindo módulos intermédios e callbacks quando reconhecidos.</p><div class="dependency-paths-controls"><div><label for="dependencyPathEntry">Página de entrada</label><select id="dependencyPathEntry"><option value="all">Todas as páginas</option></select></div><div><label for="dependencyPathKind">Tipo de operação</label><select id="dependencyPathKind"><option value="all">Todas as operações</option><option value="Pedido HTTP">Pedidos HTTP</option><option value="Supabase / dados">Dados e funções remotas</option><option value="Autenticação">Autenticação</option><option value="Armazenamento local">Armazenamento local</option><option value="Navegação">Navegação</option><option value="Tempo real">Tempo real / comunicação</option><option value="Formulários">Formulários</option></select></div></div><div id="dependencyPathsSummary" class="status">Os percursos serão calculados na próxima auditoria.</div><div id="dependencyPaths" class="dependency-paths"></div>
 <h2 style="margin-top:16px">Ficheiros potencialmente isolados ou legados</h2><div id="codeAuditCandidates"></div>
 <h2 style="margin-top:16px">Duplicados exatos</h2><div id="codeAuditDuplicates"></div>
 <h2 style="margin-top:16px">Segurança e exposição</h2><div id="codeAuditSecurity"></div>
@@ -349,7 +350,17 @@ async function runFunctionalAudit(){
 $('runFunctionalAudit').addEventListener('click',runFunctionalAudit);
 $('copyFunctionalAudit').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(functionalAuditText);setStatus('functionalAuditStatus','Relatório funcional copiado.');}catch(e){setStatus('functionalAuditStatus','Não foi possível copiar automaticamente; seleciona o relatório.');}});
 
-let dependencyGraphData={nodes:[],edges:[]};
+let dependencyGraphData={nodes:[],edges:[]},dependencyPathData=[];
+function renderDependencyPaths(){
+ const root=$('dependencyPaths'),summary=$('dependencyPathsSummary');root.replaceChildren();
+ const entry=$('dependencyPathEntry').value,kind=$('dependencyPathKind').value;
+ const filtered=dependencyPathData.filter(p=>(entry==='all'||p.entry===entry)&&(kind==='all'||p.kind===kind));
+ summary.textContent=filtered.length+' percurso(s) encontrados · '+dependencyPathData.length+' no total. Caminhos estáticos mais curtos, não prova de execução.';
+ if(!filtered.length){root.textContent='Nenhum percurso corresponde aos filtros atuais.';return;}
+ for(const p of filtered.slice(0,120)){const card=document.createElement('div');card.className='dependency-path';const title=document.createElement('strong');title.textContent=p.entry+' → '+p.operation;const chain=document.createElement('small');chain.textContent=p.nodes.join(' → ');const meta=document.createElement('small');meta.textContent=p.kind+' · '+p.confidence+' · '+p.hops+' ligações';card.append(title,chain,meta);root.append(card);}
+ if(filtered.length>120){const note=document.createElement('small');note.textContent=(filtered.length-120)+' percursos adicionais omitidos da vista; constam do relatório.';root.append(note);}
+}
+$('dependencyPathEntry').addEventListener('change',renderDependencyPaths);$('dependencyPathKind').addEventListener('change',renderDependencyPaths);
 function renderDependencyGraph(){
  const root=$('dependencyGraph'),summary=$('dependencyGraphSummary'),details=$('dependencyGraphDetails');
  root.replaceChildren();details.replaceChildren();
@@ -379,7 +390,7 @@ $('dependencyType').addEventListener('change',renderDependencyGraph);
 $('dependencyReset').addEventListener('click',()=>{$('dependencySearch').value='';$('dependencyType').value='all';renderDependencyGraph();});
 async function runCodeAudit(){
  const button=$('runCodeAudit');button.disabled=true;
- for(const id of ['codeAuditCandidates','codeAuditDynamic','codeAuditDom','codeAuditDuplicates','codeAuditInventory','codeAuditBroken','codeAuditCycles','codeAuditStats','codeAuditSecurity','codeAuditQuality','codeAuditSql','codeAuditAccessibility','codeAuditIntegrations','codeAuditTests','codeAuditConfig'])$(id).replaceChildren();dependencyGraphData={nodes:[],edges:[]};$('dependencyGraph').textContent='A construir grafo…';$('dependencyGraphSummary').textContent='A recolher relações…';$('dependencyGraphDetails').replaceChildren();
+ for(const id of ['codeAuditCandidates','codeAuditDynamic','codeAuditDom','codeAuditDuplicates','codeAuditInventory','codeAuditBroken','codeAuditCycles','codeAuditStats','codeAuditSecurity','codeAuditQuality','codeAuditSql','codeAuditAccessibility','codeAuditIntegrations','codeAuditTests','codeAuditConfig'])$(id).replaceChildren();dependencyGraphData={nodes:[],edges:[]};dependencyPathData=[];$('dependencyGraph').textContent='A construir grafo…';$('dependencyGraphSummary').textContent='A recolher relações…';$('dependencyGraphDetails').replaceChildren();$('dependencyPaths').replaceChildren();$('dependencyPathsSummary').textContent='A calcular percursos…';dependencyGraphData={nodes:[],edges:[]};$('dependencyGraph').textContent='A construir grafo…';$('dependencyGraphSummary').textContent='A recolher relações…';$('dependencyGraphDetails').replaceChildren();
  $('codeAuditReport').textContent='A preparar análise…';$('copyCodeAudit').disabled=true;
  setStatus('codeAuditStatus','A identificar a branch principal e a obter a árvore completa do GitHub…');
  const started=Date.now();
@@ -443,37 +454,6 @@ async function runCodeAudit(){
    stack.pop();active.delete(node);
   }
   for(const node of edges.keys())walk(node);
-  const graphNodes=new Map(),graphEdges=[],graphEdgeKeys=new Set();
-  const addGraphNode=(id,label,group,meta)=>{if(!graphNodes.has(id))graphNodes.set(id,{id,label,group,meta:meta||''});};
-  const addGraphEdge=(from,to,type,label)=>{if(from===to)return;const key=from+'|'+to+'|'+type;if(graphEdgeKeys.has(key))return;graphEdgeKeys.add(key);graphEdges.push({from,to,type,label});};
-  for(const file of contents){
-   if(!/\.(?:html?|js|mjs|cjs|jsx|ts|tsx|css)$/i.test(file.path))continue;
-   const isHtml=/\.html?$/i.test(file.path),sourceId='file:'+file.path;
-   addGraphNode(sourceId,file.path,isHtml?'entry':'file',isHtml?'Página HTML':'Ficheiro de código/recurso');
-   for(const refItem of refsByFile.get(file.path)||[]){
-    if(!refItem.target||!known.has(refItem.target))continue;
-    const targetId='file:'+refItem.target,isTargetHtml=/\.html?$/i.test(refItem.target);
-    addGraphNode(targetId,refItem.target,isTargetHtml?'entry':'file',isTargetHtml?'Página HTML':'Ficheiro de código/recurso');
-    const relation=isHtml&&refItem.kind==='asset'&&/\.(?:js|mjs|cjs)$/i.test(refItem.target)?'entry':refItem.kind==='import'?'import':'asset';
-    addGraphEdge(sourceId,targetId,relation,relation==='entry'?'Carregado por HTML':relation==='import'?'Import / require':'Referência de recurso');
-   }
-  }
-  for(const [target,sources] of dynamicHints){
-   const targetId='file:'+target;addGraphNode(targetId,target,'file','Destino de referência dinâmica');
-   for(const source of sources){const sourceId='file:'+source;addGraphNode(sourceId,source,/\.html?$/i.test(source)?'entry':'file','Origem da referência');addGraphEdge(sourceId,targetId,'dynamic','Pista textual de caminho dinâmico');}
-  }
-  for(const refItem of eventHandlerRefs){
-   const eventId='event:'+refItem.name+':'+refItem.event+':'+refItem.file;
-   addGraphNode(eventId,refItem.name+' · '+refItem.event,'event','Callback detetado em '+refItem.file);
-   const sourceId='file:'+refItem.file;addGraphNode(sourceId,refItem.file,/\.html?$/i.test(refItem.file)?'entry':'file','Origem do registo de evento');
-   addGraphEdge(sourceId,eventId,'event',refItem.kind+' · '+refItem.event);
-   const defs=symbolMap.get(refItem.name)||[];
-   for(const def of defs){const defId='file:'+def.file;addGraphNode(defId,def.file,/\.html?$/i.test(def.file)?'entry':'file','Definição de símbolo');addGraphEdge(eventId,defId,'event','Possível definição do callback');}
-  }
-  dependencyGraphData={nodes:[...graphNodes.values()],edges:graphEdges};
-  renderDependencyGraph();
-  const graphCounts={};graphEdges.forEach(e=>graphCounts[e.type]=(graphCounts[e.type]||0)+1);
-  auditCard($('codeAuditFlow'),'Grafo de dependências',graphNodes.size+' nós e '+graphEdges.length+' ligações · '+Object.entries(graphCounts).map(([k,v])=>k+': '+v).join(' · ')+'. Limite visual: 72 nós e 160 ligações por vista.','ok');
   const hashGroups=new Map();
   for(const f of all){if(!hashGroups.has(f.sha))hashGroups.set(f.sha,[]);hashGroups.get(f.sha).push(f.path);}
   const duplicates=[...hashGroups.values()].filter(g=>g.length>1);
@@ -602,6 +582,96 @@ async function runCodeAudit(){
    indirectLoads:indirectLoadHints.length,
    noEvidence:symbolUsage.filter(x=>x.mentions===0&&x.calls===0&&!x.imported&&!x.globalExposure&&!x.entry&&!x.eventBound&&!x.exported).length
   };
+  const graphNodes=new Map(),graphEdges=[],graphEdgeKeys=new Set();
+  const addGraphNode=(id,label,group,meta)=>{if(!graphNodes.has(id))graphNodes.set(id,{id,label,group,meta:meta||''});};
+  const addGraphEdge=(from,to,type,label)=>{if(from===to)return;const key=from+'|'+to+'|'+type;if(graphEdgeKeys.has(key))return;graphEdgeKeys.add(key);graphEdges.push({from,to,type,label});};
+  for(const file of contents){
+   if(!/\.(?:html?|js|mjs|cjs|jsx|ts|tsx|css)$/i.test(file.path))continue;
+   const isHtml=/\.html?$/i.test(file.path),sourceId='file:'+file.path;
+   addGraphNode(sourceId,file.path,isHtml?'entry':'file',isHtml?'Página HTML':'Ficheiro de código/recurso');
+   for(const refItem of refsByFile.get(file.path)||[]){
+    if(!refItem.target||!known.has(refItem.target))continue;
+    const targetId='file:'+refItem.target,isTargetHtml=/\.html?$/i.test(refItem.target);
+    addGraphNode(targetId,refItem.target,isTargetHtml?'entry':'file',isTargetHtml?'Página HTML':'Ficheiro de código/recurso');
+    const relation=isHtml&&refItem.kind==='asset'&&/\.(?:js|mjs|cjs)$/i.test(refItem.target)?'entry':refItem.kind==='import'?'import':'asset';
+    addGraphEdge(sourceId,targetId,relation,relation==='entry'?'Carregado por HTML':relation==='import'?'Import / require':'Referência de recurso');
+   }
+  }
+  for(const [target,sources] of dynamicHints){
+   const targetId='file:'+target;addGraphNode(targetId,target,'file','Destino de referência dinâmica');
+   for(const source of sources){const sourceId='file:'+source;addGraphNode(sourceId,source,/\.html?$/i.test(source)?'entry':'file','Origem da referência');addGraphEdge(sourceId,targetId,'dynamic','Pista textual de caminho dinâmico');}
+  }
+  for(const refItem of eventHandlerRefs){
+   const eventId='event:'+refItem.name+':'+refItem.event+':'+refItem.file;
+   addGraphNode(eventId,refItem.name+' · '+refItem.event,'event','Callback detetado em '+refItem.file);
+   const sourceId='file:'+refItem.file;addGraphNode(sourceId,refItem.file,/\.html?$/i.test(refItem.file)?'entry':'file','Origem do registo de evento');
+   addGraphEdge(sourceId,eventId,'event',refItem.kind+' · '+refItem.event);
+   const defs=symbolMap.get(refItem.name)||[];
+   for(const def of defs){const defId='file:'+def.file;addGraphNode(defId,def.file,/\.html?$/i.test(def.file)?'entry':'file','Definição de símbolo');addGraphEdge(eventId,defId,'event','Possível definição do callback');}
+  }
+  const operationPatterns=[
+   {kind:'Pedido HTTP',re:/\bfetch\s*\(/g},
+   {kind:'Supabase / dados',re:/\b(?:\.from|\.rpc|functions\.invoke)\s*\(/g},
+   {kind:'Autenticação',re:/\b(?:signInWithPassword|signOut|getSession|onAuthStateChange|refreshSession)\s*\(/g},
+   {kind:'Armazenamento local',re:/\b(?:localStorage|sessionStorage|indexedDB)\s*(?:\.|\[)/g},
+   {kind:'Navegação',re:/\b(?:location\s*\.\s*(?:href\s*=|assign\s*\(|replace\s*\()|window\s*\.\s*location\s*\.\s*(?:href\s*=|assign\s*\(|replace\s*\()|history\s*\.\s*pushState\s*\()/g},
+   {kind:'Tempo real',re:/\b(?:new\s+WebSocket|BroadcastChannel|\.channel\s*\()/g},
+   {kind:'Formulários',re:/\b(?:requestSubmit|submit)\s*\(/g}
+  ];
+  const operationNodes=[];
+  for(const file of contents){
+   if(!/\.(?:html?|js|mjs|cjs|jsx|ts|tsx)$/i.test(file.path))continue;
+   const sourceId='file:'+file.path;let fileOps=0;
+   for(const pattern of operationPatterns){
+    pattern.re.lastIndex=0;let match;
+    while((match=pattern.re.exec(file.text))!==null&&fileOps<18&&operationNodes.length<700){
+     const line=file.text.slice(0,match.index).split(/\r?\n/).length;
+     const snippet=file.text.slice(match.index,match.index+100).split(/\r?\n/)[0].replace(/\s+/g,' ').trim();
+     const opId='operation:'+file.path+':'+pattern.kind+':'+line+':'+fileOps;
+     const label=pattern.kind+' · '+file.path.split('/').pop()+':'+line;
+     addGraphNode(opId,label,'operation',snippet);
+     addGraphEdge(sourceId,opId,'operation',pattern.kind);
+     operationNodes.push({id:opId,file:file.path,kind:pattern.kind,line,label});
+     fileOps++;
+    }
+   }
+  }
+  dependencyGraphData={nodes:[...graphNodes.values()],edges:graphEdges};
+  const adjacency=new Map();
+  for(const edge of graphEdges){if(!['entry','import','dynamic','event','operation'].includes(edge.type))continue;if(!adjacency.has(edge.from))adjacency.set(edge.from,[]);adjacency.get(edge.from).push(edge);}
+  const htmlEntries=contents.filter(f=>/\.html?$/i.test(f.path)).map(f=>f.path);
+  const dependencyPathData=[];
+  for(const entry of htmlEntries){
+   const rootId='file:'+entry,queue=[{id:rootId,path:[entry],types:[]}],seen=new Set([rootId]),found=new Set();
+   while(queue.length&&found.size<35){
+    const current=queue.shift();
+    for(const edge of adjacency.get(current.id)||[]){
+     if(edge.type==='operation'){
+      const op=operationNodes.find(o=>o.id===edge.to);if(!op)continue;
+      const key=op.id;if(found.has(key))continue;found.add(key);
+      const types=current.types.concat(edge.type);
+      const confidence=types.includes('dynamic')?'Indiciário':types.includes('event')?'Provável · evento':'Estrutural';
+      dependencyPathData.push({entry,operation:op.label,kind:op.kind,nodes:current.path.concat(op.label),confidence,hops:types.length});
+      continue;
+     }
+     if(seen.has(edge.to))continue;
+     seen.add(edge.to);
+     const node=graphNodes.get(edge.to);if(!node)continue;
+     queue.push({id:edge.to,path:current.path.concat(node.label),types:current.types.concat(edge.type)});
+    }
+   }
+   if(dependencyPathData.length>=500)break;
+  }
+  dependencyPathData.sort((a,b)=>a.entry.localeCompare(b.entry)||a.kind.localeCompare(b.kind)||a.operation.localeCompare(b.operation));
+  const entrySelect=$('dependencyPathEntry'),selectedEntry=entrySelect.value;
+  entrySelect.replaceChildren();const allOption=document.createElement('option');allOption.value='all';allOption.textContent='Todas as páginas';entrySelect.append(allOption);
+  for(const entry of [...new Set(dependencyPathData.map(p=>p.entry))].sort()){const option=document.createElement('option');option.value=entry;option.textContent=entry;entrySelect.append(option);}
+  entrySelect.value=[...entrySelect.options].some(o=>o.value===selectedEntry)?selectedEntry:'all';
+  renderDependencyPaths();
+  const graphCounts={};graphEdges.forEach(e=>graphCounts[e.type]=(graphCounts[e.type]||0)+1);
+  auditCard($('codeAuditFlow'),'Grafo de dependências',graphNodes.size+' nós e '+graphEdges.length+' ligações · '+Object.entries(graphCounts).map(([k,v])=>k+': '+v).join(' · ')+'.','ok');
+  auditCard($('codeAuditFlow'),'Operações identificadas',operationNodes.length+' ocorrências de pedidos, dados, autenticação, armazenamento, navegação, tempo real e formulários. Deteção por padrões, sem confirmação de execução.','');
+  auditCard($('codeAuditFlow'),'Percursos funcionais',dependencyPathData.length+' caminhos estáticos de páginas HTML até operações; máximo de 35 por página e 500 no total. Caminhos ausentes podem depender de execução dinâmica ou lógica não reconhecida.','ok');
   const unresolvedDom=domSelectors.filter(x=>!domIds.has(x.target));
   const unresolvedData=dataAccess.filter(x=>!dataAttrs.has(x.attr));
   const testCoverageRatio=sourceFiles.length?Math.round(testFiles.length/sourceFiles.length*100):0;
@@ -763,6 +833,11 @@ async function runCodeAudit(){
    '- Ligações: '+graphEdges.length,
    ...Object.entries(graphCounts).map(([k,v])=>'- '+k+': '+v),
    ...graphEdges.map(e=>'- '+e.from+' → '+e.to+' · '+e.label),
+   '','PERCURSOS FUNCIONAIS',
+   '- Percursos encontrados: '+dependencyPathData.length,
+   ...dependencyPathData.map(p=>'- '+p.entry+' → '+p.nodes.slice(1).join(' → ')+' · '+p.kind+' · '+p.confidence),
+   '','OPERAÇÕES IDENTIFICADAS',
+   ...operationNodes.map(o=>'- '+o.file+' linha '+o.line+' · '+o.kind+' · '+o.label),
    '','MAPA DE SÍMBOLOS',...symbolUsage.map(x=>'- '+x.name+' · '+x.classification+' · '+x.declarations.map(d=>d.file+' ['+d.kind+']').join(', ')+' · '+x.mentions+' referência(s) · '+x.calls+' chamada(s) · '+x.files+' ficheiro(s) com ocorrência'+(x.exported?' · export':'')+(x.globalExposure?' · global':'')+(x.eventBound?' · evento '+x.eventRefs.map(r=>r.event).join('/'):' ')),
    '','FLUXO DE EXECUÇÃO E EVENTOS',...(eventHandlerRefs.length?eventHandlerRefs.map(x=>'- '+x.name+' · '+x.event+' · '+x.file+' · '+x.kind):['- Nenhuma ligação nominal a evento detetada']),
    '','CARREGAMENTOS INDIRETOS',...(indirectLoadHints.length?indirectLoadHints.map(x=>'- '+x.file+' linha '+x.line+' · '+x.kind+' · '+x.target):['- Nenhum padrão detetado']),
