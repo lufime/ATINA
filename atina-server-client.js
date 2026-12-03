@@ -1210,7 +1210,7 @@ async function atinaServerStart(gameMode, category = null, geographicScope = 'To
       p_category: category,
       p_timed_mode_seconds: Number.isFinite(duration) ? duration : 60,
       p_challenge_count: challengeCount,
-      p_device_token: ['solo', 'mix'].includes(gameMode) && atinaCloudProfile
+      p_device_token: ['solo', 'mix'].includes(gameMode) && atinaAccountSessionToken()
         ? atinaAccountSessionToken() : null,
       p_geographic_scope: ['Portugal', 'Internacional', 'Universal'].includes(geographicScope) ? geographicScope : 'Todos',
       p_only_with_images: onlyWithImages === true
