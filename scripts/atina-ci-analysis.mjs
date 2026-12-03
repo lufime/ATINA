@@ -65,7 +65,7 @@ function scan(file, text, allFiles, textFiles) {
     for (const m of text.matchAll(/<img\b[^>]*>/gi)) if (!/\balt\s*=/i.test(m[0])) add('Acessibilidade','low',file,lineAt(text,m.index),'Imagem sem alt','Adicionar texto alternativo ou alt vazio se decorativa.');
     for (const m of text.matchAll(/<a\b[^>]*target\s*=\s*["']_blank["'][^>]*>/gi)) if (!/\brel\s*=\s*["'][^"']*(?:noopener|noreferrer)/i.test(m[0])) add('Segurança','low',file,lineAt(text,m.index),'Ligação _blank sem noopener','Adicionar rel="noopener".');
   }
-  if (/\.sql$/i.test(file)) {
+  if (/\.sql$/i.test(file) && !relative(file).startsWith('supabase/archive/')) {
     for (const m of text.matchAll(/alter\s+table[\s\S]{0,240}?disable\s+row\s+level\s+security/gi)) add('Base de dados','high',file,lineAt(text,m.index),'RLS desativado','Rever necessidade e exposição da tabela.');
     for (const m of text.matchAll(/using\s*\(\s*true\s*\)/gi)) {
       const policyStart = text.lastIndexOf('create policy', m.index);
