@@ -265,6 +265,28 @@ try {
     'A nova pista revelada deve ficar selecionada automaticamente.');
   assert.equal(await page.locator('#clues').evaluate(el => getComputedStyle(el).display), 'none',
     'A lista vertical deve continuar oculta após nova revelação.');
+  // Percurso funcional: resposta errada mantém a ronda aberta e permite nova tentativa.
+  await page.locator('#answer').fill('Resposta errada');
+  await page.locator('#submit').click();
+  await page.waitForFunction(() => window.__rpcCalls.filter(call => call.name === 'atina_v2_local_submit_answer').length === 1, null, {timeout:5000});
+  await page.waitForFunction(() => document.querySelector('#feedback')?.textContent.includes('Resposta errada'), null, {timeout:5000});
+  assert.equal(await page.locator('#answer').isEnabled(), true,
+    'Uma resposta incorreta não deve bloquear a ronda nem impedir nova tentativa.');
+  assert.equal(await page.evaluate(() => window.__rpcCalls.find(call => call.name === 'atina_v2_local_submit_answer')?.args.p_answer), 'Resposta errada',
+    'A resposta escrita deve ser enviada ao servidor de jogo.');
+
+  // Percurso funcional: resposta correta bloqueia a ronda e apresenta a continuação.
+  await page.locator('#answer').fill('Resposta ATINA');
+  await page.locator('#submit').click();
+  await page.waitForFunction(() => window.__rpcCalls.filter(call => call.name === 'atina_v2_local_submit_answer').length === 2, null, {timeout:5000});
+  await page.waitForFunction(() => document.querySelector('#feedback')?.textContent.includes('Certo!'), null, {timeout:5000});
+  assert.equal(await page.locator('#answer').isDisabled(), true,
+    'Uma resposta correta deve bloquear novas respostas na mesma ronda.');
+  assert.equal(await page.locator('#continue').isVisible(), true,
+    'Uma resposta correta deve disponibilizar a continuação da partida.');
+  assert.equal(await page.evaluate(() => window.__rpcCalls.filter(call => call.name === 'atina_v2_local_submit_answer').length), 2,
+    'A resposta correta deve originar exatamente duas submissões, incluindo a tentativa incorreta anterior.');
+
   // Regressão crítica: Mix também tem de abrir uma partida renderizada.
   await page.evaluate(() => showHomePage('play'));
   await page.locator('#mix').click();
@@ -279,6 +301,17 @@ try {
   assert.equal(await page.evaluate(() =>
     window.__rpcCalls.filter(call => call.name === 'atina_v2_start_local_game').length
   ), 2, 'Mix deve criar uma sessão própria no servidor.');
+  // Percurso funcional: PASSO fecha a ronda e apresenta feedback e continuação.
+  await page.locator('#pass').click();
+  await page.waitForFunction(() => window.__rpcCalls.filter(call => call.name === 'atina_v2_local_pass_challenge').length === 1, null, {timeout:5000});
+  await page.waitForFunction(() => document.querySelector('#feedback')?.textContent.includes('Desafio passado'), null, {timeout:5000});
+  assert.equal(await page.locator('#answer').isDisabled(), true,
+    'Passar um desafio deve bloquear novas respostas nessa ronda.');
+  assert.equal(await page.locator('#continue').isVisible(), true,
+    'Passar um desafio deve disponibilizar a continuação.');
+  assert.equal(await page.evaluate(() => window.__rpcCalls.find(call => call.name === 'atina_v2_local_pass_challenge')?.args.p_session_id), '00000000-0000-4000-8000-000000000001',
+    'A ação PASSO deve ser enviada para a sessão ativa do servidor.');
+
   // A modalidade removida não pode reaparecer nem iniciar uma partida.
   await page.evaluate(() => showHomePage('categories'));
   await page.waitForFunction(() => {
