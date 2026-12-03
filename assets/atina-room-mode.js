@@ -12,7 +12,7 @@
     roomButton.id = 'networkMode'; roomButton.textContent = '👥 Jogar em sala';
     roomButton.addEventListener('click', () => {
       $('networkEntry').classList.remove('hidden');
-      atinaFillNetworkNickname(); $('networkNickname').focus();
+      atinaFillNetworkNickname();
     });
     play.querySelector('.actions')?.appendChild(roomButton);
     const quickPlay = document.querySelector('.atina-fast-play-grid');
@@ -30,7 +30,7 @@
     entry.id = 'networkEntry'; entry.className = 'card hidden'; entry.style.margin = '14px 0';
     entry.innerHTML = '<div class="row"><h2 style="margin:0">Modo Sala</h2><button type="button" class="btn secondary" id="networkEntryBack">Voltar</button></div>' +
       '<p class="muted small">Cria uma sala e partilha o código, ou entra numa sala existente.</p>' +
-      '<label class="section" for="networkNickname">Pseudónimo</label><input id="networkNickname" class="answer" maxlength="20" autocomplete="nickname" placeholder="O teu pseudónimo">' +
+      '<div class="section">Pseudónimo</div><div id="networkNickname" class="muted" aria-live="polite" style="padding:8px 0 14px;font-size:1.15rem;font-weight:700"></div>' +
       '<label class="section" for="networkMaxPlayers">Máximo de jogadores</label><select id="networkMaxPlayers" class="answer">' +
       '<option value="2">2 jogadores</option><option value="4" selected>4 jogadores</option><option value="6">6 jogadores</option><option value="8">8 jogadores</option><option value="10">10 jogadores</option><option value="12">12 jogadores</option></select>' +
       '<button type="button" class="btn full" id="networkCreateRoom">Criar sala</button><div style="height:1px;background:var(--line);margin:16px 0"></div>' +
