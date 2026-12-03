@@ -310,7 +310,7 @@ async function runFunctionalAudit(){
   const tests=files.filter(x=>/(^|\/)(__tests__|tests?|specs?)(\/|$)|\.(test|spec)\.[cm]?[jt]sx?$/i.test(x.path));
   const workflows=files.filter(x=>/^\.github\/workflows\/.+\.ya?ml$/i.test(x.path));
   add('suites','Ficheiros de teste',tests.length+' ficheiro(s) encontrados. O inventário não representa cobertura executada.','INFO');
-  add('suites','Workflows de CI',workflows.length+' workflow(s) encontrados. Os resultados de execução não são consultados nesta verificação.','INFO');
+  add('suites','Workflows de CI',workflows.length+' workflow(s) encontrados. O estado das execuções recentes é consultado separadamente abaixo.','INFO');
   for(const f of tests.slice(0,100))add('suites',f.path,'Ficheiro de teste identificado na branch '+branch+'.','INFO');
   for(const f of workflows)add('suites',f.path,'Workflow de integração contínua identificado.','INFO');
   let ciRuns=[];
