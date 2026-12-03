@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14243a">
-<title>ATINA · Centro de diagnóstico</title>
+<title>ATINA · Análise e manutenção</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#0b1421;color:#f3f0e8;--panel:#14243a;--line:#36516e;--gold:#d3ad68;--muted:#aab6c5}
 *{box-sizing:border-box}body{margin:0;padding:14px 10px 32px;background:radial-gradient(ellipse at top,#1b3049,#0b1421 65%)}main{max-width:900px;margin:auto}
@@ -24,13 +24,23 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 </style>
 </head>
 <body><main>
-<header><div><h1>ATINA · Centro de diagnóstico</h1><p style="margin:4px 0 0">Saúde, manutenção, cópias e qualidade do sistema</p></div><button id="logout" class="secondary hidden" type="button">Terminar sessão</button></header>
+<header><div><h1>ATINA · Análise e manutenção</h1><p style="margin:4px 0 0">Área única de análise técnica, erros, cópias e melhorias</p></div><button id="logout" class="secondary hidden" type="button">Terminar sessão</button></header>
 <section class="panel" id="loginPanel"><h2>Acesso administrativo</h2><p>Entra com a conta autorizada para consultar dados de produção.</p><label for="email">Email</label><input id="email" type="email" autocomplete="username"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password"><button id="login" type="button">Entrar</button><p id="loginStatus" class="status" role="status">Aguardando autenticação.</p></section>
 <div id="workspace" class="hidden">
-<nav class="tabs" aria-label="Áreas da ferramenta"><button data-tab="diagnosis" aria-selected="true">Diagnóstico</button><button data-tab="errors" aria-selected="false">Erros</button><button data-tab="backup" aria-selected="false">Cópias</button><button data-tab="actions" aria-selected="false">Correções e melhorias</button></nav>
+<nav class="tabs" aria-label="Áreas da ferramenta"><button data-tab="diagnosis" aria-selected="true">Diagnóstico</button><button data-tab="errors" aria-selected="false">Erros</button><button data-tab="backup" aria-selected="false">Cópias</button><button data-tab="actions" aria-selected="false">Correções e melhorias</button><button data-tab="codeAudit" aria-selected="false">Auditoria de código</button></nav>
 <section class="panel" data-panel="diagnosis"><h2>Diagnóstico completo</h2><p>Verificações de ficheiros publicados, scripts, estilos, ligações, interface móvel, armazenamento e conectividade com a base de dados. As verificações são de leitura.</p><div class="actions"><button id="runDiagnosis" type="button">Executar diagnóstico</button><button id="copyReport" class="secondary" type="button" disabled>Copiar relatório</button></div><p id="diagStatus" class="status" role="status">Ainda não foi executado.</p><div class="grid" id="diagStats"></div><div id="diagItems"></div><h2 style="margin-top:16px">Relatório técnico</h2><pre id="diagReport">Sem relatório.</pre></section>
 <section class="panel hidden" data-panel="errors"><h2>Gestão de erros</h2><p>Consulta os reports submetidos e acompanha o estado. Esta área não altera nem elimina reports.</p><button id="loadErrors" type="button">Atualizar reports</button><p id="errorsStatus" class="status">Ainda não foram consultados.</p><div id="errorsList"></div></section>
 <section class="panel hidden" data-panel="backup"><h2>Cópias de segurança</h2><p>A exportação desta ferramenta inclui apenas configurações operacionais autorizadas. Não é uma cópia integral da base de dados nem substitui as cópias geridas pelo Supabase.</p><div class="actions"><button id="exportBackup" type="button">Exportar configurações</button><button id="validateBackup" class="secondary" type="button">Validar ficheiro</button></div><label for="backupFile">Ficheiro de cópia para validar</label><input id="backupFile" type="file" accept="application/json,.json"><p id="backupStatus" class="status">Nenhuma cópia exportada ou validada nesta sessão.</p><p><a class="action secondary" href="https://supabase.com/dashboard/project/qvvlqrgbtjujsejvenld" target="_blank" rel="noopener">Abrir painel de produção do Supabase</a></p><p class="muted">Para recuperação integral, usar a funcionalidade de backups geridos do projeto e testar a restauração. A importação de ficheiros nesta ferramenta está deliberadamente desativada para proteger os dados.</p></section>
+<section class="panel hidden" data-panel="codeAudit">
+<h2>Auditoria de código e arquitetura</h2>
+<p>Analisa a árvore do repositório, procura ficheiros sem referências, recursos duplicados e vestígios de sistemas antigos. Os resultados são candidatos a revisão: referências dinâmicas, carregamento por configuração e integrações externas podem não ser detetados. Nada é apagado automaticamente.</p>
+<div class="actions"><button id="runCodeAudit" type="button">Analisar código do repositório</button><button id="copyCodeAudit" class="secondary" type="button" disabled>Copiar relatório</button></div>
+<p id="codeAuditStatus" class="status" role="status">A auditoria ainda não foi executada.</p>
+<div class="grid" id="codeAuditStats"></div>
+<h2 style="margin-top:16px">Ficheiros a rever</h2><div id="codeAuditCandidates"></div>
+<h2 style="margin-top:16px">Duplicados exatos</h2><div id="codeAuditDuplicates"></div>
+<h2 style="margin-top:16px">Relatório completo</h2><pre id="codeAuditReport">Sem relatório.</pre>
+</section>
 <section class="panel hidden" data-panel="actions"><h2>Plano de correções e melhorias</h2><p>As recomendações são geradas a partir dos resultados do diagnóstico. A ferramenta não aplica alterações automaticamente. Cada correção deve ser revista, testada e aprovada antes de ser publicada.</p><button id="makePlan" type="button">Gerar plano de ação</button><div id="planList"></div><button id="downloadPlan" class="secondary" type="button" disabled>Descarregar plano</button></section>
 </div>
 </main>
@@ -117,6 +127,71 @@ async function runDiagnosis(){
  setStatus('diagStatus',errors?'Concluído com '+errors+' erro(s) e '+warnings+' aviso(s).':warnings?'Concluído com '+warnings+' aviso(s).':'Concluído sem erros detetados.');
  $('runDiagnosis').disabled=false;
 }
+
+const AUDIT_REPO='lufime/ATINA',AUDIT_REF='feature/admin-analise-unificada';
+let codeAuditText='';
+function auditEscape(v){return safe(v);}
+async function runCodeAudit(){
+ const button=$('runCodeAudit');button.disabled=true;
+ setStatus('codeAuditStatus','A obter inventário do GitHub…');
+ $('codeAuditCandidates').replaceChildren();$('codeAuditDuplicates').replaceChildren();$('codeAuditStats').replaceChildren();
+ try{
+  const treeResponse=await fetch('https://api.github.com/repos/'+AUDIT_REPO+'/git/trees/'+encodeURIComponent(AUDIT_REF)+'?recursive=1',{headers:{Accept:'application/vnd.github+json'}});
+  if(!treeResponse.ok)throw new Error('GitHub respondeu HTTP '+treeResponse.status+'.');
+  const tree=await treeResponse.json();if(tree.truncated)throw new Error('O inventário do repositório foi truncado pelo GitHub; análise incompleta.');
+  const all=(tree.tree||[]).filter(x=>x.type==='blob');
+  const sourceFiles=all.filter(x=>/\.(html?|js|mjs|cjs|css)$/i.test(x.path)&&!/(^|\/)(vendor|node_modules|dist|build|\.git)(\/|$)/i.test(x.path));
+  const scanFiles=sourceFiles.slice(0,140);
+  if(sourceFiles.length>scanFiles.length)throw new Error('O repositório tem '+sourceFiles.length+' ficheiros de código; limite seguro desta análise é 140. Nenhum resultado parcial foi apresentado.');
+  setStatus('codeAuditStatus','A ler '+scanFiles.length+' ficheiros para cruzar referências…');
+  const contents=[];
+  for(let i=0;i<scanFiles.length;i+=8){
+   const batch=scanFiles.slice(i,i+8);
+   const values=await Promise.all(batch.map(async f=>{
+    const url='https://raw.githubusercontent.com/'+AUDIT_REPO+'/'+AUDIT_REF+'/'+f.path.split('/').map(encodeURIComponent).join('/');
+    const response=await fetch(url,{cache:'no-store'});
+    if(!response.ok)throw new Error('Falha ao ler '+f.path+' (HTTP '+response.status+').');
+    return {path:f.path,text:await response.text(),sha:f.sha,size:f.size};
+   }));
+   contents.push(...values);
+   setStatus('codeAuditStatus','A analisar ficheiros… '+contents.length+'/'+scanFiles.length);
+  }
+  const normalized=contents.map(f=>({...f,lower:f.text.toLowerCase()}));
+  const candidates=[];
+  for(const file of normalized){
+   const ext=file.path.split('.').pop().toLowerCase();
+   if(!['html','htm','js','mjs','cjs','css'].includes(ext))continue;
+   const base=file.path.split('/').pop().toLowerCase();
+   const refs=normalized.filter(other=>other.path!==file.path).reduce((count,other)=>count+(other.lower.includes(base)?1:0),0);
+   const legacy=/(old|legacy|deprecated|obsolete|backup|backup-|v[0-9]+|diagnostic|diagnostico|teste-antigo|temp)/i.test(base);
+   if(refs===0||legacy)candidates.push({path:file.path,refs,legacy,size:file.size,reason:refs===0?'Sem referência textual encontrada nos ficheiros analisados':'Nome sugere versão antiga ou temporária; confirmar utilização'});
+  }
+  const hashes=new Map();
+  for(const f of all){if(!hashes.has(f.sha))hashes.set(f.sha,[]);hashes.get(f.sha).push(f.path);}
+  const duplicates=[...hashes.values()].filter(group=>group.length>1);
+  const stats=[['Ficheiros no repositório',all.length],['Ficheiros de código lidos',contents.length],['Candidatos a revisão',candidates.length],['Grupos de duplicados exatos',duplicates.length]];
+  for(const [name,value] of stats){const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+value+'</strong><span>'+name+'</span>';$('codeAuditStats').append(d);}
+  function addAuditItem(root,title,detail,kind){
+   const d=document.createElement('div');d.className='item';
+   const left=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');
+   strong.textContent=title;small.textContent=detail;left.append(strong,small);
+   const status=document.createElement('strong');status.className=kind||'warn';status.textContent=kind==='ok'?'Duplicado exato':'Rever';
+   d.append(left,status);root.append(d);
+  }
+  candidates.sort((a,b)=>a.refs-b.refs||a.path.localeCompare(b.path));
+  if(!candidates.length){$('codeAuditCandidates').textContent='Não foram encontrados candidatos nesta análise.';}
+  else for(const c of candidates)addAuditItem($('codeAuditCandidates'),c.path,c.reason+' · '+c.size+' bytes · '+c.refs+' referências encontradas', 'warn');
+  if(!duplicates.length){$('codeAuditDuplicates').textContent='Não foram encontrados ficheiros com conteúdo idêntico.';}
+  else for(const group of duplicates)addAuditItem($('codeAuditDuplicates'),group.length+' ficheiros com o mesmo conteúdo',group.join(' · '),'ok');
+  const lines=['ATINA — AUDITORIA DE CÓDIGO E ARQUITETURA','Data: '+new Date().toLocaleString('pt-PT'),'Branch analisado: '+AUDIT_REF,'Ficheiros no repositório: '+all.length,'Ficheiros de código analisados: '+contents.length,'','CANDIDATOS A REVISÃO',...(candidates.length?candidates.map(c=>'- '+c.path+' | '+c.reason+' | '+c.refs+' referências | '+c.size+' bytes'):['- Nenhum candidato encontrado']),'','DUPLICADOS EXATOS',...(duplicates.length?duplicates.map(g=>'- '+g.join(' | ')):['- Nenhum encontrado']),'','LIMITAÇÕES','- Pesquisa textual nos ficheiros HTML, JS, MJS, CJS e CSS; não é análise semântica completa.','- Não deteta com segurança importação dinâmica, caminhos construídos em runtime, referências na base de dados, configurações externas ou carregamento por convenção.','- Código sem referências é apenas candidato; não deve ser apagado sem validação de dependências e testes.','- Auditoria apenas de leitura; não altera ficheiros nem dados.'];
+  codeAuditText=lines.join('\n');$('codeAuditReport').textContent=codeAuditText;$('copyCodeAudit').disabled=false;
+  setStatus('codeAuditStatus','Auditoria concluída. '+candidates.length+' candidatos a revisão e '+duplicates.length+' grupos de duplicados exatos. Nenhum ficheiro foi removido.');
+ }catch(e){setStatus('codeAuditStatus','Auditoria não concluída: '+e.message+' Não foram feitas alterações.');}
+ finally{button.disabled=false;}
+}
+$('runCodeAudit').addEventListener('click',runCodeAudit);
+$('copyCodeAudit').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(codeAuditText);setStatus('codeAuditStatus','Relatório copiado.');}catch(e){setStatus('codeAuditStatus','Não foi possível copiar automaticamente; seleciona o relatório.');}});
+
 $('runDiagnosis').addEventListener('click',runDiagnosis);
 $('copyReport').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('diagReport').textContent);setStatus('diagStatus','Relatório copiado.');}catch(e){setStatus('diagStatus','Não foi possível copiar automaticamente. Seleciona o relatório.');}});
 $('loadErrors').addEventListener('click',async()=>{
