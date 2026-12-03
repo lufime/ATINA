@@ -45,7 +45,7 @@ test('a procura rápida mantém matchmaking exclusivamente entre jogadores reais
 
 test('as classificações públicas usam apenas progressão e desempenho de contas reais', () => {
   const migration = fs.readFileSync(
-    'supabase/migrations/20261203220000_atina_real_players_only_leaderboards.sql',
+    'supabase/migrations/20261203213514_atina_real_players_only_leaderboards.sql',
     'utf8'
   );
   for (const fn of [
