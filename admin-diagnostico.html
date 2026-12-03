@@ -372,15 +372,15 @@ function renderDependencyGraph(){
  if(!nodes.length){summary.textContent='Não existem ligações suficientes para desenhar o grafo.';root.textContent='Sem relações detetadas.';return;}
  const maxNodes=72,shownNodes=nodes.slice(0,maxNodes),shownIds=new Set(shownNodes.map(n=>n.id));
  const edges=allEdges.filter(e=>shownIds.has(e.from)&&shownIds.has(e.to)).slice(0,160);
- const width=920,rowH=68,columns={entry:35,file:340,event:650};
- const groups={entry:[],file:[],event:[]};
+ const width=1120,rowH=68,columns={entry:20,file:300,event:580,operation:860};
+ const groups={entry:[],file:[],event:[],operation:[]};
  for(const n of shownNodes)groups[n.group||'file'].push(n);
  const height=Math.max(210,...Object.values(groups).map(a=>a.length*rowH+35));
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+width+' '+height);svg.setAttribute('class','dependency-graph');svg.setAttribute('role','img');svg.setAttribute('aria-label','Grafo de dependências com '+shownNodes.length+' nós e '+edges.length+' ligações');
  const pos=new Map();
  for(const [group,list] of Object.entries(groups))list.forEach((n,i)=>pos.set(n.id,{x:columns[group],y:25+i*rowH+18}));
- for(const e of edges){const a=pos.get(e.from),b=pos.get(e.to);if(!a||!b)continue;const line=document.createElementNS(ns,'line');line.setAttribute('x1',a.x+220);line.setAttribute('y1',a.y);line.setAttribute('x2',b.x);line.setAttribute('y2',b.y);line.setAttribute('class','edge '+e.type);svg.append(line);}
- for(const n of shownNodes){const p=pos.get(n.id),g=document.createElementNS(ns,'g');g.setAttribute('class','node '+(n.group==='entry'?'entry':n.group==='event'?'event':''));const rect=document.createElementNS(ns,'rect');rect.setAttribute('x',p.x);rect.setAttribute('y',p.y-17);rect.setAttribute('width',220);rect.setAttribute('height',38);g.append(rect);const text=document.createElementNS(ns,'text');text.setAttribute('x',p.x+8);text.setAttribute('y',p.y-2);text.textContent=n.label.length>31?n.label.slice(0,28)+'…':n.label;g.append(text);const sub=document.createElementNS(ns,'text');sub.setAttribute('x',p.x+8);sub.setAttribute('y',p.y+11);sub.setAttribute('opacity','.72');sub.textContent=n.meta.length>34?n.meta.slice(0,31)+'…':n.meta;g.append(sub);svg.append(g);}
+ for(const e of edges){const a=pos.get(e.from),b=pos.get(e.to);if(!a||!b)continue;const line=document.createElementNS(ns,'line');line.setAttribute('x1',a.x+230);line.setAttribute('y1',a.y);line.setAttribute('x2',b.x);line.setAttribute('y2',b.y);line.setAttribute('class','edge '+e.type);svg.append(line);}
+ for(const n of shownNodes){const p=pos.get(n.id),g=document.createElementNS(ns,'g');g.setAttribute('class','node '+(n.group==='entry'?'entry':n.group==='event'?'event':''));const rect=document.createElementNS(ns,'rect');rect.setAttribute('x',p.x);rect.setAttribute('y',p.y-17);rect.setAttribute('width',230);rect.setAttribute('height',38);g.append(rect);const text=document.createElementNS(ns,'text');text.setAttribute('x',p.x+8);text.setAttribute('y',p.y-2);text.textContent=n.label.length>31?n.label.slice(0,28)+'…':n.label;g.append(text);const sub=document.createElementNS(ns,'text');sub.setAttribute('x',p.x+8);sub.setAttribute('y',p.y+11);sub.setAttribute('opacity','.72');sub.textContent=n.meta.length>34?n.meta.slice(0,31)+'…':n.meta;g.append(sub);svg.append(g);}
  root.append(svg);
  summary.textContent='Grafo filtrado: '+shownNodes.length+' nós visíveis · '+edges.length+' ligações · '+(nodes.length>maxNodes?'vista limitada a '+maxNodes+' nós':'todos os nós correspondentes')+'. Seleção estática; não representa execução garantida.';
  const list=document.createElement('div');list.className='status';list.textContent=edges.slice(0,100).map(e=>e.from+' → '+e.to+' ['+e.label+']').join('\n')+(edges.length>100?'\n… '+(edges.length-100)+' ligações adicionais':'');details.append(list);
@@ -640,7 +640,7 @@ async function runCodeAudit(){
   const adjacency=new Map();
   for(const edge of graphEdges){if(!['entry','import','dynamic','event','operation'].includes(edge.type))continue;if(!adjacency.has(edge.from))adjacency.set(edge.from,[]);adjacency.get(edge.from).push(edge);}
   const htmlEntries=contents.filter(f=>/\.html?$/i.test(f.path)).map(f=>f.path);
-  const dependencyPathData=[];
+  dependencyPathData=[];
   for(const entry of htmlEntries){
    const rootId='file:'+entry,queue=[{id:rootId,path:[entry],types:[]}],seen=new Set([rootId]),found=new Set();
    while(queue.length&&found.size<35){
