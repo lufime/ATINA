@@ -131,3 +131,12 @@ test('network game pass and timeout results enter the shared smart navigation fl
   assert.match(navigation, /!passState&&!timeoutState/);
   assert.match(navigation, /const resultClass=timedOut\?'fim-tempo':passed\?'passo'/);
 });
+
+
+test('mobile game content and automatic scroll reserve space above fixed bottom controls', () => {
+  assert.match(navigation, /scroll-padding-bottom:calc\\(104px \\+ env\\(safe-area-inset-bottom\\)\\)/);
+  assert.match(navigation, /padding-bottom:calc\\(104px \\+ env\\(safe-area-inset-bottom\\)\\)!important/);
+  assert.match(navigation, /const bottomInset=Math\\.min\\(120,Math\\.max\\(88,Math\\.round\\(window\\.innerHeight\\*\\.16\\)\\)\\)/);
+  assert.match(navigation, /const visibleBottom=window\\.innerHeight-bottomInset/);
+  assert.match(navigation, /targetRect\\.bottom>visibleBottom/);
+});
