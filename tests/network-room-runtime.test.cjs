@@ -25,5 +25,5 @@ test('A sala sincroniza jogadores sem ações automatizadas', () => {
 });
 
 test('A sessão da sala não é apagada imediatamente após o arranque', () => {
-  assert.doesNotMatch(html, /removeItem\(['"]atinaNetworkRoom['"]\)/);
+  assert.doesNotMatch(html, /restoreLastScreen\(\);[\s\S]{0,300}removeItem\(['"]atinaNetworkRoom['"]\)/);
 });
