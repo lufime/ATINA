@@ -12,7 +12,7 @@ test('the smart navigation module is loaded by the game page', () => {
 });
 
 test('passing a challenge follows the same result, solution and continue flow as a correct answer', () => {
-  assert.match(navigation, /feedback\.classList\.contains\('is-pass'\)\?'passo'/);
+  assert.match(navigation, /const resultClass=timedOut\?'fim-tempo':passed\?'passo'/);
   assert.match(navigation, /if\(resultClass==='errada'\)\{/);
   assert.doesNotMatch(navigation, /if\(resultClass==='errada'\|\|resultClass==='passo'\)/);
   assert.match(navigation, /waitUntilVisible\(solution/);
@@ -20,7 +20,7 @@ test('passing a challenge follows the same result, solution and continue flow as
   assert.match(navigation, /scrollSlowlyTo\(continueButton,current,finish\)/);
   assert.match(navigation, /duration=1100/);
   assert.match(navigation, /cancelAnimationFrame\(scrollFrame\)/);
-  assert.match(navigation, /!feedback\.classList\.contains\('is-pass'\)/);
+  assert.match(navigation, /const passed=feedback\.classList\.contains\('is-pass'\)\|\|/);
 });
 test('the active clue carousel stays directly below the game clock', () => {
   assert.match(navigation, /const stack=game\.querySelector\('\.atina-timer-stack'\)/);
@@ -43,7 +43,10 @@ test('clue carousel stays horizontal and answer flow scrolls smoothly between st
   assert.match(navigation, /\},2000\);/);
   assert.match(navigation, /\},3000\);/);
   assert.match(navigation, /const timedOut=\/tempo esgotado\|tempo terminou\|tempo expirou\|tempo acabou\//);
-  assert.match(navigation, /const timeoutState=\/tempo esgotado\|tempo terminou\|tempo expirou\|tempo acabou\/i/);
+  assert.match(navigation, /const timeoutState=\/tempo esgotado\|tempo terminou\|tempo expirou\|tempo acabou\//);
+  assert.match(navigation, /const passed=feedback\.classList\.contains\('is-pass'\)\|\|/);
+  assert.match(navigation, /const passState=feedback\.classList\.contains\('is-pass'\)\|\|/);
+  assert.match(navigation, /normalizedFeedback=feedbackText\.normalize\('NFD'\)/);
   assert.match(navigation, /function handlePointer\(event\)/);
   assert.match(navigation, /event\.pointerType==='touch'/);
   assert.match(navigation, /now-lastTouchAt<=450/);
@@ -111,4 +114,12 @@ test('touch cancels smart navigation only after a double tap', () => {
   assert.match(navigation, /let lastTouchAt=0/);
   assert.match(navigation, /if\(now-lastTouchAt<=450\)\{lastTouchAt=0;cancel\(\);return;\}/);
   assert.match(navigation, /if\('PointerEvent' in window\)document\.addEventListener\('pointerdown',handlePointer,true\)/);
+});
+
+test('network game pass and timeout results enter the shared smart navigation flow', () => {
+  assert.match(navigation, /const passed=feedback\.classList\.contains\('is-pass'\)\|\|/);
+    assert.ok(navigation.includes(String.raw`\bpass(?:o|ou|aste|ar)?\b`));
+  assert.match(navigation, /const passState=feedback\.classList\.contains\('is-pass'\)\|\|/);
+  assert.match(navigation, /!passState&&!timeoutState/);
+  assert.match(navigation, /const resultClass=timedOut\?'fim-tempo':passed\?'passo'/);
 });
