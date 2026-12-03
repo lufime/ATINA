@@ -20,7 +20,7 @@ test('passing a challenge follows the same result, solution and continue flow as
   assert.match(navigation, /scrollSlowlyTo\(continueButton,current,finish\)/);
   assert.match(navigation, /duration=1100/);
   assert.match(navigation, /cancelAnimationFrame\(scrollFrame\)/);
-  assert.match(navigation, /!feedback\.classList\.contains\('is-pass'\)/);
+  assert.match(navigation, /const passed=feedback\.classList\.contains\('is-pass'\)\|\|/);
 });
 test('the active clue carousel stays directly below the game clock', () => {
   assert.match(navigation, /const stack=game\.querySelector\('\.atina-timer-stack'\)/);
