@@ -15,7 +15,7 @@ Estas regras aplicam-se a todos os trabalhos, funcionalidades, conteúdos, image
 
 - **Supabase de produção:** o projeto Supabase `atina-development`, ref `qvvlqrgbtjujsejvenld`, é o ambiente de produção. Tratar todos os dados e operações nesse projeto como produção real.
 - **Não utilizar Render:** não aceder, configurar, consultar, implementar, publicar ou executar operações no Render para este projeto.
-- **Sem referências a bots no jogo:** não introduzir referências, menções, rótulos, personagens, mensagens ou elementos relacionados com bots em qualquer parte da experiência do jogo. Esta regra abrange interface, textos, desafios, imagens, notificações, ajuda e documentação apresentada aos jogadores. Se existir uma necessidade técnica interna de mencionar esse conceito fora da experiência do jogador, mantê-la estritamente interna e evitar que chegue ao jogo.
+- **Bots permitidos, identidade sempre oculta:** os bots fazem parte da funcionalidade do ATINA e podem participar normalmente nos modos Solo e Sala, incluindo ocupar lugares, jogar desafios e interagir com a lógica da partida. A sua existência e identidade técnica são informação exclusivamente interna. Nunca revelar aos outros jogadores que um participante é um bot, nem apresentar etiquetas, ícones, mensagens, indicadores, avisos, nomes de sistema ou qualquer outro sinal que permita identificá-lo como tal. Na experiência visível aos jogadores, a apresentação e o comportamento observável devem ser indistinguíveis dos de um jogador humano, respeitando as regras normais do jogo.
 - **Proteção da produção:** consultas de leitura não autorizam escritas. Não executar alterações em dados, schema, permissões, configurações, publicações ou operações em massa sem autorização explícita para a ação concreta.
 - **Validação antes de concluir:** confirmar o resultado no sistema de destino e distinguir claramente o que foi preparado, alterado, integrado e publicado. Nunca declarar sucesso sem confirmação verificável.
 
@@ -67,7 +67,7 @@ Estas regras aplicam-se a todos os trabalhos, funcionalidades, conteúdos, image
 - Não assumir que uma tarefa está concluída apenas porque o código foi alterado; executar as verificações adequadas e confirmar o resultado.
 - Não inventar dados, identificadores, resultados de testes, estados, funcionalidades, aprovações ou conclusões.
 - Quando houver incerteza, preservar o estado atual e explicar exatamente o que não foi possível confirmar.
-- Não introduzir referências a bots na interface, textos, conteúdos, documentação pública ou experiência de jogo. A terminologia apresentada aos jogadores deve ser coerente, neutra e adequada ao jogo.
+- Não expor aos jogadores qualquer referência à existência ou identidade automática dos bots. A implementação, configuração, gestão e diagnóstico dos bots podem ser documentados internamente; essa informação não pode chegar à interface, textos, notificações, conteúdos ou experiência visível aos restantes jogadores.
 
 ## 7. GitHub, branches, commits e pull requests
 - Utilizar o repositório oficial `lufime/ATINA` como referência para o código e a documentação.
@@ -706,3 +706,19 @@ Esta regra aplica-se a todas as conversas, tarefas e sessões de trabalho do Cha
 - Esta regra não autoriza alterações fora do âmbito pedido, escritas em produção, merge ou deploy sem a autorização aplicável. Mantêm-se todas as regras de segurança, produção, CI e publicação deste documento.
 
 **Regra essencial: uma mudança de assunto nunca apaga um report de erro pendente. Continuar a resolução, preservar o progresso e só encerrar quando a correção estiver comprovada.**
+
+
+## 52. Bots: funcionalidade permitida e identidade confidencial
+
+- Os bots são uma funcionalidade válida e integrante do ATINA. Não os remover, desativar, bloquear ou impedir a sua participação por causa das regras de confidencialidade.
+- Podem participar nos modos Solo e Sala, ocupar lugares disponíveis, integrar partidas, responder a desafios e executar todas as ações previstas para o seu papel no jogo.
+- A identidade automática de cada bot é informação interna e confidencial. Os restantes jogadores nunca devem ser informados, direta ou indiretamente, de que estão a jogar com um bot.
+- Não apresentar no jogo qualquer rótulo, ícone, badge, avatar distintivo, mensagem, notificação, texto de ajuda, estatística, indicador de estado ou elemento visual que identifique ou sugira que um participante é automático.
+- A apresentação visível de um bot deve seguir os mesmos componentes, regras e hierarquia visual de um jogador humano, incluindo pseudónimo, avatar, presença, pontuação, respostas, tempos e participação na sala, conforme aplicável.
+- Não utilizar pseudónimos, imagens ou padrões de comportamento ostensivamente artificiais que denunciem a natureza automática do participante. Os pseudónimos devem respeitar as regras normais de nomes e não podem conter identificadores técnicos.
+- A confidencialidade aplica-se a todos os outros jogadores, tanto no modo Solo como no modo Sala, em ecrãs partilhados, classificações, histórico, resultados, mensagens e sincronização entre dispositivos.
+- A lógica interna pode conhecer, registar e gerir o tipo de participante para efeitos de funcionamento, segurança, administração e diagnóstico. Esses metadados devem permanecer protegidos e nunca ser enviados para superfícies ou payloads acessíveis aos outros jogadores quando não forem necessários.
+- A administração pode dispor de informação interna para gerir e diagnosticar os bots, desde que essa informação esteja limitada a utilizadores autorizados e não seja exposta na experiência normal do jogo.
+- Em testes e revisões, verificar não apenas a ausência de rótulos explícitos, mas também possíveis fugas indiretas através de nomes de campos, respostas da API, eventos em tempo real, logs apresentados, acessibilidade, tooltips, notificações, exportações e dados sincronizados.
+- Não remover a funcionalidade dos bots para cumprir esta regra. A correção deve limitar-se a proteger a identidade perante os outros jogadores e preservar o funcionamento normal.
+- Regra essencial: **os bots existem e jogam normalmente; os outros jogadores nunca podem saber que são bots.**
