@@ -383,10 +383,10 @@ async function runCodeAudit(){
   const known=new Set(all.map(x=>x.path)),incoming=new Map(),edges=new Map(),broken=[],refsByFile=new Map(),dynamicHints=new Map();
   for(const file of contents){
    const refs=auditExtractRefs(file,known);refsByFile.set(file.path,refs);
-   const pathLiteral=/['\"]((?:\.\.?\/|\/)?(?:[A-Za-z0-9_.@-]+\/)*[A-Za-z0-9_.@-]+\.(?:html?|js|mjs|cjs|css|json|svg|webp|png|jpe?g|woff2?|ttf|wasm))['\"]/gi;
+   const pathLiteral=/['"]((?:\.{1,2}\/|\/)?(?:[A-Za-z0-9_.@-]+\/)*[A-Za-z0-9_.@-]+\.(?:html?|js|mjs|cjs|css|json|svg|webp|png|jpe?g|woff2?|ttf|wasm))['"]/gi;
    let pathMatch;
    while((pathMatch=pathLiteral.exec(file.text))!==null){
-    const raw=pathMatch[1].replace(/\\\\/g,'/');
+    const raw=pathMatch[1];
     const resolved=auditResolve(file.path,raw,'asset',known);
     if(!resolved.skip&&!resolved.missing&&resolved.target!==file.path){
      if(!dynamicHints.has(resolved.target))dynamicHints.set(resolved.target,new Set());
