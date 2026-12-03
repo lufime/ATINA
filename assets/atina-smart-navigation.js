@@ -107,6 +107,10 @@
  responsiveStyle.id='atina-smart-navigation-responsive';
  responsiveStyle.textContent=[
  '#game .atina-game-sticky-header{width:100%;min-width:0;scroll-margin-top:8px}',
+ '#game .atina-game-sticky-header,#game .card>.row:has(#timerDisplay),#game .card>.row:has(#clueProgress){position:static!important;top:auto!important;z-index:auto!important;isolation:auto!important}',
+ '#game .atina-game-sticky-header .atina-clock-face,#game .atina-clock-face{position:static!important;top:auto!important;z-index:auto!important}',
+ '#game .atina-timer-stack,#game #atinaClueCarousel{position:static!important;top:auto!important;z-index:auto!important}',
+ '#game .game-operation-controls,#game .game-operation-controls>div,#game .game-operation-controls button{position:relative!important;z-index:1!important;isolation:auto!important}',
  '#game .atina-game-sticky-header{position:relative!important;z-index:1!important;overflow:visible!important}',
  '#game .atina-timer-stack{position:relative!important;z-index:1!important;overflow:visible!important}',
  '#game .game-operation-controls{position:relative!important;z-index:2!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;clear:both!important;overflow:visible!important;scroll-margin-top:16px}',
