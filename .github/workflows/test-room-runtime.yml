@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'assets/network-room-runtime.js'
+      - 'assets/atina-room-mode.js'
+      - 'index.html'
       - 'tests/network-room-runtime.test.cjs'
       - '.github/workflows/test-room-runtime.yml'
   push:
@@ -26,6 +28,8 @@ jobs:
           node-version: 22
       - name: Verificar sintaxe do runtime
         run: node --check assets/network-room-runtime.js
+      - name: Verificar sintaxe da interface de sala
+        run: node --check assets/atina-room-mode.js
       - name: Verificar sintaxe dos testes
         run: node --check tests/network-room-runtime.test.cjs
       - name: Executar testes do modo sala
