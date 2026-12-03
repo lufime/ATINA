@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outArg = process.argv.indexOf('--output');
 const out = path.resolve(outArg >= 0 ? process.argv[outArg + 1] : 'ci-audit');
-const ignored = new Set(['.git', 'node_modules', 'coverage', 'dist', 'build', '.jekyll-cache']);
+const ignored = new Set(['.git', 'node_modules', 'coverage', 'dist', 'build', 'artifacts', '.jekyll-cache']);
 const sourceExt = new Set(['.html', '.htm', '.js', '.mjs', '.cjs', '.css', '.json', '.yml', '.yaml', '.sql', '.md']);
 const codeExt = new Set(['.js', '.mjs', '.cjs']);
 const files = [];
