@@ -43,6 +43,13 @@
   });
   const left=card.getBoundingClientRect().left-reel.getBoundingClientRect().left+reel.scrollLeft;
   if(Math.abs(reel.scrollLeft-left)>2){
+   if(immediate){
+    const selectionToken=String(target);
+    reel.dataset.smartNavigationProgrammaticIndex=selectionToken;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(reel.dataset.smartNavigationProgrammaticIndex===selectionToken)delete reel.dataset.smartNavigationProgrammaticIndex;
+    }));
+   }
    reel.scrollTo({left,behavior:immediate||reduceMotion()?'auto':'smooth'});
   }
   const status=reel.parentElement?.querySelector('.atina-clue-reel-status');
