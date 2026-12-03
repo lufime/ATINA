@@ -68,12 +68,12 @@ for (const file of source) {
       if (ids.has(match[1])) add('medium', 'interface', file.rel, 'ID HTML duplicado: ' + match[1]);
       ids.add(match[1]);
     }
-    for (const match of text.matchAll(/<img\\b[^>]*>/gi)) {
-      if (!/\\balt\\s*=/.test(match[0])) add('medium', 'accessibility', file.rel, 'Imagem sem atributo alt', match[0].slice(0, 180));
+    for (const match of text.matchAll(/<img\b[^>]*>/gi)) {
+      if (!/\balt\s*=/.test(match[0])) add('medium', 'accessibility', file.rel, 'Imagem sem atributo alt', match[0].slice(0, 180));
     }
-    for (const match of text.matchAll(/<button\\b([^>]*)>([\\s\\S]*?)<\\/button\\s*>/gi)) {
+    for (const match of text.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button\s*>/gi)) {
       const label = match[2].replace(/<[^>]*>/g, '').trim();
-      if (!label && !/\\b(?:aria-label|title)\\s*=/.test(match[1])) add('low', 'accessibility', file.rel, 'Botão sem texto acessível estático', 'Pode receber nome acessível por JavaScript.');
+      if (!label && !/\b(?:aria-label|title)\s*=/.test(match[1])) add('low', 'accessibility', file.rel, 'Botão sem texto acessível estático', 'Pode receber nome acessível por JavaScript.');
     }
     if (!/name=["']viewport["']/i.test(text)) add('medium', 'responsive', file.rel, 'Meta viewport não encontrada');
     for (const match of text.matchAll(/\b(?:href|src|poster|action)\s*=\s*["']([^"']+)["']/gi)) {
@@ -106,10 +106,10 @@ for (const file of source) {
   }
   if (codeExt.has(file.ext)) {
     const importPatterns = [
-      /\\bimport\\s*(?:[^'";]*?\\sfrom\\s*)?["']([^"']+)["']/g,
-      /\\bexport\\s+[^'";]*?\\sfrom\\s*["']([^"']+)["']/g,
-      /\\bimport\\s*\\(\\s*["']([^"']+)["']\\s*\\)/g,
-      /\\brequire\\s*\\(\\s*["']([^"']+)["']\\s*\\)/g
+      /\bimport\s*(?:[^'";]*?\sfrom\s*)?["']([^"']+)["']/g,
+      /\bexport\s+[^'";]*?\sfrom\s*["']([^"']+)["']/g,
+      /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g,
+      /\brequire\s*\(\s*["']([^"']+)["']\s*\)/g
     ];
     for (const regex of importPatterns) for (const match of text.matchAll(regex)) {
       const raw = match[1];
