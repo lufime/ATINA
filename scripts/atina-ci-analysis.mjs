@@ -103,7 +103,7 @@ for (const file of files) {
 for (const item of textFiles) {
   scan(item.file,item.text,files);
   if (/\.(?:js|mjs|cjs)$/i.test(item.file)) {
-    const result = spawnSync(process.execPath,['--check',item.file],{cwd:root,encoding:'utf8'});
+    const result = spawnSync(process.execPath,['--experimental-default-type=module','--check',item.file],{cwd:root,encoding:'utf8'});
     if (result.status !== 0) add('Sintaxe','high',item.file,null,'Erro de sintaxe JavaScript',(result.stderr||result.stdout||'Sem detalhe.').trim().split('\n').slice(0,4).join(' '),'forte');
   }
 }
