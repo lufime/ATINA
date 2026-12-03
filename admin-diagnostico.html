@@ -61,6 +61,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <h2 style="margin-top:16px">Recursos locais</h2><div id="functionalAuditAssets"></div>
 <h2 style="margin-top:16px">Interface e acessibilidade</h2><div id="functionalAuditAccessibility"></div>
 <h2 style="margin-top:16px">Testes e automação existentes</h2><div id="functionalAuditSuites"></div>
+<h2 style="margin-top:16px">Execuções reais de integração contínua</h2><div id="functionalAuditCI"></div>
 <h2 style="margin-top:16px">Relatório funcional completo</h2><pre id="functionalAuditReport">Sem relatório.</pre>
 </section>
 <section class="panel hidden" data-panel="actions"><h2>Plano de correções e melhorias</h2><p>As recomendações são geradas a partir dos resultados do diagnóstico. A ferramenta não aplica alterações automaticamente. Cada correção deve ser revista, testada e aprovada antes de ser publicada.</p><button id="makePlan" type="button">Gerar plano de ação</button><div id="planList"></div><button id="downloadPlan" class="secondary" type="button" disabled>Descarregar plano</button></section>
@@ -209,11 +210,11 @@ function auditCard(root,title,detail,kind){
 let functionalAuditText='';
 async function runFunctionalAudit(){
  const button=$('runFunctionalAudit');button.disabled=true;functionalAuditText='';
- const roots=['functionalAuditPages','functionalAuditAssets','functionalAuditAccessibility','functionalAuditSuites','functionalAuditStats'];
+ const roots=['functionalAuditPages','functionalAuditAssets','functionalAuditAccessibility','functionalAuditSuites','functionalAuditCI','functionalAuditStats'];
  for(const id of roots)$(id).replaceChildren();
  $('functionalAuditReport').textContent='A preparar testes…';$('copyFunctionalAudit').disabled=true;
  setStatus('functionalAuditStatus','A consultar a árvore principal e a preparar verificações do site publicado…');
- const started=Date.now(),results={pages:[],assets:[],accessibility:[],suites:[]};
+ const started=Date.now(),results={pages:[],assets:[],accessibility:[],suites:[],ci:[]};
  const add=(bucket,title,detail,status)=>results[bucket].push({title,detail,status});
  const render=(id,items)=>{
   const root=$(id);
@@ -312,15 +313,28 @@ async function runFunctionalAudit(){
   add('suites','Workflows de CI',workflows.length+' workflow(s) encontrados. Os resultados de execução não são consultados nesta verificação.','INFO');
   for(const f of tests.slice(0,100))add('suites',f.path,'Ficheiro de teste identificado na branch '+branch+'.','INFO');
   for(const f of workflows)add('suites',f.path,'Workflow de integração contínua identificado.','INFO');
+  let ciRuns=[];
+  try{
+   const ciResponse=await fetch('https://api.github.com/repos/'+AUDIT_REPO+'/actions/runs?branch='+encodeURIComponent(branch)+'&per_page=100',{headers});
+   if(!ciResponse.ok)throw new Error('GitHub Actions respondeu HTTP '+ciResponse.status+'.');
+   const ciData=await ciResponse.json();ciRuns=ciData.workflow_runs||[];
+   if(!ciRuns.length)add('ci','Execuções na branch '+branch,'Não foram encontradas execuções recentes de workflows nesta branch.','INFO');
+   for(const run of ciRuns.slice(0,100)){
+    const conclusion=run.conclusion||run.status||'desconhecido';
+    const state=conclusion==='success'?'OK':(['failure','timed_out','action_required'].includes(conclusion)?'ERRO':(['cancelled','skipped'].includes(conclusion)?'AVISO':'INFO'));
+    const when=run.updated_at||run.created_at||'data indisponível';
+    add('ci',run.name||run.path||'Workflow', 'Estado: '+conclusion+' · evento: '+(run.event||'—')+' · commit: '+String(run.head_sha||'').slice(0,12)+' · atualização: '+when+' · '+(run.html_url||''),state);
+   }
+  }catch(ciError){add('ci','Consulta de execuções CI',ciError.message+' A presença de workflows não confirma que os testes tenham sido executados.','AVISO');}
   const counts={};
   for(const [key,items] of Object.entries(results))counts[key]={ok:items.filter(x=>x.status==='OK').length,warn:items.filter(x=>x.status==='AVISO').length,error:items.filter(x=>x.status==='ERRO').length,total:items.length};
   const total=Object.values(counts).reduce((n,x)=>n+x.total,0),ok=Object.values(counts).reduce((n,x)=>n+x.ok,0),warn=Object.values(counts).reduce((n,x)=>n+x.warn,0),errors=Object.values(counts).reduce((n,x)=>n+x.error,0);
-  const stats=[['Páginas testadas',pageResults.length],['Páginas com resposta',pageResults.filter(x=>x.ok).length],['Recursos locais',assetList.length],['Falhas detetadas',errors],['Avisos de interface',warn],['Ficheiros de teste',tests.length],['Workflows CI',workflows.length]];
+  const stats=[['Páginas testadas',pageResults.length],['Páginas com resposta',pageResults.filter(x=>x.ok).length],['Recursos locais',assetList.length],['Falhas detetadas',errors],['Avisos de interface',warn],['Ficheiros de teste',tests.length],['Workflows CI',workflows.length],['Execuções CI consultadas',ciRuns.length],['CI com sucesso',ciRuns.filter(x=>x.conclusion==='success').length],['CI com falha',ciRuns.filter(x=>x.conclusion==='failure').length]];
   for(const [name,value] of stats){const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+value+'</strong><span>'+safe(name)+'</span>';$('functionalAuditStats').append(d);}
-  render('functionalAuditPages',results.pages);render('functionalAuditAssets',results.assets);render('functionalAuditAccessibility',results.accessibility);render('functionalAuditSuites',results.suites);
-  const lines=['ATINA — AUDITORIA FUNCIONAL DO SITE PUBLICADO','Data: '+new Date().toLocaleString('pt-PT'),'Branch: '+branch,'Commit da árvore: '+tree.sha,'Duração: '+(Date.now()-started)+' ms','Páginas HTML encontradas: '+htmlFiles.length,'Páginas testadas: '+pageResults.length,'Recursos locais testados: '+assetList.length,'Resumo: '+ok+' OK · '+warn+' avisos · '+errors+' erros','',...Object.entries(results).flatMap(([key,items])=>['',key.toUpperCase(),...(items.length?items.map(x=>'['+x.status+'] '+x.title+' — '+x.detail):['Sem ocorrências.'])]),'','LIMITAÇÕES','- Testes de leitura HTTP e inspeção estrutural; não simulam ações autenticadas nem percursos completos de jogadores.','- Não submetem formulários, não criam contas, não escrevem na base de dados e não alteram estado do jogo.','- Páginas e recursos podem variar consoante autenticação, região, cache, políticas do navegador ou disponibilidade momentânea.','- A presença de ficheiros de teste/workflows não significa que tenham sido executados nesta auditoria.','- Falhas devem ser reproduzidas antes de serem classificadas como defeitos confirmados.'];
+  render('functionalAuditPages',results.pages);render('functionalAuditAssets',results.assets);render('functionalAuditAccessibility',results.accessibility);render('functionalAuditSuites',results.suites);render('functionalAuditCI',results.ci);
+  const lines=['ATINA — AUDITORIA FUNCIONAL DO SITE PUBLICADO','Data: '+new Date().toLocaleString('pt-PT'),'Branch: '+branch,'Commit da árvore: '+tree.sha,'Duração: '+(Date.now()-started)+' ms','Páginas HTML encontradas: '+htmlFiles.length,'Páginas testadas: '+pageResults.length,'Recursos locais testados: '+assetList.length,'Resumo: '+ok+' OK · '+warn+' avisos · '+errors+' erros','',...Object.entries(results).flatMap(([key,items])=>['',key.toUpperCase(),...(items.length?items.map(x=>'['+x.status+'] '+x.title+' — '+x.detail):['Sem ocorrências.'])]),'','EXECUÇÕES REAIS DE CI',...(results.ci.length?results.ci.map(x=>'['+x.status+'] '+x.title+' — '+x.detail):['- Sem dados de CI']), '', 'LIMITAÇÕES','- A consulta CI lê até 100 execuções recentes da branch principal através da API pública do GitHub; não inicia workflows nem executa testes.','- Testes de leitura HTTP e inspeção estrutural; não simulam ações autenticadas nem percursos completos de jogadores.','- Não submetem formulários, não criam contas, não escrevem na base de dados e não alteram estado do jogo.','- Páginas e recursos podem variar consoante autenticação, região, cache, políticas do navegador ou disponibilidade momentânea.','- A presença de ficheiros de teste/workflows não significa que tenham sido executados nesta auditoria.','- Falhas devem ser reproduzidas antes de serem classificadas como defeitos confirmados.'];
   functionalAuditText=lines.join('\n');$('functionalAuditReport').textContent=functionalAuditText;$('copyFunctionalAudit').disabled=false;
-  setStatus('functionalAuditStatus','Auditoria concluída: '+pageResults.length+' páginas e '+assetList.length+' recursos testados · '+errors+' falhas detetadas · '+warn+' avisos. Nenhum dado foi alterado.');
+  setStatus('functionalAuditStatus','Auditoria concluída: '+pageResults.length+' páginas e '+assetList.length+' recursos testados · '+errors+' falhas detetadas · '+warn+' avisos · '+ciRuns.length+' execuções CI consultadas. Nenhum dado foi alterado.');
  }catch(e){
   setStatus('functionalAuditStatus','Auditoria interrompida: '+e.message+' Não foram feitas alterações.');
   $('functionalAuditReport').textContent='EXECUÇÃO NÃO CONCLUÍDA\n'+e.message+'\nOs resultados parciais não devem ser tratados como auditoria concluída.';
