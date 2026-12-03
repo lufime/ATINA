@@ -150,29 +150,39 @@
  }
 
  const reel=()=>game.querySelector('.atina-clue-reel');
+ let clueScrollFrame=0;
+ let pendingClueReel=null;
  game.addEventListener('scroll',event=>{
   const currentReel=event.target;
   if(!currentReel?.classList?.contains('atina-clue-reel'))return;
-  const cards=Array.from(currentReel.children);
-  if(!cards.length)return;
-  const left=currentReel.getBoundingClientRect().left;
-  let selected=0,best=Infinity;
-  cards.forEach((card,index)=>{
-   const distance=Math.abs(card.getBoundingClientRect().left-left);
-   if(distance<best){best=distance;selected=index;}
+  pendingClueReel=currentReel;
+  if(clueScrollFrame)return;
+  clueScrollFrame=requestAnimationFrame(()=>{
+   clueScrollFrame=0;
+   const reel=pendingClueReel;
+   pendingClueReel=null;
+   if(!reel?.isConnected)return;
+   const cards=Array.from(reel.children);
+   if(!cards.length)return;
+   const left=reel.getBoundingClientRect().left;
+   let selected=0,best=Infinity;
+   cards.forEach((card,index)=>{
+    const distance=Math.abs(card.getBoundingClientRect().left-left);
+    if(distance<best){best=distance;selected=index;}
+   });
+   reel.dataset.selectedIndex=String(selected);
+   cards.forEach((card,index)=>{
+    if(index===selected)card.setAttribute('aria-current','true');
+    else card.removeAttribute('aria-current');
+   });
+   const status=reel.parentElement?.querySelector('.atina-clue-reel-status');
+   if(status)status.textContent='Pista '+(selected+1)+' de '+cards.length;
+   const previous=reel.parentElement?.querySelector('.atina-clue-reel-arrow[aria-label="Pista anterior"]');
+   const next=reel.parentElement?.querySelector('.atina-clue-reel-arrow[aria-label="Pista seguinte"]');
+   if(previous)previous.disabled=selected===0;
+   if(next)next.disabled=selected===cards.length-1;
   });
-  currentReel.dataset.selectedIndex=String(selected);
-  cards.forEach((card,index)=>{
-   if(index===selected)card.setAttribute('aria-current','true');
-   else card.removeAttribute('aria-current');
-  });
-  const status=currentReel.parentElement?.querySelector('.atina-clue-reel-status');
-  if(status)status.textContent='Pista '+(selected+1)+' de '+cards.length;
-  const previous=currentReel.parentElement?.querySelector('.atina-clue-reel-arrow[aria-label="Pista anterior"]');
-  const next=currentReel.parentElement?.querySelector('.atina-clue-reel-arrow[aria-label="Pista seguinte"]');
-  if(previous)previous.disabled=selected===0;
-  if(next)next.disabled=selected===cards.length-1;
- },true);
+ },{capture:true,passive:true});
  game.addEventListener('keydown',event=>{
   const active=event.target.closest('.atina-clue-reel-card');
   if(!active||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
@@ -273,11 +283,11 @@
  const scrollSlowlyTo=(el,current,done)=>{
   if(!visible(el)){done();return;}
   if(reduceMotion()){scrollTo(el);done();return;}
-  const start=window.scrollY,target=destinationFor(el),distance=target-start,duration=1100,started=performance.now();
+  const start=window.scrollY,target=destinationFor(el),distance=target-start,duration=460,started=performance.now();
   const frame=now=>{
    if(!active||current!==sequence){scrollFrame=0;return;}
    const progress=Math.min(1,(now-started)/duration);
-   const eased=progress<.5?4*progress*progress*progress:1-Math.pow(-2*progress+2,3)/2;
+   const eased=1-Math.pow(1-progress,3);
    window.scrollTo(0,start+distance*eased);
    if(progress<1)scrollFrame=requestAnimationFrame(frame);
    else{scrollFrame=0;done();}
