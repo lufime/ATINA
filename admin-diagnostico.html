@@ -429,24 +429,24 @@ async function runCodeAudit(){
   const sourceFiles=contents.filter(f=>/\.(html?|js|mjs|cjs|jsx|ts|tsx|css|sql)$/i.test(f.path));
   const domIds=new Map(),domSelectors=[],eventBindings=[],dynamicDomCalls=[];
   for(const file of contents){
-   if(/\\.html?$/i.test(file.path)){
+   if(/\.html?$/i.test(file.path)){
     const doc=new DOMParser().parseFromString(file.text,'text/html');
     for(const el of doc.querySelectorAll('[id]')){
      const id=el.id;if(!domIds.has(id))domIds.set(id,[]);domIds.get(id).push(file.path);
     }
    }
    const selectorPatterns=[
-    {kind:'getElementById',re:/\\.getElementById\\s*\\(\\s*(['"])([^'"]+)\\1\\s*\\)/g},
-    {kind:'querySelector',re:/\\.querySelector(?:All)?\\s*\\(\\s*(['"])(#[A-Za-z_][\\w:.-]*)\\1\\s*\\)/g}
+    {kind:'getElementById',re:/\.getElementById\s*\(\s*(['"])([^'"]+)\1\s*\)/g},
+    {kind:'querySelector',re:/\.querySelector(?:All)?\s*\(\s*(['"])(#[A-Za-z_][\w:.-]*)\1\s*\)/g}
    ];
    for(const pattern of selectorPatterns){let m;while((m=pattern.re.exec(file.text))!==null){
     const target=pattern.kind==='getElementById'?m[2]:m[2].slice(1);
-    domSelectors.push({file:file.path,line:file.text.slice(0,m.index).split(/\\r?\\n/).length,target,kind:pattern.kind});
+    domSelectors.push({file:file.path,line:file.text.slice(0,m.index).split(/\r?\n/).length,target,kind:pattern.kind});
    }}
-   let eventMatch;const eventRe=/\\.addEventListener\\s*\\(\\s*(['"])([A-Za-z][\\w:-]*)\\1/g;
-   while((eventMatch=eventRe.exec(file.text))!==null)eventBindings.push({file:file.path,line:file.text.slice(0,eventMatch.index).split(/\\r?\\n/).length,event:eventMatch[2]});
-   const dynamicRe=/\\.getElementById\\s*\\(\\s*(?!['"])|\\.querySelector(?:All)?\\s*\\(\\s*(?!['"])/g;
-   let dynamicMatch;while((dynamicMatch=dynamicRe.exec(file.text))!==null)dynamicDomCalls.push({file:file.path,line:file.text.slice(0,dynamicMatch.index).split(/\\r?\\n/).length});
+   let eventMatch;const eventRe=/\.addEventListener\s*\(\s*(['"])([A-Za-z][\w:-]*)\1/g;
+   while((eventMatch=eventRe.exec(file.text))!==null)eventBindings.push({file:file.path,line:file.text.slice(0,eventMatch.index).split(/\r?\n/).length,event:eventMatch[2]});
+   const dynamicRe=/\.getElementById\s*\(\s*(?!['"])|\.querySelector(?:All)?\s*\(\s*(?!['"])/g;
+   let dynamicMatch;while((dynamicMatch=dynamicRe.exec(file.text))!==null)dynamicDomCalls.push({file:file.path,line:file.text.slice(0,dynamicMatch.index).split(/\r?\n/).length});
   }
   const unresolvedDom=domSelectors.filter(x=>!domIds.has(x.target));
   const testCoverageRatio=sourceFiles.length?Math.round(testFiles.length/sourceFiles.length*100):0;
