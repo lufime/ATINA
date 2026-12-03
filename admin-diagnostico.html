@@ -43,6 +43,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <h2 style="margin-top:16px">Pistas de referências dinâmicas</h2><div id="codeAuditDynamic"></div>
 <h2 style="margin-top:16px">Ligações DOM e eventos</h2><div id="codeAuditDom"></div>
 <h2 style="margin-top:16px">Mapa de símbolos e pontos de entrada</h2><div id="codeAuditSymbols"></div>
+<h2 style="margin-top:16px">Fluxo de execução e dependências indiretas</h2><div id="codeAuditFlow"></div>
 <h2 style="margin-top:16px">Ficheiros potencialmente isolados ou legados</h2><div id="codeAuditCandidates"></div>
 <h2 style="margin-top:16px">Duplicados exatos</h2><div id="codeAuditDuplicates"></div>
 <h2 style="margin-top:16px">Segurança e exposição</h2><div id="codeAuditSecurity"></div>
@@ -462,7 +463,8 @@ async function runCodeAudit(){
     const raw=p.kind==='dataset'?m[1]:m[2];dataAccess.push({file:file.path,line:file.text.slice(0,m.index).split(/\r?\n/).length,kind:p.kind,attr:p.convert(raw)});
    }}
   }
-  const symbolMap=new Map(),entryPoints=new Set(),symbolFiles=contents.filter(f=>/\.(?:html?|js|mjs|cjs|jsx|ts|tsx)$/i.test(f.path));
+  const symbolMap=new Map(),entryPoints=new Set(),inlineScriptFiles=new Set(),symbolFiles=contents.filter(f=>/\.(?:html?|js|mjs|cjs|jsx|ts|tsx)$/i.test(f.path));
+  const eventHandlerRefs=[],indirectLoadHints=[];
   const symbolPatterns=[
    {kind:'function',re:/\b(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\*?\s+([A-Za-z_$][\w$]*)/g},
    {kind:'class',re:/\b(?:export\s+)?class\s+([A-Za-z_$][\w$]*)/g},
@@ -477,12 +479,32 @@ async function runCodeAudit(){
    }}
    if(/\.html?$/i.test(file.path)){
     const doc=new DOMParser().parseFromString(file.text,'text/html');
-    if(doc.querySelector('script:not([src])'))entryPoints.add(file.path);
+    if(doc.querySelector('script:not([src])'))inlineScriptFiles.add(file.path);
     for(const script of doc.querySelectorAll('script[src]')){
      const raw=script.getAttribute('src');const resolved=auditResolve(file.path,raw,'asset',known);
      if(!resolved.skip&&!resolved.missing&&/\.(?:js|mjs|cjs)$/i.test(resolved.target))entryPoints.add(resolved.target);
     }
+    for(const el of doc.querySelectorAll('*'))for(const attr of [...el.attributes]){
+     if(!/^on(?:click|change|submit|input|keydown|keyup|pointerdown|pointerup|load|error)$/i.test(attr.name))continue;
+     const handlerMatch=attr.value.match(/^\s*([A-Za-z_$][\w$]*)\s*\(/);
+     if(handlerMatch)eventHandlerRefs.push({name:handlerMatch[1],event:attr.name.slice(2),file:file.path,kind:'atributo HTML '+attr.name});
+    }
    }
+   const listenerRe=/\.addEventListener\s*\(\s*(['"])([A-Za-z][\w:-]*)\1\s*,\s*([A-Za-z_$][\w$]*)\s*(?=,|\))/g;
+   let lm;while((lm=listenerRe.exec(file.text))!==null)eventHandlerRefs.push({name:lm[3],event:lm[2],file:file.path,kind:'addEventListener'});
+   const propertyHandlerRe=/\.\s*on(click|change|submit|input|keydown|keyup|pointerdown|pointerup|load|error)\s*=\s*([A-Za-z_$][\w$]*)\b/gi;
+   let pm;while((pm=propertyHandlerRe.exec(file.text))!==null)eventHandlerRefs.push({name:pm[2],event:pm[1],file:file.path,kind:'propriedade de evento'});
+   const dynamicLoadPatterns=[
+    {kind:'import() com caminho literal',re:/\bimport\s*\(\s*(['"])([^'"]+)\1\s*\)/g},
+    {kind:'import() com caminho calculado',re:/\bimport\s*\(\s*(?!['"])/g},
+    {kind:'require() com argumento calculado',re:/\brequire\s*\(\s*(?!['"])/g},
+    {kind:'Worker com caminho literal',re:/\bnew\s+(?:Shared)?Worker\s*\(\s*(['"])([^'"]+)\1/g},
+    {kind:'registo de service worker',re:/\bnavigator\.serviceWorker\.register\s*\(/g},
+    {kind:'script criado dinamicamente',re:/\bdocument\.createElement\s*\(\s*(['"])script\1\s*\)/g}
+   ];
+   for(const pattern of dynamicLoadPatterns){let dm;while((dm=pattern.re.exec(file.text))!==null){
+    indirectLoadHints.push({file:file.path,kind:pattern.kind,target:dm[2]||'argumento/URL definido em runtime',line:file.text.slice(0,dm.index).split(/\r?\n/).length});
+   }}
   }
   const symbolUsage=[];
   for(const [name,declarations] of symbolMap){
@@ -499,21 +521,25 @@ async function runCodeAudit(){
     if(new RegExp('\\b(?:window|globalThis)\\s*\\.\\s*'+escaped+'\\b').test(file.text))globalExposure=true;
     if(new RegExp('\\bimport\\b[\\s\\S]{0,500}\\b'+escaped+'\\b').test(file.text)||new RegExp('\\b(?:exports|module\\.exports)\\s*\\.\\s*'+escaped+'\\b').test(file.text))imported=true;
    }
-   const entry=declarations.some(d=>entryPoints.has(d.file));
+   const eventRefs=eventHandlerRefs.filter(x=>x.name===name);
+   const entry=declarations.some(d=>entryPoints.has(d.file)||inlineScriptFiles.has(d.file));
    const exported=declarations.some(d=>d.exported);
-   let classification='Sem evidência estática suficiente';
-   if(entry)classification='Definição num ponto de entrada HTML';
-   else if(imported||globalExposure)classification='Export/import ou exposição global detetada';
-   else if(mentions>0||calls>0)classification='Referências textuais detetadas';
+   let classification='Sem sinal de execução estático';
+   if(entry)classification='Código definido em página/script carregado por HTML';
+   else if(eventRefs.length)classification='Ligação a evento detetada';
+   else if(imported||globalExposure)classification='Import/export ou exposição global detetada';
+   else if(mentions>0||calls>0)classification='Referências textuais/chamadas prováveis';
    else if(exported)classification='Export sem consumidor estático detetado';
-   symbolUsage.push({name,declarations,mentions,calls,files:externalFiles.size,entry,exported,imported,globalExposure,classification});
+   symbolUsage.push({name,declarations,mentions,calls,files:externalFiles.size,entry,exported,imported,globalExposure,eventBound:eventRefs.length>0,eventRefs,classification});
   }
   const symbolTotals={
    declarations:symbolUsage.length,
    exported:symbolUsage.filter(x=>x.exported).length,
    referenced:symbolUsage.filter(x=>x.mentions>0||x.calls>0||x.imported||x.globalExposure).length,
-   entryFiles:entryPoints.size,
-   noEvidence:symbolUsage.filter(x=>x.mentions===0&&x.calls===0&&!x.imported&&!x.globalExposure&&!x.entry).length
+   entryFiles:entryPoints.size+inlineScriptFiles.size,
+   eventBound:symbolUsage.filter(x=>x.eventBound).length,
+   indirectLoads:indirectLoadHints.length,
+   noEvidence:symbolUsage.filter(x=>x.mentions===0&&x.calls===0&&!x.imported&&!x.globalExposure&&!x.entry&&!x.eventBound&&!x.exported).length
   };
   const unresolvedDom=domSelectors.filter(x=>!domIds.has(x.target));
   const unresolvedData=dataAccess.filter(x=>!dataAttrs.has(x.attr));
@@ -604,7 +630,7 @@ async function runCodeAudit(){
    }
    if(items.length>250)auditCard(root,'Resultados adicionais', (items.length-250)+' ocorrências omitidas da vista; constam do relatório completo.','');
   };
-  const stats=[['Ficheiros totais',all.length],['Ficheiros de texto analisados',contents.length],['Referências locais', [...refsByFile.values()].reduce((n,a)=>n+a.length,0)],['Pistas textuais de referências dinâmicas',dynamicHints.size],['Seletores DOM literais',domSelectors.length],['Eventos addEventListener',eventBindings.length],['Seletores sem ID HTML estático',unresolvedDom.length],['Chamadas DOM dinâmicas',dynamicDomCalls.length],['Acessos data-* no código',dataAccess.length],['Atributos data-* sem declaração HTML',unresolvedData.length],['Símbolos declarados',symbolTotals.declarations],['Símbolos com referências',symbolTotals.referenced],['Exports detetados',symbolTotals.exported],['Ficheiros de entrada HTML',symbolTotals.entryFiles],['Símbolos sem evidência estática',symbolTotals.noEvidence],['Referências não resolvidas',broken.length],['Ciclos estáticos',cycles.length],['Potenciais isolados',isolated.length],['Duplicados exatos',duplicates.length],['Ficheiros > 1 MB não lidos',tooLarge.length],['Sinais de segurança',security.length],['Qualidade/manutenção',quality.length],['Sinais SQL/Supabase',sqlFindings.length],['Acessibilidade',accessibility.length],['Hosts externos',externalHosts.size],['Ficheiros de teste',testFiles.length],['Configuração',configFindings.length]];
+  const stats=[['Ficheiros totais',all.length],['Ficheiros de texto analisados',contents.length],['Referências locais', [...refsByFile.values()].reduce((n,a)=>n+a.length,0)],['Pistas textuais de referências dinâmicas',dynamicHints.size],['Seletores DOM literais',domSelectors.length],['Eventos addEventListener',eventBindings.length],['Seletores sem ID HTML estático',unresolvedDom.length],['Chamadas DOM dinâmicas',dynamicDomCalls.length],['Acessos data-* no código',dataAccess.length],['Atributos data-* sem declaração HTML',unresolvedData.length],['Símbolos declarados',symbolTotals.declarations],['Símbolos com referências',symbolTotals.referenced],['Exports detetados',symbolTotals.exported],['Ficheiros de entrada HTML',symbolTotals.entryFiles],['Símbolos ligados a eventos',symbolTotals.eventBound],['Carregamentos indiretos detetados',symbolTotals.indirectLoads],['Símbolos sem evidência estática',symbolTotals.noEvidence],['Referências não resolvidas',broken.length],['Ciclos estáticos',cycles.length],['Potenciais isolados',isolated.length],['Duplicados exatos',duplicates.length],['Ficheiros > 1 MB não lidos',tooLarge.length],['Sinais de segurança',security.length],['Qualidade/manutenção',quality.length],['Sinais SQL/Supabase',sqlFindings.length],['Acessibilidade',accessibility.length],['Hosts externos',externalHosts.size],['Ficheiros de teste',testFiles.length],['Configuração',configFindings.length]];
   for(const [name,value] of stats){const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+value+'</strong><span>'+safe(name)+'</span>';$('codeAuditStats').append(d);}
   $('codeAuditInventory').appendChild((()=>{const d=document.createElement('div');d.className='status';d.textContent='Branch: '+ref+' · Commit da árvore: '+tree.sha+' · Tamanho total: '+(totalBytes/1048576).toFixed(2)+' MB · Tipos: '+Object.entries(extCounts).sort((a,b)=>b[1]-a[1]).map(([e,n])=>e+': '+n).join(' | ');return d;})());
   for(const f of largest)auditCard($('codeAuditInventory'),f.path,(f.size/1024).toFixed(1)+' KB · '+f.sha.slice(0,10),'');
@@ -624,11 +650,17 @@ async function runCodeAudit(){
   if(dataAttrs.size)auditCard($('codeAuditDom'),dataAttrs.size+' atributos data-* distintos no HTML',[...dataAttrs.keys()].sort().join(', ')+' · encontrados em '+new Set([...dataAttrs.values()].flatMap(s=>[...s])).size+' ficheiro(s).','ok');
   if(!domSelectors.length&&!eventBindings.length&&!dynamicDomCalls.length&&!dataAccess.length)$('codeAuditDom').textContent='Não foram encontrados seletores DOM ou registos de eventos nos padrões analisados.';
   if(entryPoints.size)auditCard($('codeAuditSymbols'),entryPoints.size+' ficheiros carregados diretamente por HTML',[...entryPoints].sort().join(' · '),'ok');
+  for(const ref of eventHandlerRefs)auditCard($('codeAuditFlow'),ref.name+' · evento '+ref.event,ref.file+' · '+ref.kind,'ok');
+  if(!eventHandlerRefs.length)auditCard($('codeAuditFlow'),'Ligações a eventos','Não foram detetados callbacks com nome nos padrões analisados; callbacks anónimos e ligações indiretas podem não aparecer.','');
+  for(const hint of indirectLoadHints)auditCard($('codeAuditFlow'),hint.file+' · '+hint.kind,'Linha '+hint.line+' · '+hint.target,'warn');
+  if(!indirectLoadHints.length)auditCard($('codeAuditFlow'),'Carregamentos indiretos','Não foram encontrados padrões explícitos de carregamento indireto.','');
+  auditCard($('codeAuditFlow'),'Limite da análise','As ligações a eventos e carregamentos são pistas estáticas. Não provam que o evento ocorre, que a função é alcançável em runtime ou que o módulo é executado.','');
   const symbolGroups=[
-   ['Entradas diretas',symbolUsage.filter(x=>x.entry)],
+   ['Ficheiros carregados por HTML',symbolUsage.filter(x=>x.entry)],
+   ['Funções ligadas a eventos',symbolUsage.filter(x=>x.eventBound)],
    ['Exports sem consumidor detetado',symbolUsage.filter(x=>x.exported&&!x.imported&&x.mentions===0&&x.calls===0&&!x.globalExposure&&!x.entry)],
-   ['Símbolos com referências',symbolUsage.filter(x=>!x.entry&&(x.mentions>0||x.calls>0||x.imported||x.globalExposure))],
-   ['Sem evidência estática',symbolUsage.filter(x=>!x.entry&&x.mentions===0&&x.calls===0&&!x.imported&&!x.globalExposure&&!x.exported)]
+   ['Símbolos com referências',symbolUsage.filter(x=>!x.entry&&!x.eventBound&&(x.mentions>0||x.calls>0||x.imported||x.globalExposure))],
+   ['Sem evidência estática',symbolUsage.filter(x=>!x.entry&&!x.eventBound&&x.mentions===0&&x.calls===0&&!x.imported&&!x.globalExposure&&!x.exported)]
   ];
   for(const [label,items] of symbolGroups){
    if(!items.length)continue;
@@ -638,7 +670,7 @@ async function runCodeAudit(){
   for(const item of symbolUsage.slice(0,250)){
    const locations=item.declarations.map(d=>d.file+' · '+d.kind).join(' | ');
    const evidence=item.mentions+' referência(s), '+item.calls+' chamada(s), '+item.files+' ficheiro(s) com ocorrência'+(item.exported?', export detetado':'')+(item.globalExposure?', exposição global detetada':'');
-   const color=item.entry||item.imported||item.globalExposure||item.mentions>0?'ok':item.exported?'warn':'';
+   const color=item.entry||item.eventBound||item.imported||item.globalExposure||item.mentions>0?'ok':item.exported?'warn':'warn';
    auditCard($('codeAuditSymbols'),item.name+' — '+item.classification,locations+' · '+evidence,color);
   }
   if(symbolUsage.length>250)auditCard($('codeAuditSymbols'),'Símbolos adicionais',(symbolUsage.length-250)+' declarações adicionais constam do relatório completo.','');
@@ -665,6 +697,8 @@ async function runCodeAudit(){
    '','REFERÊNCIAS LOCAIS NÃO RESOLVIDAS',...(broken.length?broken.map(x=>'- '+x.from+' → '+x.raw+' ('+x.kind+'); esperado: '+x.target):['- Nenhuma encontrada']),
    '','CICLOS DE IMPORTAÇÃO',...(cycles.length?cycles.map(x=>'- '+x):['- Nenhum detetado']),
    '','MAPA DE SÍMBOLOS',...symbolUsage.map(x=>'- '+x.name+' · '+x.classification+' · '+x.declarations.map(d=>d.file+' ['+d.kind+']').join(', ')+' · '+x.mentions+' referência(s) · '+x.calls+' chamada(s) · '+x.files+' ficheiro(s) com ocorrência'+(x.exported?' · export':'')+(x.globalExposure?' · global':'')),
+   '','FLUXO DE EXECUÇÃO E EVENTOS',...(eventHandlerRefs.length?eventHandlerRefs.map(x=>'- '+x.name+' · '+x.event+' · '+x.file+' · '+x.kind):['- Nenhuma ligação nominal a evento detetada']),
+   '','CARREGAMENTOS INDIRETOS',...(indirectLoadHints.length?indirectLoadHints.map(x=>'- '+x.file+' linha '+x.line+' · '+x.kind+' · '+x.target):['- Nenhum padrão detetado']),
    '','PISTAS TEXTUAIS DE REFERÊNCIAS DINÂMICAS',...(dynamicHints.size?[...dynamicHints].map(([target,sources])=>'- '+target+' ← '+[...sources].join(', ')):['- Nenhuma encontrada']),
    '','LIGAÇÕES DOM E EVENTOS',
    '- Seletores DOM literais: '+domSelectors.length,
@@ -675,7 +709,9 @@ async function runCodeAudit(){
    '- Símbolos com referências textuais/import/global: '+symbolTotals.referenced,
    '- Exports detetados: '+symbolTotals.exported,
    '- Ficheiros JS carregados diretamente por HTML: '+symbolTotals.entryFiles,
-   '- Símbolos sem evidência estática: '+symbolTotals.noEvidence,
+   '- Símbolos ligados a eventos: '+symbolTotals.eventBound,
+   '- Carregamentos indiretos detetados: '+symbolTotals.indirectLoads,
+   '- Símbolos sem sinal de execução estático: '+symbolTotals.noEvidence,
    ...(entryPoints.size?[...entryPoints].sort().map(x=>'- Entrada HTML → '+x):['- Nenhuma entrada JS direta encontrada']),
    '- Atributos data-* sem declaração HTML estática: '+unresolvedData.length,
    ...(unresolvedData.length?unresolvedData.map(x=>'- '+x.file+' linha '+x.line+' · '+x.kind+' → '+x.attr+' sem declaração HTML estática; confirmar template/criação dinâmica.'):['- Todos os acessos data-* literais encontrados têm declaração estática no HTML analisado.']),
@@ -695,6 +731,8 @@ async function runCodeAudit(){
    '- A auditoria lê a branch principal indicada pelo GitHub no momento da execução; não usa uma branch de trabalho fixa.',
    '- A análise de dependências cruza import/export, require, HTML, CSS, URLs explícitos e literais de caminhos que podem indicar rotas/carregamentos dinâmicos.',
    '- O mapa de símbolos deteta declarações function/class/const-arrow, referências textuais, chamadas aproximadas, exports e scripts carregados por HTML; não equivale a análise AST nem prova utilização em runtime.',
+   '- A análise de eventos reconhece callbacks nominais em addEventListener, propriedades on* e atributos HTML; não reconstrói integralmente closures, callbacks anónimos, delegação de eventos ou chamadas indiretas.
+   '- Os sinais de carregamento indireto identificam import(), require() calculado, Worker, service worker e criação dinâmica de scripts; não resolvem todos os módulos ou URLs em runtime.',
    '- As pistas textuais não provam execução; comentários, documentação, testes e strings sem utilização podem gerar falsos positivos.',
    '- Referências construídas dinamicamente, rotas SPA, carregamento por convenção, plugins, configurações remotas, código gerado e dependências em runtime podem não ser detetados.',
    '- Um ficheiro sem referência de entrada não é automaticamente obsoleto; pode ser uma página de entrada, endpoint, recurso carregado externamente ou alvo de configuração.',
