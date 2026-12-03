@@ -453,12 +453,12 @@ async function runCodeAudit(){
   }
   for(const file of contents){
    const patterns=[
-    {kind:'dataset',re:/\\.dataset\\.([A-Za-z_$][\\w$]*)/g,convert:v=>'data-'+v.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())},
-    {kind:'getAttribute',re:/\\.getAttribute\\s*\\(\\s*(['"])(data-[a-z0-9_-]+)\\1\\s*\\)/gi,convert:v=>v.toLowerCase()},
-    {kind:'querySelector data',re:/\\.querySelector(?:All)?\\s*\\(\\s*(['"])(?:\\[[^\\]]*)(data-[a-z0-9_-]+)(?:[^\\]]*\\])[^'"]*\\1\\s*\\)/gi,convert:v=>v.toLowerCase()}
+    {kind:'dataset',re:/\.dataset\.([A-Za-z_$][\w$]*)/g,convert:v=>'data-'+v.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())},
+    {kind:'getAttribute',re:/\.getAttribute\s*\(\s*(['"])(data-[a-z0-9_-]+)\1\s*\)/gi,convert:v=>v.toLowerCase()},
+    {kind:'querySelector data',re:/\.querySelector(?:All)?\s*\(\s*(['"])(?:\[[^\]]*)(data-[a-z0-9_-]+)(?:[^\]]*\])[^'"]*\1\s*\)/gi,convert:v=>v.toLowerCase()}
    ];
    for(const p of patterns){let m;while((m=p.re.exec(file.text))!==null){
-    const raw=p.kind==='dataset'?m[1]:m[2];dataAccess.push({file:file.path,line:file.text.slice(0,m.index).split(/\\r?\\n/).length,kind:p.kind,attr:p.convert(raw)});
+    const raw=p.kind==='dataset'?m[1]:m[2];dataAccess.push({file:file.path,line:file.text.slice(0,m.index).split(/\r?\n/).length,kind:p.kind,attr:p.convert(raw)});
    }}
   }
   const unresolvedDom=domSelectors.filter(x=>!domIds.has(x.target));
