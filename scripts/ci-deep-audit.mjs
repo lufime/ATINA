@@ -189,3 +189,4 @@ fs.writeFileSync(path.join(out, 'audit-report.md'), lines.join('\n'));
 console.log('ATINA CI deep audit');
 console.log(JSON.stringify(summary, null, 2));
 console.log('Relatórios gerados em ' + out);
+console.log('Achados de prioridade alta:', JSON.stringify(findings.filter(item => item.level === 'high')));
