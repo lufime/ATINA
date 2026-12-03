@@ -82,7 +82,7 @@ for (const file of source) {
     for (const match of text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
       const tag = match[0].slice(0, match[0].indexOf('>'));
       const typeMatch = tag.match(/\btype\s*=\s*["']([^"']+)["']/i);
-      if (/\bsrc\s*=/.test(tag) || !match[1].trim() || (typeMatch && !(/^(?:module|text\/(?:java|ecma)script|application\/(?:java|ecma)script)$/i.test(typeMatch[1])) || /\bimport\s|^\s*export\s/m.test(match[1])) continue;
+      if (/\bsrc\s*=/.test(tag) || !match[1].trim() || (typeMatch && !/^(?:module|text\/(?:java|ecma)script|application\/(?:java|ecma)script)$/i.test(typeMatch[1])) || /\bimport\s|^\s*export\s/m.test(match[1])) continue;
       const result = spawnSync(process.execPath, ['--check'], { input: match[1], encoding: 'utf8' });
       if (result.status !== 0) syntax.push({ file: file.rel, detail: (result.stderr || result.stdout || 'Sintaxe inválida').trim().slice(0, 400) });
     }
