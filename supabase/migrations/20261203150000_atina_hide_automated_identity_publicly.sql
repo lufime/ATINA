@@ -112,3 +112,40 @@ AS $function$
     coalesce(private.atina_online_snapshot()->'players', '[]'::jsonb)
   ) AS entry(player);
 $function$;
+
+
+-- The aggregate presence endpoint is also public: remove participant categories
+-- and category-specific counters there, not only from the directory RPC.
+CREATE OR REPLACE FUNCTION public.atina_online_player_stats()
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+  WITH snapshot AS (
+    SELECT private.atina_online_snapshot() AS data
+  ),
+  visible_players AS (
+    SELECT coalesce(
+      jsonb_agg(entry.player - 'type'),
+      '[]'::jsonb
+    ) AS players
+    FROM snapshot
+    CROSS JOIN LATERAL jsonb_array_elements(
+      coalesce(snapshot.data->'players', '[]'::jsonb)
+    ) AS entry(player)
+  ),
+  visible_counts AS (
+    SELECT coalesce((snapshot.data->'counts'->>'total')::integer, 0) AS total
+    FROM snapshot
+  )
+  SELECT jsonb_build_object(
+    'players', visible_players.players,
+    'counts', jsonb_build_object(
+      'players', visible_counts.total,
+      'total', visible_counts.total
+    )
+  )
+  FROM visible_players CROSS JOIN visible_counts;
+$function$;
