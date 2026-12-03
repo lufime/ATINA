@@ -41,6 +41,9 @@ jobs:
       - name: Executar análise profunda
         run: node scripts/atina-ci-analysis.mjs
 
+      - name: Executar análise complementar de operações e cobertura indiciária
+        run: node scripts/ci-deep-audit.mjs --output artifacts/atina-ci-analysis/complementary
+
       - name: Atualizar histórico desta branch
         if: success()
         run: cp artifacts/atina-ci-analysis/report.json artifacts/atina-ci-analysis/previous-report.json
