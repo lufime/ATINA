@@ -1722,8 +1722,7 @@ function atinaOnlineCountBoot() {
       const stats = await presenceRpc('atina_online_player_stats', {});
       const total = Math.max(0, Number(stats?.counts?.total) || 0);
       counter.dataset.count = String(total);
-      const friendsCount = counter.dataset.friendsCount;
-      counter.textContent = '● ' + total + ' jogadores' + (friendsCount === undefined ? ' online' : ' · ' + friendsCount + ' amigos');
+      counter.textContent = '● ' + total + ' jogadores online';
       counter.title = 'Abrir a comunidade para consultar jogadores e amigos online.';
       delete counter.dataset.humans;
     } catch (error) {
