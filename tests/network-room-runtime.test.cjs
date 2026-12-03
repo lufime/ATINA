@@ -31,6 +31,6 @@ test('A sessão da sala não é apagada imediatamente após o arranque', () => {
 
 test('Modo Sala apresenta e aplica o filtro de desafios com imagens do Solo', () => {
   assert.match(roomUi, /id="networkOnlyWithImages"/);
-  assert.match(room2Source, /atinaOnlyWithImages/);
+  assert.match(roomUi, /atinaOnlyWithImages/);
   assert.match(html, /p_only_with_images:\$\('networkOnlyWithImages'\)\?\.checked===true/);
 });
