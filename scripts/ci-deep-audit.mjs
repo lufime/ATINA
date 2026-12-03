@@ -68,6 +68,14 @@ for (const file of source) {
       if (ids.has(match[1])) add('medium', 'interface', file.rel, 'ID HTML duplicado: ' + match[1]);
       ids.add(match[1]);
     }
+    for (const match of text.matchAll(/<img\\b[^>]*>/gi)) {
+      if (!/\\balt\\s*=/.test(match[0])) add('medium', 'accessibility', file.rel, 'Imagem sem atributo alt', match[0].slice(0, 180));
+    }
+    for (const match of text.matchAll(/<button\\b([^>]*)>([\\s\\S]*?)<\\/button\\s*>/gi)) {
+      const label = match[2].replace(/<[^>]*>/g, '').trim();
+      if (!label && !/\\b(?:aria-label|title)\\s*=/.test(match[1])) add('low', 'accessibility', file.rel, 'Botão sem texto acessível estático', 'Pode receber nome acessível por JavaScript.');
+    }
+    if (!/name=["']viewport["']/i.test(text)) add('medium', 'responsive', file.rel, 'Meta viewport não encontrada');
     for (const match of text.matchAll(/\b(?:href|src|poster|action)\s*=\s*["']([^"']+)["']/gi)) {
       const raw = match[1];
       const target = localTarget(file.rel, raw);
@@ -97,6 +105,19 @@ for (const file of source) {
     }
   }
   if (codeExt.has(file.ext)) {
+    const importPatterns = [
+      /\\bimport\\s*(?:[^'";]*?\\sfrom\\s*)?["']([^"']+)["']/g,
+      /\\bexport\\s+[^'";]*?\\sfrom\\s*["']([^"']+)["']/g,
+      /\\bimport\\s*\\(\\s*["']([^"']+)["']\\s*\\)/g,
+      /\\brequire\\s*\\(\\s*["']([^"']+)["']\\s*\\)/g
+    ];
+    for (const regex of importPatterns) for (const match of text.matchAll(regex)) {
+      const raw = match[1];
+      if (!raw.startsWith('.') && !raw.startsWith('/')) continue;
+      const target = localTarget(file.rel, raw);
+      if (target) { incoming.set(target, (incoming.get(target) || 0) + 1); refs.push({ from: file.rel, to: target, raw, kind: 'javascript-import' }); }
+      else add('medium', 'dependencies', file.rel, 'Importação local não resolvida: ' + raw, 'Confirmar alias, extensão ou carregamento gerado.');
+    }
     const result = spawnSync(process.execPath, ['--check', file.full], { encoding: 'utf8' });
     if (result.status !== 0) syntax.push({ file: file.rel, detail: (result.stderr || result.stdout || 'Sintaxe inválida').trim().slice(0, 400) });
     const checks = [
