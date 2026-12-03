@@ -105,4 +105,4 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION public.atina_v2_start_room_challenges(uuid,text,text,integer,text,text,integer,boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.atina_v2_start_room_challenges(uuid,text,text,integer,text,text,integer) TO anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.atina_v2_start_room_challenges(uuid,text,text,integer,text,text,integer,boolean) TO anon,authenticated;
