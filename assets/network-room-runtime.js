@@ -6,7 +6,6 @@
 
   const runtime = {
     lastPollAt: 0,
-    lastBotTickAt: 0,
     pollInFlight: false,
     revealInFlight: false,
     nextRevealAttemptAt: 0,
@@ -327,22 +326,7 @@
       runtime.lastPollAt = now;
       runtime.pollInFlight = true;
       Promise.resolve(networkRefreshRoom())
-        .then(async () => {
-          // O servidor executa a ação do adversário com o seu próprio ritmo,
-          // tempos de resposta e regras. Em salas sem adversário, o RPC devolve no_op.
-          if (!networkRoom || !networkRoom.room_id || !networkRoom.token) return;
-          const tickDelay = networkGameActive ? 1000 : 3000;
-          if (Date.now() - runtime.lastBotTickAt < tickDelay) return;
-          runtime.lastBotTickAt = Date.now();
-          try {
-            await originalNetworkCall('atina_v2_bot_tick', {
-              p_room_id: networkRoom.room_id,
-              p_token: networkRoom.token
-            });
-          } catch (_) {
-            // Falhas transitórias são recuperadas no ciclo seguinte; sem alterar a UI.
-          }
-        })
+
         .catch(() => {})
         .finally(() => { runtime.pollInFlight = false; });
     }, 250);

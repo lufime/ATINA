@@ -3,27 +3,28 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 const html = fs.readFileSync('index.html', 'utf8');
+const roomUi = fs.readFileSync('assets/atina-room-mode.js', 'utf8');
+const roomRuntime = fs.readFileSync('assets/network-room-runtime.js', 'utf8');
 
-test('the game exposes only Solo and Mix as playable modes', () => {
+test('Solo, Mix e Sala estão disponíveis como modos de jogo', () => {
   assert.match(html, /id="solo"/);
   assert.match(html, /id="mix"/);
-  for (const id of ['duel', 'party', 'networkLobby', 'quickMatchStart', 'createNetworkRoom']) {
-    assert.doesNotMatch(html, new RegExp('id="' + id + '"'),
-      'removed game entry point must not be present: ' + id);
-  }
+  assert.match(roomUi, /roomButton\.id = 'networkMode'/);
+  assert.match(roomUi, /lobby\.id = 'networkLobby'/);
+  assert.match(roomUi, /gameScreen\.parentElement\.insertBefore\(lobby, gameScreen\)/);
 });
 
-test('local progress restore accepts only Solo and Mix', () => {
-  const start = html.indexOf('function restoreLocalProgress(){');
-  const end = html.indexOf('\n', start);
-  assert.ok(start >= 0 && end > start, 'local progress restore function exists');
-  const restore = html.slice(start, end);
-  assert.ok(restore.includes("!['solo','mix'].includes(p.mode)"),
-    'legacy network modes must not be restored as playable sessions');
+test('Modo Sala reutiliza o ecrã de jogo e identifica a modalidade', () => {
+  assert.match(html, /mode='room';\s*\n queue=st\.queue;/);
+  assert.match(html, /network-room-runtime\.js/);
+  assert.match(html, /atina-room-mode\.js/);
 });
 
-test('the game startup does not bind handlers to removed mode controls', () => {
-  assert.doesNotMatch(html,
-    /getElementById\(['"](?:duel|party|networkLobby|quickMatchStart|createNetworkRoom)['"]\)\.onclick/,
-    'startup must not attach handlers to removed controls');
+test('A sala sincroniza jogadores sem ações automatizadas', () => {
+  assert.match(roomRuntime, /networkRefreshRoom\(\)/);
+  assert.doesNotMatch(roomRuntime, /atina_v2_bot_tick|lastBotTickAt/);
+});
+
+test('A sessão da sala não é apagada imediatamente após o arranque', () => {
+  assert.doesNotMatch(html, /restoreLastScreen\(\);[\s\S]{0,300}removeItem\(['"]atinaNetworkRoom['"]\)/);
 });
