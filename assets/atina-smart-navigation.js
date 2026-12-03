@@ -107,6 +107,11 @@
  responsiveStyle.id='atina-smart-navigation-responsive';
  responsiveStyle.textContent=[
  '#game .atina-game-sticky-header{width:100%;min-width:0;scroll-margin-top:8px}',
+ '#game .atina-game-sticky-header{position:relative!important;z-index:1!important;overflow:visible!important}',
+ '#game .atina-timer-stack{position:relative!important;z-index:1!important;overflow:visible!important}',
+ '#game .game-operation-controls{position:relative!important;z-index:2!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;clear:both!important;overflow:visible!important;scroll-margin-top:16px}',
+ '#game .game-operation-controls>div{position:relative!important;z-index:2!important;min-width:0!important}',
+ '#game .game-operation-controls button{position:relative!important;z-index:2!important;visibility:visible!important}',
  '#game .atina-timer-stack{width:100%;min-width:0;flex-wrap:wrap;align-items:stretch}',
  '#game #atinaClueCarousel{box-sizing:border-box;flex:0 0 100%;width:100%;min-width:0;clear:both}',
  '#game .atina-clue-reel-nav{align-items:center;gap:8px}',
