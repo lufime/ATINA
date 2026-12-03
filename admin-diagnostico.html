@@ -470,13 +470,14 @@ async function runCodeAudit(){
   ];
   for(const file of symbolFiles){
    for(const pattern of symbolPatterns){let match;while((match=pattern.re.exec(file.text))!==null){
-    const name=match[1],before=file.text.slice(Math.max(0,match.index-32),match.index);
-    const exported=/\bexport\s+(?:default\s+)?(?:async\s+)?(?:function|class|const|let|var)\s*$/.test(before);
+    const name=match[1],declarationText=match[0];
+    const exported=/^\s*export\b/.test(declarationText);
     if(!symbolMap.has(name))symbolMap.set(name,[]);
     symbolMap.get(name).push({name,file:file.path,kind:pattern.kind,exported});
    }}
    if(/\.html?$/i.test(file.path)){
     const doc=new DOMParser().parseFromString(file.text,'text/html');
+    if(doc.querySelector('script:not([src])'))entryPoints.add(file.path);
     for(const script of doc.querySelectorAll('script[src]')){
      const raw=script.getAttribute('src');const resolved=auditResolve(file.path,raw,'asset',known);
      if(!resolved.skip&&!resolved.missing&&/\.(?:js|mjs|cjs)$/i.test(resolved.target))entryPoints.add(resolved.target);
@@ -494,7 +495,7 @@ async function runCodeAudit(){
     let count=matches.length;
     if(declarations.some(d=>d.file===file.path))count=Math.max(0,count-declarations.filter(d=>d.file===file.path).length);
     if(count){mentions+=count;externalFiles.add(file.path);}
-    calls+=(file.text.match(callRe)||[]).length;
+    calls+=Math.max(0,(file.text.match(callRe)||[]).length-declarations.filter(d=>d.file===file.path&&d.kind==='function').length);
     if(new RegExp('\\b(?:window|globalThis)\\s*\\.\\s*'+escaped+'\\b').test(file.text))globalExposure=true;
     if(new RegExp('\\bimport\\b[\\s\\S]{0,500}\\b'+escaped+'\\b').test(file.text)||new RegExp('\\b(?:exports|module\\.exports)\\s*\\.\\s*'+escaped+'\\b').test(file.text))imported=true;
    }
