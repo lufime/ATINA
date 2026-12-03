@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: atina-deep-audit-\${{ github.ref }}
+  group: atina-deep-audit
   cancel-in-progress: true
 
 jobs:
@@ -42,7 +42,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: atina-deep-audit-\${{ github.run_number }}
+          name: atina-deep-audit
           path: reports/ci-audit/
           if-no-files-found: warn
           retention-days: 30
