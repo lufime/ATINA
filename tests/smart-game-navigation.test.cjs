@@ -18,10 +18,18 @@ test('passing a challenge follows the same result, solution and continue flow as
   assert.match(navigation, /waitUntilVisible\(solution/);
   assert.match(navigation, /waitUntilVisible\(continueButton/);
   assert.match(navigation, /scrollSlowlyTo\(continueButton,current,finish\)/);
-  assert.match(navigation, /duration=1100/);
+  assert.match(navigation, /duration=460/);
+  assert.match(navigation, /const eased=1-Math\.pow\(1-progress,3\)/);
   assert.match(navigation, /cancelAnimationFrame\(scrollFrame\)/);
   assert.match(navigation, /const passed=feedback\.classList\.contains\('is-pass'\)\|\|/);
 });
+test('clue scroll work is coalesced to one animation frame', () => {
+  assert.match(navigation, /let clueScrollFrame=0/);
+  assert.match(navigation, /if\(clueScrollFrame\)return/);
+  assert.match(navigation, /clueScrollFrame=requestAnimationFrame\(\(\)=>\{/);
+  assert.match(navigation, /\{capture:true,passive:true\}/);
+});
+
 test('the active clue carousel stays directly below the game clock', () => {
   assert.match(navigation, /const stack=game\.querySelector\('\.atina-timer-stack'\)/);
   assert.match(navigation, /clock\.insertAdjacentElement\('afterend',panel\)/);
