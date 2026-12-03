@@ -427,12 +427,15 @@ async function runCodeAudit(){
   const pushFinding=(arr,file,line,kind,detail,confidence='Média')=>arr.push({file,line,kind,detail,confidence});
   const externalHosts=new Map(),endpointRefs=new Map(),testFiles=contents.filter(f=>/(^|\/)(__tests__|tests?|specs?)(\/|$)|\.(test|spec)\.[cm]?[jt]sx?$/i.test(f.path));
   const sourceFiles=contents.filter(f=>/\.(html?|js|mjs|cjs|jsx|ts|tsx|css|sql)$/i.test(f.path));
-  const domIds=new Map(),domSelectors=[],eventBindings=[],dynamicDomCalls=[];
+  const domIds=new Map(),domSelectors=[],eventBindings=[],dynamicDomCalls=[],dataAttrs=new Map(),dataAccess=[];
   for(const file of contents){
    if(/\.html?$/i.test(file.path)){
     const doc=new DOMParser().parseFromString(file.text,'text/html');
     for(const el of doc.querySelectorAll('[id]')){
      const id=el.id;if(!domIds.has(id))domIds.set(id,[]);domIds.get(id).push(file.path);
+    }
+    for(const el of doc.querySelectorAll('*'))for(const attr of [...el.attributes])if(attr.name.startsWith('data-')){
+     if(!dataAttrs.has(attr.name))dataAttrs.set(attr.name,new Set());dataAttrs.get(attr.name).add(file.path);
     }
    }
    const selectorPatterns=[
@@ -448,7 +451,18 @@ async function runCodeAudit(){
    const dynamicRe=/\.getElementById\s*\(\s*(?!['"])|\.querySelector(?:All)?\s*\(\s*(?!['"])/g;
    let dynamicMatch;while((dynamicMatch=dynamicRe.exec(file.text))!==null)dynamicDomCalls.push({file:file.path,line:file.text.slice(0,dynamicMatch.index).split(/\r?\n/).length});
   }
+  for(const file of contents){
+   const patterns=[
+    {kind:'dataset',re:/\\.dataset\\.([A-Za-z_$][\\w$]*)/g,convert:v=>'data-'+v.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())},
+    {kind:'getAttribute',re:/\\.getAttribute\\s*\\(\\s*(['"])(data-[a-z0-9_-]+)\\1\\s*\\)/gi,convert:v=>v.toLowerCase()},
+    {kind:'querySelector data',re:/\\.querySelector(?:All)?\\s*\\(\\s*(['"])(?:\\[[^\\]]*)(data-[a-z0-9_-]+)(?:[^\\]]*\\])[^'"]*\\1\\s*\\)/gi,convert:v=>v.toLowerCase()}
+   ];
+   for(const p of patterns){let m;while((m=p.re.exec(file.text))!==null){
+    const raw=p.kind==='dataset'?m[1]:m[2];dataAccess.push({file:file.path,line:file.text.slice(0,m.index).split(/\\r?\\n/).length,kind:p.kind,attr:p.convert(raw)});
+   }}
+  }
   const unresolvedDom=domSelectors.filter(x=>!domIds.has(x.target));
+  const unresolvedData=dataAccess.filter(x=>!dataAttrs.has(x.attr));
   const testCoverageRatio=sourceFiles.length?Math.round(testFiles.length/sourceFiles.length*100):0;
   const manifestFiles=contents.filter(f=>/(^|\/)(package\.json|deno\.jsonc?|composer\.json|requirements\.txt|pyproject\.toml|Cargo\.toml|go\.mod)$/i.test(f.path));
   const lockFiles=contents.filter(f=>/(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|poetry\.lock|Pipfile\.lock|Cargo\.lock|composer\.lock)$/i.test(f.path));
@@ -536,7 +550,7 @@ async function runCodeAudit(){
    }
    if(items.length>250)auditCard(root,'Resultados adicionais', (items.length-250)+' ocorrências omitidas da vista; constam do relatório completo.','');
   };
-  const stats=[['Ficheiros totais',all.length],['Ficheiros de texto analisados',contents.length],['Referências locais', [...refsByFile.values()].reduce((n,a)=>n+a.length,0)],['Pistas textuais de referências dinâmicas',dynamicHints.size],['Seletores DOM literais',domSelectors.length],['Eventos addEventListener',eventBindings.length],['Seletores sem ID HTML estático',unresolvedDom.length],['Chamadas DOM dinâmicas',dynamicDomCalls.length],['Referências não resolvidas',broken.length],['Ciclos estáticos',cycles.length],['Potenciais isolados',isolated.length],['Duplicados exatos',duplicates.length],['Ficheiros > 1 MB não lidos',tooLarge.length],['Sinais de segurança',security.length],['Qualidade/manutenção',quality.length],['Sinais SQL/Supabase',sqlFindings.length],['Acessibilidade',accessibility.length],['Hosts externos',externalHosts.size],['Ficheiros de teste',testFiles.length],['Configuração',configFindings.length]];
+  const stats=[['Ficheiros totais',all.length],['Ficheiros de texto analisados',contents.length],['Referências locais', [...refsByFile.values()].reduce((n,a)=>n+a.length,0)],['Pistas textuais de referências dinâmicas',dynamicHints.size],['Seletores DOM literais',domSelectors.length],['Eventos addEventListener',eventBindings.length],['Seletores sem ID HTML estático',unresolvedDom.length],['Chamadas DOM dinâmicas',dynamicDomCalls.length],['Acessos data-* no código',dataAccess.length],['Atributos data-* sem declaração HTML',unresolvedData.length],['Referências não resolvidas',broken.length],['Ciclos estáticos',cycles.length],['Potenciais isolados',isolated.length],['Duplicados exatos',duplicates.length],['Ficheiros > 1 MB não lidos',tooLarge.length],['Sinais de segurança',security.length],['Qualidade/manutenção',quality.length],['Sinais SQL/Supabase',sqlFindings.length],['Acessibilidade',accessibility.length],['Hosts externos',externalHosts.size],['Ficheiros de teste',testFiles.length],['Configuração',configFindings.length]];
   for(const [name,value] of stats){const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+value+'</strong><span>'+safe(name)+'</span>';$('codeAuditStats').append(d);}
   $('codeAuditInventory').appendChild((()=>{const d=document.createElement('div');d.className='status';d.textContent='Branch: '+ref+' · Commit da árvore: '+tree.sha+' · Tamanho total: '+(totalBytes/1048576).toFixed(2)+' MB · Tipos: '+Object.entries(extCounts).sort((a,b)=>b[1]-a[1]).map(([e,n])=>e+': '+n).join(' | ');return d;})());
   for(const f of largest)auditCard($('codeAuditInventory'),f.path,(f.size/1024).toFixed(1)+' KB · '+f.sha.slice(0,10),'');
@@ -552,7 +566,9 @@ async function runCodeAudit(){
   if(eventBindings.length)auditCard($('codeAuditDom'),eventBindings.length+' registos addEventListener', [...new Set(eventBindings.map(x=>x.event))].sort().join(', ')+' · distribuição por '+new Set(eventBindings.map(x=>x.file)).size+' ficheiro(s).','ok');
   if(domSelectors.length)auditCard($('codeAuditDom'),domSelectors.length+' seletores DOM literais',[...new Set(domSelectors.map(x=>x.kind))].join(', ')+' · cruzados com '+domIds.size+' IDs HTML estáticos.','ok');
   if(dynamicDomCalls.length)auditCard($('codeAuditDom'),dynamicDomCalls.length+' chamadas DOM com argumento dinâmico','O destino não pode ser confirmado por análise textual; requer execução ou inspeção manual.','');
-  if(!domSelectors.length&&!eventBindings.length&&!dynamicDomCalls.length)$('codeAuditDom').textContent='Não foram encontrados seletores DOM ou registos de eventos nos padrões analisados.';
+  if(unresolvedData.length)for(const x of unresolvedData.slice(0,250))auditCard($('codeAuditDom'),x.file+' · linha '+x.line,x.kind+' acede a '+x.attr+' sem declaração estática encontrada no HTML analisado; pode ser criado dinamicamente ou vir de template externo.','warn');
+  if(dataAttrs.size)auditCard($('codeAuditDom'),dataAttrs.size+' atributos data-* distintos no HTML',[...dataAttrs.keys()].sort().join(', ')+' · encontrados em '+new Set([...dataAttrs.values()].flatMap(s=>[...s])).size+' ficheiro(s).','ok');
+  if(!domSelectors.length&&!eventBindings.length&&!dynamicDomCalls.length&&!dataAccess.length)$('codeAuditDom').textContent='Não foram encontrados seletores DOM ou registos de eventos nos padrões analisados.';
   if(isolated.length)for(const f of isolated)auditCard($('codeAuditCandidates'),f.path,'Sem import, referência estática ou pista textual de caminho detetada · '+f.size+' bytes · candidato de baixa confiança; pode ser entrada direta, endpoint, convenção ou configuração externa.','warn');
   if(legacy.length)for(const f of legacy)auditCard($('codeAuditCandidates'),f.path,'Nome contém marcador de legado · '+f.size+' bytes · indício nominal, não prova de obsolescência.','warn');
   if(!isolated.length&&!legacy.length)$('codeAuditCandidates').textContent='Não foram encontrados candidatos por estes critérios.';
@@ -579,6 +595,9 @@ async function runCodeAudit(){
    '- Seletores DOM literais: '+domSelectors.length,
    '- Registos addEventListener: '+eventBindings.length,
    '- Chamadas DOM com argumento dinâmico: '+dynamicDomCalls.length,
+   '- Acessos a atributos data-* no código: '+dataAccess.length,
+   '- Atributos data-* sem declaração HTML estática: '+unresolvedData.length,
+   ...(unresolvedData.length?unresolvedData.map(x=>'- '+x.file+' linha '+x.line+' · '+x.kind+' → '+x.attr+' sem declaração HTML estática; confirmar template/criação dinâmica.'):['- Todos os acessos data-* literais encontrados têm declaração estática no HTML analisado.']),
    ...(unresolvedDom.length?unresolvedDom.map(x=>'- '+x.file+' linha '+x.line+' · '+x.kind+' → #'+x.target+' sem correspondência HTML estática; confirmar criação dinâmica/componente.'):['- Todos os seletores literais encontrados têm correspondência em IDs HTML estáticos.']),
    '','FICHEIROS POTENCIALMENTE ISOLADOS',...(isolated.length?isolated.map(f=>'- '+f.path+' ('+f.size+' bytes; sem import, referência estática ou pista textual detetada)'):['- Nenhum']),
    '','MARCADORES NOMINAIS DE LEGADO',...(legacy.length?legacy.map(f=>'- '+f.path+' ('+f.size+' bytes)'):['- Nenhum']),
