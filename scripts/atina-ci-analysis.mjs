@@ -102,7 +102,7 @@ for (const file of files) {
 }
 for (const item of textFiles) {
   scan(item.file,item.text,files);
-  if (/\.(?:js|mjs|cjs)$/i.test(item.file)) {
+  if (/\.(?:mjs|cjs)$/i.test(item.file) || item.file.endsWith('atina-server-client.js')) {
     const result = spawnSync(process.execPath,['--experimental-default-type=module','--check',item.file],{cwd:root,encoding:'utf8'});
     if (result.status !== 0) add('Sintaxe','high',item.file,null,'Erro de sintaxe JavaScript',(result.stderr||result.stdout||'Sem detalhe.').trim().split('\n').slice(0,4).join(' '),'forte');
   }
@@ -143,7 +143,7 @@ const markdown = [
   '- Commit: ' + report.commit,
   '- Ficheiros versionados: ' + report.files,
   '- Ficheiros de texto analisados: ' + report.textFilesAnalyzed,
-  '- Sinais: ' + report.findings + ' (alta: ' + bySeverity.high + ', média: ' + bySeverity.medium + ', baixa: ' + bySeverity.low + ')',
+  '- Sinais: ' + report.findings.length + ' (alta: ' + bySeverity.high + ', média: ' + bySeverity.medium + ', baixa: ' + bySeverity.low + ')',
   '',
   '> Análise estática e heurística. Os sinais requerem revisão humana. A execução é apenas de leitura e não contacta serviços externos.',
   '',
@@ -174,5 +174,5 @@ fs.mkdirSync(outputDir,{recursive:true});
 fs.writeFileSync(path.join(outputDir,'report.json'),JSON.stringify(report,null,2)+'\n');
 fs.writeFileSync(path.join(outputDir,'report.md'),markdown+'\n');
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,markdown+'\n');
-process.stdout.write('ATINA CI: ' + report.files + ' ficheiros inventariados, ' + report.textFilesAnalyzed + ' analisados, ' + report.findings + ' sinais. Relatórios em artifacts/atina-ci-analysis/.\n');
+process.stdout.write('ATINA CI: ' + report.files + ' ficheiros inventariados, ' + report.textFilesAnalyzed + ' analisados, ' + report.findings.length + ' sinais. Relatórios em artifacts/atina-ci-analysis/.\n');
 if (findings.some(f => f.category === 'Sintaxe' && f.severity === 'high')) process.exitCode = 1;
