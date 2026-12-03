@@ -731,7 +731,7 @@ async function runCodeAudit(){
    '- A auditoria lê a branch principal indicada pelo GitHub no momento da execução; não usa uma branch de trabalho fixa.',
    '- A análise de dependências cruza import/export, require, HTML, CSS, URLs explícitos e literais de caminhos que podem indicar rotas/carregamentos dinâmicos.',
    '- O mapa de símbolos deteta declarações function/class/const-arrow, referências textuais, chamadas aproximadas, exports e scripts carregados por HTML; não equivale a análise AST nem prova utilização em runtime.',
-   '- A análise de eventos reconhece callbacks nominais em addEventListener, propriedades on* e atributos HTML; não reconstrói integralmente closures, callbacks anónimos, delegação de eventos ou chamadas indiretas.
+   '- A análise de eventos reconhece callbacks nominais em addEventListener, propriedades on* e atributos HTML; não reconstrói integralmente closures, callbacks anónimos, delegação de eventos ou chamadas indiretas.',
    '- Os sinais de carregamento indireto identificam import(), require() calculado, Worker, service worker e criação dinâmica de scripts; não resolvem todos os módulos ou URLs em runtime.',
    '- As pistas textuais não provam execução; comentários, documentação, testes e strings sem utilização podem gerar falsos positivos.',
    '- Referências construídas dinamicamente, rotas SPA, carregamento por convenção, plugins, configurações remotas, código gerado e dependências em runtime podem não ser detetados.',
