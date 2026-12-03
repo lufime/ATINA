@@ -13,43 +13,41 @@ SELECT public.atina_online_player_stats() AS stats;
 
 SELECT is(
   (SELECT count(*)::integer FROM atina_online_test_snapshot,
-          jsonb_array_elements(stats->'humans') AS entry(player)
+          jsonb_array_elements(stats->'players') AS entry(player)
    WHERE player->>'nickname' = 'Nome repetido'),
   3,
-  'Two sessions for one account count as one human; another account and one guest count separately'
+  'Two sessions for one account count as one participant; another account and one guest count separately'
 );
 
 SELECT is(
-  (SELECT jsonb_array_length(stats->'humans') FROM atina_online_test_snapshot),
-  (SELECT (stats->'counts'->>'humans')::integer FROM atina_online_test_snapshot),
-  'The human directory contains one row per unique identity'
+  (SELECT jsonb_array_length(stats->'players') FROM atina_online_test_snapshot),
+  (SELECT (stats->'counts'->>'total')::integer FROM atina_online_test_snapshot),
+  'The public directory length matches the published total'
 );
 
 SELECT is(
   (SELECT count(DISTINCT player->>'id')::integer FROM atina_online_test_snapshot,
-          jsonb_array_elements(stats->'humans') AS entry(player)
+          jsonb_array_elements(stats->'players') AS entry(player)
    WHERE player->>'nickname' = 'Nome repetido'),
   3,
-  'Human identity keys are unique even when nicknames are identical'
+  'Participant identity keys are unique even when nicknames are identical'
 );
 
 SELECT is(
   (SELECT count(DISTINCT player->>'nickname')::integer FROM atina_online_test_snapshot,
-          jsonb_array_elements(stats->'humans') AS entry(player)
+          jsonb_array_elements(stats->'players') AS entry(player)
    WHERE player->>'nickname' = 'Nome repetido'),
   1,
-  'Identical nicknames do not merge different human identities'
+  'Identical nicknames do not merge different participant identities'
 );
 
 SELECT ok(
-  NOT (SELECT stats ? 'bots' OR stats->'counts' ? 'bots' FROM atina_online_test_snapshot)
-  AND (SELECT jsonb_array_length(coalesce(stats->'bots','[]'::jsonb))=0 FROM atina_online_test_snapshot),
-  'The public presence snapshot uses neutral participant fields'
+  NOT (SELECT stats ? 'humans' OR stats->'counts' ? 'humans' FROM atina_online_test_snapshot),
+  'The public snapshot exposes only the neutral participant directory'
 );
 
 SELECT ok(
-  (SELECT (stats->'counts'->>'total')::integer >=
-          (stats->'counts'->>'humans')::integer FROM atina_online_test_snapshot)
+  (SELECT (stats->'counts'->>'total')::integer >= 3 FROM atina_online_test_snapshot)
   AND (SELECT jsonb_array_length(stats->'players') =
               (stats->'counts'->>'total')::integer FROM atina_online_test_snapshot),
   'The global directory includes every online participant'
@@ -70,24 +68,22 @@ SELECT is(
 SELECT ok(
   NOT EXISTS (
     SELECT 1 FROM atina_online_test_snapshot,
-         jsonb_array_elements(stats->'humans') AS entry(player)
-    WHERE player->>'type' <> 'human'
-  )
-  AND NOT EXISTS (
-    SELECT 1 FROM atina_online_test_snapshot,
          jsonb_array_elements(stats->'players') AS entry(player)
-    WHERE player->>'type' NOT IN ('human','training')
+    WHERE player->>'id' LIKE 'account:%' OR player->>'id' LIKE 'guest:%'
   ),
-  'Human and training participant types are explicit'
+  'Public participant identifiers do not expose account or browser session IDs'
 );
 
 SELECT ok(
   NOT EXISTS (
     SELECT 1 FROM atina_online_test_snapshot,
          jsonb_array_elements(stats->'players') AS entry(player)
-    WHERE player->>'id' LIKE 'account:%' OR player->>'id' LIKE 'guest:%'
+    WHERE player ? 'type'
+       OR coalesce(player->>'id','') = ''
+       OR coalesce(player->>'nickname','') = ''
+       OR player->>'online' <> 'true'
   ),
-  'Public player identifiers do not expose account or browser session IDs'
+  'Public participant entries contain only neutral display fields'
 );
 
 SELECT * FROM finish();
