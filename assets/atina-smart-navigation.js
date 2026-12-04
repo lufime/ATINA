@@ -165,7 +165,8 @@
   syncStickyPanelClearance();
  };
  const stickyHeaderBinder=new MutationObserver(bindStickyHeader);
- stickyHeaderBinder.observe(game,{childList:true});
+ const stickyHeaderHost=game.querySelector(':scope > .card')||game;
+ stickyHeaderBinder.observe(stickyHeaderHost,{childList:true});
  bindStickyHeader();
 
  const originalClueSync=window.atinaSyncClueVisibility;
