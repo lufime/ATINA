@@ -410,3 +410,45 @@ test('auditoria funcional integra as verificações de acessibilidade das ligaç
   assert.ok(html.includes('auditLinkAccessibility(doc)'));
   assert.ok(html.includes('Ligação sem nome acessível detetável'));
 });
+
+
+function loadAccesskeyConflictAudit() {
+  const match = html.match(/function auditAccesskeyConflicts\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match, 'helper de conflitos accesskey não encontrado');
+  return new Function(match[0] + '; return auditAccesskeyConflicts;')();
+}
+
+test('auditoria deteta accesskeys duplicados sem diferenciar maiúsculas', () => {
+  const audit = loadAccesskeyConflictAudit();
+  const first = mockElement('button', {accesskey: 'S', id: 'guardar'});
+  const second = mockElement('a', {accesskey: 's', href: '/sair', id: 'sair'}, 'Sair');
+  const doc = {querySelectorAll(selector) { return selector === '[accesskey]' ? [first, second] : []; }};
+  const issues = audit(doc);
+  assert.equal(issues.length, 2);
+  assert.ok(issues.every(issue => issue.status === 'AVISO'));
+  assert.ok(issues.every(issue => /está repetida/.test(issue.detail)));
+});
+
+test('auditoria aceita accesskeys únicos e ignora valores vazios', () => {
+  const audit = loadAccesskeyConflictAudit();
+  const first = mockElement('button', {accesskey: 'G'});
+  const empty = mockElement('button', {accesskey: ' '});
+  const doc = {querySelectorAll(selector) { return selector === '[accesskey]' ? [first, empty] : []; }};
+  assert.equal(audit(doc).length, 0);
+});
+
+test('auditoria funcional integra as verificações de teclado e conflitos de atalhos', () => {
+  assert.ok(html.includes('auditKeyboardMobileAndFormConstraints(doc)'));
+  assert.ok(html.includes('auditAccesskeyConflicts(doc)'));
+});
+
+test('ligação pode obter o nome acessível através de aria-labelledby', () => {
+  const audit = loadLinkAccessibilityAudit();
+  const title = mockElement('span', {id: 'titulo'}, 'Ajuda');
+  const link = mockElement('a', {href: '/ajuda', 'aria-labelledby': 'titulo'});
+  const doc = {
+    querySelectorAll(selector) { return selector === 'a, [role="link"]' ? [link] : []; },
+    getElementById(id) { return id === 'titulo' ? title : null; }
+  };
+  assert.equal(audit(doc).length, 0);
+});
