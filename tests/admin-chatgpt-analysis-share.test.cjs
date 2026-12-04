@@ -4,13 +4,16 @@ const fs = require('node:fs');
 
 const html = fs.readFileSync('admin-diagnostico.html', 'utf8');
 
-test('partilha ChatGPT cria uma ligação temporária em vez de exigir anexos manuais', () => {
+test('partilha ChatGPT tenta enviar um ficheiro real e disponibiliza alternativa manual', () => {
   assert.ok(html.includes("'/functions/v1/atina-chatgpt-report-share'"));
   assert.ok(html.includes('createChatGPTReportShare(text)'));
-  assert.ok(html.includes("navigator.clipboard.writeText(prompt)"));
-  assert.ok(html.includes("window.open('about:blank'"));
-  assert.ok(html.includes("https://chatgpt.com/?q='"));
-  assert.ok(/não é necessário anexar ficheiros/i.test(html));
+  assert.ok(html.includes("new File("));
+  assert.ok(html.includes("navigator.canShare?.({files:[file]})"));
+  assert.ok(html.includes("navigator.share({files:[file],title:"));
+  assert.ok(html.includes("await fallbackChatGPTShare(text,filename,shareText)"));
+  assert.ok(html.includes("Anexa manualmente o ficheiro"));
+  assert.ok(html.includes("A ligação temporária é uma alternativa, não um anexo."));
+  assert.ok(!/não é necessário anexar ficheiros/i.test(html));
   assert.ok(html.includes('share.expires_at'));
   assert.ok(html.includes('id="copyChatGPTPackage"'));
   assert.ok(html.includes('id="downloadChatGPTPackage"'));
