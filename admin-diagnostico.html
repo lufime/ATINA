@@ -638,6 +638,60 @@ function auditLinkAccessibility(doc){
 }
 
 
+
+function auditAriaStatesAndHiddenFocus(doc){
+ const issues=[];
+ const describe=el=>{
+  const tag=String(el.tagName||'elemento').toLowerCase();
+  const id=el.getAttribute('id');
+  return tag+(id?'#'+id:'');
+ };
+ const states={
+  'aria-expanded':['true','false'],
+  'aria-pressed':['true','false','mixed'],
+  'aria-checked':['true','false','mixed'],
+  'aria-selected':['true','false'],
+  'aria-disabled':['true','false'],
+  'aria-hidden':['true','false'],
+  'aria-invalid':['true','false','grammar','spelling']
+ };
+ const selectors=Object.keys(states).map(name=>'['+name+']').join(',');
+ for(const el of doc.querySelectorAll(selectors)){
+  for(const [attribute,allowed] of Object.entries(states)){
+   const raw=el.getAttribute(attribute);
+   if(raw===null)continue;
+   const value=String(raw).trim().toLowerCase();
+   if(!allowed.includes(value)){
+    issues.push({status:'ERRO',element:describe(el),detail:'O valor "'+raw+'" não é válido para '+attribute+'; valores aceites: '+allowed.join(', ')+'.'});
+   }
+  }
+ }
+ const focusableSelector='a[href],area[href],button,input:not([type="hidden"]),select,textarea,iframe,[tabindex]';
+ const isFocusable=el=>{
+  if(!el)return false;
+  const tag=String(el.tagName||'').toLowerCase();
+  if(['button','input','select','textarea','a','area','iframe'].includes(tag)){
+   if(el.getAttribute('disabled')!==null)return false;
+   if(tag==='input'&&(el.getAttribute('type')||'').toLowerCase()==='hidden')return false;
+   if((tag==='a'||tag==='area')&&el.getAttribute('href')===null)return false;
+   return true;
+  }
+  const tabindex=el.getAttribute('tabindex');
+  return tabindex!==null&&Number.isFinite(Number(tabindex))&&Number(tabindex)>=0;
+ };
+ for(const hidden of doc.querySelectorAll('[aria-hidden="true"]')){
+  const descendants=typeof hidden.querySelectorAll==='function'?[...hidden.querySelectorAll(focusableSelector)]:[];
+  const candidates=[...(isFocusable(hidden)?[hidden]:[]),...descendants.filter(isFocusable)];
+  if(candidates.length){
+   issues.push({status:'AVISO',element:describe(hidden),detail:'aria-hidden="true" contém '+candidates.length+' controlo(s) potencialmente focável(is); podem continuar acessíveis por teclado apesar de ocultos às tecnologias de apoio.'});
+  }
+  if(typeof hidden.querySelectorAll==='function'&&hidden.querySelectorAll('[aria-hidden="false"]').length){
+   issues.push({status:'AVISO',element:describe(hidden),detail:'Existe aria-hidden="false" dentro de uma região aria-hidden="true"; o descendente não anula a ocultação do ancestral.'});
+  }
+ }
+ return issues;
+}
+
 function auditAccesskeyConflicts(doc){
  const issues=[];
  const groups=new Map();
@@ -741,6 +795,7 @@ async function runFunctionalAudit(){
    for(const issue of auditKeyboardMobileAndFormConstraints(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditAccesskeyConflicts(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditAriaIdReferences(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
+   for(const issue of auditAriaStatesAndHiddenFocus(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditLinkAccessibility(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    const resourceSelector='script[src],link[rel~="stylesheet"][href],link[rel~="icon"][href],link[rel="manifest"][href],link[rel~="preload"][href],link[rel~="modulepreload"][href],img[src],iframe[src],audio[src],video[src],video[poster],source[src],object[data],embed[src]';
    for(const el of doc.querySelectorAll(resourceSelector)){
