@@ -212,7 +212,49 @@ try {
     }
   }
   // Regressão crítica: iniciar uma partida Solo a partir da seleção de categorias.
-  await page.evaluate(() => showHomePage('categories'));
+  const navigationDomSnapshot = await page.evaluate(() => {
+    const game = document.getElementById('game');
+    const card = game?.querySelector(':scope > .card');
+    const hud = document.querySelector('body > .atina-timer-stack') || game?.querySelector('.atina-timer-stack');
+    const header = card?.querySelector(':scope > .atina-game-sticky-header');
+    const describe = element => element ? {
+      tag: element.tagName,
+      id: element.id || null,
+      className: typeof element.className === 'string' ? element.className : '',
+      parentId: element.parentElement?.id || null,
+      parentClass: typeof element.parentElement?.className === 'string' ? element.parentElement.className : '',
+      containsHud: !!hud && element.contains(hud),
+      containsHeader: !!header && element.contains(header)
+    } : null;
+    const ancestry = element => {
+      const result = [];
+      for (let node = element; node && result.length < 12; node = node.parentElement) result.push(describe(node));
+      return result;
+    };
+    return {game:describe(game),card:describe(card),hud:describe(hud),header:describe(header),hudAncestry:ancestry(hud),headerAncestry:ancestry(header)};
+  });
+  process.stdout.write('DOM before repeated home navigation: '+JSON.stringify(navigationDomSnapshot)+'\\n');
+  const navigationResult = await page.evaluate(() => {
+    try { showHomePage('categories'); return {ok:true}; }
+    catch (error) {
+      const game = document.getElementById('game');
+      const card = game?.querySelector(':scope > .card');
+      const hud = document.querySelector('body > .atina-timer-stack') || game?.querySelector('.atina-timer-stack');
+      const header = card?.querySelector(':scope > .atina-game-sticky-header');
+      const ancestry = element => {
+        const result = [];
+        for (let node = element; node && result.length < 12; node = node.parentElement) result.push({
+          tag:node.tagName,id:node.id||null,className:typeof node.className==='string'?node.className:'',
+          parentId:node.parentElement?.id||null,parentClass:typeof node.parentElement?.className==='string'?node.parentElement.className:''
+        });
+        return result;
+      };
+      return {ok:false,error:error.name+': '+error.message,hudAncestry:ancestry(hud),headerAncestry:ancestry(header),
+        hudContainsHeader:!!hud&&!!header&&hud.contains(header),headerContainsHud:!!hud&&!!header&&header.contains(hud)};
+    }
+  });
+  process.stdout.write('Repeated home navigation result: '+JSON.stringify(navigationResult)+'\\n');
+  assert.equal(navigationResult.ok, true, 'A navegação repetida não deve criar uma hierarquia DOM inválida: '+JSON.stringify(navigationResult));
   await page.locator('#categories [data-category]').first().click();
   await confirmPregame();
   await waitForGame('Solo');
