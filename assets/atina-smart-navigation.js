@@ -188,6 +188,7 @@
  bindStickyHeader();
 
  let challengeLayoutFrame=0;
+ let resetAnswerSmartFlow=()=>{};
  const syncChallengeLayout=()=>{
   if(challengeLayoutFrame)cancelAnimationFrame(challengeLayoutFrame);
   challengeLayoutFrame=requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -200,9 +201,7 @@
  };
  // A transição de desafio limpa também o estado privado da sequência automática.
  window.atinaResetSmartNavigationForChallenge=()=>{
-  if(active)cancel();
-  else{sequence++;clearTimers();removeCancelListeners();}
-  lastResultKey='';
+  resetAnswerSmartFlow();
   syncChallengeLayout();
  };
 
@@ -383,6 +382,11 @@
   sequence++;
   finish();
  }
+ resetAnswerSmartFlow=()=>{
+  if(active)cancel();
+  else{sequence++;clearTimers();removeCancelListeners();}
+  lastResultKey='';
+ };
  function waitUntilVisible(el,fn,remaining){
   if(!active)return;
   if(visible(el)){fn();return;}
