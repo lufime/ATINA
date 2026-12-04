@@ -814,14 +814,23 @@ function auditCompositeWidgetKeyboardFocus(doc){
  const roleOf=el=>(el&&el.getAttribute?el.getAttribute('role')||'':'').trim().toLowerCase();
  const roleElements=[...doc.querySelectorAll('[role]')];
  const byRole=role=>roleElements.filter(el=>roleOf(el)===role);
- const descendants=(root,role)=>roleElements.filter(el=>{
+ const descendants=(root,role,boundaries=[])=>roleElements.filter(el=>{
   if(roleOf(el)!==role)return false;
   let parent=el.parentElement;
-  while(parent){if(parent===root)return true;parent=parent.parentElement;}
+  while(parent){
+   if(parent===root)return true;
+   if(boundaries.includes(roleOf(parent)))return false;
+   parent=parent.parentElement;
+  }
   return false;
  });
  const isTabStop=el=>{
-  if(!el||el.getAttribute('disabled')!==null||el.getAttribute('hidden')!==null||el.getAttribute('inert')!==null||el.getAttribute('aria-hidden')==='true')return false;
+  if(!el||el.getAttribute('disabled')!==null)return false;
+  let ancestor=el;
+  while(ancestor){
+   if(ancestor.getAttribute('hidden')!==null||ancestor.getAttribute('inert')!==null)return false;
+   ancestor=ancestor.parentElement;
+  }
   const tabindex=el.getAttribute('tabindex');
   if(tabindex!==null)return Number.isFinite(Number(tabindex))&&Number(tabindex)>=0;
   const tag=String(el.tagName||'').toLowerCase();
@@ -835,7 +844,7 @@ function auditCompositeWidgetKeyboardFocus(doc){
   return stops[0]||null;
  };
  for(const list of byRole('tablist')){
-  const tabs=descendants(list,'tab');
+  const tabs=descendants(list,'tab',['tablist']);
   if(!tabs.length)continue;
   const stop=checkSingleTabStop(list,tabs,'O conjunto de separadores');
   const selected=tabs.filter(tab=>tab.getAttribute('aria-selected')==='true');
@@ -849,7 +858,7 @@ function auditCompositeWidgetKeyboardFocus(doc){
   }
  }
  for(const listbox of byRole('listbox')){
-  const options=descendants(listbox,'option');
+  const options=descendants(listbox,'option',['listbox']);
   if(!options.length)continue;
   const activeId=(listbox.getAttribute('aria-activedescendant')||'').trim();
   if(activeId){
@@ -866,7 +875,7 @@ function auditCompositeWidgetKeyboardFocus(doc){
   }
  }
  for(const menu of [...byRole('menu'),...byRole('menubar')]){
-  const items=['menuitem','menuitemcheckbox','menuitemradio'].flatMap(role=>descendants(menu,role));
+  const items=['menuitem','menuitemcheckbox','menuitemradio'].flatMap(role=>descendants(menu,role,['menu','menubar']));
   if(!items.length)continue;
   const activeId=(menu.getAttribute('aria-activedescendant')||'').trim();
   if(activeId){
@@ -879,11 +888,11 @@ function auditCompositeWidgetKeyboardFocus(doc){
   }
  }
  for(const group of byRole('radiogroup')){
-  const radios=descendants(group,'radio');
+  const radios=descendants(group,'radio',['radiogroup']);
   if(radios.length&&radios.filter(isTabStop).length!==1)add(group,'O grupo de opções deve ter exatamente uma opção alcançável por Tab; verificar foco roving e setas.');
  }
  for(const tree of byRole('tree')){
-  const items=descendants(tree,'treeitem').filter(item=>{
+  const items=descendants(tree,'treeitem',['tree']).filter(item=>{
    let parent=item.parentElement;
    while(parent&&parent!==tree){if(roleOf(parent)==='treeitem')return false;parent=parent.parentElement;}
    return true;
