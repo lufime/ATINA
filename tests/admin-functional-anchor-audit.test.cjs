@@ -510,7 +510,7 @@ test('auditoria funcional integra a validação de estados ARIA e foco oculto', 
 
 
 function loadInteractiveAriaSemanticsAudit() {
-  const match = html.match(/function auditInteractiveAriaSemantics\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  const match = html.match(/function auditInteractiveAriaSemantics\(doc\)\{[\s\S]*?\n\}/);
   assert.ok(match, 'helper de semântica dos estados ARIA interativos não encontrado');
   return new Function(match[0] + '; return auditInteractiveAriaSemantics;')();
 }
