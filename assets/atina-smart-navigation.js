@@ -86,6 +86,14 @@
     updateSelectedCard(reel,selected,false);
    }
   }
+  if(count===0){
+   // Um novo desafio começa sempre com o carrossel no início, sem índices
+   // nem deslocamentos herdados do desafio anterior.
+   reel.scrollLeft=0;
+   reel.dataset.selectedIndex='0';
+   delete reel.dataset.forceSelectedIndex;
+   delete reel.dataset.smartNavigationProgrammaticIndex;
+  }
   panel.dataset.smartNavigationCount=String(count);
   panel.hidden=count===0;
   panel.style.display=count?'block':'none';
@@ -178,6 +186,25 @@
  const stickyHeaderHost=game.querySelector(':scope > .card')||game;
  stickyHeaderBinder.observe(stickyHeaderHost,{childList:true,subtree:true});
  bindStickyHeader();
+
+ let challengeLayoutFrame=0;
+ const syncChallengeLayout=()=>{
+  if(challengeLayoutFrame)cancelAnimationFrame(challengeLayoutFrame);
+  challengeLayoutFrame=requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   challengeLayoutFrame=0;
+   bindStickyHeader();
+   syncCarousel();
+   syncContextualControls();
+   syncStickyPanelClearance();
+  }));
+ };
+ // A transição de desafio limpa também o estado privado da sequência automática.
+ window.atinaResetSmartNavigationForChallenge=()=>{
+  if(active)cancel();
+  else{sequence++;clearTimers();removeCancelListeners();}
+  lastResultKey='';
+  syncChallengeLayout();
+ };
 
  const originalClueSync=window.atinaSyncClueVisibility;
  if(typeof originalClueSync==='function'){
