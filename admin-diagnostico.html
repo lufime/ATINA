@@ -495,7 +495,7 @@ function auditControlAccessibility(doc){
  const hasReferencedName=el=>{
   const labelledBy=(el.getAttribute('aria-labelledby')||'').trim();
   if(labelledBy){
-   const names=labelledBy.split(/\s+/).map(id=>doc.getElementById(id)).filter(Boolean).map(node=>node.textContent||'');
+   named=labelledBy.split(/\s+/).some(id=>hasText(doc.getElementById(id)?.textContent||''));
    if(names.some(hasText))return true;
   }
   if(hasText(el.getAttribute('aria-label'))||hasText(el.getAttribute('title')))return true;
@@ -637,6 +637,28 @@ function auditLinkAccessibility(doc){
  return issues;
 }
 
+
+function auditAccesskeyConflicts(doc){
+ const issues=[];
+ const groups=new Map();
+ for(const el of doc.querySelectorAll('[accesskey]')){
+  const raw=el.getAttribute('accesskey');
+  if(!raw||!raw.trim())continue;
+  const key=raw.trim().toLocaleLowerCase();
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(el);
+ }
+ for(const [key,elements] of groups){
+  if(elements.length<2)continue;
+  for(const el of elements){
+   const tag=String(el.tagName||'elemento').toLowerCase();
+   const id=el.getAttribute('id');
+   issues.push({status:'AVISO',element:tag+(id?'#'+id:''),detail:'A tecla de atalho accesskey="'+key+'" está repetida em '+elements.length+' elementos; os atalhos podem entrar em conflito ou variar entre navegadores.'});
+  }
+ }
+ return issues;
+}
+
 function auditResourceReference(el){
  if(!el||typeof el.getAttribute!=='function')return null;
  const tag=String(el.tagName||'').toLowerCase();
@@ -716,6 +738,8 @@ async function runFunctionalAudit(){
    const missingAlt=[...doc.querySelectorAll('img:not([alt])')].length;
    if(missingAlt)add('accessibility',page.file.path,missingAlt+' imagem(ns) sem atributo alt.','AVISO');
    for(const issue of auditControlAccessibility(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
+   for(const issue of auditKeyboardMobileAndFormConstraints(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
+   for(const issue of auditAccesskeyConflicts(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditAriaIdReferences(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditLinkAccessibility(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    const resourceSelector='script[src],link[rel~="stylesheet"][href],link[rel~="icon"][href],link[rel="manifest"][href],link[rel~="preload"][href],link[rel~="modulepreload"][href],img[src],iframe[src],audio[src],video[src],video[poster],source[src],object[data],embed[src]';
