@@ -259,16 +259,25 @@ async function createChatGPTReportShare(content) {
  if(!data.url||!data.expires_at)throw new Error('O serviço não devolveu uma ligação válida.');
  return data;
 }
-$('shareChatGPT').addEventListener('click',()=>{
+$('shareChatGPT').addEventListener('click',async()=>{
  const text=buildChatGPTPackage();
  if(!text.trim()){setStatus('chatgptShareStatus','Não existem relatórios para partilhar.');return;}
  const filename='ATINA_pacote_analise_ChatGPT.md';
- const shareText='Analisa o pacote ATINA que vou anexar. Lê as regras internas e os relatórios incluídos. Identifica erros confirmados, causas raiz, impacto, ficheiros e correções mínimas. Prepara testes de regressão e validações. Não alteres dados de produção sem autorização.';
- const prompt=shareText+'\n\nVou anexar o ficheiro '+filename+'.';
+ const shareText='Analisa o pacote ATINA em anexo. Lê as regras internas e os relatórios incluídos. Identifica erros confirmados, causas raiz, impacto, ficheiros e correções mínimas. Prepara testes de regressão e validações. Não alteres dados de produção sem autorização.';
+ const file=new File(['\uFEFF',text],filename,{type:'text/markdown;charset=utf-8'});
+ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+  try{
+   await navigator.share({files:[file],title:'ATINA — Análise técnica',text:shareText});
+   setStatus('chatgptShareStatus','Ficheiro enviado para o menu de partilha. Escolhe ChatGPT para o anexar à conversa.');
+  }catch(e){
+   if(e.name==='AbortError'){setStatus('chatgptShareStatus','Partilha cancelada. O ficheiro não foi enviado.');return;}
+   downloadTextFile(text,filename);
+   setStatus('chatgptShareStatus','Este dispositivo não concluiu a partilha direta. O pacote foi descarregado como alternativa.');
+  }
+  return;
+ }
  downloadTextFile(text,filename);
- $('openChatGPTManual').href='https://chatgpt.com/?q='+encodeURIComponent(prompt);
- $('openChatGPTManual').classList.remove('hidden');
- setStatus('chatgptShareStatus','Pacote descarregado. Agora toca em «Abrir ChatGPT» e anexa o ficheiro '+filename+'.');
+ setStatus('chatgptShareStatus','Este browser não suporta partilha direta de ficheiros. O pacote foi descarregado; abre o ChatGPT e anexa-o manualmente.');
 });
 
 async function request(action){
