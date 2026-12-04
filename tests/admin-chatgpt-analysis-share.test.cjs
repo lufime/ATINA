@@ -10,6 +10,10 @@ test('partilha ChatGPT cria uma ligação temporária segura como os reports de 
   assert.ok(html.includes('createChatGPTReportShare(text)'));
   assert.ok(html.includes('shared.url'));
   assert.ok(html.includes('navigator.clipboard.writeText(prompt)'));
+  assert.ok(html.includes("$('copyChatGPTSharePrompt').addEventListener('click',async()=>{"));
+  assert.ok(html.includes('id="chatGPTSharePrompt"'));
+  assert.ok(html.includes("$('chatGPTSharePrompt').value=prompt"));
+  assert.ok(html.includes('O texto está selecionado para cópia manual.'));
   assert.ok(html.includes("$('openChatGPTManual').classList.remove('hidden')"));
   assert.ok(html.includes('shared.expires_at'));
   assert.ok(!html.includes('navigator.canShare({files:[file]})'));
