@@ -6,11 +6,11 @@ const html = fs.readFileSync('admin-diagnostico.html', 'utf8');
 
 test('centro de análise contém um único documento sem código residual', () => {
   assert.equal((html.match(/<!doctype html/gi) || []).length, 1);
-  assert.equal((html.match(/<\\/html>/gi) || []).length, 1);
+  assert.equal((html.match(/<\/html>/gi) || []).length, 1);
   const end = html.toLowerCase().lastIndexOf('</html>');
   assert.ok(end >= 0);
   assert.equal(html.slice(end + 7).trim(), '');
-  assert.equal((html.match(/async function runCodeAudit\\s*\\(/g) || []).length, 1);
+  assert.equal((html.match(/async function runCodeAudit\s*\(/g) || []).length, 1);
 });
 
 test('auditoria apresenta sugestões concretas com ficheiro, evidência e excerto', () => {
@@ -47,7 +47,7 @@ test('o pacote de partilha inclui a proposta de correção preparada', () => {
 });
 
 test('script principal mantém sintaxe JavaScript válida', () => {
-  const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1);
   assert.doesNotThrow(() => new Function(scripts[0][1]));
 });
