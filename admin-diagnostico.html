@@ -606,6 +606,37 @@ function auditAriaIdReferences(doc){
  return issues;
 }
 
+
+function auditLinkAccessibility(doc){
+ const issues=[];
+ const describe=el=>{
+  const tag=String(el.tagName||'elemento').toLowerCase();
+  const id=el.getAttribute('id');
+  return tag+(id?'#'+id:'');
+ };
+ const hasText=value=>typeof value==='string'&&value.trim().length>0;
+ for(const el of doc.querySelectorAll('a, [role="link"]')){
+  const tag=String(el.tagName||'').toLowerCase();
+  const href=el.getAttribute('href');
+  if(href===null){
+   issues.push({status:'AVISO',element:describe(el),detail:'Elemento apresentado como ligação sem href; não oferece um destino nativo nem ativação normal por teclado.'});
+  }else if(!String(href).trim()||String(href).trim()==='#'){
+   issues.push({status:'AVISO',element:describe(el),detail:'Ligação sem destino útil (href vazio ou #); substituir por um destino real ou por um botão de ação.'});
+  }
+  let named=hasText(el.textContent)||hasText(el.getAttribute('aria-label'))||hasText(el.getAttribute('title'));
+  const labelledBy=(el.getAttribute('aria-labelledby')||'').trim();
+  if(!named&&labelledBy){
+   named=labelledBy.split(/\\s+/).some(id=>hasText(doc.getElementById(id)?.textContent||''));
+  }
+  if(!named&&typeof el.querySelector==='function'){
+   const image=el.querySelector('img');
+   if(image)named=hasText(image.getAttribute('alt'));
+  }
+  if(!named)issues.push({status:'AVISO',element:describe(el),detail:'Ligação sem nome acessível detetável; adicionar texto descritivo, alt numa imagem ou um nome ARIA.'});
+ }
+ return issues;
+}
+
 function auditResourceReference(el){
  if(!el||typeof el.getAttribute!=='function')return null;
  const tag=String(el.tagName||'').toLowerCase();
@@ -686,6 +717,7 @@ async function runFunctionalAudit(){
    if(missingAlt)add('accessibility',page.file.path,missingAlt+' imagem(ns) sem atributo alt.','AVISO');
    for(const issue of auditControlAccessibility(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditAriaIdReferences(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
+   for(const issue of auditLinkAccessibility(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    const resourceSelector='script[src],link[rel~="stylesheet"][href],link[rel~="icon"][href],link[rel="manifest"][href],link[rel~="preload"][href],link[rel~="modulepreload"][href],img[src],iframe[src],audio[src],video[src],video[poster],source[src],object[data],embed[src]';
    for(const el of doc.querySelectorAll(resourceSelector)){
     const reference=auditResourceReference(el);if(!reference)continue;
