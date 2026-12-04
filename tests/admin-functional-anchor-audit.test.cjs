@@ -413,7 +413,7 @@ test('auditoria funcional integra as verificações de acessibilidade das ligaç
 
 
 function loadAccesskeyConflictAudit() {
-  const match = html.match(/function auditAccesskeyConflicts\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  const match = html.match(/function auditAccesskeyConflicts\(doc\)\{[\s\S]*?\n\}/);
   assert.ok(match, 'helper de conflitos accesskey não encontrado');
   return new Function(match[0] + '; return auditAccesskeyConflicts;')();
 }
