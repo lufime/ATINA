@@ -1253,12 +1253,13 @@ function exportCorrectionReview(){
 async function importCorrectionReviewFile(file){
  if(!file)return;
  try{
+  if(file.size>2*1024*1024)throw new Error('O ficheiro excede o limite de 2 MB.');
   const payload=JSON.parse(await file.text());
-  if(payload?.format!=='atina-correction-review-v1'||!Array.isArray(payload.items))throw new Error('Formato de registo não reconhecido.');
+  if(payload?.format!=='atina-correction-review-v1'||!Array.isArray(payload.items)||payload.items.length>5000)throw new Error('Formato inválido ou número de entradas acima do limite.');
   const allowed=new Set(['Por rever','Erro confirmado','Falso positivo','Aguardar evidência']);
   let imported=0;
   for(const entry of payload.items){
-   if(!entry||typeof entry.key!=='string'||!allowed.has(entry.status))continue;
+   if(!entry||typeof entry.key!=='string'||entry.key.length>2000||!allowed.has(entry.status))continue;
    correctionReviewState[entry.key]={status:entry.status,proposalPrepared:entry.proposalPrepared===true,note:String(entry.note||'').slice(0,500)};imported++;
   }
   renderCorrectionSuggestions(correctionSuggestions,window.__atinaAuditContents||[]);
@@ -1846,6 +1847,7 @@ $('prepareSelectedCorrections').addEventListener('click',()=>{
  const selectedItems=correctionSuggestions.filter(item=>selectedKeys.has(correctionKey(item)));
  if(!selectedItems.length){setStatus('correctionStatus','Seleciona pelo menos um sinal.');return;}
  if(selectedItems.some(item=>correctionStatus(item)!=='Erro confirmado')){setStatus('correctionStatus','Confirma como erro todos os sinais selecionados antes de preparar a proposta.');return;}
+ if(selectedItems.length>40){setStatus('correctionStatus','Limite de 40 sinais por proposta. Divide a seleção em lotes mais pequenos.');return;}
  const items=selectedItems;
  setCorrectionPrompt(buildCorrectionPrompt(items,new Map((window.__atinaAuditContents||[]).map(file=>[file.path,file]))));
  for(const item of items)correctionReviewState[correctionKey(item)]={...(correctionReviewState[correctionKey(item)]||{}),status:'Erro confirmado',proposalPrepared:true};
