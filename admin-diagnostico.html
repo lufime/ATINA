@@ -842,7 +842,7 @@ function auditCompositeWidgetKeyboardFocus(doc){
   if(selected.length!==1)add(list,'O conjunto de separadores deve identificar exatamente um separador selecionado através de aria-selected="true".');
   if(stop&&selected.length===1&&stop!==selected[0])add(list,'O separador selecionado e o único separador alcançável por Tab não coincidem; verificar a gestão de foco roving.');
   for(const tab of tabs){
-   const controlled=(tab.getAttribute('aria-controls')||'').trim().split(/\\s+/).filter(Boolean);
+   const controlled=(tab.getAttribute('aria-controls')||'').trim().split(/\s+/).filter(Boolean);
    if(controlled.length&&!controlled.some(id=>{const panel=doc.getElementById(id);return panel&&roleOf(panel)==='tabpanel';})){
     add(tab,'O separador não referencia um painel tabpanel válido através de aria-controls.');
    }
@@ -855,7 +855,7 @@ function auditCompositeWidgetKeyboardFocus(doc){
   if(activeId){
    const active=doc.getElementById(activeId);
    if(!isTabStop(listbox))add(listbox,'O listbox usa aria-activedescendant, mas o próprio contentor não é alcançável por teclado.');
-   if(!active||roleOf(active)!=='option'||!(listbox.contains&&listbox.contains(active))&&!(listbox.getAttribute('aria-owns')||'').split(/\\s+/).includes(activeId)){
+   if(!active||roleOf(active)!=='option'||!(listbox.contains&&listbox.contains(active))&&!(listbox.getAttribute('aria-owns')||'').split(/\s+/).includes(activeId)){
     add(listbox,'aria-activedescendant não identifica uma opção pertencente ao listbox.');
    }
    if(options.some(isTabStop))add(listbox,'As opções do listbox com aria-activedescendant não devem criar pontos de Tab adicionais.');
