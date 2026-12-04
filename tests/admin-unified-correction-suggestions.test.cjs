@@ -53,7 +53,7 @@ test('fluxo de revisão permite classificar, selecionar, exportar e retomar', ()
     'function exportCorrectionReview',
     'function importCorrectionReviewFile',
     'atina-correction-review-v1',
-    "item=>correctionStatus(item)!=='Falso positivo'"
+    "item=>correctionStatus(item)==='Erro confirmado'"
   ]) assert.ok(html.includes(term), 'Etapa de revisão em falta: ' + term);
 });
 
