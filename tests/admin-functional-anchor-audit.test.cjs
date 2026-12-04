@@ -700,7 +700,7 @@ test('auditoria deteta diálogo modal sem descendentes alcançáveis por teclado
 test('auditoria aceita diálogo modal com ação focável', () => {
   const audit = loadCompositeWidgetKeyboardFocusAudit();
   const dialog = mockElement('section', {role: 'dialog', 'aria-modal': 'true'});
-  const close = mockElement('button', {}, 'Fechar');
+  const close = mockElement('button', {role: 'button'}, 'Fechar');
   close.parentElement = dialog;
   assert.equal(audit(compositeDoc([dialog, close])).length, 0);
 });
