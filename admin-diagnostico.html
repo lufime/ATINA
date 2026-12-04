@@ -277,27 +277,43 @@ $('copyChatGPTSharePrompt').addEventListener('click',async()=>{
   setStatus('chatgptShareStatus','A ligação foi criada. Não foi possível copiar automaticamente: '+e.message+' O texto está selecionado para cópia manual.');
  }
 });
+function createChatGPTPackageFile(){
+ const content=buildChatGPTPackage();
+ if(!content.trim())throw new Error('Não existem relatórios para partilhar.');
+ return {content,file:new File([content],'ATINA_pacote_analise_ChatGPT.md',{type:'text/markdown;charset=utf-8',lastModified:Date.now()})};
+}
 $('shareChatGPT').addEventListener('click',async()=>{
- const text=buildChatGPTPackage();
- if(!text.trim()){setStatus('chatgptShareStatus','Não existem relatórios para partilhar.');return;}
  const button=$('shareChatGPT');
  button.disabled=true;
- $('openChatGPTManual').classList.add('hidden');
- setStatus('chatgptShareStatus','A preparar ligação segura para o relatório…');
  try{
-  const shared=await createChatGPTReportShare(text);
-  const prompt='Analisa o relatório ATINA disponível nesta ligação: '+shared.url+'\n\nLê as regras internas e as evidências incluídas. Identifica erros confirmados, causas raiz, impacto, ficheiros e correções mínimas. Prepara testes de regressão e validações. Não alteres dados de produção nem publiques alterações sem autorização explícita.';
-  $('chatGPTSharePrompt').value=prompt;
-  $('chatGPTSharePrompt').classList.remove('hidden');
-  $('copyChatGPTSharePrompt').classList.remove('hidden');
-  $('openChatGPTManual').href='https://chatgpt.com/';
-  $('openChatGPTManual').classList.remove('hidden');
-  setStatus('chatgptShareStatus','Ligação segura criada. Usa “Copiar instrução para ChatGPT” e cola a mensagem numa conversa. A ligação expira em '+new Date(shared.expires_at).toLocaleString('pt-PT')+'.');
+  // Invocar a partilha no próprio gesto do utilizador, antes de qualquer pedido de rede.
+  const {content:packageText,file}=createChatGPTPackageFile();
+  if(!navigator.share){
+   downloadTextFile(packageText,'ATINA_pacote_analise_ChatGPT.md');
+   setStatus('chatgptShareStatus','Este dispositivo não disponibiliza a partilha nativa. O ficheiro foi descarregado; anexa-o manualmente à conversa do ChatGPT.');
+   return;
+  }
+  if(navigator.canShare&&!navigator.canShare({files:[file]})){
+   downloadTextFile(packageText,'ATINA_pacote_analise_ChatGPT.md');
+   setStatus('chatgptShareStatus','Este dispositivo não aceita ficheiros na partilha nativa. O ficheiro foi descarregado; anexa-o manualmente à conversa do ChatGPT.');
+   return;
+  }
+  const sharePromise=navigator.share({files:[file],title:'ATINA — relatório para análise',text:'Relatório ATINA para análise e correção. Escolhe ChatGPT no menu de partilha.'});
+  setStatus('chatgptShareStatus','Ficheiro preparado. Escolhe ChatGPT no menu de partilha do dispositivo.');
+  await sharePromise;
+  setStatus('chatgptShareStatus','Partilha do ficheiro concluída pelo menu do dispositivo.');
  }catch(e){
-  setStatus('chatgptShareStatus','Não foi possível criar/partilhar a ligação segura: '+e.message+' Podes usar “Copiar pacote” ou “Descarregar pacote”.');
- }finally{
-  button.disabled=false;
- }
+  if(e.name==='AbortError'){
+   setStatus('chatgptShareStatus','Partilha cancelada. O ficheiro não foi enviado.');
+  }else{
+   try{
+    downloadTextFile(buildChatGPTPackage(),'ATINA_pacote_analise_ChatGPT.md');
+    setStatus('chatgptShareStatus','A partilha direta não foi suportada ('+e.message+'). O ficheiro foi descarregado; anexa-o manualmente ao ChatGPT.');
+   }catch(downloadError){
+    setStatus('chatgptShareStatus','Não foi possível partilhar nem descarregar o ficheiro: '+downloadError.message);
+   }
+  }
+ }finally{button.disabled=false;}
 });
 
 async function request(action){
