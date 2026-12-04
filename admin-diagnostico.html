@@ -595,7 +595,7 @@ function auditAriaIdReferences(doc){
   for(const attribute of attributes){
    const raw=el.getAttribute(attribute);
    if(!raw)continue;
-   const ids=String(raw).trim().split(/\\s+/).filter(Boolean);
+   const ids=String(raw).trim().split(/\s+/).filter(Boolean);
    for(const id of ids){
     if(!doc.getElementById(id)){
      issues.push({status:'ERRO',element:describe(el),detail:'A referência '+attribute+' aponta para o ID inexistente "'+id+'".'});
