@@ -52,3 +52,21 @@ test('automatic navigation documents stable scrolling instead of repeated alignm
   assert.match(source, /só desloca a página quando a/);
   assert.match(source, /etapa seguinte ainda não está visível/);
 });
+
+
+test('automatic navigation measures the full fixed game panel, not only the clue carousel', () => {
+  assert.match(source, /const stickyHeader=\(\)=>game\.querySelector\('\.atina-game-sticky-header'\)/);
+  assert.match(source, /header\.getBoundingClientRect\(\)\.bottom\)\+12/);
+  assert.match(source, /const visibleTop=readingAreaTop\(\)/);
+});
+
+test('answer controls and reading targets reserve clearance below the fixed game panel', () => {
+  assert.match(source, /--atina-game-sticky-height/);
+  assert.match(source, /scroll-margin-top:calc\(var\(--atina-game-sticky-height,0px\) \+ 16px\)/);
+  assert.match(source, /#game \.game-operation-controls button/);
+});
+
+test('the sticky panel height is refreshed when its size changes or the viewport resizes', () => {
+  assert.match(source, /new ResizeObserver\(syncStickyPanelClearance\)/);
+  assert.match(source, /window\.addEventListener\('resize',\(\)=>\{bindStickyHeader\(\)/);
+});
