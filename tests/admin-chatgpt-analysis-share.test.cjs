@@ -8,11 +8,21 @@ test('partilha ChatGPT cria uma ligação temporária em vez de exigir anexos ma
   assert.ok(html.includes("'/functions/v1/atina-chatgpt-report-share'"));
   assert.ok(html.includes('createChatGPTReportShare(text)'));
   assert.ok(html.includes("navigator.clipboard.writeText(prompt)"));
-  assert.ok(html.includes("window.open('https://chatgpt.com/'"));
-  assert.ok(html.includes('não é necessário anexar ficheiros'));
+  assert.ok(html.includes("window.open('about:blank'"));
+  assert.ok(html.includes("https://chatgpt.com/?q='"));
+  assert.ok(/não é necessário anexar ficheiros/i.test(html));
   assert.ok(html.includes('share.expires_at'));
   assert.ok(html.includes('id="copyChatGPTPackage"'));
   assert.ok(html.includes('id="downloadChatGPTPackage"'));
+});
+
+test('botão de partilha fica imediatamente abaixo de descarregar relatório', () => {
+  const download = html.indexOf('id="downloadDiagReport"');
+  const share = html.indexOf('id="shareChatGPT"');
+  const status = html.indexOf('id="chatgptShareStatus"');
+  assert.ok(download >= 0 && share > download && status > share);
+  assert.ok(!html.includes('id="chatgptSharePanel"'));
+  assert.ok(html.indexOf('id="shareChatGPT"') < html.indexOf('id="diagStatus"'));
 });
 
 test('pacote inclui ligações oficiais do GitHub, Supabase, jogo, administração e regras', () => {
