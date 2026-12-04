@@ -3,16 +3,16 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 const html = fs.readFileSync('admin-diagnostico.html', 'utf8');
-const inlineScripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 
 test('centro de análise preserva o documento completo e não contém código residual', () => {
   assert.equal((html.match(/<!doctype html/gi) || []).length, 1);
-  assert.equal((html.match(/<\\/html>/gi) || []).length, 1);
+  assert.equal((html.match(/<\/html>/gi) || []).length, 1);
   const end = html.toLowerCase().lastIndexOf('</html>');
   assert.ok(end >= 0);
   assert.equal(html.slice(end + 7).trim(), '');
-  assert.equal((html.match(/async function runCodeAudit\\s*\\(/g) || []).length, 1);
-  assert.equal((html.match(/async function runFunctionalAudit\\s*\\(/g) || []).length, 1);
+  assert.equal((html.match(/async function runCodeAudit\s*\(/g) || []).length, 1);
+  assert.equal((html.match(/async function runFunctionalAudit\s*\(/g) || []).length, 1);
 });
 
 test('auditoria apresenta sugestões concretas com ficheiro, evidência e excerto', () => {
