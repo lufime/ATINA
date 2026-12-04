@@ -30,7 +30,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <div id="workspace" class="hidden">
 <nav class="tabs" aria-label="Áreas da ferramenta"><button data-tab="diagnosis" aria-selected="true">Diagnóstico</button><button data-tab="errors" aria-selected="false">Erros</button><button data-tab="backup" aria-selected="false">Cópias</button><button data-tab="actions" aria-selected="false">Plano de correção</button><button data-tab="codeAudit" aria-selected="false">Auditoria de código</button><button data-tab="functionalAudit" aria-selected="false">Auditoria funcional</button><button data-tab="securityAudit" aria-selected="false">Segurança Supabase</button></nav>
 
-<section class="panel" data-panel="diagnosis"><h2>Diagnóstico completo</h2><p>Verificações de ficheiros publicados, scripts, estilos, ligações, interface móvel, armazenamento e conectividade com a base de dados. As verificações são de leitura.</p><div class="actions"><button id="runDiagnosis" type="button">Executar diagnóstico</button><button id="copyReport" class="secondary" type="button" disabled>Copiar relatório</button><button id="downloadDiagReport" class="secondary" type="button" disabled>Descarregar relatório</button></div><button id="shareChatGPT" type="button" style="width:100%;margin-top:8px">Partilhar análise com ChatGPT</button><p id="chatgptShareStatus" class="status" role="status">Cria uma ligação temporária segura para o relatório. Depois copia a instrução e cola-a numa conversa do ChatGPT.</p><a id="openChatGPTManual" class="action secondary hidden" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir ChatGPT</a><textarea id="chatGPTSharePrompt" class="hidden" rows="6" readonly spellcheck="false" aria-label="Instrução com ligação segura para o ChatGPT" style="width:100%;margin-top:8px"></textarea><button id="copyChatGPTSharePrompt" class="secondary hidden" type="button" style="width:100%;margin-top:8px">Copiar instrução para ChatGPT</button><div class="actions" style="margin-top:8px"><button id="copyChatGPTPackage" class="secondary" type="button">Copiar pacote</button><button id="downloadChatGPTPackage" class="secondary" type="button">Descarregar pacote</button></div><p id="diagStatus" class="status" role="status">Ainda não foi executado.</p><div class="grid" id="diagStats"></div><div id="diagItems"></div><h2 style="margin-top:16px">Relatório técnico</h2><pre id="diagReport">Sem relatório.</pre></section>
+<section class="panel" data-panel="diagnosis"><h2>Diagnóstico completo</h2><p>Verificações de ficheiros publicados, scripts, estilos, ligações, interface móvel, armazenamento e conectividade com a base de dados. As verificações são de leitura.</p><div class="actions"><button id="runDiagnosis" type="button">Executar diagnóstico</button><button id="copyReport" class="secondary" type="button" disabled>Copiar relatório</button><button id="downloadDiagReport" class="secondary" type="button" disabled>Descarregar relatório</button></div><button id="shareChatGPT" type="button" style="width:100%;margin-top:8px">Enviar relatório, descarregar e preparar partilha</button><button id="shareChatGPTNative" class="secondary hidden" type="button" style="width:100%;margin-top:8px">Abrir partilha do ficheiro</button><p id="chatgptShareStatus" class="status" role="status">Cria uma ligação temporária segura para o relatório. Depois copia a instrução e cola-a numa conversa do ChatGPT.</p><a id="openChatGPTManual" class="action secondary hidden" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir ChatGPT</a><textarea id="chatGPTSharePrompt" class="hidden" rows="6" readonly spellcheck="false" aria-label="Instrução com ligação segura para o ChatGPT" style="width:100%;margin-top:8px"></textarea><button id="copyChatGPTSharePrompt" class="secondary hidden" type="button" style="width:100%;margin-top:8px">Copiar instrução para ChatGPT</button><div class="actions" style="margin-top:8px"><button id="copyChatGPTPackage" class="secondary" type="button">Copiar pacote</button><button id="downloadChatGPTPackage" class="secondary" type="button">Descarregar pacote</button></div><p id="diagStatus" class="status" role="status">Ainda não foi executado.</p><div class="grid" id="diagStats"></div><div id="diagItems"></div><h2 style="margin-top:16px">Relatório técnico</h2><pre id="diagReport">Sem relatório.</pre></section>
 <section class="panel hidden" data-panel="errors"><h2>Gestão de erros</h2><p>Consulta os reports submetidos e acompanha o estado. Esta área não altera nem elimina reports.</p><button id="loadErrors" type="button">Atualizar reports</button><p id="errorsStatus" class="status">Ainda não foram consultados.</p><div id="errorsList"></div></section>
 <section class="panel hidden" data-panel="backup"><h2>Cópias de segurança</h2><p>A exportação desta ferramenta inclui apenas configurações operacionais autorizadas. Não é uma cópia integral da base de dados nem substitui as cópias geridas pelo Supabase.</p><div class="actions"><button id="exportBackup" type="button">Exportar configurações</button><button id="validateBackup" class="secondary" type="button">Validar ficheiro</button></div><label for="backupFile">Ficheiro de cópia para validar</label><input id="backupFile" type="file" accept="application/json,.json"><p id="backupStatus" class="status">Nenhuma cópia exportada ou validada nesta sessão.</p><p><a class="action secondary" href="https://supabase.com/dashboard/project/qvvlqrgbtjujsejvenld" target="_blank" rel="noopener">Abrir painel de produção do Supabase</a></p><p class="muted">Para recuperação integral, usar a funcionalidade de backups geridos do projeto e testar a restauração. A importação de ficheiros nesta ferramenta está deliberadamente desativada para proteger os dados.</p></section>
 <section class="panel hidden" data-panel="codeAudit">
@@ -196,7 +196,7 @@ function redactSecrets(value){
   .replace(/(?:sb_secret_|service_role[_-]?key|secret[_-]?key|api[_-]?key)(?:\s*[:=]\s*)[A-Za-z0-9._~+\/-]{12,}/gi,'[SECRET REDACTED]')
   .replace(/((?:password|passwd|access_token|refresh_token|authorization)\s*[:=]\s*)[^\s,;]+/gi,'$1[REDACTED]');
 }
-function buildChatGPTPackage(){
+function buildChatGPTPackage(shareData=null){
  const candidates=[
   ['Diagnóstico do jogo e ambiente',$('diagReport')?.textContent],
   ['Auditoria de código e arquitetura',$('codeAuditReport')?.textContent],
@@ -219,6 +219,7 @@ function buildChatGPTPackage(){
   '- Não pedir, expor ou incluir palavras-passe, tokens, chaves secretas ou credenciais.',
   '- Ler e cumprir o documento de regras internas ligado abaixo.','',
   '## Ligações oficiais',...ATINA_LINKS.map(([label,url])=>'- '+label+': '+url),'',
+  ...(shareData?.url?['## Relatório integral guardado no Supabase','Ligação temporária: '+shareData.url,'Válida até: '+shareData.expires_at,'']:[]),
   '## Relatórios e evidências disponíveis',
   sections.length?sections.map(x=>'### '+x.name+'\n\n'+x.text).join('\n\n---\n\n'):'Ainda não existem relatórios disponíveis. Executa primeiro os diagnósticos relevantes.','',
   '## Instruções para a análise',
@@ -277,53 +278,69 @@ $('copyChatGPTSharePrompt').addEventListener('click',async()=>{
   setStatus('chatgptShareStatus','A ligação foi criada. Não foi possível copiar automaticamente: '+e.message+' O texto está selecionado para cópia manual.');
  }
 });
-function createChatGPTPackageFile(){
- const content=buildChatGPTPackage();
+let pendingChatGPTShareFile=null;
+function createChatGPTPackageFile(shareData){
+ const content=buildChatGPTPackage(shareData);
  if(!content.trim())throw new Error('Não existem relatórios para partilhar.');
- // O menu de partilha Android que já funciona no ATINA recebe anexos text/plain.
  return {content,file:new File([content],'ATINA_pacote_analise_ChatGPT.txt',{type:'text/plain;charset=utf-8',lastModified:Date.now()})};
 }
 $('shareChatGPT').addEventListener('click',async()=>{
  const button=$('shareChatGPT');
  button.disabled=true;
+ $('shareChatGPTNative').classList.add('hidden');
+ pendingChatGPTShareFile=null;
  try{
-  // Reutilizar o fluxo comprovado em administrator.html: validar ficheiros e abrir
-  // a partilha nativa diretamente no gesto do utilizador, sem pedidos de rede prévios.
-  const {content:packageText,file}=createChatGPTPackageFile();
-  // Primeiro descarregar o ficheiro no dispositivo; depois abrir a partilha nativa
-  // com o mesmo anexo, ainda dentro do gesto original do utilizador.
-  downloadTextFile(packageText,file.name,file.type);
-  const files=[file];
-  let nativeShareAvailable=false;
-  try{
-   nativeShareAvailable=typeof navigator.share==='function'&&
-    typeof navigator.canShare==='function'&&
-    navigator.canShare({files});
-  }catch(error){
-   console.warn('Este navegador não permite validar a partilha de ficheiros.',error);
-  }
-  if(nativeShareAvailable){
-   try{
-    await navigator.share({
-     title:'ATINA — Pacote de análise',
-     text:'Pacote completo de análise ATINA. Escolhe ChatGPT para enviar o anexo.',
-     files
-    });
-    setStatus('chatgptShareStatus','Ficheiro descarregado. Menu de partilha aberto com o mesmo pacote; escolhe ChatGPT para o enviar.');
-    return;
-   }catch(error){
-    if(error.name==='AbortError'){
-     setStatus('chatgptShareStatus','Ficheiro descarregado. A partilha foi cancelada; podes anexá-lo manualmente no ChatGPT.');
-     return;
-    }
-    console.warn('A partilha nativa de ficheiros falhou; o ficheiro já foi descarregado.',error);
-   }
-  }
-  downloadTextFile(packageText,'ATINA_pacote_analise_ChatGPT.txt','text/plain;charset=utf-8');
-  setStatus('chatgptShareStatus','Ficheiro descarregado. Este dispositivo não permite abrir a partilha nativa; anexa-o manualmente à conversa do ChatGPT.');
+  const reportContent=buildChatGPTPackage();
+  if(!reportContent.trim())throw new Error('Não existem relatórios para partilhar.');
+  const shareData=await createChatGPTReportShare(reportContent);
+  const {content,file}=createChatGPTPackageFile(shareData);
+  pendingChatGPTShareFile=file;
+  $('chatGPTSharePrompt').value=[
+   'Analisa o relatório técnico integral do ATINA, identifica causas raiz e propõe correções mínimas com testes de regressão.',
+   'O relatório completo está nesta ligação temporária segura: '+shareData.url,
+   'A ligação expira em: '+shareData.expires_at,
+   'Segue as regras internas do repositório e não alteres produção sem autorização explícita.'
+  ].join('\\n\\n');
+  downloadTextFile(content,file.name,file.type);
+  $('chatGPTSharePrompt').classList.remove('hidden');
+  $('copyChatGPTSharePrompt').classList.remove('hidden');
+  $('openChatGPTManual').classList.remove('hidden');
+  $('shareChatGPTNative').classList.remove('hidden');
+  setStatus('chatgptShareStatus','Relatório enviado para o Supabase. O pacote com a ligação temporária foi descarregado. Usa «Abrir partilha do ficheiro» para o enviar diretamente ou copia a instrução para o ChatGPT. A ligação expira em '+shareData.expires_at+'.');
  }catch(e){
-  setStatus('chatgptShareStatus','Não foi possível preparar o pacote: '+e.message);
+  setStatus('chatgptShareStatus','Não foi possível enviar e preparar o relatório: '+e.message+' Não foi iniciada a partilha.');
  }finally{button.disabled=false;}
+});
+$('shareChatGPTNative').addEventListener('click',async()=>{
+ const file=pendingChatGPTShareFile;
+ if(!file){setStatus('chatgptShareStatus','Envia primeiro o relatório e descarrega o pacote.');return;}
+ const files=[file];
+ let nativeShareAvailable=false;
+ try{
+  nativeShareAvailable=typeof navigator.share==='function'&&
+   typeof navigator.canShare==='function'&&
+   navigator.canShare({files});
+ }catch(error){
+  console.warn('Este navegador não permite validar a partilha de ficheiros.',error);
+ }
+ if(!nativeShareAvailable){
+  setStatus('chatgptShareStatus','O relatório está guardado no Supabase e o ficheiro foi descarregado. Este dispositivo não permite abrir a partilha nativa; anexa o ficheiro manualmente à conversa do ChatGPT.');
+  return;
+ }
+ try{
+  await navigator.share({
+   title:'ATINA — Pacote de análise',
+   text:'Pacote de análise com ligação temporária para o relatório integral. Escolhe ChatGPT para enviar o anexo.',
+   files
+  });
+  setStatus('chatgptShareStatus','Partilha aberta com o pacote descarregado. Escolhe ChatGPT para enviar o ficheiro.');
+ }catch(error){
+  if(error.name==='AbortError'){
+   setStatus('chatgptShareStatus','Partilha cancelada. O relatório continua guardado no Supabase e o ficheiro está descarregado para anexação manual.');
+   return;
+  }
+  setStatus('chatgptShareStatus','Não foi possível abrir a partilha nativa: '+error.message+' O ficheiro continua descarregado e pode ser anexado manualmente.');
+ }
 });
 
 async function request(action){
