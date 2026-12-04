@@ -9,6 +9,10 @@ test('administração disponibiliza partilha, cópia e exportação do pacote Ch
   assert.match(html, /id="copyChatGPTPackage"/);
   assert.match(html, /id="downloadChatGPTPackage"/);
   assert.match(html, /navigator\.share/);
+  assert.match(html, /new File\\(\\[text\\],['"]ATINA_analise_completa_ChatGPT\\.txt['"]/);
+  assert.match(html, /navigator\\.canShare\\?\\.\\(\\{files\\}\\)/);
+  assert.match(html, /navigator\\.share\\(\\{title:.*files\\}\\)/);
+  assert.match(html, /anexa-o manualmente no ChatGPT/);
   assert.match(html, /navigator\.clipboard\?\.writeText/);
 });
 
