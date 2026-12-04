@@ -262,7 +262,7 @@ async function createChatGPTReportShare(content) {
 function createChatGPTPackageFile(){
  const content=buildChatGPTPackage();
  if(!content.trim())throw new Error('Não existem relatórios para partilhar.');
- return new File([content],'ATINA_pacote_analise_ChatGPT.md',{type:'text/markdown;charset=utf-8',lastModified:Date.now()});
+ return {content,file:new File([content],'ATINA_pacote_analise_ChatGPT.md',{type:'text/markdown;charset=utf-8',lastModified:Date.now()})};
 }
 $('shareChatGPT').addEventListener('click',async()=>{
  const button=$('shareChatGPT');
@@ -270,14 +270,14 @@ $('shareChatGPT').addEventListener('click',async()=>{
  try{
   // Construir o ficheiro e invocar a partilha no próprio gesto do utilizador,
   // antes de qualquer pedido de rede ou outra operação assíncrona.
-  const file=createChatGPTPackageFile();
+  const {content:packageText,file}=createChatGPTPackageFile();
   if(!navigator.share){
-   downloadTextFile(await file.text(),'ATINA_pacote_analise_ChatGPT.md');
+   downloadTextFile(packageText,'ATINA_pacote_analise_ChatGPT.md');
    setStatus('chatgptShareStatus','Este dispositivo não disponibiliza a partilha nativa. O ficheiro foi descarregado; anexa-o manualmente à conversa do ChatGPT.');
    return;
   }
   if(navigator.canShare&&!navigator.canShare({files:[file]})){
-   downloadTextFile(await file.text(),'ATINA_pacote_analise_ChatGPT.md');
+   downloadTextFile(packageText,'ATINA_pacote_analise_ChatGPT.md');
    setStatus('chatgptShareStatus','Este dispositivo não aceita ficheiros na partilha nativa. O ficheiro foi descarregado; anexa-o manualmente à conversa do ChatGPT.');
    return;
   }
