@@ -85,3 +85,46 @@ test('auditoria resolve ligações para diretórios através do index.html', () 
   assert.equal(result.target, 'ajuda/index.html');
   assert.equal(result.missingPage, false);
 });
+
+
+function loadAuditResourceReference() {
+  const match = html.match(/function auditResourceReference\(el\)\{[\s\S]*?\n\}/);
+  assert.ok(match, 'helper de leitura de referências de recursos não encontrado');
+  return new Function(match[0] + '; return auditResourceReference;')();
+}
+
+test('auditoria recolhe referências src de scripts, imagens, frames e media', () => {
+  const read = loadAuditResourceReference();
+  for (const tagName of ['SCRIPT', 'IMG', 'IFRAME', 'AUDIO', 'VIDEO', 'SOURCE', 'EMBED']) {
+    const result = read({tagName, getAttribute: name => name === 'src' ? 'assets/recurso.js' : null});
+    assert.deepEqual(result, {raw: 'assets/recurso.js', kind: tagName.toLowerCase(), attribute: 'src'});
+  }
+});
+
+test('auditoria recolhe poster de vídeo e data de object', () => {
+  const read = loadAuditResourceReference();
+  assert.deepEqual(read({tagName: 'VIDEO', getAttribute: name => name === 'poster' ? 'capa.webp' : null}), {
+    raw: 'capa.webp', kind: 'video', attribute: 'poster'
+  });
+  assert.deepEqual(read({tagName: 'OBJECT', getAttribute: name => name === 'data' ? 'documento.svg' : null}), {
+    raw: 'documento.svg', kind: 'object', attribute: 'data'
+  });
+});
+
+test('auditoria ignora elementos sem referência de recurso', () => {
+  const read = loadAuditResourceReference();
+  assert.equal(read(null), null);
+  assert.equal(read({tagName: 'IMG', getAttribute: () => null}), null);
+  assert.equal(read({tagName: 'IMG', getAttribute: () => '  '}), null);
+});
+
+test('auditoria inclui manifestos, ícones, preload e recursos multimédia no seletor', () => {
+  assert.ok(html.includes('link[rel="manifest"][href]'));
+  assert.ok(html.includes('link[rel~="icon"][href]'));
+  assert.ok(html.includes('link[rel~="preload"][href]'));
+  assert.ok(html.includes('link[rel~="modulepreload"][href]'));
+  assert.ok(html.includes('iframe[src]'));
+  assert.ok(html.includes('video[poster]'));
+  assert.ok(html.includes('object[data]'));
+  assert.ok(html.includes('embed[src]'));
+});
