@@ -7,7 +7,7 @@ const html = fs.readFileSync('admin-diagnostico.html', 'utf8');
 test('partilha ChatGPT cria uma ligação temporária em vez de exigir anexos manuais', () => {
   assert.ok(html.includes("'/functions/v1/atina-chatgpt-report-share'"));
   assert.ok(html.includes('createChatGPTReportShare(text)'));
-  assert.ok(html.includes("navigator.clipboard?.writeText(prompt)"));
+  assert.ok(html.includes("navigator.clipboard.writeText(prompt)"));
   assert.ok(html.includes("window.open('https://chatgpt.com/'"));
   assert.ok(html.includes('Não é necessário anexar ficheiros'));
   assert.ok(html.includes('share.expires_at'));
