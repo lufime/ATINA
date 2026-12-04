@@ -4,26 +4,38 @@ const fs = require('node:fs');
 
 const html = fs.readFileSync('admin-diagnostico.html', 'utf8');
 
-test('partilha ChatGPT reutiliza a partilha nativa de ficheiros compatível com Android', () => {
-  assert.ok(html.includes('function createChatGPTPackageFile()'));
-  assert.ok(html.includes("new File([content],'ATINA_pacote_analise_ChatGPT.txt',{type:'text/plain;charset=utf-8'"));
-  assert.ok(html.includes('navigator.share({\n     title:'));
+test('partilha envia o relatório ao Supabase antes de descarregar o pacote', () => {
+  assert.ok(html.includes('async function createChatGPTReportShare(content)'));
+  assert.ok(html.includes('const shareData=await createChatGPTReportShare(reportContent)'));
+  assert.ok(html.includes('function createChatGPTPackageFile(shareData)'));
+  assert.ok(html.includes('const content=buildChatGPTPackage(shareData)'));
+  const upload = html.indexOf('const shareData=await createChatGPTReportShare(reportContent)');
+  const download = html.indexOf('downloadTextFile(content,file.name,file.type)', upload);
+  assert.ok(upload >= 0 && download > upload, 'o envio para o Supabase deve ocorrer antes do download');
+  assert.ok(html.includes("'Ligação temporária: '+shareData.url"));
+  assert.ok(html.includes("'Válida até: '+shareData.expires_at"));
+  assert.ok(html.includes('Relatório enviado para o Supabase.'));
+});
+
+test('partilha nativa ocorre num segundo gesto, depois de o pacote estar pronto', () => {
+  assert.ok(html.includes('let pendingChatGPTShareFile=null'));
+  assert.ok(html.includes('id="shareChatGPTNative"'));
+  assert.ok(html.includes("$('shareChatGPTNative').addEventListener('click'"));
   assert.ok(html.includes('navigator.canShare({files})'));
-  const downloadFirst = html.indexOf('downloadTextFile(packageText,file.name,file.type)');
-  const nativeShare = html.indexOf('await navigator.share({', downloadFirst);
-  assert.ok(downloadFirst >= 0 && nativeShare > downloadFirst, 'o download deve ocorrer antes da partilha nativa');
-  assert.ok(html.includes('Ficheiro descarregado. Menu de partilha aberto'));
-  assert.ok(html.includes('Ficheiro descarregado. Menu de partilha aberto com o mesmo pacote; escolhe ChatGPT para o enviar.'));
-  assert.ok(html.includes('Ficheiro descarregado. Este dispositivo não permite abrir a partilha nativa; anexa-o manualmente à conversa do ChatGPT.'));
-  assert.ok(!html.includes('createChatGPTReportShare(text)'));
+  assert.ok(html.includes('await navigator.share({'));
+  const upload = html.indexOf('const shareData=await createChatGPTReportShare(reportContent)');
+  const nativeButton = html.indexOf("$('shareChatGPTNative').addEventListener('click'");
+  assert.ok(upload >= 0 && nativeButton > upload, 'a partilha nativa só deve ser disponibilizada depois do envio');
+  assert.ok(html.includes('O relatório continua guardado no Supabase'));
+  assert.ok(html.includes("].join('\\n\\n');"), 'a instrução deve usar quebras de linha reais');
 });
 
 test('botão de partilha fica imediatamente abaixo de descarregar relatório', () => {
   const download = html.indexOf('id="downloadDiagReport"');
   const share = html.indexOf('id="shareChatGPT"');
+  const native = html.indexOf('id="shareChatGPTNative"');
   const status = html.indexOf('id="chatgptShareStatus"');
-  assert.ok(download >= 0 && share > download && status > share);
-  assert.ok(!html.includes('id="chatgptSharePanel"'));
+  assert.ok(download >= 0 && share > download && native > share && status > native);
   assert.ok(html.indexOf('id="shareChatGPT"') < html.indexOf('id="diagStatus"'));
 });
 
