@@ -452,3 +452,58 @@ test('ligação pode obter o nome acessível através de aria-labelledby', () =>
   };
   assert.equal(audit(doc).length, 0);
 });
+
+
+function loadAriaStatesAndHiddenFocusAudit() {
+  const match = html.match(/function auditAriaStatesAndHiddenFocus\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match, 'helper de estados ARIA e foco oculto não encontrado');
+  return new Function(match[0] + '; return auditAriaStatesAndHiddenFocus;')();
+}
+
+test('auditoria valida os valores booleanos e mistos dos estados ARIA', () => {
+  const audit = loadAriaStatesAndHiddenFocusAudit();
+  const valid = mockElement('button', {'aria-expanded': 'false', 'aria-pressed': 'mixed', 'aria-disabled': 'true'});
+  const invalid = mockElement('button', {'aria-expanded': 'yes', 'aria-pressed': 'sometimes'});
+  const doc = {querySelectorAll(selector) { return selector.includes('aria-expanded') ? [valid, invalid] : []; }};
+  const issues = audit(doc);
+  assert.equal(issues.length, 2);
+  assert.ok(issues.every(issue => issue.status === 'ERRO'));
+  assert.ok(issues.some(issue => /aria-expanded/.test(issue.detail)));
+  assert.ok(issues.some(issue => /aria-pressed/.test(issue.detail)));
+});
+
+test('auditoria deteta controlos focáveis dentro de regiões aria-hidden', () => {
+  const audit = loadAriaStatesAndHiddenFocusAudit();
+  const button = mockElement('button', {}, 'Abrir');
+  const hidden = mockElement('div', {'aria-hidden': 'true'}, '', [button]);
+  hidden.querySelectorAll = selector => selector === 'a[href],area[href],button,input:not([type="hidden"]),select,textarea,iframe,[tabindex]' ? [button] : [];
+  const doc = {querySelectorAll(selector) { return selector === '[aria-hidden="true"]' ? [hidden] : []; }};
+  const issues = audit(doc);
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].status, 'AVISO');
+  assert.match(issues[0].detail, /focável/);
+});
+
+test('auditoria deteta aria-hidden=false aninhado numa região oculta', () => {
+  const audit = loadAriaStatesAndHiddenFocusAudit();
+  const hidden = mockElement('div', {'aria-hidden': 'true'});
+  hidden.querySelectorAll = selector => selector === '[aria-hidden="false"]' ? [mockElement('span', {'aria-hidden': 'false'})] : [];
+  const doc = {querySelectorAll(selector) { return selector === '[aria-hidden="true"]' ? [hidden] : []; }};
+  const issues = audit(doc);
+  assert.equal(issues.length, 1);
+  assert.match(issues[0].detail, /não anula a ocultação/);
+});
+
+test('auditoria aceita estados ARIA válidos sem regiões ocultas problemáticas', () => {
+  const audit = loadAriaStatesAndHiddenFocusAudit();
+  const control = mockElement('button', {'aria-expanded': 'true', 'aria-pressed': 'false', 'aria-hidden': 'false'});
+  const doc = {querySelectorAll(selector) {
+    if (selector.includes('aria-expanded')) return [control];
+    return [];
+  }};
+  assert.equal(audit(doc).length, 0);
+});
+
+test('auditoria funcional integra a validação de estados ARIA e foco oculto', () => {
+  assert.ok(html.includes('auditAriaStatesAndHiddenFocus(doc)'));
+});
