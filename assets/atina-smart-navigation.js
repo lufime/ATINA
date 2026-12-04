@@ -91,12 +91,20 @@
   panel.style.display=count?'block':'none';
  }
 
- // O painel e o relógio deixam de ficar fixos: ocupam espaço normal no fluxo
- // da página, pelo que nunca podem sobrepor a resposta ou os controlos.
+ // Mede o painel completo (relógio, pistas e identificação) para descontar
+ // a sua altura da área útil de leitura e do alinhamento dos controlos.
  const stickyHeader=()=>game.querySelector('.atina-game-sticky-header');
- const readingAreaTop=()=>12;
+ const readingAreaTop=()=>{
+  const header=stickyHeader();
+  if(shown(header))return Math.max(0,header.getBoundingClientRect().bottom)+12;
+  const cluePanel=game.querySelector('#atinaClueCarousel');
+  const clueRect=cluePanel&&shown(cluePanel)?cluePanel.getBoundingClientRect():null;
+  return clueRect?Math.max(0,clueRect.bottom)+12:12;
+ };
  const syncStickyPanelClearance=()=>{
-  document.documentElement.style.setProperty('--atina-game-sticky-height','0px');
+  const header=stickyHeader();
+  const height=shown(header)?Math.ceil(header.getBoundingClientRect().height):0;
+  document.documentElement.style.setProperty('--atina-game-sticky-height',height+'px');
  };
  function syncContextualControls(){
   const continueButton=$('continue');
@@ -124,12 +132,12 @@
  'html{scroll-padding-top:calc(var(--atina-game-sticky-height,0px) + 16px)!important}',
  '#game{scroll-padding-top:calc(var(--atina-game-sticky-height,0px) + 16px)!important}',
  '#game label[for="answer"],#game #answer,#game .game-operation-controls,#game .game-operation-controls>div,#game .game-operation-controls button,#game #feedback,#game #solutionImage{scroll-margin-top:calc(var(--atina-game-sticky-height,0px) + 16px)!important}',
- '#game .atina-game-sticky-header,#game .card>.row:has(#timerDisplay),#game .card>.row:has(#clueProgress){position:static!important;top:auto!important;z-index:auto!important;isolation:auto!important}',
- '#game .atina-game-sticky-header .atina-clock-face,#game .atina-clock-face{position:static!important;top:auto!important;z-index:auto!important}',
+ '#game .atina-game-sticky-header,#game .card>.row:has(#timerDisplay),#game .card>.row:has(#clueProgress){position:relative!important;top:auto!important;z-index:1!important;isolation:auto!important}',
+ '#game .atina-game-sticky-header .atina-clock-face,#game .atina-clock-face{position:relative!important;top:auto!important;z-index:1!important}',
  '#game .atina-timer-stack,#game #atinaClueCarousel{position:static!important;top:auto!important;z-index:auto!important}',
  '#game .game-operation-controls,#game .game-operation-controls>div,#game .game-operation-controls button{position:relative!important;z-index:1!important;isolation:auto!important}',
- '#game .atina-game-sticky-header{position:static!important;top:auto!important;z-index:auto!important;overflow:visible!important}',
- '#game .atina-game-sticky-header .atina-clock-face,#game .atina-clock-face{position:static!important;top:auto!important;z-index:auto!important}',
+ '#game .atina-game-sticky-header{position:relative!important;top:auto!important;z-index:1!important;overflow:visible!important}',
+ '#game .atina-game-sticky-header .atina-clock-face,#game .atina-clock-face{position:relative!important;top:auto!important;z-index:1!important}',
  '#game .atina-timer-stack{position:relative!important;z-index:1!important;overflow:visible!important}',
  '#game .game-operation-controls{position:relative!important;z-index:2!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;clear:both!important;overflow:visible!important;scroll-margin-top:16px}',
  '#game .game-operation-controls>div{position:relative!important;z-index:2!important;min-width:0!important}',
@@ -152,17 +160,23 @@
 
  const stickyHeaderObserver=typeof ResizeObserver==='function'?new ResizeObserver(syncStickyPanelClearance):null;
  let observedStickyHeader=null;
+ let observedHeaderContent=null;
  const bindStickyHeader=()=>{
   const header=stickyHeader();
   if(header&&header!==observedStickyHeader){
    observedStickyHeader=header;
    stickyHeaderObserver?.observe(header);
+   if(observedHeaderContent)observedHeaderContent.disconnect();
+   observedHeaderContent=new MutationObserver(syncStickyPanelClearance);
+   // As pistas podem mudar de texto/linhas sem substituir o painel.
+   // Observar o conteúdo garante nova medição mesmo em alterações internas.
+   observedHeaderContent.observe(header,{childList:true,subtree:true,characterData:true,attributes:true});
   }
   syncStickyPanelClearance();
  };
  const stickyHeaderBinder=new MutationObserver(bindStickyHeader);
  const stickyHeaderHost=game.querySelector(':scope > .card')||game;
- stickyHeaderBinder.observe(stickyHeaderHost,{childList:true});
+ stickyHeaderBinder.observe(stickyHeaderHost,{childList:true,subtree:true});
  bindStickyHeader();
 
  const originalClueSync=window.atinaSyncClueVisibility;

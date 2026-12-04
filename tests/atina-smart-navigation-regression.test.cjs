@@ -54,14 +54,17 @@ test('automatic navigation documents stable scrolling instead of repeated alignm
 });
 
 
-test('the game HUD and clock are normal-flow elements, never fixed over controls', () => {
-  assert.match(source, /const readingAreaTop=\(\)=>12/);
-  assert.match(source, /setProperty\('--atina-game-sticky-height','0px'\)/);
-  assert.match(source, /#game \.atina-game-sticky-header\{position:static!important/);
-  assert.match(source, /#game \.atina-game-sticky-header \.atina-clock-face,#game \.atina-clock-face\{position:static!important/);
+test('the complete clue panel height is measured and reserved in the reading area', () => {
+  assert.match(source, /header\.getBoundingClientRect\(\)\.bottom\)\+12/);
+  assert.match(source, /const height=shown\(header\)\?Math\.ceil\(header\.getBoundingClientRect\(\)\.height\):0/);
+  assert.match(source, /setProperty\('--atina-game-sticky-height',height\+'px'\)/);
+  assert.match(source, /const visibleTop=readingAreaTop\(\)/);
 });
 
-test('answer controls have no artificial offset for a fixed panel', () => {
-  assert.match(source, /--atina-game-sticky-height/);
+test('the measured panel clearance is refreshed after resize and panel mutations', () => {
+  assert.match(source, /new ResizeObserver\(syncStickyPanelClearance\)/);
+  assert.match(source, /stickyHeaderBinder\.observe\(stickyHeaderHost,\{childList:true,subtree:true\}\)/);
+  assert.match(source, /observedHeaderContent\.observe\(header,\{childList:true,subtree:true,characterData:true,attributes:true\}\)/);
+  assert.match(source, /scroll-padding-top:calc\(var\(--atina-game-sticky-height,0px\) \+ 16px\)/);
   assert.match(source, /#game \.game-operation-controls button/);
 });
