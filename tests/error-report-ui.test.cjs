@@ -140,6 +140,12 @@ test('ChatGPT report sharing supports individual and multiple reports only in ad
   assert.match(admin, /Selecionar este report/);
   assert.match(share, /Análise conjunta de/);
   assert.match(share, /navigator\.canShare\(\{files\}\)/);
+  assert.match(share, /new File\(\[reportMarkdown\], "ATINA-report-" \+ reportId \+ "\.md"/);
+  assert.match(share, /type:"text\/markdown;charset=utf-8"/);
+  assert.match(share, /navigator\.share\(\{title:[\s\S]*?text:context, files\}/);
+  assert.match(share, /files\.forEach\(file =>/);
+  assert.doesNotMatch(share, /blocks\.join|Descrição:.*r\.description/);
+  assert.match(share, /Usa o conteúdo dos anexos como fonte principal/);
   assert.match(render, /Apagar report/);
   assert.match(render, /card\.appendChild\(desc\)/);
 });
