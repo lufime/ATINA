@@ -4,25 +4,14 @@ const fs = require('node:fs');
 
 const html = fs.readFileSync('admin-diagnostico.html', 'utf8');
 
-test('partilha ChatGPT tenta enviar um ficheiro real e disponibiliza alternativa manual', () => {
-  assert.ok(html.includes("'/functions/v1/atina-chatgpt-report-share'"));
-  assert.ok(html.includes('createChatGPTReportShare(text)'));
-  assert.ok(html.includes("new File("));
-  assert.ok(html.includes("navigator.canShare?.({files:[file]})"));
+test('partilha ChatGPT envia o ficheiro pelo menu nativo do dispositivo', () => {
+  assert.ok(html.includes("const filename='ATINA_pacote_analise_ChatGPT.md'"));
+  assert.ok(html.includes("downloadTextFile(text,filename)"));
+  assert.ok(html.includes("navigator.canShare({files:[file]})"));
   assert.ok(html.includes("navigator.share({files:[file],title:"));
-  assert.ok(html.includes("await fallbackChatGPTShare(text,filename,shareText)"));
-  assert.ok(html.includes("Anexa manualmente o ficheiro"));
-  assert.ok(html.includes("A ligação temporária é uma alternativa, não um anexo."));
-  assert.ok(!/não é necessário anexar ficheiros/i.test(html));
-  assert.ok(html.includes('share.expires_at'));
-  assert.ok(html.includes("const chatWindow=window.open(initialUrl,'_blank')"));
-  assert.ok(html.indexOf("const chatWindow=window.open(initialUrl,'_blank')") < html.indexOf('const share=await createChatGPTReportShare(text)'));
-  assert.ok(html.includes('O browser bloqueou a abertura automática.'));
-  assert.ok(html.includes('id="openChatGPTManual"'));
-  assert.ok(html.includes("$('openChatGPTManual').href=chatUrl"));
-  assert.ok(html.includes("$('openChatGPTManual').classList.remove('hidden')"));
-  assert.ok(html.includes('id="copyChatGPTPackage"'));
-  assert.ok(html.includes('id="downloadChatGPTPackage"'));
+  assert.ok(html.includes('Escolhe ChatGPT para o anexar à conversa.'));
+  assert.ok(!html.includes('window.open(initialUrl'));
+  assert.ok(!html.includes('createChatGPTReportShare(text)'));
 });
 
 test('botão de partilha fica imediatamente abaixo de descarregar relatório', () => {

@@ -263,48 +263,22 @@ $('shareChatGPT').addEventListener('click',async()=>{
  const text=buildChatGPTPackage();
  if(!text.trim()){setStatus('chatgptShareStatus','Não existem relatórios para partilhar.');return;}
  const filename='ATINA_pacote_analise_ChatGPT.md';
- const file=new File(['\\uFEFF',text],filename,{type:'text/markdown;charset=utf-8'});
- const shareText='Analisa o ficheiro ATINA em anexo. Lê as regras internas e os relatórios. Identifica erros confirmados, causas raiz, impacto, ficheiros e correções mínimas. Prepara testes de regressão e validações. Não alteres dados de produção sem autorização.';
- // A partilha nativa é invocada diretamente no clique para preservar a ativação do utilizador.
- if(navigator.share&&navigator.canShare?.({files:[file]})){
+ const shareText='Analisa o pacote ATINA em anexo. Lê as regras internas e os relatórios incluídos. Identifica erros confirmados, causas raiz, impacto, ficheiros e correções mínimas. Prepara testes de regressão e validações. Não alteres dados de produção sem autorização.';
+ const file=new File(['\uFEFF',text],filename,{type:'text/markdown;charset=utf-8'});
+ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
   try{
-   await navigator.share({files:[file],title:'ATINA — Pacote de análise',text:shareText});
-   setStatus('chatgptShareStatus','Menu de partilha aberto com o ficheiro anexado. Escolhe ChatGPT na lista de aplicações para enviar o relatório.');
+   await navigator.share({files:[file],title:'ATINA — Análise técnica',text:shareText});
+   setStatus('chatgptShareStatus','Ficheiro enviado para o menu de partilha. Escolhe ChatGPT para o anexar à conversa.');
   }catch(e){
    if(e.name==='AbortError'){setStatus('chatgptShareStatus','Partilha cancelada. O ficheiro não foi enviado.');return;}
-   setStatus('chatgptShareStatus','A partilha direta de ficheiros não está disponível neste dispositivo. A abrir o ChatGPT…');
-   await fallbackChatGPTShare(text,filename,shareText);
+   downloadTextFile(text,filename);
+   setStatus('chatgptShareStatus','Este dispositivo não concluiu a partilha direta. O pacote foi descarregado como alternativa.');
   }
   return;
  }
- await fallbackChatGPTShare(text,filename,shareText);
+ downloadTextFile(text,filename);
+ setStatus('chatgptShareStatus','Este browser não suporta partilha direta de ficheiros. O pacote foi descarregado; abre o ChatGPT e anexa-o manualmente.');
 });
-async function fallbackChatGPTShare(text,filename,shareText){
- // Abrir o ChatGPT de forma síncrona no clique evita que o browser bloqueie o pop-up após awaits.
- const initialUrl='https://chatgpt.com/?q='+encodeURIComponent(shareText);
- const chatWindow=window.open(initialUrl,'_blank');
- try{
-  downloadTextFile(text,filename);
-  const share=await createChatGPTReportShare(text);
-  const prompt=shareText+'\\n\\nO ficheiro foi descarregado como '+filename+'. Anexa-o nesta conversa. Se necessário, consulta também esta ligação temporária: '+share.url+' (válida até '+new Date(share.expires_at).toLocaleString('pt-PT')+').';
-  const chatUrl='https://chatgpt.com/?q='+encodeURIComponent(prompt);
-  let copied=false;
-  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(prompt);copied=true;}}catch(_){}
-  if(chatWindow&&!chatWindow.closed){
-   $('openChatGPTManual').classList.add('hidden');
-   try{chatWindow.location.replace(chatUrl);}catch(_){chatWindow.location.href=chatUrl;}
-   setStatus('chatgptShareStatus','O ChatGPT foi aberto e o pacote foi descarregado. Anexa manualmente o ficheiro '+filename+' e envia a mensagem. A ligação temporária é uma alternativa, não um anexo.\\n\\n'+share.url);
-  }else{
-   $('openChatGPTManual').href=chatUrl;
-   $('openChatGPTManual').classList.remove('hidden');
-   setStatus('chatgptShareStatus',copied?'O browser bloqueou a abertura automática. O pacote foi descarregado e a instrução foi copiada; abre o ChatGPT, cola a instrução e anexa o ficheiro '+filename+'.':'O browser bloqueou a abertura automática. O pacote foi descarregado. Abre o ChatGPT, anexa o ficheiro '+filename+' e usa esta instrução: '+prompt);
-  }
- }catch(e){
-  $('openChatGPTManual').href=initialUrl;
-  $('openChatGPTManual').classList.remove('hidden');
-  setStatus('chatgptShareStatus','Não foi possível preparar a ligação temporária: '+e.message+'. O ficheiro foi descarregado. Usa o botão Abrir ChatGPT e anexa-o manualmente.');
- }
-}
 
 async function request(action){
  const {data:{session}}=await client.auth.getSession();
