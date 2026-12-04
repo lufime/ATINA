@@ -148,13 +148,14 @@ function mockElement(tagName, attributes = {}, textContent = '', children = []) 
   };
 }
 
-function mockAccessibilityDocument({controls = [], labels = [], fieldsets = [], ids = []} = {}) {
+function mockAccessibilityDocument({controls = [], labels = [], fieldsets = [], ids = [], ariaRefs = []} = {}) {
   const byId = new Map(ids);
   return {
     querySelectorAll(selector) {
       if (selector === 'input,select,textarea,button') return controls;
       if (selector === 'label') return labels;
       if (selector === 'fieldset') return fieldsets;
+      if (selector.includes('aria-')) return ariaRefs;
       return [];
     },
     getElementById(id) { return byId.get(id) || null; }
@@ -320,4 +321,42 @@ test('auditoria funcional integra verificações de teclado, viewport e restriç
   assert.ok(html.includes('tabindex positivo'));
   assert.ok(html.includes('width=device-width'));
   assert.ok(html.includes('expressão regular inválida'));
+});
+
+
+function loadAriaIdReferenceAudit() {
+  const match = html.match(/function auditAriaIdReferences\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match, 'helper de validação de referências ARIA não encontrado');
+  return new Function(match[0] + '; return auditAriaIdReferences;')();
+}
+
+test('auditoria deteta referências ARIA para IDs inexistentes', () => {
+  const audit = loadAriaIdReferenceAudit();
+  const element = mockElement('button', {
+    id: 'guardar',
+    'aria-controls': 'painel-em-falta',
+    'aria-describedby': 'ajuda-em-falta'
+  });
+  const issues = audit(mockAccessibilityDocument({ariaRefs: [element]}));
+  assert.equal(issues.length, 2);
+  assert.ok(issues.every(issue => issue.status === 'ERRO'));
+  assert.ok(issues.some(issue => /aria-controls/.test(issue.detail)));
+  assert.ok(issues.some(issue => /aria-describedby/.test(issue.detail)));
+});
+
+test('auditoria aceita referências ARIA com todos os IDs existentes', () => {
+  const audit = loadAriaIdReferenceAudit();
+  const element = mockElement('button', {'aria-labelledby': 'titulo acao'});
+  const title = mockElement('span', {id: 'titulo'}, 'Título');
+  const action = mockElement('span', {id: 'acao'}, 'Ação');
+  const issues = audit(mockAccessibilityDocument({
+    ariaRefs: [element],
+    ids: [['titulo', title], ['acao', action]]
+  }));
+  assert.equal(issues.length, 0);
+});
+
+test('auditoria funcional integra a validação de referências ARIA', () => {
+  assert.ok(html.includes('auditAriaIdReferences(doc)'));
+  assert.ok(html.includes('referência '+ 'aria-controls'));
 });
