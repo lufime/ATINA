@@ -16,6 +16,9 @@
  function ensureCarousel(){
   const stack=game.querySelector('.atina-timer-stack');
   if(!stack)return null;
+  // Este é o painel real no HTML: relógio, estatísticas e carrossel de pistas.
+  // A classe é aplicada aqui para que a medição acompanhe o elemento existente.
+  stack.classList.add('atina-game-sticky-header');
   const clock=stack.querySelector('.atina-clock-face');
   const panels=Array.from(game.querySelectorAll('#atinaClueCarousel'));
   let panel=panels.find(node=>stack.contains(node))||panels[0]||null;
@@ -101,7 +104,7 @@
 
  // Mede o painel completo (relógio, pistas e identificação) para descontar
  // a sua altura da área útil de leitura e do alinhamento dos controlos.
- const stickyHeader=()=>game.querySelector('.atina-game-sticky-header');
+ const stickyHeader=()=>game.querySelector('.atina-timer-stack');
  const readingAreaTop=()=>{
   const header=stickyHeader();
   if(shown(header))return Math.max(0,header.getBoundingClientRect().bottom)+12;
