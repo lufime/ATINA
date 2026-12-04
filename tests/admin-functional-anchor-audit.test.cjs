@@ -64,3 +64,17 @@ test('a auditoria funcional integra a resolução de páginas e validação de �
   assert.ok(html.includes('Ligação interna aponta para uma âncora inexistente em '));
   assert.ok(html.includes('Não foi possível validar a âncora porque a página de destino não foi analisada nesta execução: '));
 });
+
+
+test('auditoria ignora recursos não HTML ligados pela página', () => {
+  const resolve = loadAuditPageTarget();
+  assert.equal(resolve('index.html', 'ficheiros/manual.pdf', new Set(['index.html'])).skip, true);
+  assert.equal(resolve('index.html', 'imagens/foto.webp', new Set(['index.html'])).skip, true);
+});
+
+test('auditoria sinaliza ligações internas que saem da base do projeto', () => {
+  const resolve = loadAuditPageTarget();
+  const result = resolve('index.html', '/outra-pagina.html', new Set(['index.html']), 'https://site.example', '/ATINA/');
+  assert.equal(result.skip, true);
+  assert.equal(result.outsideBase, true);
+});
