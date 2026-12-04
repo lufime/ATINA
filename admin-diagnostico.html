@@ -692,6 +692,52 @@ function auditAriaStatesAndHiddenFocus(doc){
  return issues;
 }
 
+
+function auditInteractiveAriaSemantics(doc){
+ const issues=[];
+ const describe=el=>{
+  const tag=String(el.tagName||'elemento').toLowerCase();
+  const id=el.getAttribute('id');
+  return tag+(id?'#'+id:'');
+ };
+ const roleOf=el=>(el.getAttribute('role')||'').trim().toLowerCase();
+ const tagOf=el=>String(el.tagName||'').toLowerCase();
+ const allowed={
+  'aria-pressed':new Set(['button']),
+  'aria-checked':new Set(['checkbox','radio','switch','menuitemcheckbox','menuitemradio']),
+  'aria-selected':new Set(['option','tab','gridcell','row','treeitem']),
+  'aria-expanded':new Set(['button','link','menuitem','menuitemcheckbox','menuitemradio','combobox','treeitem','row','gridcell'])
+ };
+ const nativeSupport=(attribute,el)=>{
+  const tag=tagOf(el),type=(el.getAttribute('type')||'').toLowerCase();
+  if(attribute==='aria-pressed')return tag==='button';
+  if(attribute==='aria-checked')return tag==='input'&&(type==='checkbox'||type==='radio');
+  if(attribute==='aria-selected')return tag==='option';
+  if(attribute==='aria-expanded')return tag==='button'||tag==='summary'||(tag==='a'&&el.getAttribute('href')!==null);
+  return false;
+ };
+ const selectors='[aria-pressed],[aria-checked],[aria-selected],[aria-expanded],[aria-disabled]';
+ for(const el of doc.querySelectorAll(selectors)){
+  const role=roleOf(el);
+  for(const [attribute,roles] of Object.entries(allowed)){
+   if(el.getAttribute(attribute)===null)continue;
+   if(!roles.has(role)&&!nativeSupport(attribute,el)){
+    issues.push({status:'AVISO',element:describe(el),detail:attribute+' está aplicado a um elemento sem semântica nativa ou role compatível detetável; confirmar se o estado corresponde ao tipo de controlo.'});
+   }
+  }
+  const ariaDisabled=(el.getAttribute('aria-disabled')||'').trim().toLowerCase();
+  const tag=tagOf(el);
+  const nativeControl=['button','input','select','textarea','option'].includes(tag);
+  const nativeDisabled=el.getAttribute('disabled')!==null;
+  if(ariaDisabled==='true'&&nativeControl&&!nativeDisabled){
+   issues.push({status:'AVISO',element:describe(el),detail:'aria-disabled="true" não desativa por si só um controlo HTML nativo; confirmar que a ativação e a submissão são efetivamente impedidas ou usar disabled quando aplicável.'});
+  }else if(ariaDisabled==='false'&&nativeControl&&nativeDisabled){
+   issues.push({status:'AVISO',element:describe(el),detail:'aria-disabled="false" contradiz o atributo HTML disabled; o controlo nativo continua desativado.'});
+  }
+ }
+ return issues;
+}
+
 function auditAccesskeyConflicts(doc){
  const issues=[];
  const groups=new Map();
@@ -796,6 +842,7 @@ async function runFunctionalAudit(){
    for(const issue of auditAccesskeyConflicts(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditAriaIdReferences(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditAriaStatesAndHiddenFocus(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
+   for(const issue of auditInteractiveAriaSemantics(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditLinkAccessibility(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    const resourceSelector='script[src],link[rel~="stylesheet"][href],link[rel~="icon"][href],link[rel="manifest"][href],link[rel~="preload"][href],link[rel~="modulepreload"][href],img[src],iframe[src],audio[src],video[src],video[poster],source[src],object[data],embed[src]';
    for(const el of doc.querySelectorAll(resourceSelector)){
