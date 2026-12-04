@@ -39,3 +39,16 @@ test('all cancellation listeners are removed when the sequence finishes', () => 
 test('the previous double-touch-only cancellation logic is absent', () => {
   assert.doesNotMatch(source, /lastTouchAt|<=\s*450/);
 });
+
+
+test('automatic page navigation does not move when the next stage is already visible', () => {
+  assert.match(source, /const isInReadingArea=el=>/);
+  assert.match(source, /return rect\.top>=visibleTop&&rect\.top<=window\.innerHeight-48/);
+  assert.match(source, /if\(isInReadingArea\(el\)\)return true;/);
+  assert.match(source, /if\(isInReadingArea\(el\)\)\{done\(\);return;\}/);
+});
+
+test('automatic navigation documents stable scrolling instead of repeated alignment', () => {
+  assert.match(source, /só desloca a página quando a/);
+  assert.match(source, /etapa seguinte ainda não está visível/);
+});

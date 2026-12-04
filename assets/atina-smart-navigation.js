@@ -236,8 +236,8 @@
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncCarousel();syncContextualControls();}});
  window.addEventListener('resize',()=>{const current=reel();if(current){const index=Math.max(0,Number(current.dataset.selectedIndex)||0);updateSelectedCard(current,index,false);}},{passive:true});
 
-/* Sequência automática após a validação: resultado 2 s, solução 3 s,
-   depois posiciona Continuar. Duplo toque ou tecla interrompem-na. */
+/* Sequência automática após a validação: só desloca a página quando a
+   etapa seguinte ainda não está visível. Qualquer interação manual interrompe-a. */
 (function(){
  'use strict';
  const game=document.getElementById('game');
@@ -274,8 +274,19 @@
   const visibleTop=clueRect?Math.max(0,clueRect.bottom)+12:12;
   return Math.max(0,window.scrollY+targetRect.top-visibleTop);
  };
+ const isInReadingArea=el=>{
+  if(!visible(el))return false;
+  const rect=el.getBoundingClientRect();
+  const cluePanel=game.querySelector('#atinaClueCarousel');
+  const clueRect=cluePanel&&shown(cluePanel)?cluePanel.getBoundingClientRect():null;
+  const visibleTop=clueRect?Math.max(0,clueRect.bottom)+12:12;
+  // Basta que o início da etapa esteja visível abaixo das pistas; não voltar
+  // a alinhar o mesmo elemento em cada atualização do DOM.
+  return rect.top>=visibleTop&&rect.top<=window.innerHeight-48;
+ };
  const scrollTo=el=>{
   if(!visible(el))return false;
+  if(isInReadingArea(el))return true;
   const destination=destinationFor(el);
   window.scrollTo({
    top:destination,
@@ -285,6 +296,7 @@
  };
  const scrollSlowlyTo=(el,current,done)=>{
   if(!visible(el)){done();return;}
+  if(isInReadingArea(el)){done();return;}
   if(reduceMotion()){scrollTo(el);done();return;}
   const start=window.scrollY,target=destinationFor(el),distance=target-start,duration=460,started=performance.now();
   const frame=now=>{
