@@ -468,6 +468,8 @@ function auditResolvePageTarget(fromPath,raw,knownPages,siteOrigin,siteBasePath)
  try{pathname=decodeURIComponent(url.pathname);}
  catch(e){return {skip:true,invalidPath:true};}
  const prefix=basePath.endsWith('/')?basePath:basePath+'/';
+ if(!pathname.startsWith(prefix)&&pathname.startsWith('/'))return {skip:true,outsideBase:true};
+ if(/\.[a-z0-9]{1,8}$/i.test(pathname)&&! /\.html?$/i.test(pathname))return {skip:true};
  let target=pathname.startsWith(prefix)?pathname.slice(prefix.length):pathname.replace(/^\//,'');
  if(!target)target='index.html';
  const candidates=[target];
