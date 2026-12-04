@@ -325,7 +325,7 @@ test('auditoria funcional integra verificações de teclado, viewport e restriç
 
 
 function loadAriaIdReferenceAudit() {
-  const match = html.match(/function auditAriaIdReferences\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  const match = html.match(/function auditAriaIdReferences\(doc\)\{[\s\S]*?\n\}/);
   assert.ok(match, 'helper de validação de referências ARIA não encontrado');
   return new Function(match[0] + '; return auditAriaIdReferences;')();
 }
@@ -358,5 +358,5 @@ test('auditoria aceita referências ARIA com todos os IDs existentes', () => {
 
 test('auditoria funcional integra a validação de referências ARIA', () => {
   assert.ok(html.includes('auditAriaIdReferences(doc)'));
-  assert.ok(html.includes('referência '+ 'aria-controls'));
+  assert.ok(html.includes("const attributes=['aria-labelledby','aria-describedby','aria-controls'"));
 });
