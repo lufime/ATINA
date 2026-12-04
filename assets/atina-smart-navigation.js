@@ -91,6 +91,19 @@
   panel.style.display=count?'block':'none';
  }
 
+ const stickyHeader=()=>game.querySelector('.atina-game-sticky-header');
+ const readingAreaTop=()=>{
+  const header=stickyHeader();
+  if(shown(header))return Math.max(0,header.getBoundingClientRect().bottom)+12;
+  const cluePanel=game.querySelector('#atinaClueCarousel');
+  const clueRect=cluePanel&&shown(cluePanel)?cluePanel.getBoundingClientRect():null;
+  return clueRect?Math.max(0,clueRect.bottom)+12:12;
+ };
+ const syncStickyPanelClearance=()=>{
+  const header=stickyHeader();
+  const height=shown(header)?Math.ceil(header.getBoundingClientRect().height):0;
+  document.documentElement.style.setProperty('--atina-game-sticky-height',height+'px');
+ };
  function syncContextualControls(){
   const continueButton=$('continue');
   if(!shown(game)){
@@ -114,6 +127,8 @@
  responsiveStyle.id='atina-smart-navigation-responsive';
  responsiveStyle.textContent=[
  '#game .atina-game-sticky-header{width:100%;min-width:0;scroll-margin-top:8px}',
+ '#game{scroll-padding-top:calc(var(--atina-game-sticky-height,0px) + 16px)!important}',
+ '#game label[for="answer"],#game #answer,#game .game-operation-controls,#game .game-operation-controls>div,#game .game-operation-controls button,#game #feedback,#game #solutionImage{scroll-margin-top:calc(var(--atina-game-sticky-height,0px) + 16px)!important}',
  '#game .atina-game-sticky-header,#game .card>.row:has(#timerDisplay),#game .card>.row:has(#clueProgress){position:static!important;top:auto!important;z-index:auto!important;isolation:auto!important}',
  '#game .atina-game-sticky-header .atina-clock-face,#game .atina-clock-face{position:static!important;top:auto!important;z-index:auto!important}',
  '#game .atina-timer-stack,#game #atinaClueCarousel{position:static!important;top:auto!important;z-index:auto!important}',
@@ -138,6 +153,20 @@
  '@media(min-width:900px){#game>.card{max-width:1120px;margin-inline:auto}#game #atinaClueCarousel{max-width:100%}}'
  ].join('\n');
  document.head.appendChild(responsiveStyle);
+
+ const stickyHeaderObserver=typeof ResizeObserver==='function'?new ResizeObserver(syncStickyPanelClearance):null;
+ let observedStickyHeader=null;
+ const bindStickyHeader=()=>{
+  const header=stickyHeader();
+  if(header&&header!==observedStickyHeader){
+   observedStickyHeader=header;
+   stickyHeaderObserver?.observe(header);
+  }
+  syncStickyPanelClearance();
+ };
+ const stickyHeaderBinder=new MutationObserver(bindStickyHeader);
+ stickyHeaderBinder.observe(game,{childList:true});
+ bindStickyHeader();
 
  const originalClueSync=window.atinaSyncClueVisibility;
  if(typeof originalClueSync==='function'){
@@ -232,9 +261,9 @@
  // Executa após o carregamento e em cada apresentação/retoma da partida.
  syncCarousel();
  syncContextualControls();
- window.addEventListener('pageshow',()=>{syncCarousel();syncContextualControls();});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncCarousel();syncContextualControls();}});
- window.addEventListener('resize',()=>{const current=reel();if(current){const index=Math.max(0,Number(current.dataset.selectedIndex)||0);updateSelectedCard(current,index,false);}},{passive:true});
+ window.addEventListener('pageshow',()=>{bindStickyHeader();syncCarousel();syncContextualControls();});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){bindStickyHeader();syncCarousel();syncContextualControls();}});
+ window.addEventListener('resize',()=>{bindStickyHeader();const current=reel();if(current){const index=Math.max(0,Number(current.dataset.selectedIndex)||0);updateSelectedCard(current,index,false);}},{passive:true});
 
 /* Sequência automática após a validação: só desloca a página quando a
    etapa seguinte ainda não está visível. Qualquer interação manual interrompe-a. */
@@ -269,17 +298,16 @@
  };
  const destinationFor=el=>{
   const targetRect=el.getBoundingClientRect();
-  const cluePanel=game.querySelector('#atinaClueCarousel');
-  const clueRect=cluePanel&&shown(cluePanel)?cluePanel.getBoundingClientRect():null;
-  const visibleTop=clueRect?Math.max(0,clueRect.bottom)+12:12;
+  // O painel completo (relógio, pistas e identificação) reserva a área superior.
+  // Usar apenas o fundo do carrossel colocava controlos por baixo do cabeçalho.
+  const visibleTop=readingAreaTop();
+  syncStickyPanelClearance();
   return Math.max(0,window.scrollY+targetRect.top-visibleTop);
  };
  const isInReadingArea=el=>{
   if(!visible(el))return false;
   const rect=el.getBoundingClientRect();
-  const cluePanel=game.querySelector('#atinaClueCarousel');
-  const clueRect=cluePanel&&shown(cluePanel)?cluePanel.getBoundingClientRect():null;
-  const visibleTop=clueRect?Math.max(0,clueRect.bottom)+12:12;
+  const visibleTop=readingAreaTop();
   // Basta que o início da etapa esteja visível abaixo das pistas; não voltar
   // a alinhar o mesmo elemento em cada atualização do DOM.
   return rect.top>=visibleTop&&rect.top<=window.innerHeight-48;
