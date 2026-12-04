@@ -771,7 +771,7 @@ function auditCompositeWidgetRelationships(doc){
   }
  }
  for(const panel of byRole('tabpanel')){
-  const labelledBy=(panel.getAttribute('aria-labelledby')||'').trim().split(/\\s+/).filter(Boolean);
+  const labelledBy=(panel.getAttribute('aria-labelledby')||'').trim().split(/\s+/).filter(Boolean);
   if(!labelledBy.length){
    issues.push({status:'AVISO',element:describe(panel),detail:'role="tabpanel" não apresenta aria-labelledby; o painel pode ficar sem associação acessível ao respetivo separador.'});
    continue;
