@@ -2,10 +2,16 @@ BEGIN;
 
 -- O histórico detalhado contém respostas submetidas e resultados por ronda.
 -- Não deve estar acessível através das credenciais públicas do cliente.
-REVOKE ALL ON FUNCTION public.atina_points_ranking_match_details(bigint)
-  FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.atina_points_ranking_match_details(bigint)
-  TO service_role;
+-- A função existe na base de dados de produção, mas pode não existir em
+-- instalações limpas; nesse caso não há permissões públicas a revogar.
+DO $migration$
+BEGIN
+  IF to_regprocedure('public.atina_points_ranking_match_details(bigint)') IS NOT NULL THEN
+    EXECUTE 'REVOKE ALL ON FUNCTION public.atina_points_ranking_match_details(bigint) FROM PUBLIC, anon, authenticated';
+    EXECUTE 'GRANT EXECUTE ON FUNCTION public.atina_points_ranking_match_details(bigint) TO service_role';
+  END IF;
+END
+$migration$;
 
 -- A interface pública continua a poder apresentar créditos de imagens já
 -- aprovadas/publicadas, mas nunca metadados de imagens ainda pendentes.
