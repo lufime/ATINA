@@ -803,6 +803,123 @@ function auditCompositeWidgetRelationships(doc){
  return issues;
 }
 
+function auditCompositeWidgetKeyboardFocus(doc){
+ const issues=[];
+ const describe=el=>{
+  const tag=String(el.tagName||'elemento').toLowerCase();
+  const id=el.getAttribute('id');
+  const role=(el.getAttribute('role')||'').trim().toLowerCase();
+  return tag+(id?'#'+id:'')+(role?'[role='+role+']':'');
+ };
+ const roleOf=el=>(el&&el.getAttribute?el.getAttribute('role')||'':'').trim().toLowerCase();
+ const roleElements=[...doc.querySelectorAll('[role]')];
+ const byRole=role=>roleElements.filter(el=>roleOf(el)===role);
+ const descendants=(root,role)=>roleElements.filter(el=>{
+  if(roleOf(el)!==role)return false;
+  let parent=el.parentElement;
+  while(parent){if(parent===root)return true;parent=parent.parentElement;}
+  return false;
+ });
+ const isTabStop=el=>{
+  if(!el||el.getAttribute('disabled')!==null||el.getAttribute('hidden')!==null||el.getAttribute('inert')!==null||el.getAttribute('aria-hidden')==='true')return false;
+  const tabindex=el.getAttribute('tabindex');
+  if(tabindex!==null)return Number.isFinite(Number(tabindex))&&Number(tabindex)>=0;
+  const tag=String(el.tagName||'').toLowerCase();
+  return ['button','input','select','textarea','summary'].includes(tag)||
+   ((tag==='a'||tag==='area')&&el.getAttribute('href')!==null);
+ };
+ const add=(el,detail)=>issues.push({status:'AVISO',element:describe(el),detail});
+ const checkSingleTabStop=(container,items,label)=>{
+  const stops=items.filter(isTabStop);
+  if(stops.length!==1)add(container,label+' deve disponibilizar exatamente um ponto de entrada na ordem de Tab; foram detetados '+stops.length+'.');
+  return stops[0]||null;
+ };
+ for(const list of byRole('tablist')){
+  const tabs=descendants(list,'tab');
+  if(!tabs.length)continue;
+  const stop=checkSingleTabStop(list,tabs,'O conjunto de separadores');
+  const selected=tabs.filter(tab=>tab.getAttribute('aria-selected')==='true');
+  if(selected.length!==1)add(list,'O conjunto de separadores deve identificar exatamente um separador selecionado através de aria-selected="true".');
+  if(stop&&selected.length===1&&stop!==selected[0])add(list,'O separador selecionado e o único separador alcançável por Tab não coincidem; verificar a gestão de foco roving.');
+  for(const tab of tabs){
+   const controlled=(tab.getAttribute('aria-controls')||'').trim().split(/\\s+/).filter(Boolean);
+   if(controlled.length&&!controlled.some(id=>{const panel=doc.getElementById(id);return panel&&roleOf(panel)==='tabpanel';})){
+    add(tab,'O separador não referencia um painel tabpanel válido através de aria-controls.');
+   }
+  }
+ }
+ for(const listbox of byRole('listbox')){
+  const options=descendants(listbox,'option');
+  if(!options.length)continue;
+  const activeId=(listbox.getAttribute('aria-activedescendant')||'').trim();
+  if(activeId){
+   const active=doc.getElementById(activeId);
+   if(!isTabStop(listbox))add(listbox,'O listbox usa aria-activedescendant, mas o próprio contentor não é alcançável por teclado.');
+   if(!active||roleOf(active)!=='option'||!(listbox.contains&&listbox.contains(active))&&!(listbox.getAttribute('aria-owns')||'').split(/\\s+/).includes(activeId)){
+    add(listbox,'aria-activedescendant não identifica uma opção pertencente ao listbox.');
+   }
+   if(options.some(isTabStop))add(listbox,'As opções do listbox com aria-activedescendant não devem criar pontos de Tab adicionais.');
+  }else{
+   const stops=options.filter(isTabStop);
+   const containerStop=isTabStop(listbox);
+   if(stops.length>1||(!containerStop&&stops.length!==1))add(listbox,'O listbox deve ter um único ponto de entrada por teclado: o contentor ou uma opção; foram detetadas '+(stops.length+(containerStop?1:0))+'.');
+  }
+ }
+ for(const menu of [...byRole('menu'),...byRole('menubar')]){
+  const items=['menuitem','menuitemcheckbox','menuitemradio'].flatMap(role=>descendants(menu,role));
+  if(!items.length)continue;
+  const activeId=(menu.getAttribute('aria-activedescendant')||'').trim();
+  if(activeId){
+   const active=doc.getElementById(activeId);
+   if(!isTabStop(menu))add(menu,'O menu usa aria-activedescendant, mas o contentor não é alcançável por teclado.');
+   if(!active||!items.includes(active))add(menu,'aria-activedescendant não identifica um item pertencente ao menu.');
+   if(items.some(isTabStop))add(menu,'Os itens do menu com aria-activedescendant não devem criar pontos de Tab adicionais.');
+  }else if(items.filter(isTabStop).length!==1){
+   add(menu,'O menu deve manter exatamente um item alcançável por Tab através de foco roving; foram detetados '+items.filter(isTabStop).length+'.');
+  }
+ }
+ for(const group of byRole('radiogroup')){
+  const radios=descendants(group,'radio');
+  if(radios.length&&radios.filter(isTabStop).length!==1)add(group,'O grupo de opções deve ter exatamente uma opção alcançável por Tab; verificar foco roving e setas.');
+ }
+ for(const tree of byRole('tree')){
+  const items=descendants(tree,'treeitem').filter(item=>{
+   let parent=item.parentElement;
+   while(parent&&parent!==tree){if(roleOf(parent)==='treeitem')return false;parent=parent.parentElement;}
+   return true;
+  });
+  if(!items.length)continue;
+  const activeId=(tree.getAttribute('aria-activedescendant')||'').trim();
+  if(activeId){
+   const active=doc.getElementById(activeId);
+   if(!isTabStop(tree))add(tree,'A árvore usa aria-activedescendant, mas o contentor não é alcançável por teclado.');
+   if(!active||roleOf(active)!=='treeitem'||!(tree.contains&&tree.contains(active)))add(tree,'aria-activedescendant não identifica um item pertencente à árvore.');
+   if(items.some(isTabStop))add(tree,'Os itens de nível superior não devem criar pontos de Tab adicionais quando a árvore usa aria-activedescendant.');
+  }else if(items.filter(isTabStop).length!==1){
+   add(tree,'A árvore deve manter um único item de nível superior alcançável por Tab; foram detetados '+items.filter(isTabStop).length+'.');
+  }
+ }
+ for(const dialog of byRole('dialog')){
+  if(dialog.getAttribute('aria-modal')!=='true')continue;
+  const focusables=roleElements.concat([...doc.querySelectorAll('button,input,select,textarea,a[href],[tabindex]')]).filter((el,index,array)=>{
+   if(array.indexOf(el)!==index||!isTabStop(el))return false;
+   let parent=el.parentElement;
+   while(parent){if(parent===dialog)return true;parent=parent.parentElement;}
+   return false;
+  });
+  if(!focusables.length)add(dialog,'O diálogo modal não apresenta nenhum descendente alcançável por teclado.');
+ }
+ for(const el of roleElements){
+  const activeId=(el.getAttribute('aria-activedescendant')||'').trim();
+  if(!activeId)continue;
+  const target=doc.getElementById(activeId);
+  if(!target)add(el,'aria-activedescendant referencia um elemento inexistente.');
+  else if(!isTabStop(el))add(el,'O contentor com aria-activedescendant não é alcançável por teclado.');
+ }
+ return issues;
+}
+
+
 function auditAccesskeyConflicts(doc){
  const issues=[];
  const groups=new Map();
@@ -909,6 +1026,7 @@ async function runFunctionalAudit(){
    for(const issue of auditAriaStatesAndHiddenFocus(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditInteractiveAriaSemantics(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditCompositeWidgetRelationships(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
+   for(const issue of auditCompositeWidgetKeyboardFocus(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditLinkAccessibility(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    const resourceSelector='script[src],link[rel~="stylesheet"][href],link[rel~="icon"][href],link[rel="manifest"][href],link[rel~="preload"][href],link[rel~="modulepreload"][href],img[src],iframe[src],audio[src],video[src],video[poster],source[src],object[data],embed[src]';
    for(const el of doc.querySelectorAll(resourceSelector)){
