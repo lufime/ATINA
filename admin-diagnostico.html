@@ -560,10 +560,10 @@ function auditKeyboardMobileAndFormConstraints(doc){
  const viewport=doc.querySelector('meta[name="viewport"]');
  if(viewport){
   const content=(viewport.getAttribute('content')||'').toLowerCase();
-  if(/user-scalable\\s*=\\s*no/.test(content)||/maximum-scale\\s*=\\s*(?:0?\\.\\d+|1(?:\\.0*)?)(?:\\s|,|$)/.test(content)){
+  if(/user-scalable\s*=\s*no/.test(content)||/maximum-scale\s*=\s*(?:0?\.\d+|1(?:\.0*)?)(?:\s|,|$)/.test(content)){
    add(viewport,'AVISO','A configuração viewport pode impedir a ampliação do conteúdo em dispositivos móveis.');
   }
-  if(!/width\\s*=\\s*device-width/.test(content))add(viewport,'AVISO','A meta viewport não define width=device-width; verificar a adaptação a ecrãs móveis.');
+  if(!/width\s*=\s*device-width/.test(content))add(viewport,'AVISO','A meta viewport não define width=device-width; verificar a adaptação a ecrãs móveis.');
  }
  for(const control of doc.querySelectorAll('input,select,textarea')){
   const type=(control.getAttribute('type')||'text').toLowerCase();
@@ -573,7 +573,7 @@ function auditKeyboardMobileAndFormConstraints(doc){
    const minNumber=Number(min),maxNumber=Number(max);
    if(Number.isFinite(minNumber)&&Number.isFinite(maxNumber)&&minNumber>maxNumber)add(control,'ERRO','O limite mínimo é superior ao limite máximo.');
    else if(!Number.isFinite(minNumber)||!Number.isFinite(maxNumber)){
-    if(type==='date'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(min)&&/^\\d{4}-\\d{2}-\\d{2}$/.test(max)&&min>max)add(control,'ERRO','A data mínima é posterior à data máxima.');
+    if(type==='date'&&/^\d{4}-\d{2}-\d{2}$/.test(min)&&/^\d{4}-\d{2}-\d{2}$/.test(max)&&min>max)add(control,'ERRO','A data mínima é posterior à data máxima.');
    }
   }
   const minLength=control.getAttribute('minlength'),maxLength=control.getAttribute('maxlength');
@@ -944,9 +944,9 @@ async function runCodeAudit(){
   }
   const symbolUsage=[];
   for(const [name,declarations] of symbolMap){
-   const escaped=name.replace(/[.*+?^$()|[\]\\]/g,'\\$&');
-   const tokenRe=new RegExp('\\b'+escaped+'\\b','g');
-   const callRe=new RegExp('\\b'+escaped+'\\s*\\(','g');
+   const escaped=name.replace(/[.*+?^$()|[\]\]/g,'\$&');
+   const tokenRe=new RegExp('\b'+escaped+'\b','g');
+   const callRe=new RegExp('\b'+escaped+'\s*\(','g');
    let mentions=0,calls=0,externalFiles=new Set(),imported=false,globalExposure=false;
    for(const file of symbolFiles){
     const matches=file.text.match(tokenRe)||[];
@@ -954,8 +954,8 @@ async function runCodeAudit(){
     if(declarations.some(d=>d.file===file.path))count=Math.max(0,count-declarations.filter(d=>d.file===file.path).length);
     if(count){mentions+=count;externalFiles.add(file.path);}
     calls+=Math.max(0,(file.text.match(callRe)||[]).length-declarations.filter(d=>d.file===file.path&&d.kind==='function').length);
-    if(new RegExp('\\b(?:window|globalThis)\\s*\\.\\s*'+escaped+'\\b').test(file.text))globalExposure=true;
-    if(new RegExp('\\bimport\\b[\\s\\S]{0,500}\\b'+escaped+'\\b').test(file.text)||new RegExp('\\b(?:exports|module\\.exports)\\s*\\.\\s*'+escaped+'\\b').test(file.text))imported=true;
+    if(new RegExp('\b(?:window|globalThis)\s*\.\s*'+escaped+'\b').test(file.text))globalExposure=true;
+    if(new RegExp('\bimport\b[\s\S]{0,500}\b'+escaped+'\b').test(file.text)||new RegExp('\b(?:exports|module\.exports)\s*\.\s*'+escaped+'\b').test(file.text))imported=true;
    }
    const eventRefs=eventHandlerRefs.filter(x=>x.name===name);
    const entry=declarations.some(d=>entryPoints.has(d.file)||inlineScriptFiles.has(d.file));
@@ -1104,7 +1104,7 @@ async function runCodeAudit(){
     {re:/\bconsole\.(?:log|debug|info)\s*\(/,kind:'Logging de desenvolvimento',detail:'Logging de consola; avaliar se deve permanecer em produção.',confidence:'Baixa'},
     {re:/\son(?:click|load|error|change|submit)\s*=\s*['"]/i,kind:'Evento inline',detail:'Manipulador inline dificulta CSP e separação de responsabilidades.',confidence:'Média'}
    ]);
-   const extMatches=file.text.matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})(?=[:/\\'"\s])/gi);
+   const extMatches=file.text.matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})(?=[:/\'"\s])/gi);
    for(const m of extMatches){const host=m[1].toLowerCase();externalHosts.set(host,(externalHosts.get(host)||0)+1);}
    for(const m of file.text.matchAll(/(?:\/functions\/v1\/|functions\.invoke\s*\(\s*['"])([A-Za-z0-9_/-]+)/g)){const ep=m[1].replace(/\/$/,'');endpointRefs.set(ep,(endpointRefs.get(ep)||0)+1);}
    if(/\.(?:test|spec)\.[cm]?[jt]sx?$/i.test(file.path)||/(^|\/)(__tests__|tests?|specs?)(\/|$)/i.test(file.path))continue;
