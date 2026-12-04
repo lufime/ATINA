@@ -300,7 +300,7 @@ $('shareChatGPT').addEventListener('click',async()=>{
    'O relatório completo está nesta ligação temporária segura: '+shareData.url,
    'A ligação expira em: '+shareData.expires_at,
    'Segue as regras internas do repositório e não alteres produção sem autorização explícita.'
-  ].join('\\n\\n');
+  ].join('\n\n');
   downloadTextFile(content,file.name,file.type);
   $('chatGPTSharePrompt').classList.remove('hidden');
   $('copyChatGPTSharePrompt').classList.remove('hidden');
