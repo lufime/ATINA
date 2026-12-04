@@ -480,6 +480,16 @@ function auditResolvePageTarget(fromPath,raw,knownPages,siteOrigin,siteBasePath)
  if(url.hash){try{fragment=decodeURIComponent(url.hash.slice(1));}catch(e){invalidFragment=true;fragment=url.hash.slice(1);}}
  return {skip:false,target:page||target,missingPage:!page,fragment,invalidFragment};
 }
+function auditResourceReference(el){
+ if(!el||typeof el.getAttribute!=='function')return null;
+ const tag=String(el.tagName||'').toLowerCase();
+ const attributes=['src','href','poster','data'];
+ for(const attribute of attributes){
+  const value=el.getAttribute(attribute);
+  if(value!==null&&String(value).trim())return {raw:String(value).trim(),kind:tag,attribute};
+ }
+ return null;
+}
 async function runFunctionalAudit(){
  const button=$('runFunctionalAudit');button.disabled=true;functionalAuditText='';
  const roots=['functionalAuditPages','functionalAuditAssets','functionalAuditAccessibility','functionalAuditSuites','functionalAuditCI','functionalAuditStats'];
@@ -550,9 +560,11 @@ async function runFunctionalAudit(){
    if(missingAlt)add('accessibility',page.file.path,missingAlt+' imagem(ns) sem atributo alt.','AVISO');
    const unnamed=[...doc.querySelectorAll('button')].filter(el=>!((el.textContent||'').trim()||el.getAttribute('aria-label')||el.getAttribute('title'))).length;
    if(unnamed)add('accessibility',page.file.path,unnamed+' botão(ões) sem nome acessível detetável.','AVISO');
-   for(const el of doc.querySelectorAll('script[src],link[rel~="stylesheet"][href],img[src]')){
-    const raw=el.getAttribute('src')||el.getAttribute('href');if(!raw||/^(?:#|https?:|\/\/|data:|blob:|mailto:|javascript:)/i.test(raw))continue;
-    try{const u=new URL(raw,page.url);if(u.origin!==location.origin)continue;const key=u.href;if(!assetQueue.has(key))assetQueue.set(key,{url:key,from:page.file.path,kind:el.tagName.toLowerCase()});}
+   const resourceSelector='script[src],link[rel~="stylesheet"][href],link[rel~="icon"][href],link[rel="manifest"][href],link[rel~="preload"][href],link[rel~="modulepreload"][href],img[src],iframe[src],audio[src],video[src],video[poster],source[src],object[data],embed[src]';
+   for(const el of doc.querySelectorAll(resourceSelector)){
+    const reference=auditResourceReference(el);if(!reference)continue;
+    const raw=reference.raw;if(/^(?:#|https?:|\/\/|data:|blob:|mailto:|javascript:)/i.test(raw))continue;
+    try{const u=new URL(raw,page.url);if(u.origin!==location.origin)continue;const key=u.href;if(!assetQueue.has(key))assetQueue.set(key,{url:key,from:page.file.path,kind:reference.kind+'['+reference.attribute+']'});}
     catch(e){}
    }
    for(const a of doc.querySelectorAll('a[href]')){
