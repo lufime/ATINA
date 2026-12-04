@@ -49,5 +49,6 @@ test('automatic page navigation does not move when the next stage is already vis
 });
 
 test('automatic navigation documents stable scrolling instead of repeated alignment', () => {
-  assert.match(source, /só desloca a página quando a[\\s\\S]*etapa seguinte ainda não está visível/);
+  assert.match(source, /só desloca a página quando a/);
+  assert.match(source, /etapa seguinte ainda não está visível/);
 });
