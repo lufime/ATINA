@@ -1317,10 +1317,74 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   const selectedReportIds = new Set();
   async function shareReportsWithChatGPT(reports) {
     if (!reports.length) return;
-    // Build lightweight text attachments synchronously: Web Share requires the
-    // transient user activation from the click and must be invoked before awaits.
-    const files = reports.map((r, i) => {
-      const screenshot = r.screenshot_url || "";
+    // Stage 1: produce a preliminary analysis before preparing any share action.
+    const categoryCounts = {};
+    const statusCounts = {};
+    const reportAnalyses = reports.map((r, i) => {
+      const category = reportCategoryLabels[r.category] || r.category || "Não indicada";
+      const status = reportLabels[r.status] || r.status || "Não indicado";
+      categoryCounts[category] = (categoryCounts[category] || 0) + 1;
+      statusCounts[status] = (statusCounts[status] || 0) + 1;
+      const description = String(r.description || "").trim();
+      const text = description.toLocaleLowerCase("pt-PT");
+      const clues = [];
+      if (/erro|falha|não funciona|nao funciona|crash|bloque|exception|undefined|500|404/.test(text)) clues.push("A descrição contém indicadores de falha funcional/técnica");
+      if (/lento|demora|carrega|loading|tempo/.test(text)) clues.push("A descrição menciona desempenho ou carregamento");
+      if (/imagem|imagem|screenshot|visual|ecrã|ecra|layout|botão|botao/.test(text)) clues.push("A descrição menciona elementos visuais ou de interface");
+      if (/ponto|pontuação|pontuacao|xp|classifica|ranking/.test(text)) clues.push("A descrição menciona pontuação ou classificação");
+      const priority = /technical|game|points_xp/.test(String(r.category || "")) ? "Alta — validar primeiro" :
+        /visual/.test(String(r.category || "")) ? "Média — validar interface" : "Por determinar — requer triagem";
+      return {
+        report: r,
+        number: i + 1,
+        category,
+        status,
+        priority,
+        clues: clues.length ? clues : ["Descrição sem palavras-chave suficientes para classificar automaticamente"]
+      };
+    });
+    const categorySummary = Object.entries(categoryCounts).map(([k,v]) => "- " + k + ": " + v).join("\n") || "- Sem categorias";
+    const statusSummary = Object.entries(statusCounts).map(([k,v]) => "- " + k + ": " + v).join("\n") || "- Sem estados";
+    const analysisText = [
+      "# ATINA — Análise preliminar de reports",
+      "",
+      "Data da análise: " + new Date().toLocaleString("pt-PT"),
+      "Reports analisados: " + reports.length,
+      "",
+      "## Resumo por categoria",
+      categorySummary,
+      "",
+      "## Resumo por estado",
+      statusSummary,
+      "",
+      "## Triagem individual",
+      ...reportAnalyses.flatMap(item => [
+        "### Report " + (item.report.report_id || item.number),
+        "- Categoria: " + item.category,
+        "- Estado: " + item.status,
+        "- Prioridade de validação sugerida: " + item.priority,
+        "- Pistas identificadas: " + item.clues.join("; "),
+        "- Descrição: " + (String(item.report.description || "").trim() || "(sem descrição)"),
+        "- Screenshot: " + (item.report.screenshot_url || "Não anexada"),
+        ""
+      ]),
+      "## Conclusões e limites",
+      "- Esta é uma triagem automática baseada nos campos e palavras-chave dos reports; não confirma a causa técnica.",
+      "- Não foram executados testes no jogo nem inspeção do código nesta etapa.",
+      "- Os itens classificados como prioridade alta devem ser reproduzidos e confrontados com logs, código e testes antes de qualquer correção.",
+      "- Validar duplicados, impacto, passos de reprodução, versão do jogo e evidências visuais.",
+      "",
+      "## Próxima etapa",
+      "Aprofundar a análise dos reports anexados, confirmar causas no repositório ATINA e propor correções verificáveis."
+    ].join("\n");
+    const analysisFile = new File([analysisText], "ATINA-analise-preliminar-reports.txt", {
+      type: "text/plain",
+      lastModified: Date.now()
+    });
+
+    // Keep source reports attached alongside the analysis for traceability.
+    const sourceFiles = reports.map((r, i) => {
+      const reportId = String(r.report_id || i + 1).replace(/[^a-zA-Z0-9_-]/g, "-");
       const reportText = [
         "REPORT DE ERRO ATINA",
         "",
@@ -1336,20 +1400,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         r.description || "(sem descrição)",
         "",
         "SCREENSHOT",
-        screenshot || "Não anexada",
+        r.screenshot_url || "Não anexada",
         "",
         "NOTA INTERNA",
         r.internal_note || "Sem nota interna."
       ].filter(Boolean).join("\n");
-      const reportId = String(r.report_id || i + 1).replace(/[^a-zA-Z0-9_-]/g, "-");
       return new File([reportText], "ATINA-report-" + reportId + ".txt", {
         type: "text/plain",
         lastModified: Date.now()
       });
     });
+    const files = [analysisFile, ...sourceFiles];
     const context = [
-      "Analisa os ficheiros de relatório ATINA anexados (" + reports.length + " report(s)).",
-      "Usa o conteúdo dos anexos como fonte principal. Identifica causas comuns, prioridades e correções, distinguindo cada report.",
+      "A análise preliminar já foi realizada e está no primeiro anexo.",
+      "Agora aprofunda e valida essa análise usando os reports originais anexados. Confirma causas no código e nos testes antes de propor correções.",
       "Administração: https://lufime.github.io/ATINA/administrator.html#home",
       "Jogo: https://lufime.github.io/ATINA/#dashboard",
       "GitHub: https://github.com/lufime/ATINA",
@@ -1357,8 +1421,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       "Regras: https://github.com/lufime/ATINA/blob/9da8ff7fb96cacb886433b41caef42721261ccc6/.atina-interno/instrucoes-imagens.md"
     ].join("\n\n");
 
-    // Do not await network work before this call: doing so loses browser
-    // user activation and causes native file sharing to fail on many devices.
+    // Stage 2: invoke native file sharing synchronously while click activation is valid.
     let nativeShareAvailable = false;
     try {
       nativeShareAvailable = typeof navigator.share === "function" &&
@@ -1370,11 +1433,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     if (nativeShareAvailable) {
       try {
         await navigator.share({
-          title: "Reports de erro ATINA (" + reports.length + ")",
+          title: "ATINA — Análise e reports (" + reports.length + ")",
           text: context,
           files
         });
-        messageStatus("Janela de partilha aberta com " + files.length + " ficheiro(s) de relatório. Escolhe ChatGPT na lista de aplicações para enviar os anexos.");
+        messageStatus("Análise preliminar concluída. Janela de partilha aberta com o relatório de análise e " + sourceFiles.length + " report(s) original(is). Escolhe ChatGPT para enviar os anexos.");
         return;
       } catch (error) {
         if (error.name === "AbortError") return;
@@ -1382,8 +1445,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       }
     }
 
-    // Browsers without a compatible share target cannot upload to ChatGPT
-    // directly. Download the files and explain that manual attachment is needed.
     files.forEach(file => {
       const url = URL.createObjectURL(file);
       const link = document.createElement("a");
@@ -1395,9 +1456,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     });
     try { await navigator.clipboard.writeText(context); }
-    catch (error) { messageStatus("Os ficheiros foram descarregados. Copia manualmente os links de contexto: " + context); }
+    catch (error) { messageStatus("A análise e os ficheiros foram preparados. Copia manualmente os links de contexto: " + context); }
     const opened = window.open("https://chatgpt.com/", "_blank", "noopener,noreferrer");
-    messageStatus(files.length + " ficheiro(s) descarregados. Este navegador não disponibiliza partilha direta de ficheiros para o ChatGPT; anexa os ficheiros ATINA-report-*.txt na conversa." + (opened ? "" : " Abre o ChatGPT para continuar."));
+    messageStatus("Análise preliminar concluída. " + files.length + " ficheiros descarregados: anexa primeiro ATINA-analise-preliminar-reports.txt e depois os reports originais na conversa do ChatGPT." + (opened ? "" : " Abre o ChatGPT para continuar."));
   }
   function updateReportSelectionUI(rows) {
     const ids = rows.map(r => String(r.report_id));
