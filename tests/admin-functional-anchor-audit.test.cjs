@@ -128,3 +128,110 @@ test('auditoria inclui manifestos, ícones, preload e recursos multimédia no se
   assert.ok(html.includes('object[data]'));
   assert.ok(html.includes('embed[src]'));
 });
+
+
+function loadControlAccessibilityAudit() {
+  const match = html.match(/function auditControlAccessibility\(doc\)\{[\s\S]*?\n\}/);
+  assert.ok(match, 'helper de auditoria de nomes acessíveis dos controlos não encontrado');
+  return new Function(match[0] + '; return auditControlAccessibility;')();
+}
+
+function mockElement(tagName, attributes = {}, textContent = '', children = []) {
+  return {
+    tagName: tagName.toUpperCase(),
+    textContent,
+    children,
+    control: null,
+    getAttribute(name) { return Object.prototype.hasOwnProperty.call(attributes, name) ? attributes[name] : null; },
+    contains(node) { return children.includes(node); },
+    querySelector(selector) { return selector === 'legend' ? children.find(child => child.tagName === 'LEGEND') || null : null; }
+  };
+}
+
+function mockAccessibilityDocument({controls = [], labels = [], fieldsets = [], ids = []} = {}) {
+  const byId = new Map(ids);
+  return {
+    querySelectorAll(selector) {
+      if (selector === 'input,select,textarea,button') return controls;
+      if (selector === 'label') return labels;
+      if (selector === 'fieldset') return fieldsets;
+      return [];
+    },
+    getElementById(id) { return byId.get(id) || null; }
+  };
+}
+
+test('auditoria deteta controlos de formulário sem nome acessível', () => {
+  const audit = loadControlAccessibilityAudit();
+  const input = mockElement('input', {id: 'email', type: 'email'});
+  const issues = audit(mockAccessibilityDocument({controls: [input]}));
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].status, 'AVISO');
+  assert.match(issues[0].detail, /sem nome acessível/);
+});
+
+test('auditoria aceita etiqueta associada por for e etiqueta envolvente', () => {
+  const audit = loadControlAccessibilityAudit();
+  const first = mockElement('input', {id: 'nome'});
+  const firstLabel = mockElement('label', {for: 'nome'}, 'Nome');
+  firstLabel.control = first;
+  const second = mockElement('select', {}, '');
+  const secondLabel = mockElement('label', {}, 'País', [second]);
+  const issues = audit(mockAccessibilityDocument({controls: [first, second], labels: [firstLabel, secondLabel], ids: [['nome', first]]}));
+  assert.equal(issues.length, 0);
+});
+
+test('auditoria aceita aria-label e aria-labelledby com destino existente', () => {
+  const audit = loadControlAccessibilityAudit();
+  const ariaLabel = mockElement('textarea', {'aria-label': 'Mensagem'});
+  const labelledBy = mockElement('input', {'aria-labelledby': 'email-label'});
+  const labelNode = mockElement('span', {id: 'email-label'}, 'Endereço de email');
+  const issues = audit(mockAccessibilityDocument({controls: [ariaLabel, labelledBy], ids: [['email-label', labelNode]]}));
+  assert.equal(issues.length, 0);
+});
+
+test('auditoria assinala etiquetas for com destino inexistente', () => {
+  const audit = loadControlAccessibilityAudit();
+  const label = mockElement('label', {for: 'campo-em-falta'}, 'Campo');
+  const issues = audit(mockAccessibilityDocument({labels: [label]}));
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].status, 'ERRO');
+});
+
+test('auditoria ignora inputs hidden e reconhece botões com texto', () => {
+  const audit = loadControlAccessibilityAudit();
+  const hidden = mockElement('input', {type: 'hidden'});
+  const button = mockElement('button', {}, 'Guardar');
+  const issues = audit(mockAccessibilityDocument({controls: [hidden, button]}));
+  assert.equal(issues.length, 0);
+});
+
+test('auditoria reconhece valor acessível de botões submit e texto alternativo de input image', () => {
+  const audit = loadControlAccessibilityAudit();
+  const submit = mockElement('input', {type: 'submit', value: 'Enviar'});
+  const image = mockElement('input', {type: 'image', alt: 'Pesquisar'});
+  const issues = audit(mockAccessibilityDocument({controls: [submit, image]}));
+  assert.equal(issues.length, 0);
+});
+
+test('auditoria avisa quando fieldset não tem legend descritiva', () => {
+  const audit = loadControlAccessibilityAudit();
+  const fieldset = mockElement('fieldset');
+  const issues = audit(mockAccessibilityDocument({fieldsets: [fieldset]}));
+  assert.equal(issues.length, 1);
+  assert.match(issues[0].detail, /sem legenda/);
+});
+
+test('auditoria aceita fieldset com legend preenchida', () => {
+  const audit = loadControlAccessibilityAudit();
+  const legend = mockElement('legend', {}, 'Preferências');
+  const fieldset = mockElement('fieldset', {}, '', [legend]);
+  const issues = audit(mockAccessibilityDocument({fieldsets: [fieldset]}));
+  assert.equal(issues.length, 0);
+});
+
+test('auditoria funcional integra as verificações de nomes acessíveis e fieldsets', () => {
+  assert.ok(html.includes('auditControlAccessibility(doc)'));
+  assert.ok(html.includes('Controlo sem nome acessível detetável'));
+  assert.ok(html.includes('Grupo de campos sem legenda descritiva.'));
+});
