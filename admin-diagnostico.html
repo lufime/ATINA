@@ -252,42 +252,44 @@ $('downloadChatGPTPackage').addEventListener('click',()=>{
  downloadTextFile(buildChatGPTPackage(),'ATINA_pacote_analise_ChatGPT.md');
  setStatus('chatgptShareStatus','Pacote de análise descarregado em Markdown.');
 });
+async function createChatGPTReportShare(content) {
+ const {data:{session}}=await client.auth.getSession();
+ if(!session)throw new Error('Sessão expirada. Entra novamente.');
+ const response=await fetch(SUPABASE_URL+'/functions/v1/atina-chatgpt-report-share',{
+  method:'POST',
+  headers:{Authorization:'Bearer '+session.access_token,apikey:KEY,'Content-Type':'application/json'},
+  body:JSON.stringify({content})
+ });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'Falha ao criar a ligação segura ('+response.status+').');
+ if(!data.url||!data.expires_at)throw new Error('O serviço não devolveu uma ligação válida.');
+ return data;
+}
 $('shareChatGPT').addEventListener('click',async()=>{
- const text=buildChatGPTPackage();
- let file;
+ const button=$('shareChatGPT');
+ button.disabled=true;
+ setStatus('chatgptShareStatus','A preparar e proteger os relatórios para partilha…');
  try{
-  file=new File([text],'ATINA_analise_completa_ChatGPT.txt',{type:'text/plain;charset=utf-8'});
- }catch(e){
-  downloadTextFile(text,'ATINA_analise_completa_ChatGPT.txt','text/plain;charset=utf-8');
-  setStatus('chatgptShareStatus','Este navegador não permite criar o anexo automaticamente. O ficheiro foi descarregado; anexa-o manualmente no ChatGPT.');
-  return;
- }
- const files=[file];
- if(navigator.share&&navigator.canShare?.({files})){
+  const text=buildChatGPTPackage();
+  if(!text.trim())throw new Error('Não existem relatórios para partilhar.');
+  const share=await createChatGPTReportShare(text);
+  const prompt='Analisa o relatório completo do ATINA nesta ligação temporária: '+share.url+'\n\nLê as regras internas e os relatórios. Identifica erros confirmados, causas raiz, impacto, ficheiros e correções mínimas. Prepara testes de regressão e validações. Não alteres dados de produção sem autorização.';
+  let copied=false;
   try{
-   const sharing=navigator.share({title:'ATINA — Análise completa',text:'Análise e relatórios ATINA em anexo.',files});
-   setStatus('chatgptShareStatus','Ficheiro preparado. No menu do dispositivo, escolhe ChatGPT para partilhar o anexo.');
-   await sharing;
-   setStatus('chatgptShareStatus','O menu de partilha foi concluído. Confirma no ChatGPT que o ficheiro aparece anexado antes de enviar.');
-   return;
-  }catch(e){
-   if(e?.name==='AbortError'){
-    setStatus('chatgptShareStatus','Partilha cancelada. O ficheiro não foi enviado.');
-    return;
-   }
-   downloadTextFile(text,'ATINA_analise_completa_ChatGPT.txt','text/plain;charset=utf-8');
-   setStatus('chatgptShareStatus','A partilha de ficheiros falhou neste dispositivo ('+e.message+'). O ficheiro foi descarregado; anexa-o manualmente no ChatGPT.');
-   return;
+   if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(prompt);copied=true;}
+  }catch(_){}
+  const opened=window.open('https://chatgpt.com/','_blank','noopener');
+  const expiry=new Date(share.expires_at).toLocaleString('pt-PT');
+  if(copied&&opened){
+   setStatus('chatgptShareStatus','Ligação segura criada (válida até '+expiry+'). O ChatGPT foi aberto e a instrução com a ligação foi copiada. Cola-a na conversa e envia; não é necessário anexar ficheiros.\n\n'+share.url);
+  }else if(copied){
+   setStatus('chatgptShareStatus','Ligação segura criada (válida até '+expiry+'). A instrução com a ligação foi copiada. Abre o ChatGPT, cola-a e envia.\n\n'+share.url);
+  }else{
+   setStatus('chatgptShareStatus','Ligação segura criada (válida até '+expiry+'), mas não foi possível copiar automaticamente. Copia a ligação abaixo e envia-a numa conversa ChatGPT.\n\n'+share.url);
   }
- }
- downloadTextFile(text,'ATINA_analise_completa_ChatGPT.txt','text/plain;charset=utf-8');
- try{
-  await copyChatGPTPackage();
-  window.open('https://chatgpt.com/','_blank','noopener');
-  setStatus('chatgptShareStatus','Este dispositivo não suporta partilha nativa de ficheiros. O anexo foi descarregado e o contexto copiado; anexa ATINA_analise_completa_ChatGPT.txt manualmente no ChatGPT.');
  }catch(e){
-  setStatus('chatgptShareStatus','Este dispositivo não suporta partilha nativa de ficheiros. O anexo foi descarregado; anexa ATINA_analise_completa_ChatGPT.txt manualmente no ChatGPT.');
- }
+  setStatus('chatgptShareStatus','Não foi possível criar a partilha segura: '+e.message);
+ }finally{button.disabled=false;}
 });
 
 async function request(action){
