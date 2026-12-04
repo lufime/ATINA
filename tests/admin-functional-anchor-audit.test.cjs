@@ -557,7 +557,7 @@ test('auditoria funcional integra a semântica dos estados ARIA interativos', ()
 
 
 function loadCompositeWidgetRelationshipsAudit() {
-  const match = html.match(/function auditCompositeWidgetRelationships\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  const match = html.match(/function auditCompositeWidgetRelationships\(doc\)\{[\s\S]*?\n\}/);
   assert.ok(match, 'helper de relações entre componentes ARIA não encontrado');
   return new Function(match[0] + '; return auditCompositeWidgetRelationships;')();
 }
