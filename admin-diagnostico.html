@@ -290,6 +290,9 @@ $('shareChatGPT').addEventListener('click',async()=>{
   // Reutilizar o fluxo comprovado em administrator.html: validar ficheiros e abrir
   // a partilha nativa diretamente no gesto do utilizador, sem pedidos de rede prévios.
   const {content:packageText,file}=createChatGPTPackageFile();
+  // Primeiro descarregar o ficheiro no dispositivo; depois abrir a partilha nativa
+  // com o mesmo anexo, ainda dentro do gesto original do utilizador.
+  downloadTextFile(packageText,file.name,file.type);
   const files=[file];
   let nativeShareAvailable=false;
   try{
@@ -306,18 +309,18 @@ $('shareChatGPT').addEventListener('click',async()=>{
      text:'Pacote completo de análise ATINA. Escolhe ChatGPT para enviar o anexo.',
      files
     });
-    setStatus('chatgptShareStatus','Menu de partilha aberto com o pacote completo de análise. Escolhe ChatGPT para enviar o ficheiro.');
+    setStatus('chatgptShareStatus','Ficheiro descarregado. Menu de partilha aberto com o mesmo pacote; escolhe ChatGPT para o enviar.');
     return;
    }catch(error){
     if(error.name==='AbortError'){
-     setStatus('chatgptShareStatus','Partilha cancelada. O ficheiro não foi enviado.');
+     setStatus('chatgptShareStatus','Ficheiro descarregado. A partilha foi cancelada; podes anexá-lo manualmente no ChatGPT.');
      return;
     }
-    console.warn('A partilha nativa de ficheiros falhou; será preparado o download.',error);
+    console.warn('A partilha nativa de ficheiros falhou; o ficheiro já foi descarregado.',error);
    }
   }
   downloadTextFile(packageText,'ATINA_pacote_analise_ChatGPT.txt','text/plain;charset=utf-8');
-  setStatus('chatgptShareStatus','Este dispositivo não aceita a partilha nativa de ficheiros. O pacote foi descarregado; anexa-o manualmente à conversa do ChatGPT.');
+  setStatus('chatgptShareStatus','Ficheiro descarregado. Este dispositivo não permite abrir a partilha nativa; anexa-o manualmente à conversa do ChatGPT.');
  }catch(e){
   setStatus('chatgptShareStatus','Não foi possível preparar o pacote: '+e.message);
  }finally{button.disabled=false;}
