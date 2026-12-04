@@ -463,12 +463,13 @@ function auditFragmentTarget(raw,knownIds){
  catch(e){return {id:raw.slice(1),invalid:true};}
  return knownIds.has(id)?null:{id,invalid:false};
 }
-function auditResolvePageTarget(fromPath,raw,knownPages){
+function auditResolvePageTarget(fromPath,raw,knownPages,siteOrigin){
  if(typeof raw!=='string'||!raw.trim()||/^(?:https?:|\/\/|mailto:|tel:|javascript:|data:|blob:)/i.test(raw.trim()))return {skip:true};
  let url;
- try{url=new URL(raw.trim(),'https://audit.invalid/'+fromPath);}
+ const origin=siteOrigin||'https://audit.invalid';
+ try{url=new URL(raw.trim(),origin+'/'+fromPath);}
  catch(e){return {skip:true,invalidPath:true};}
- if(url.origin!=='https://audit.invalid')return {skip:true};
+ if(url.origin!==origin)return {skip:true};
  let pathname;
  try{pathname=decodeURIComponent(url.pathname);}
  catch(e){return {skip:true,invalidPath:true};}
@@ -559,7 +560,7 @@ async function runFunctionalAudit(){
    const knownIds=new Set(ids);
    for(const a of doc.querySelectorAll('a[href]')){
     const raw=a.getAttribute('href');if(!raw)continue;
-    const target=auditResolvePageTarget(page.file.path,raw,knownPages);
+    const target=auditResolvePageTarget(page.file.path,raw,knownPages,location.origin);
     if(target.skip)continue;
     if(target.invalidPath){add('pages',page.file.path,'Ligação interna contém um endereço com codificação inválida: '+raw,'ERRO');continue;}
     if(target.missingPage){add('pages',page.file.path,'Ligação interna aponta para uma página inexistente: '+raw,'ERRO');continue;}
