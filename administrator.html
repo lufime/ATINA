@@ -312,6 +312,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 
 
+.admin-menu-toggle{display:block;width:100%;border:0;background:transparent;color:var(--gold);font:inherit;font-size:12px;font-weight:800;letter-spacing:.08em;text-align:left;text-transform:uppercase;padding:4px 8px 8px;cursor:pointer}
+.admin-nav.is-collapsed .submenu{display:none !important}
 /* Navegação administrativa acessível em ecrãs móveis: mostrar todas as opções sem corte horizontal. */
 @media(max-width:600px){
   /* Grelha compacta: manter as áreas de trabalho visíveis sem menu vertical excessivo. */
@@ -353,8 +355,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <div class="admin-header"><h1>ATINA · Administração</h1><button id="logoutTop" class="secondary" type="button" style="width:auto;margin:0">Terminar sessão</button></div>
   <p>Painel de administração organizado por áreas.</p>
   <nav id="adminNavigation" class="admin-nav hidden" aria-label="Navegação administrativa">
-    <strong>Administração</strong>
-    <div class="submenu">
+    <button id="adminMenuToggle" class="admin-menu-toggle" type="button" aria-expanded="true" aria-controls="adminNavigationLinks">Administração · Ocultar áreas</button>
+    <div class="submenu" id="adminNavigationLinks">
       <a href="#home" data-admin-tab="home">Início</a>
       <a href="#images" data-admin-tab="images">Gestão de imagens</a>
       <a href="#upload" data-admin-tab="upload">Envio de imagens</a>
@@ -1804,6 +1806,19 @@ const statusLabel=document.createElement("label");statusLabel.textContent="Estad
   }
   $("newChallenge").addEventListener("click",()=>{resetChallengeForm();$("challengeForm").classList.remove("hidden");$("challengePagination").classList.add("hidden");$("challengeList").nextElementSibling?.classList.add("hidden");$("challengeForm").scrollIntoView({behavior:"smooth",block:"start"});});
   $("cancelChallenge").addEventListener("click",()=>{if(challengeFormDirty&&!confirm("Existem alterações por guardar. Queres descartá-las?"))return;resetChallengeForm();});
+  const adminMenuToggle=$("adminMenuToggle");
+  const adminNav=$("adminNavigation");
+  const adminNavLinks=$("adminNavigationLinks");
+  function setAdminMenuExpanded(expanded){
+    if(!adminMenuToggle||!adminNav||!adminNavLinks)return;
+    adminNav.classList.toggle("is-collapsed",!expanded);
+    adminMenuToggle.setAttribute("aria-expanded",String(expanded));
+    adminMenuToggle.textContent=expanded?"Administração · Ocultar áreas":"Administração · Mostrar áreas";
+  }
+  adminMenuToggle?.addEventListener("click",()=>setAdminMenuExpanded(adminNav.classList.contains("is-collapsed")));
+  document.querySelectorAll("[data-admin-tab]").forEach(link=>link.addEventListener("click",()=>{
+    if(window.matchMedia("(max-width: 600px)").matches)setAdminMenuExpanded(false);
+  }));
   document.querySelectorAll("[data-admin-tab]").forEach(link=>link.addEventListener("click",event=>{if(challengeFormDirty&&!confirm("Existem alterações por guardar. Queres sair sem guardar?")){event.preventDefault();return;}setFormDirty(false);}));
 
   $("imageScrollTop").addEventListener("click",()=>{const frame=$("imageManagerFrame");if(!frame)return;window.scrollTo({top:frame.getBoundingClientRect().top+window.scrollY-8,behavior:"smooth"});});
