@@ -453,6 +453,17 @@ test('ligação pode obter o nome acessível através de aria-labelledby', () =>
   assert.equal(audit(doc).length, 0);
 });
 
+test('ligação resolve nomes acessíveis com vários IDs em aria-labelledby', () => {
+  const audit = loadLinkAccessibilityAudit();
+  const title = mockElement('span', {id: 'titulo'}, 'Ajuda');
+  const link = mockElement('a', {href: '/ajuda', 'aria-labelledby': 'id-opcional titulo'});
+  const doc = {
+    querySelectorAll(selector) { return selector === 'a, [role="link"]' ? [link] : []; },
+    getElementById(id) { return id === 'titulo' ? title : null; }
+  };
+  assert.equal(audit(doc).length, 0);
+});
+
 
 function loadAriaStatesAndHiddenFocusAudit() {
   const match = html.match(/function auditAriaStatesAndHiddenFocus\(doc\)\{[\s\S]*?\n\}/);
@@ -598,6 +609,17 @@ test('auditoria aceita estrutura de separadores e painéis associada', () => {
   assert.equal(audit(doc).length, 0);
 });
 
+test('auditoria separa listas de IDs em aria-controls e aria-labelledby', () => {
+  const audit = loadCompositeWidgetRelationshipsAudit();
+  const tab = mockElement('button', {id: 'tab-a', role: 'tab', 'aria-controls': 'id-extra panel-a'});
+  const panel = mockElement('div', {id: 'panel-a', role: 'tabpanel', 'aria-labelledby': 'id-extra tab-a'});
+  const tablist = mockElement('div', {role: 'tablist'});
+  tab.parentElement = tablist;
+  tablist.querySelectorAll = selector => selector === '[role="tab"]' ? [tab] : [];
+  const doc = compositeDoc([tablist, tab, panel], [['panel-a', panel], ['tab-a', tab]]);
+  assert.equal(audit(doc).length, 0);
+});
+
 test('auditoria deteta opções e itens de menu sem contentor semântico', () => {
   const audit = loadCompositeWidgetRelationshipsAudit();
   const option = mockElement('div', {role: 'option'});
@@ -670,13 +692,30 @@ test('auditoria aceita listbox com foco roving numa única opção', () => {
   assert.equal(audit(compositeDoc([listbox, first, second])).length, 0);
 });
 
-test('auditoria deteta menu sem item de entrada por teclado', () => {
+test('auditoria aceita menu com foco programático nos itens', () => {
   const audit = loadCompositeWidgetKeyboardFocusAudit();
   const menu = mockElement('div', {role: 'menu'});
   const item = mockElement('div', {role: 'menuitem', tabindex: '-1'});
   item.parentElement = menu;
-  const issues = audit(compositeDoc([menu, item]));
-  assert.ok(issues.some(issue => /exatamente um item alcançável/.test(issue.detail)));
+  assert.equal(audit(compositeDoc([menu, item])).length, 0);
+});
+
+test('auditoria deteta vários pontos de Tab num menu', () => {
+  const audit = loadCompositeWidgetKeyboardFocusAudit();
+  const menu = mockElement('div', {role: 'menu'});
+  const first = mockElement('div', {role: 'menuitem', tabindex: '0'});
+  const second = mockElement('div', {role: 'menuitem', tabindex: '0'});
+  first.parentElement = menu;
+  second.parentElement = menu;
+  assert.ok(audit(compositeDoc([menu, first, second])).some(issue => /vários pontos de entrada/.test(issue.detail)));
+});
+
+test('auditoria exige um ponto de Tab na barra de menus', () => {
+  const audit = loadCompositeWidgetKeyboardFocusAudit();
+  const menubar = mockElement('div', {role: 'menubar'});
+  const item = mockElement('div', {role: 'menuitem', tabindex: '-1'});
+  item.parentElement = menubar;
+  assert.ok(audit(compositeDoc([menubar, item])).some(issue => /barra de menus deve manter exatamente um item/.test(issue.detail)));
 });
 
 test('auditoria deteta grupos de opções com vários pontos de Tab', () => {
