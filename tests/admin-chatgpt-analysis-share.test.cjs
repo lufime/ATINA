@@ -10,7 +10,7 @@ test('partilha ChatGPT cria uma ligação temporária em vez de exigir anexos ma
   assert.ok(html.includes("navigator.clipboard.writeText(prompt)"));
   assert.ok(html.includes("window.open('about:blank'"));
   assert.ok(html.includes("https://chatgpt.com/?q='"));
-  assert.ok(html.includes('não é necessário anexar ficheiros'));
+  assert.ok(/não é necessário anexar ficheiros/i.test(html));
   assert.ok(html.includes('share.expires_at'));
   assert.ok(html.includes('id="copyChatGPTPackage"'));
   assert.ok(html.includes('id="downloadChatGPTPackage"'));
