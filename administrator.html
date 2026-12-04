@@ -8,7 +8,8 @@
 <style>
 :root{color-scheme:dark;--bg:#0b1421;--panel:#14243a;--line:#36516e;--gold:#d3ad68;--text:#f3f0e8;--muted:#aab6c5}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b3049,#0b1421 65%);color:var(--text);font:16px system-ui,sans-serif;min-height:100vh;padding:20px 12px}
-main{max-width:760px;margin:auto}.panel{background:#122238;border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+main{max-width:760px;margin:auto}
+body.diagnostics-mode main{max-width:1280px}body.diagnostics-mode #diagnosticsPanel{padding:12px}#diagnosticsFrame{max-width:100%;overflow:auto}@media(max-width:600px){body.diagnostics-mode main{max-width:100%}#diagnosticsFrame{height:calc(100vh - 140px);min-height:900px}}.panel{background:#122238;border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
 h1{font-size:24px;margin:4px 0 8px}
 .admin-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .admin-nav{background:#102137;border:1px solid var(--line);border-radius:14px;padding:7px 9px;margin:10px 0;position:sticky;top:4px;z-index:5;box-shadow:0 8px 24px #0005}.admin-nav>strong{padding:2px 6px 5px}.admin-nav .submenu{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:0 2px 4px}.admin-nav .submenu a{flex:0 0 auto;white-space:nowrap;padding:9px 12px}
@@ -328,7 +329,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <a href="#challenges" data-admin-tab="challenges">Base de dados dos desafios</a>
       <a href="#reports" data-admin-tab="reports">Reports de erros</a>
       <a href="#database" data-admin-tab="database">Explorador da base</a>
-      <a href="admin-diagnostico.html">Análise e manutenção ↗</a>
+      <a href="#diagnostics" data-admin-tab="diagnostics">Diagnóstico, análise e correção</a>
     </div>
   </nav>
   <p>Área reservada à administração. Os ficheiros são enviados para o Supabase Storage.</p>
@@ -535,6 +536,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <p id="formDirtyNotice" class="note hidden">Existem alterações por guardar.</p><div class="challenge-actions"><button type="submit" id="saveChallenge">Guardar desafio</button><button type="button" class="secondary" id="cancelChallenge">Cancelar</button></div>
     </form>
   </section>
+  <section class="panel hidden tab-panel" id="diagnosticsPanel" data-tab-panel="diagnostics">
+    <div class="dash-head"><h2>Centro de diagnóstico, análise e correção</h2><a class="page-link" href="admin-diagnostico.html" target="_blank" rel="noopener">Abrir em separador próprio ↗</a></div>
+    <p class="note">Ferramentas unificadas para diagnosticar o jogo, auditar o código, executar testes funcionais, analisar reports e preparar correções. A ferramenta incorporada mantém a autenticação e os controlos de acesso existentes.</p>
+    <iframe id="diagnosticsFrame" title="Centro ATINA de diagnóstico, análise e correção" src="admin-diagnostico.html?embedded=1" loading="lazy" referrerpolicy="same-origin" style="display:block;width:100%;height:calc(100vh - 190px);min-height:1000px;border:1px solid #36516e;border-radius:12px;background:#0b1421"></iframe>
+  </section>
   <div id="status" role="status" aria-live="polite"></div>
   <div class="image-manager-scroll" id="imageManagerScroll" aria-label="Navegação rápida na gestão de imagens">
     <button type="button" id="imageScrollTop" title="Ir para o início da gestão">↑ Topo</button>
@@ -546,11 +552,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
 (() => {
-  const tabNames = ["home","images","upload","logo","players","challenges","reports","database"];
+  const tabNames = ["home","images","upload","logo","players","challenges","reports","database","diagnostics"];
   function activateTab(name) {
     const tab = tabNames.includes(name) ? name : "home";
     const imageScroll = document.getElementById("imageManagerScroll");
     if (imageScroll) imageScroll.style.display = tab === "images" ? "flex" : "none";
+    document.body.classList.toggle("diagnostics-mode", tab === "diagnostics");
     document.querySelectorAll("[data-tab-panel]").forEach(panel => {
       const show = panel.dataset.tabPanel === tab || (tab === "players" && panel.dataset.tabPanel === "home");
       panel.classList.toggle("tab-hidden", !show);
@@ -575,7 +582,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       link.setAttribute("aria-current", link.dataset.adminTab === tab ? "page" : "false");
     });
     const title = document.querySelector(".admin-header h1");
-    if (title) title.textContent = "ATINA · " + ({home:"Início",images:"Gestão de imagens",upload:"Envio de imagens",logo:"Logótipo",players:"Jogadores",challenges:"Base de dados dos desafios",reports:"Reports de erros",database:"Explorador da base de dados"}[tab]);
+    if (title) title.textContent = "ATINA · " + ({home:"Início",images:"Gestão de imagens",upload:"Envio de imagens",logo:"Logótipo",players:"Jogadores",challenges:"Base de dados dos desafios",reports:"Reports de erros",database:"Explorador da base de dados",diagnostics:"Diagnóstico, análise e correção"}[tab]);
   }
   const $ = (id) => document.getElementById(id);
   window.addEventListener("hashchange", () => { activateTab(location.hash.slice(1)); if (location.hash === "#reports") loadReports(); if (location.hash === "#database") loadDbExplorerTables(); });
