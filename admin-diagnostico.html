@@ -456,6 +456,13 @@ function auditCard(root,title,detail,kind){
  d.append(left,status);root.append(d);
 }
 let functionalAuditText='';
+function auditFragmentTarget(raw,knownIds){
+ if(typeof raw!=='string'||!raw.startsWith('#')||raw==='#')return null;
+ let id;
+ try{id=decodeURIComponent(raw.slice(1));}
+ catch(e){return {id:raw.slice(1),invalid:true};}
+ return knownIds.has(id)?null:{id,invalid:false};
+}
 async function runFunctionalAudit(){
  const button=$('runFunctionalAudit');button.disabled=true;functionalAuditText='';
  const roots=['functionalAuditPages','functionalAuditAssets','functionalAuditAccessibility','functionalAuditSuites','functionalAuditCI','functionalAuditStats'];
@@ -529,8 +536,15 @@ async function runFunctionalAudit(){
     try{const u=new URL(raw,page.url);if(u.origin!==location.origin)continue;const key=u.href;if(!assetQueue.has(key))assetQueue.set(key,{url:key,from:page.file.path,kind:el.tagName.toLowerCase()});}
     catch(e){}
    }
+   const knownIds=new Set(ids);
    for(const a of doc.querySelectorAll('a[href]')){
-    const raw=a.getAttribute('href');if(!raw||/^(?:#|https?:|\/\/|mailto:|tel:|javascript:)/i.test(raw))continue;
+    const raw=a.getAttribute('href');if(!raw)continue;
+    if(raw.startsWith('#')){
+     const missing=auditFragmentTarget(raw,knownIds);
+     if(missing)add('pages',page.file.path,missing.invalid?'Ligação interna contém uma âncora com codificação inválida: '+raw:'Ligação interna aponta para uma âncora inexistente: '+raw,'ERRO');
+     continue;
+    }
+    if(/^(?:https?:|\/\/|mailto:|tel:|javascript:)/i.test(raw))continue;
     try{
      const u=new URL(raw,page.url);if(u.origin!==location.origin)continue;
      const path=decodeURIComponent(u.pathname.split('/').filter(Boolean).slice(-1)[0]||'');
