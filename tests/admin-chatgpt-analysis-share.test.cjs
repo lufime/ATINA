@@ -9,8 +9,12 @@ test('partilha ChatGPT reutiliza a partilha nativa de ficheiros compatível com 
   assert.ok(html.includes("new File([content],'ATINA_pacote_analise_ChatGPT.txt',{type:'text/plain;charset=utf-8'"));
   assert.ok(html.includes('navigator.share({\n     title:'));
   assert.ok(html.includes('navigator.canShare({files})'));
+  const downloadFirst = html.indexOf('downloadTextFile(packageText,file.name,file.type)');
+  const nativeShare = html.indexOf('await navigator.share({', downloadFirst);
+  assert.ok(downloadFirst >= 0 && nativeShare > downloadFirst, 'o download deve ocorrer antes da partilha nativa');
+  assert.ok(html.includes('Ficheiro descarregado. Menu de partilha aberto'));
   assert.ok(html.includes('Escolhe ChatGPT para enviar o ficheiro.'));
-  assert.ok(html.includes('O pacote foi descarregado; anexa-o manualmente à conversa do ChatGPT.'));
+  assert.ok(html.includes('Ficheiro descarregado. Este dispositivo não permite abrir a partilha nativa; anexa-o manualmente à conversa do ChatGPT.'));
   assert.ok(!html.includes('createChatGPTReportShare(text)'));
 });
 
