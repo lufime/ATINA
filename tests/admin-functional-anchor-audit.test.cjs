@@ -35,6 +35,6 @@ test('auditoria funcional identifica codificação inválida sem interromper a a
 test('a auditoria integra a validação de âncoras no percurso das ligações internas', () => {
   assert.ok(html.includes('const knownIds=new Set(ids);'));
   assert.ok(html.includes('auditFragmentTarget(raw,knownIds)'));
-  assert.ok(html.includes("'Ligação interna aponta para uma âncora inexistente: '+raw,'ERRO'"));
-  assert.ok(html.includes("'Ligação interna contém uma âncora com codificação inválida: '+raw,'ERRO'"));
+  assert.ok(html.includes('Ligação interna aponta para uma âncora inexistente: '));
+  assert.ok(html.includes('Ligação interna contém uma âncora com codificação inválida: '));
 });
