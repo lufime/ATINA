@@ -566,7 +566,7 @@ async function runCodeAudit(){
   const pushFinding=(arr,file,line,kind,detail,confidence='Média')=>arr.push({file,line,kind,detail,confidence});
   const externalHosts=new Map(),endpointRefs=new Map(),testFiles=contents.filter(f=>/(^|\/)(__tests__|tests?|specs?)(\/|$)|\.(test|spec)\.[cm]?[jt]sx?$/i.test(f.path));
   const sourceFiles=contents.filter(f=>/\.(html?|js|mjs|cjs|jsx|ts|tsx|css|sql)$/i.test(f.path));
-  const domIds=new Map(),domSelectors=[],eventBindings=[],dynamicDomCalls=[],dataAttrs=new Map(),dataAccess=[];
+  const domIds=new Map(),domSelectors=[],eventBindings=[],dynamicDomCalls=[],dataAttrs=new Map(),dataAccess=[],dynamicDataAttrs=new Set(),dynamicDataDeclarations=[];
   for(const file of contents){
    if(/\.html?$/i.test(file.path)){
     const doc=new DOMParser().parseFromString(file.text,'text/html');
@@ -598,6 +598,15 @@ async function runCodeAudit(){
    ];
    for(const p of patterns){let m;while((m=p.re.exec(file.text))!==null){
     const raw=p.kind==='dataset'?m[1]:m[2];dataAccess.push({file:file.path,line:file.text.slice(0,m.index).split(/\r?\n/).length,kind:p.kind,attr:p.convert(raw)});
+   }}
+   const declarations=[
+    {kind:'dataset assignment',re:/\.dataset\.([A-Za-z_$][\w$]*)\s*=(?!=|>)/g,convert:v=>'data-'+v.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())},
+    {kind:'setAttribute',re:/\.setAttribute\s*\(\s*(['"])(data-[a-z0-9_-]+)\1\s*,/gi,convert:v=>v.toLowerCase()}
+   ];
+   for(const p of declarations){let m;while((m=p.re.exec(file.text))!==null){
+    const raw=p.kind==='dataset assignment'?m[1]:m[2],attr=p.convert(raw);
+    dynamicDataAttrs.add(attr);
+    dynamicDataDeclarations.push({file:file.path,line:file.text.slice(0,m.index).split(/\r?\n/).length,kind:p.kind,attr});
    }}
   }
   const symbolMap=new Map(),entryPoints=new Set(),inlineScriptFiles=new Set(),symbolFiles=contents.filter(f=>/\.(?:html?|js|mjs|cjs|jsx|ts|tsx)$/i.test(f.path));
@@ -769,7 +778,7 @@ async function runCodeAudit(){
   auditCard($('codeAuditFlow'),'Operações identificadas',operationNodes.length+' ocorrências de pedidos, dados, autenticação, armazenamento, navegação, tempo real e formulários. Deteção por padrões, sem confirmação de execução.','');
   auditCard($('codeAuditFlow'),'Percursos funcionais',dependencyPathData.length+' caminhos estáticos de páginas HTML até operações; máximo de 35 por página e 500 no total. Caminhos ausentes podem depender de execução dinâmica ou lógica não reconhecida.','ok');
   const unresolvedDom=domSelectors.filter(x=>!domIds.has(x.target));
-  const unresolvedData=dataAccess.filter(x=>!dataAttrs.has(x.attr));
+  const unresolvedData=dataAccess.filter(x=>!dataAttrs.has(x.attr)&&!dynamicDataAttrs.has(x.attr));
   const testCoverageRatio=sourceFiles.length?Math.round(testFiles.length/sourceFiles.length*100):0;
   const manifestFiles=contents.filter(f=>/(^|\/)(package\.json|deno\.jsonc?|composer\.json|requirements\.txt|pyproject\.toml|Cargo\.toml|go\.mod)$/i.test(f.path));
   const lockFiles=contents.filter(f=>/(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|poetry\.lock|Pipfile\.lock|Cargo\.lock|composer\.lock)$/i.test(f.path));
@@ -875,6 +884,7 @@ async function runCodeAudit(){
   if(dynamicDomCalls.length)auditCard($('codeAuditDom'),dynamicDomCalls.length+' chamadas DOM com argumento dinâmico','O destino não pode ser confirmado por análise textual; requer execução ou inspeção manual.','');
   if(unresolvedData.length)for(const x of unresolvedData.slice(0,250))auditCard($('codeAuditDom'),x.file+' · linha '+x.line,x.kind+' acede a '+x.attr+' sem declaração estática encontrada no HTML analisado; pode ser criado dinamicamente ou vir de template externo.','warn');
   if(dataAttrs.size)auditCard($('codeAuditDom'),dataAttrs.size+' atributos data-* distintos no HTML',[...dataAttrs.keys()].sort().join(', ')+' · encontrados em '+new Set([...dataAttrs.values()].flatMap(s=>[...s])).size+' ficheiro(s).','ok');
+  if(dynamicDataAttrs.size)auditCard($('codeAuditDom'),dynamicDataAttrs.size+' atributos data-* criados ou definidos por JavaScript',[...dynamicDataAttrs].sort().join(', ')+' · '+dynamicDataDeclarations.length+' declarações dinâmicas reconhecidas.','ok');
   if(!domSelectors.length&&!eventBindings.length&&!dynamicDomCalls.length&&!dataAccess.length)$('codeAuditDom').textContent='Não foram encontrados seletores DOM ou registos de eventos nos padrões analisados.';
   if(entryPoints.size)auditCard($('codeAuditSymbols'),entryPoints.size+' ficheiros carregados diretamente por HTML',[...entryPoints].sort().join(' · '),'ok');
   if(inlineScriptFiles.size)auditCard($('codeAuditSymbols'),inlineScriptFiles.size+' páginas com script inline',[...inlineScriptFiles].sort().join(' · '),'ok');
@@ -943,6 +953,8 @@ async function runCodeAudit(){
    '- Registos addEventListener: '+eventBindings.length,
    '- Chamadas DOM com argumento dinâmico: '+dynamicDomCalls.length,
    '- Acessos a atributos data-* no código: '+dataAccess.length,
+   '- Atributos data-* declarados dinamicamente: '+dynamicDataAttrs.size,
+   '- Acessos data-* sem declaração estática ou dinâmica reconhecida: '+unresolvedData.length,
    '- Símbolos declarados: '+symbolTotals.declarations,
    '- Símbolos com referências textuais/import/global: '+symbolTotals.referenced,
    '- Exports detetados: '+symbolTotals.exported,
