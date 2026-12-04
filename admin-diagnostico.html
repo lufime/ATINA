@@ -464,7 +464,7 @@ function auditFragmentTarget(raw,knownIds){
  return knownIds.has(id)?null:{id,invalid:false};
 }
 function auditResolvePageTarget(fromPath,raw,knownPages,siteOrigin,siteBasePath){
- if(typeof raw!=='string'||!raw.trim()||/^(?:https?:|\/\/|mailto:|tel:|javascript:|data:|blob:)/i.test(raw.trim()))return {skip:true};
+ if(typeof raw!=='string'||!raw.trim()||/^(?:mailto:|tel:|javascript:|data:|blob:)/i.test(raw.trim()))return {skip:true};
  let url;
  const origin=siteOrigin||'https://audit.invalid';
  const basePath=siteBasePath||'/';
@@ -474,7 +474,8 @@ function auditResolvePageTarget(fromPath,raw,knownPages,siteOrigin,siteBasePath)
  let pathname;
  try{pathname=decodeURIComponent(url.pathname);}
  catch(e){return {skip:true,invalidPath:true};}
- let target=pathname.replace(/^\/ATINA\//,'').replace(/^\//,'');
+ const prefix=basePath.endsWith('/')?basePath:basePath+'/';
+ let target=pathname.startsWith(prefix)?pathname.slice(prefix.length):pathname.replace(/^\//,'');
  if(!target)target='index.html';
  const candidates=[target];
  if(!/\.[a-z0-9]{1,8}$/i.test(target))candidates.push(target+'.html',target+'.htm',target+'/index.html');
