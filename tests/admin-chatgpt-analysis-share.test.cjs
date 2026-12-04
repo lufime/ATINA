@@ -4,14 +4,13 @@ const fs = require('node:fs');
 
 const html = fs.readFileSync('admin-diagnostico.html', 'utf8');
 
-test('partilha ChatGPT usa fluxo simples sem popups nem chamadas externas', () => {
+test('partilha ChatGPT envia o ficheiro pelo menu nativo do dispositivo', () => {
   assert.ok(html.includes("const filename='ATINA_pacote_analise_ChatGPT.md'"));
   assert.ok(html.includes("downloadTextFile(text,filename)"));
-  assert.ok(html.includes("$('openChatGPTManual').href='https://chatgpt.com/?q='+encodeURIComponent(prompt)"));
-  assert.ok(html.includes("$('openChatGPTManual').classList.remove('hidden')"));
-  assert.ok(html.includes('Agora toca em «Abrir ChatGPT»'));
+  assert.ok(html.includes("navigator.canShare({files:[file]})"));
+  assert.ok(html.includes("navigator.share({files:[file],title:"));
+  assert.ok(html.includes('Escolhe ChatGPT para o anexar à conversa.'));
   assert.ok(!html.includes('window.open(initialUrl'));
-  assert.ok(!html.includes('navigator.share({files:[file]'));
   assert.ok(!html.includes('createChatGPTReportShare(text)'));
 });
 
