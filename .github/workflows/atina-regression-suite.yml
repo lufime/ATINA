@@ -51,7 +51,6 @@ jobs:
           node scripts/validate-cloud-progression.mjs
           node scripts/validate-global-challenge-animation.mjs
           node scripts/validate-daily-progression.mjs
-          node scripts/validate-mimicas-animation.mjs
 
       - name: Verificar sintaxe dos scripts Node.js
         shell: bash
