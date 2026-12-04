@@ -40,7 +40,7 @@ test('pacote reúne os relatórios disponíveis e protege credenciais comuns', (
 });
 
 test('script principal da ferramenta mantém sintaxe JavaScript válida', () => {
-  const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.ok(scripts.length > 0, 'Script inline não encontrado');
   assert.doesNotThrow(() => new Function(scripts[scripts.length - 1][1]));
 });
