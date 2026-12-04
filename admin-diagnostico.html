@@ -626,7 +626,7 @@ function auditLinkAccessibility(doc){
   let named=hasText(el.textContent)||hasText(el.getAttribute('aria-label'))||hasText(el.getAttribute('title'));
   const labelledBy=(el.getAttribute('aria-labelledby')||'').trim();
   if(!named&&labelledBy){
-   named=labelledBy.split(/\\s+/).some(id=>hasText(doc.getElementById(id)?.textContent||''));
+   named=labelledBy.split(/\s+/).some(id=>hasText(doc.getElementById(id)?.textContent||''));
   }
   if(!named&&typeof el.querySelector==='function'){
    const image=el.querySelector('img');
@@ -762,7 +762,7 @@ function auditCompositeWidgetRelationships(doc){
   if(!hasAncestorRole(tab,['tablist'])){
    issues.push({status:'AVISO',element:describe(tab),detail:'role="tab" não está dentro de um role="tablist" detetável; confirmar a estrutura do conjunto de separadores.'});
   }
-  const controls=(tab.getAttribute('aria-controls')||'').trim().split(/\\s+/).filter(Boolean);
+  const controls=(tab.getAttribute('aria-controls')||'').trim().split(/\s+/).filter(Boolean);
   for(const id of controls){
    const target=doc.getElementById(id);
    if(target&&roleOf(target)!=='tabpanel'){
@@ -883,8 +883,10 @@ function auditCompositeWidgetKeyboardFocus(doc){
    if(!isTabStop(menu))add(menu,'O menu usa aria-activedescendant, mas o contentor não é alcançável por teclado.');
    if(!active||!items.includes(active))add(menu,'aria-activedescendant não identifica um item pertencente ao menu.');
    if(items.some(isTabStop))add(menu,'Os itens do menu com aria-activedescendant não devem criar pontos de Tab adicionais.');
-  }else if(items.filter(isTabStop).length!==1){
-   add(menu,'O menu deve manter exatamente um item alcançável por Tab através de foco roving; foram detetados '+items.filter(isTabStop).length+'.');
+  }else if(roleOf(menu)==='menubar'&&items.filter(isTabStop).length!==1){
+   add(menu,'A barra de menus deve manter exatamente um item alcançável por Tab através de foco roving; foram detetados '+items.filter(isTabStop).length+'.');
+  }else if(roleOf(menu)==='menu'&&items.filter(isTabStop).length>1){
+   add(menu,'O menu não deve criar vários pontos de entrada na ordem de Tab; foram detetados '+items.filter(isTabStop).length+'.');
   }
  }
  for(const group of byRole('radiogroup')){
