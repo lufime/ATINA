@@ -1318,21 +1318,33 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   async function shareReportsWithChatGPT(reports) {
     if (!reports.length) return;
     const files = [];
-    const blocks = [];
     for (let i = 0; i < reports.length; i++) {
       const r = reports[i], screenshot = r.screenshot_url || "";
-      blocks.push([
-        "REPORT " + (i + 1) + "/" + reports.length,
-        "ID: " + (r.report_id || "Não indicado"),
-        "Categoria: " + (reportCategoryLabels[r.category] || r.category || "Não indicada"),
-        "Pseudónimo: " + (r.nickname || "Não indicado"),
-        "Data: " + (r.created_at ? new Date(r.created_at).toLocaleString("pt-PT") : "Não indicada"),
-        "Estado: " + (reportLabels[r.status] || r.status || "Não indicado"),
-        r.game_version ? "Versão: " + r.game_version : "",
-        r.game_area ? "Área: " + r.game_area : "",
-        "Descrição: " + (r.description || "(sem descrição)"),
-        "Screenshot: " + (screenshot || "Não anexada")
-      ].filter(Boolean).join("\n"));
+      const reportMarkdown = [
+        "# Report de erro ATINA",
+        "",
+        "- **ID:** " + (r.report_id || "Não indicado"),
+        "- **Categoria:** " + (reportCategoryLabels[r.category] || r.category || "Não indicada"),
+        "- **Pseudónimo:** " + (r.nickname || "Não indicado"),
+        "- **Data:** " + (r.created_at ? new Date(r.created_at).toLocaleString("pt-PT") : "Não indicada"),
+        "- **Estado:** " + (reportLabels[r.status] || r.status || "Não indicado"),
+        r.game_version ? "- **Versão do jogo:** " + r.game_version : "",
+        r.game_area ? "- **Área do jogo:** " + r.game_area : "",
+        "",
+        "## Descrição",
+        "",
+        r.description || "(sem descrição)",
+        "",
+        "## Screenshot",
+        "",
+        screenshot || "Não anexada",
+        "",
+        "## Nota interna",
+        "",
+        r.internal_note || "Sem nota interna."
+      ].filter(Boolean).join("\n");
+      const reportId = String(r.report_id || i + 1).replace(/[^a-zA-Z0-9_-]/g, "-");
+      files.push(new File([reportMarkdown], "ATINA-report-" + reportId + ".md", {type:"text/markdown;charset=utf-8", lastModified:Date.now()}));
       if (screenshot) {
         try {
           const response = await fetch(screenshot, {mode:"cors", credentials:"omit", cache:"no-store"});
@@ -1340,28 +1352,44 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
           const blob = await response.blob();
           if (!blob.type.startsWith("image/")) throw new Error("O ficheiro obtido não é uma imagem.");
           const ext = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : blob.type === "image/gif" ? "gif" : "jpg";
-          files.push(new File([blob], "ATINA-report-" + String(r.report_id || i + 1) + "." + ext, {type:blob.type, lastModified:Date.now()}));
+          files.push(new File([blob], "ATINA-report-" + reportId + "-screenshot." + ext, {type:blob.type, lastModified:Date.now()}));
         } catch (error) {
-          console.warn("Não foi possível preparar a screenshot do report " + r.report_id + "; o link permanece no texto.", error);
+          console.warn("Não foi possível preparar a screenshot do report " + r.report_id + "; a referência permanece no ficheiro do relatório.", error);
         }
       }
     }
     const context = [
-      "Análise conjunta de " + reports.length + " report(s) de erro do ATINA.",
-      blocks.join("\n\n--------------------\n\n"),
+      "Analisa os ficheiros de relatório ATINA anexados (" + reports.length + " report(s)).",
+      "Usa o conteúdo dos anexos como fonte principal. Identifica causas comuns, prioridades e correções, distinguindo cada report.",
       "Administração: https://lufime.github.io/ATINA/administrator.html?utm_source=chatgpt.com#home",
       "Jogo: https://lufime.github.io/ATINA/#dashboard",
       "GitHub: https://github.com/lufime/ATINA",
-      "Analisa os reports em conjunto, identifica causas comuns e prioridades e sugere diagnóstico/correções. Distingue cada report."
+      "Supabase: https://supabase.com/dashboard/project/qvvlqrgbtjujsejvenld",
+      "Regras: https://github.com/lufime/ATINA/blob/9da8ff7fb96cacb886433b41caef42721261ccc6/.atina-interno/instrucoes-imagens.md"
     ].join("\n\n");
-    if (typeof navigator.share === "function" && (!files.length || (typeof navigator.canShare === "function" && navigator.canShare({files})))) {
-      try { await navigator.share({title:"Reports de erro ATINA (" + reports.length + ")", text:context, ...(files.length ? {files} : {})}); return; }
-      catch (error) { if (error.name === "AbortError") return; }
+    if (typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({files})) {
+      try {
+        await navigator.share({title:"Reports de erro ATINA (" + reports.length + ")", text:context, files});
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+        console.warn("A partilha nativa de ficheiros falhou; serão preparados downloads individuais.", error);
+      }
     }
+    files.forEach(file => {
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
     try { await navigator.clipboard.writeText(context); }
-    catch (error) { alert("Não foi possível copiar automaticamente. Os links das imagens estão incluídos; copia o texto manualmente."); return; }
+    catch (error) { messageStatus("Os ficheiros dos reports foram preparados para transferência. Copia manualmente os links de contexto: " + context); }
     const opened = window.open("https://chatgpt.com/", "_blank", "noopener,noreferrer");
-    messageStatus(reports.length + " report(s) copiados. " + files.length + " screenshot(s) preparadas quando o navegador permitiu; anexa-as manualmente se necessário. Cola o contexto no ChatGPT." + (opened ? "" : " Abre o ChatGPT para continuar."));
+    messageStatus(files.length + " ficheiro(s) preparados para anexar. " + reports.length + " relatório(s) exportados em Markdown; anexa os ficheiros transferidos no ChatGPT." + (opened ? "" : " Abre o ChatGPT para continuar."));
   }
   function updateReportSelectionUI(rows) {
     const ids = rows.map(r => String(r.report_id));
