@@ -29,13 +29,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <section class="panel" id="loginPanel"><h2>Acesso administrativo</h2><p>Entra com a conta autorizada para consultar dados de produção.</p><label for="email">Email</label><input id="email" type="email" autocomplete="username"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password"><button id="login" type="button">Entrar</button><p id="loginStatus" class="status" role="status">Aguardando autenticação.</p></section>
 <div id="workspace" class="hidden">
 <nav class="tabs" aria-label="Áreas da ferramenta"><button data-tab="diagnosis" aria-selected="true">Diagnóstico</button><button data-tab="errors" aria-selected="false">Erros</button><button data-tab="backup" aria-selected="false">Cópias</button><button data-tab="actions" aria-selected="false">Correções e melhorias</button><button data-tab="codeAudit" aria-selected="false">Auditoria de código</button><button data-tab="functionalAudit" aria-selected="false">Auditoria funcional</button><button data-tab="securityAudit" aria-selected="false">Segurança Supabase</button></nav>
-<section class="panel" data-panel="diagnosis"><h2>Diagnóstico completo</h2><p>Verificações de ficheiros publicados, scripts, estilos, ligações, interface móvel, armazenamento e conectividade com a base de dados. As verificações são de leitura.</p><div class="actions"><button id="runDiagnosis" type="button">Executar diagnóstico</button><button id="copyReport" class="secondary" type="button" disabled>Copiar relatório</button></div><p id="diagStatus" class="status" role="status">Ainda não foi executado.</p><div class="grid" id="diagStats"></div><div id="diagItems"></div><h2 style="margin-top:16px">Relatório técnico</h2><pre id="diagReport">Sem relatório.</pre></section>
+<section class="panel" data-panel="diagnosis"><h2>Diagnóstico completo</h2><p>Verificações de ficheiros publicados, scripts, estilos, ligações, interface móvel, armazenamento e conectividade com a base de dados. As verificações são de leitura.</p><div class="actions"><button id="runDiagnosis" type="button">Executar diagnóstico</button><button id="copyReport" class="secondary" type="button" disabled>Copiar relatório</button><button id="downloadDiagReport" class="secondary" type="button" disabled>Descarregar relatório</button></div><p id="diagStatus" class="status" role="status">Ainda não foi executado.</p><div class="grid" id="diagStats"></div><div id="diagItems"></div><h2 style="margin-top:16px">Relatório técnico</h2><pre id="diagReport">Sem relatório.</pre></section>
 <section class="panel hidden" data-panel="errors"><h2>Gestão de erros</h2><p>Consulta os reports submetidos e acompanha o estado. Esta área não altera nem elimina reports.</p><button id="loadErrors" type="button">Atualizar reports</button><p id="errorsStatus" class="status">Ainda não foram consultados.</p><div id="errorsList"></div></section>
 <section class="panel hidden" data-panel="backup"><h2>Cópias de segurança</h2><p>A exportação desta ferramenta inclui apenas configurações operacionais autorizadas. Não é uma cópia integral da base de dados nem substitui as cópias geridas pelo Supabase.</p><div class="actions"><button id="exportBackup" type="button">Exportar configurações</button><button id="validateBackup" class="secondary" type="button">Validar ficheiro</button></div><label for="backupFile">Ficheiro de cópia para validar</label><input id="backupFile" type="file" accept="application/json,.json"><p id="backupStatus" class="status">Nenhuma cópia exportada ou validada nesta sessão.</p><p><a class="action secondary" href="https://supabase.com/dashboard/project/qvvlqrgbtjujsejvenld" target="_blank" rel="noopener">Abrir painel de produção do Supabase</a></p><p class="muted">Para recuperação integral, usar a funcionalidade de backups geridos do projeto e testar a restauração. A importação de ficheiros nesta ferramenta está deliberadamente desativada para proteger os dados.</p></section>
 <section class="panel hidden" data-panel="codeAudit">
 <h2>Auditoria profunda de código e arquitetura</h2>
 <p>Analisa a branch principal atual, inventário de ficheiros, referências entre recursos, dependências estáticas, ligações locais, ciclos, duplicados exatos, ficheiros potencialmente isolados e sinais de legado. Cada suspeita inclui evidência e grau de confiança. A análise é apenas de leitura e não elimina nem altera ficheiros ou dados.</p>
-<div class="actions"><button id="runCodeAudit" type="button">Executar auditoria profunda</button><button id="copyCodeAudit" class="secondary" type="button" disabled>Copiar relatório</button></div>
+<div class="actions"><button id="runCodeAudit" type="button">Executar auditoria profunda</button><button id="copyCodeAudit" class="secondary" type="button" disabled>Copiar relatório</button><button id="downloadCodeAudit" class="secondary" type="button" disabled>Descarregar relatório</button></div>
 <p id="codeAuditStatus" class="status" role="status">A auditoria ainda não foi executada.</p>
 <div class="grid" id="codeAuditStats"></div>
 <h2 style="margin-top:16px">Inventário e arquitetura</h2><div id="codeAuditInventory"></div>
@@ -75,7 +75,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <div class="item"><div><strong>Outros avisos observados</strong><small>Proteção de palavras-passe comprometidas desativada e extensão pg_net no schema public. Exigem análise/configuração próprias; não são corrigidos por esta ferramenta.</small></div><strong class="warn">Rever</strong></div>
 <h2 style="margin-top:16px">Consulta SQL de inventário (apenas leitura)</h2>
 <p>Copia a consulta e executa-a manualmente no SQL Editor do projeto, apenas se estiveres autorizado. A consulta lê os catálogos PostgreSQL e não modifica dados, schema, grants ou políticas.</p>
-<div class="actions"><button id="copySecurityAuditSql" type="button">Copiar consulta SQL</button><button id="copySecurityAuditReport" class="secondary" type="button">Copiar relatório</button></div>
+<div class="actions"><button id="copySecurityAuditSql" type="button">Copiar consulta SQL</button><button id="downloadSecurityAuditSql" class="secondary" type="button">Descarregar SQL</button><button id="copySecurityAuditReport" class="secondary" type="button">Copiar relatório</button><button id="downloadSecurityAuditReport" class="secondary" type="button">Descarregar relatório</button></div>
 <p id="securityAuditStatus" class="status" role="status">Consulta não executada nesta sessão. Os indicadores acima são históricos.</p>
 <textarea id="securityAuditSql" rows="18" readonly spellcheck="false" aria-label="Consulta SQL de auditoria read-only">-- ATINA: inventário read-only de funções SECURITY DEFINER no schema public.
 -- Não altera schema, dados, grants ou políticas.
@@ -138,7 +138,7 @@ Esta ferramenta não executa a consulta nem altera a produção.</pre>
 <section class="panel hidden" data-panel="functionalAudit">
 <h2>Auditoria funcional do site publicado</h2>
 <p>Executa verificações reais, apenas de leitura, sobre as páginas publicadas na branch principal: resposta HTTP, conteúdo HTML, título, idioma, adaptação móvel, identificadores, acessibilidade básica e recursos locais. Não inicia sessões de jogadores, não submete formulários e não altera dados.</p>
-<div class="actions"><button id="runFunctionalAudit" type="button">Executar testes funcionais</button><button id="copyFunctionalAudit" class="secondary" type="button" disabled>Copiar relatório</button></div>
+<div class="actions"><button id="runFunctionalAudit" type="button">Executar testes funcionais</button><button id="copyFunctionalAudit" class="secondary" type="button" disabled>Copiar relatório</button><button id="downloadFunctionalAudit" class="secondary" type="button" disabled>Descarregar relatório</button></div>
 <p id="functionalAuditStatus" class="status" role="status">Os testes ainda não foram executados.</p>
 <div class="grid" id="functionalAuditStats"></div>
 <h2 style="margin-top:16px">Páginas e carregamento</h2><div id="functionalAuditPages"></div>
@@ -161,6 +161,19 @@ const client=window.supabase.createClient(SUPABASE_URL,KEY);
 const $=id=>document.getElementById(id);
 let report=[],planText='',lastBackup=null;
 function setStatus(id,text){$(id).textContent=text;}
+function downloadTextFile(text,filename,mime='text/markdown;charset=utf-8'){
+ const blob=new Blob(['\\uFEFF',String(text??'')],{type:mime});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=filename;a.style.display='none';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function downloadReport(elementId,filename,statusId){
+ const node=$(elementId),text=node?.textContent?.trim();
+ if(!text||text==='Sem relatório.'){if(statusId)setStatus(statusId,'Ainda não existe um relatório para descarregar.');return;}
+ downloadTextFile(text,filename);
+ if(statusId)setStatus(statusId,'Relatório descarregado em formato Markdown (.md).');
+}
 function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function request(action){
  const {data:{session}}=await client.auth.getSession();
@@ -230,7 +243,7 @@ async function runDiagnosis(){
  for(const [name,value] of stats){const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+value+'</strong><span>'+name+'</span>';$('diagStats').append(d);}
  for(const item of report){const d=document.createElement('div');d.className='item';d.innerHTML='<div><strong>'+safe(item.label)+'</strong><small>'+safe(item.category)+' · '+safe(item.detail)+'</small></div><strong class="'+(item.status==='OK'?'ok':item.status==='ERRO'?'fail':item.status==='AVISO'?'warn':'muted')+'">'+safe(item.status)+'</strong>';$('diagItems').append(d);}
  const lines=['ATINA — RELATÓRIO DE DIAGNÓSTICO','Data: '+new Date().toLocaleString('pt-PT'),'Duração: '+(Date.now()-started)+' ms','Resumo: '+ok+' OK · '+warnings+' avisos · '+errors+' erros','',...report.map(x=>'['+x.status+'] '+x.category+' / '+x.label+' — '+x.detail)];
- $('diagReport').textContent=lines.join('\n');$('copyReport').disabled=false;
+ $('diagReport').textContent=lines.join('\n');$('copyReport').disabled=false;$('downloadDiagReport').disabled=false;
  setStatus('diagStatus',errors?'Concluído com '+errors+' erro(s) e '+warnings+' aviso(s).':warnings?'Concluído com '+warnings+' aviso(s).':'Concluído sem erros detetados.');
  $('runDiagnosis').disabled=false;
 }
@@ -417,7 +430,7 @@ async function runFunctionalAudit(){
   for(const [name,value] of stats){const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+value+'</strong><span>'+safe(name)+'</span>';$('functionalAuditStats').append(d);}
   render('functionalAuditPages',results.pages);render('functionalAuditAssets',results.assets);render('functionalAuditAccessibility',results.accessibility);render('functionalAuditSuites',results.suites);render('functionalAuditCI',results.ci);
   const lines=['ATINA — AUDITORIA FUNCIONAL DO SITE PUBLICADO','Data: '+new Date().toLocaleString('pt-PT'),'Branch: '+branch,'Commit da árvore: '+tree.sha,'Duração: '+(Date.now()-started)+' ms','Páginas HTML encontradas: '+htmlFiles.length,'Páginas testadas: '+pageResults.length,'Recursos locais testados: '+assetList.length,'Resumo: '+ok+' OK · '+warn+' avisos · '+errors+' erros','',...Object.entries(results).flatMap(([key,items])=>['',key.toUpperCase(),...(items.length?items.map(x=>'['+x.status+'] '+x.title+' — '+x.detail):['Sem ocorrências.'])]),'','EXECUÇÕES REAIS DE CI',...(results.ci.length?results.ci.map(x=>'['+x.status+'] '+x.title+' — '+x.detail):['- Sem dados de CI']), '', 'LIMITAÇÕES','- A consulta CI lê até 100 execuções recentes da branch principal através da API pública do GitHub; não inicia workflows nem executa testes.','- Testes de leitura HTTP e inspeção estrutural; não simulam ações autenticadas nem percursos completos de jogadores.','- Não submetem formulários, não criam contas, não escrevem na base de dados e não alteram estado do jogo.','- Páginas e recursos podem variar consoante autenticação, região, cache, políticas do navegador ou disponibilidade momentânea.','- A presença de ficheiros de teste/workflows não significa que tenham sido executados nesta auditoria.','- Falhas devem ser reproduzidas antes de serem classificadas como defeitos confirmados.'];
-  functionalAuditText=lines.join('\n');$('functionalAuditReport').textContent=functionalAuditText;$('copyFunctionalAudit').disabled=false;
+  functionalAuditText=lines.join('\n');$('functionalAuditReport').textContent=functionalAuditText;$('copyFunctionalAudit').disabled=false;$('downloadFunctionalAudit').disabled=false;
   setStatus('functionalAuditStatus','Auditoria concluída: '+pageResults.length+' páginas e '+assetList.length+' recursos testados · '+errors+' falhas detetadas · '+warn+' avisos · '+ciRuns.length+' execuções CI consultadas. Nenhum dado foi alterado.');
  }catch(e){
   setStatus('functionalAuditStatus','Auditoria interrompida: '+e.message+' Não foram feitas alterações.');
@@ -428,6 +441,8 @@ $('runFunctionalAudit').addEventListener('click',runFunctionalAudit);
 $('copyFunctionalAudit').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(functionalAuditText);setStatus('functionalAuditStatus','Relatório funcional copiado.');}catch(e){setStatus('functionalAuditStatus','Não foi possível copiar automaticamente; seleciona o relatório.');}});
 const securityAuditSqlText=$('securityAuditSql').value;
 const securityAuditReportText=$('securityAuditReport').textContent;
+$('downloadSecurityAuditSql').addEventListener('click',()=>{downloadTextFile(securityAuditSqlText,'ATINA_auditoria_security_definer.sql','text/sql;charset=utf-8');setStatus('securityAuditStatus','Consulta SQL descarregada. Não foi executada.');});
+$('downloadSecurityAuditReport').addEventListener('click',()=>downloadReport('securityAuditReport','ATINA_auditoria_seguranca_supabase.md','securityAuditStatus'));
 $('copySecurityAuditSql').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(securityAuditSqlText);setStatus('securityAuditStatus','Consulta SQL copiada. Não foi executada.');}catch(e){$('securityAuditSql').focus();$('securityAuditSql').select();setStatus('securityAuditStatus','Cópia automática indisponível. A consulta ficou selecionada para cópia manual.');}});
 $('copySecurityAuditReport').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(securityAuditReportText);setStatus('securityAuditStatus','Relatório copiado. Os valores apresentados são históricos.');}catch(e){setStatus('securityAuditStatus','Não foi possível copiar automaticamente; seleciona o relatório.');}});
 
@@ -964,7 +979,7 @@ async function runCodeAudit(){
    '- Ficheiros acima de 1 MB são inventariados mas não descarregados para análise textual.',
    '- A auditoria não substitui testes funcionais, análise semântica, revisão humana nem validação no ambiente publicado.'
   ];
-  codeAuditText=lines.join('\n');$('codeAuditReport').textContent=codeAuditText;$('copyCodeAudit').disabled=false;
+  codeAuditText=lines.join('\n');$('codeAuditReport').textContent=codeAuditText;$('copyCodeAudit').disabled=false;$('downloadCodeAudit').disabled=false;
   setStatus('codeAuditStatus','Auditoria concluída: '+all.length+' ficheiros inventariados, '+contents.length+' analisados, '+broken.length+' referências por confirmar, '+cycles.length+' ciclos, '+isolated.length+' potenciais isolados, '+duplicates.length+' grupos duplicados e '+findingTotal+' sinais adicionais. Nenhuma alteração foi feita.');
  }catch(e){setStatus('codeAuditStatus','Auditoria não concluída: '+e.message+' Não foram feitas alterações.');$('codeAuditReport').textContent='A execução foi interrompida. Não apresentar resultados parciais como auditoria concluída.\nMotivo: '+e.message;}
  finally{button.disabled=false;}
@@ -973,6 +988,9 @@ $('runCodeAudit').addEventListener('click',runCodeAudit);
 $('copyCodeAudit').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(codeAuditText);setStatus('codeAuditStatus','Relatório copiado.');}catch(e){setStatus('codeAuditStatus','Não foi possível copiar automaticamente; seleciona o relatório.');}});
 
 $('runDiagnosis').addEventListener('click',runDiagnosis);
+$('downloadDiagReport').addEventListener('click',()=>downloadReport('diagReport','ATINA_diagnostico_tecnico.md','diagStatus'));
+$('downloadCodeAudit').addEventListener('click',()=>downloadReport('codeAuditReport','ATINA_auditoria_codigo.md','codeAuditStatus'));
+$('downloadFunctionalAudit').addEventListener('click',()=>downloadReport('functionalAuditReport','ATINA_auditoria_funcional.md','functionalAuditStatus'));
 $('copyReport').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('diagReport').textContent);setStatus('diagStatus','Relatório copiado.');}catch(e){setStatus('diagStatus','Não foi possível copiar automaticamente. Seleciona o relatório.');}});
 $('loadErrors').addEventListener('click',async()=>{
  $('loadErrors').disabled=true;setStatus('errorsStatus','A consultar reports…');$('errorsList').replaceChildren();
