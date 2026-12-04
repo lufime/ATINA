@@ -5,11 +5,15 @@ const fs = require('node:fs');
 const html = fs.readFileSync('admin-diagnostico.html', 'utf8');
 
 test('administração disponibiliza partilha, cópia e exportação do pacote ChatGPT', () => {
-  assert.match(html, /id="shareChatGPT"/);
-  assert.match(html, /id="copyChatGPTPackage"/);
-  assert.match(html, /id="downloadChatGPTPackage"/);
-  assert.match(html, /navigator\.share/);
-  assert.match(html, /navigator\.clipboard\?\.writeText/);
+  assert.ok(html.includes('id="shareChatGPT"'));
+  assert.ok(html.includes('id="copyChatGPTPackage"'));
+  assert.ok(html.includes('id="downloadChatGPTPackage"'));
+  assert.ok(html.includes('navigator.share'));
+  assert.ok(html.includes('navigator.clipboard?.writeText'));
+  assert.ok(html.includes("new File([text],'ATINA_analise_completa_ChatGPT.txt'"));
+  assert.ok(html.includes('navigator.canShare?.({files})'));
+  assert.ok(html.includes("navigator.share({title:'ATINA — Análise completa',text:'Análise e relatórios ATINA em anexo.',files})"));
+  assert.ok(html.includes('anexa-o manualmente no ChatGPT'));
 });
 
 test('pacote inclui ligações oficiais do GitHub, Supabase, jogo, administração e regras', () => {
@@ -23,14 +27,9 @@ test('pacote inclui ligações oficiais do GitHub, Supabase, jogo, administraç�
 });
 
 test('pacote reúne os relatórios disponíveis e protege credenciais comuns', () => {
-  assert.match(html, /diagReport/);
-  assert.match(html, /codeAuditReport/);
-  assert.match(html, /functionalAuditReport/);
-  assert.match(html, /securityAuditReport/);
-  assert.match(html, /errorsList/);
-  assert.match(html, /redactSecrets/);
-  assert.match(html, /JWT REDACTED/);
-  assert.match(html, /Não inclui cópias de segurança nem credenciais/);
+  for (const term of ['diagReport','codeAuditReport','functionalAuditReport','securityAuditReport','errorsList','redactSecrets','JWT REDACTED','Não inclui cópias de segurança nem credenciais']) {
+    assert.ok(html.includes(term), 'Conteúdo em falta: ' + term);
+  }
 });
 
 test('script principal da ferramenta mantém sintaxe JavaScript válida', () => {
