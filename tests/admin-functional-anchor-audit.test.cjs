@@ -554,3 +554,71 @@ test('auditoria alerta quando aria-disabled não corresponde ao estado nativo', 
 test('auditoria funcional integra a semântica dos estados ARIA interativos', () => {
   assert.ok(html.includes('auditInteractiveAriaSemantics(doc)'));
 });
+
+
+function loadCompositeWidgetRelationshipsAudit() {
+  const match = html.match(/function auditCompositeWidgetRelationships\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match, 'helper de relações entre componentes ARIA não encontrado');
+  return new Function(match[0] + '; return auditCompositeWidgetRelationships;')();
+}
+
+function compositeDoc(elements, ids = []) {
+  const byId = new Map(ids);
+  return {
+    querySelectorAll(selector) {
+      return selector === '[role]' ? elements : [];
+    },
+    getElementById(id) { return byId.get(id) || null; }
+  };
+}
+
+test('auditoria deteta separadores fora de tablist e relações de painel inválidas', () => {
+  const audit = loadCompositeWidgetRelationshipsAudit();
+  const orphanTab = mockElement('div', {id: 'orphan', role: 'tab', 'aria-controls': 'not-panel'});
+  const wrongTarget = mockElement('div', {id: 'not-panel', role: 'button'});
+  const panel = mockElement('div', {id: 'panel', role: 'tabpanel', 'aria-labelledby': 'wrong-label'});
+  const wrongLabel = mockElement('span', {id: 'wrong-label', role: 'button'});
+  const issues = audit(compositeDoc([orphanTab, wrongTarget, panel, wrongLabel], [
+    ['not-panel', wrongTarget], ['wrong-label', wrongLabel]
+  ]));
+  assert.equal(issues.length, 3);
+  assert.ok(issues.some(issue => /tablist/.test(issue.detail)));
+  assert.ok(issues.some(issue => /tabpanel/.test(issue.detail)));
+  assert.ok(issues.some(issue => /role="tab"/.test(issue.detail)));
+});
+
+test('auditoria aceita estrutura de separadores e painéis associada', () => {
+  const audit = loadCompositeWidgetRelationshipsAudit();
+  const tab = mockElement('button', {id: 'tab-a', role: 'tab', 'aria-controls': 'panel-a'});
+  const panel = mockElement('div', {id: 'panel-a', role: 'tabpanel', 'aria-labelledby': 'tab-a'});
+  const tablist = mockElement('div', {role: 'tablist'});
+  tab.parentElement = tablist;
+  tablist.querySelectorAll = selector => selector === '[role="tab"]' ? [tab] : [];
+  const doc = compositeDoc([tablist, tab, panel], [['panel-a', panel], ['tab-a', tab]]);
+  assert.equal(audit(doc).length, 0);
+});
+
+test('auditoria deteta opções e itens de menu sem contentor semântico', () => {
+  const audit = loadCompositeWidgetRelationshipsAudit();
+  const option = mockElement('div', {role: 'option'});
+  const menuItem = mockElement('div', {role: 'menuitem'});
+  const issues = audit(compositeDoc([option, menuItem]));
+  assert.equal(issues.length, 2);
+  assert.ok(issues.some(issue => /role="option"/.test(issue.detail)));
+  assert.ok(issues.some(issue => /Item de menu/.test(issue.detail)));
+});
+
+test('auditoria aceita opções e itens de menu dentro dos contentores corretos', () => {
+  const audit = loadCompositeWidgetRelationshipsAudit();
+  const listbox = mockElement('div', {role: 'listbox'});
+  const option = mockElement('div', {role: 'option'});
+  option.parentElement = listbox;
+  const menu = mockElement('div', {role: 'menu'});
+  const item = mockElement('div', {role: 'menuitem'});
+  item.parentElement = menu;
+  assert.equal(audit(compositeDoc([listbox, option, menu, item])).length, 0);
+});
+
+test('auditoria funcional integra a verificação de relações entre componentes', () => {
+  assert.ok(html.includes('auditCompositeWidgetRelationships(doc)'));
+});
