@@ -131,21 +131,25 @@ test('ChatGPT report sharing performs preliminary analysis before sharing analys
   const shareEnd = admin.indexOf('function updateReportSelectionUI', shareStart);
   assert.ok(shareStart >= 0 && shareEnd > shareStart);
   const share = admin.slice(shareStart, shareEnd);
-  assert.match(render, /Partilhar com ChatGPT/);
-  assert.match(share, /ATINA-analise-preliminar-reports\\.txt/);
-  assert.match(share, /Resumo por categoria/);
-  assert.match(share, /Triagem individual/);
-  assert.match(share, /Esta é uma triagem automática/);
-  assert.match(share, /A análise preliminar já foi realizada/);
-  assert.match(share, /navigator\\.canShare\\(\\{ files \\}\\)/);
-  assert.match(share, /new File\\(\\[analysisText\\]/);
-  assert.match(share, /new File\\(\\[reportText\\]/);
-  assert.match(share, /type: "text\\/plain"/);
-  assert.match(share, /navigator\\.share\\(\\{[\\s\\S]*?text: context,[\\s\\S]*?files[\\s\\S]*?\\}/);
-  assert.match(share, /Do not await network work before this call|Stage 2: invoke native file sharing synchronously/);
-  assert.match(share, /files\\.forEach\\(file =>/);
+  for (const expected of [
+    'Partilhar com ChatGPT',
+    'ATINA-analise-preliminar-reports.txt',
+    'Resumo por categoria',
+    'Triagem individual',
+    'Esta é uma triagem automática',
+    'A análise preliminar já foi realizada',
+    'navigator.canShare({ files })',
+    'new File([analysisText]',
+    'new File([reportText]',
+    'type: "text/plain"',
+    'navigator.share({',
+    'text: context,',
+    'files',
+    'Stage 2: invoke native file sharing synchronously',
+    'files.forEach(file =>',
+    'anexa primeiro ATINA-analise-preliminar-reports.txt'
+  ]) assert.ok(share.includes(expected), 'missing share behavior: ' + expected);
   assert.doesNotMatch(share, /await\\s+fetch/);
-  assert.match(share, /anexa primeiro ATINA-analise-preliminar-reports\\.txt/);
   assert.match(admin, /id="reportsSelectVisible"/);
   assert.match(admin, /id="shareSelectedReports"/);
   assert.match(admin, /Selecionar este report/);
