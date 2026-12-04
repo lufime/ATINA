@@ -581,6 +581,31 @@ function auditKeyboardMobileAndFormConstraints(doc){
  }
  return issues;
 }
+
+function auditAriaIdReferences(doc){
+ const issues=[];
+ const attributes=['aria-labelledby','aria-describedby','aria-controls','aria-owns','aria-activedescendant','aria-errormessage','aria-details','aria-flowto'];
+ const elements=[...doc.querySelectorAll(attributes.map(name=>'['+name+']').join(','))];
+ const describe=el=>{
+  const tag=String(el.tagName||'elemento').toLowerCase();
+  const id=el.getAttribute('id');
+  return tag+(id?'#'+id:'');
+ };
+ for(const el of elements){
+  for(const attribute of attributes){
+   const raw=el.getAttribute(attribute);
+   if(!raw)continue;
+   const ids=String(raw).trim().split(/\\s+/).filter(Boolean);
+   for(const id of ids){
+    if(!doc.getElementById(id)){
+     issues.push({status:'ERRO',element:describe(el),detail:'A referência '+attribute+' aponta para o ID inexistente "'+id+'".'});
+    }
+   }
+  }
+ }
+ return issues;
+}
+
 function auditResourceReference(el){
  if(!el||typeof el.getAttribute!=='function')return null;
  const tag=String(el.tagName||'').toLowerCase();
@@ -660,6 +685,7 @@ async function runFunctionalAudit(){
    const missingAlt=[...doc.querySelectorAll('img:not([alt])')].length;
    if(missingAlt)add('accessibility',page.file.path,missingAlt+' imagem(ns) sem atributo alt.','AVISO');
    for(const issue of auditControlAccessibility(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
+   for(const issue of auditAriaIdReferences(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    const resourceSelector='script[src],link[rel~="stylesheet"][href],link[rel~="icon"][href],link[rel="manifest"][href],link[rel~="preload"][href],link[rel~="modulepreload"][href],img[src],iframe[src],audio[src],video[src],video[poster],source[src],object[data],embed[src]';
    for(const el of doc.querySelectorAll(resourceSelector)){
     const reference=auditResourceReference(el);if(!reference)continue;
@@ -1421,6 +1447,7 @@ async function runFunctionalAudit(){
    const missingAlt=[...doc.querySelectorAll('img:not([alt])')].length;
    if(missingAlt)add('accessibility',page.file.path,missingAlt+' imagem(ns) sem atributo alt.','AVISO');
    for(const issue of auditControlAccessibility(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
+   for(const issue of auditAriaIdReferences(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    const resourceSelector='script[src],link[rel~="stylesheet"][href],link[rel~="icon"][href],link[rel="manifest"][href],link[rel~="preload"][href],link[rel~="modulepreload"][href],img[src],iframe[src],audio[src],video[src],video[poster],source[src],object[data],embed[src]';
    for(const el of doc.querySelectorAll(resourceSelector)){
     const reference=auditResourceReference(el);if(!reference)continue;
@@ -2182,6 +2209,7 @@ async function runFunctionalAudit(){
    const missingAlt=[...doc.querySelectorAll('img:not([alt])')].length;
    if(missingAlt)add('accessibility',page.file.path,missingAlt+' imagem(ns) sem atributo alt.','AVISO');
    for(const issue of auditControlAccessibility(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
+   for(const issue of auditAriaIdReferences(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    const resourceSelector='script[src],link[rel~="stylesheet"][href],link[rel~="icon"][href],link[rel="manifest"][href],link[rel~="preload"][href],link[rel~="modulepreload"][href],img[src],iframe[src],audio[src],video[src],video[poster],source[src],object[data],embed[src]';
    for(const el of doc.querySelectorAll(resourceSelector)){
     const reference=auditResourceReference(el);if(!reference)continue;
