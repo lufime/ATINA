@@ -311,6 +311,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   #reportsPanel input[type="checkbox"]{flex-basis:16px;width:16px !important;height:16px !important}
 }
 
+
+/* Navegação administrativa acessível em ecrãs móveis: mostrar todas as opções sem corte horizontal. */
+@media(max-width:600px){
+  #adminNavigation .submenu{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    overflow:visible;
+    scroll-snap-type:none;
+    padding:0 2px 4px;
+  }
+  #adminNavigation .submenu a{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-width:0;
+    min-height:40px;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-align:center;
+  }
+}
+@media(max-width:360px){
+  #adminNavigation .submenu{grid-template-columns:1fr}
+}
+
 </style>
 <link rel="stylesheet" href="assets/atina-ui-system.css?v=1"> 
 </head>
