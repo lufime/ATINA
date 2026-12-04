@@ -235,3 +235,89 @@ test('auditoria funcional integra as verificações de nomes acessíveis e field
   assert.ok(html.includes('Controlo sem nome acessível detetável'));
   assert.ok(html.includes('Grupo de campos sem legenda descritiva.'));
 });
+
+
+function loadKeyboardMobileFormAudit() {
+  const match = html.match(/function auditKeyboardMobileAndFormConstraints\(doc\)\{[\s\S]*?\n\}/);
+  assert.ok(match, 'helper de teclado, dispositivos móveis e limites de formulário não encontrado');
+  return new Function(match[0] + '; return auditKeyboardMobileAndFormConstraints;')();
+}
+
+function mockKeyboardDocument({tabindex = [], roles = [], controls = [], viewport = null} = {}) {
+  return {
+    querySelectorAll(selector) {
+      if (selector === '[tabindex]') return tabindex;
+      if (selector === 'input,select,textarea') return controls;
+      const roleMatch = selector.match(/^\[role="([^"]+)"\]$/);
+      return roleMatch ? roles.filter(el => el.getAttribute('role') === roleMatch[1]) : [];
+    },
+    querySelector(selector) { return selector === 'meta[name="viewport"]' ? viewport : null; }
+  };
+}
+
+test('auditoria assinala tabindex positivo que altera a ordem de foco', () => {
+  const audit = loadKeyboardMobileFormAudit();
+  const element = mockElement('div', {tabindex: '3', id: 'acao'});
+  const issues = audit(mockKeyboardDocument({tabindex: [element]}));
+  assert.equal(issues.length, 1);
+  assert.match(issues[0].detail, /tabindex positivo/);
+});
+
+test('auditoria assinala controlos personalizados sem acesso por teclado', () => {
+  const audit = loadKeyboardMobileFormAudit();
+  const element = mockElement('div', {role: 'button'});
+  const issues = audit(mockKeyboardDocument({roles: [element]}));
+  assert.equal(issues.length, 1);
+  assert.match(issues[0].detail, /navegação por teclado/);
+});
+
+test('auditoria aceita controlo personalizado com tabindex zero e botão nativo', () => {
+  const audit = loadKeyboardMobileFormAudit();
+  const custom = mockElement('div', {role: 'button', tabindex: '0'});
+  const native = mockElement('button', {role: 'button'});
+  const issues = audit(mockKeyboardDocument({roles: [custom, native]}));
+  assert.equal(issues.length, 0);
+});
+
+test('auditoria assinala viewport que bloqueia ampliação ou não usa largura do dispositivo', () => {
+  const audit = loadKeyboardMobileFormAudit();
+  const viewport = mockElement('meta', {content: 'width=500, maximum-scale=1, user-scalable=no'});
+  const issues = audit(mockKeyboardDocument({viewport}));
+  assert.equal(issues.length, 2);
+  assert.ok(issues.some(issue => /ampliação/.test(issue.detail)));
+  assert.ok(issues.some(issue => /width=device-width/.test(issue.detail)));
+});
+
+test('auditoria aceita viewport móvel que permite ampliação', () => {
+  const audit = loadKeyboardMobileFormAudit();
+  const viewport = mockElement('meta', {content: 'width=device-width, initial-scale=1'});
+  const issues = audit(mockKeyboardDocument({viewport}));
+  assert.equal(issues.length, 0);
+});
+
+test('auditoria deteta limites numéricos e comprimentos contraditórios', () => {
+  const audit = loadKeyboardMobileFormAudit();
+  const numeric = mockElement('input', {type: 'number', min: '10', max: '2'});
+  const text = mockElement('input', {type: 'text', minlength: '12', maxlength: '4'});
+  const issues = audit(mockKeyboardDocument({controls: [numeric, text]}));
+  assert.equal(issues.length, 2);
+  assert.ok(issues.some(issue => /limite mínimo/.test(issue.detail)));
+  assert.ok(issues.some(issue => /minlength/.test(issue.detail)));
+});
+
+test('auditoria deteta intervalo de datas invertido e pattern inválido', () => {
+  const audit = loadKeyboardMobileFormAudit();
+  const date = mockElement('input', {type: 'date', min: '2026-12-31', max: '2026-01-01'});
+  const pattern = mockElement('input', {type: 'text', pattern: '['});
+  const issues = audit(mockKeyboardDocument({controls: [date, pattern]}));
+  assert.equal(issues.length, 2);
+  assert.ok(issues.some(issue => /data mínima/.test(issue.detail)));
+  assert.ok(issues.some(issue => /pattern/.test(issue.detail)));
+});
+
+test('auditoria funcional integra verificações de teclado, viewport e restrições dos campos', () => {
+  assert.ok(html.includes('auditKeyboardMobileAndFormConstraints(doc)'));
+  assert.ok(html.includes('tabindex positivo'));
+  assert.ok(html.includes('width=device-width'));
+  assert.ok(html.includes('expressão regular inválida'));
+});
