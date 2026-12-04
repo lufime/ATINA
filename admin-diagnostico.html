@@ -480,6 +480,60 @@ function auditResolvePageTarget(fromPath,raw,knownPages,siteOrigin,siteBasePath)
  if(url.hash){try{fragment=decodeURIComponent(url.hash.slice(1));}catch(e){invalidFragment=true;fragment=url.hash.slice(1);}}
  return {skip:false,target:page||target,missingPage:!page,fragment,invalidFragment};
 }
+function auditControlAccessibility(doc){
+ const issues=[];
+ const controls=[...doc.querySelectorAll('input,select,textarea,button')];
+ const labels=[...doc.querySelectorAll('label')];
+ const labelable=new Set(['button','input','meter','output','progress','select','textarea']);
+ const nonTextInputTypes=new Set(['hidden','submit','reset','button','image']);
+ const hasText=value=>typeof value==='string'&&value.trim().length>0;
+ const describe=el=>{
+  const tag=String(el.tagName||'elemento').toLowerCase();
+  const id=el.getAttribute('id');
+  return tag+(id?'#'+id:'');
+ };
+ const hasReferencedName=el=>{
+  const labelledBy=(el.getAttribute('aria-labelledby')||'').trim();
+  if(labelledBy){
+   const names=labelledBy.split(/\\s+/).map(id=>doc.getElementById(id)).filter(Boolean).map(node=>node.textContent||'');
+   if(names.some(hasText))return true;
+  }
+  if(hasText(el.getAttribute('aria-label'))||hasText(el.getAttribute('title')))return true;
+  if(String(el.tagName||'').toLowerCase()==='button'&&hasText(el.textContent))return true;
+  const tag=String(el.tagName||'').toLowerCase();
+  if(tag==='input'){
+   const type=(el.getAttribute('type')||'text').toLowerCase();
+   if(type==='image')return hasText(el.getAttribute('alt'));
+   if(nonTextInputTypes.has(type))return hasText(el.getAttribute('value'));
+  }
+  return false;
+ };
+ for(const label of labels){
+  const target=label.getAttribute('for');
+  if(target){
+   const control=doc.getElementById(target);
+   if(!control||!labelable.has(String(control.tagName||'').toLowerCase()))issues.push({status:'ERRO',element:describe(label),detail:'O atributo for da etiqueta aponta para um ID inexistente ou não associado a um controlo.'});
+   else if(!hasText(label.textContent))issues.push({status:'AVISO',element:describe(label),detail:'Etiqueta associada sem texto; verificar o nome acessível do campo.'});
+  }else if(!controls.some(control=>label.contains(control))&&!hasText(label.textContent)){
+   issues.push({status:'AVISO',element:describe(label),detail:'Etiqueta vazia e sem controlo associado.'});
+  }
+ }
+ for(const control of controls){
+  const tag=String(control.tagName||'').toLowerCase();
+  const type=(control.getAttribute('type')||'text').toLowerCase();
+  if(tag==='input'&&type==='hidden')continue;
+  const associated=labels.filter(label=>(label.control===control)||(control.getAttribute('id')&&label.getAttribute('for')===control.getAttribute('id'))||label.contains(control));
+  const namedByLabel=associated.some(label=>hasText(label.textContent));
+  if(!namedByLabel&&!hasReferencedName(control)){
+   issues.push({status:'AVISO',element:describe(control),detail:'Controlo sem nome acessível detetável; adicionar uma etiqueta associada ou um nome ARIA adequado.'});
+  }
+ }
+ for(const fieldset of doc.querySelectorAll('fieldset')){
+  const legend=fieldset.querySelector('legend');
+  if(!legend||!hasText(legend.textContent))issues.push({status:'AVISO',element:describe(fieldset),detail:'Grupo de campos sem legenda descritiva.'});
+ }
+ return issues;
+}
 function auditResourceReference(el){
  if(!el||typeof el.getAttribute!=='function')return null;
  const tag=String(el.tagName||'').toLowerCase();
@@ -558,8 +612,7 @@ async function runFunctionalAudit(){
    if(dupes.length)add('accessibility',page.file.path,'IDs duplicados: '+dupes.slice(0,12).join(', '),'ERRO');
    const missingAlt=[...doc.querySelectorAll('img:not([alt])')].length;
    if(missingAlt)add('accessibility',page.file.path,missingAlt+' imagem(ns) sem atributo alt.','AVISO');
-   const unnamed=[...doc.querySelectorAll('button')].filter(el=>!((el.textContent||'').trim()||el.getAttribute('aria-label')||el.getAttribute('title'))).length;
-   if(unnamed)add('accessibility',page.file.path,unnamed+' botão(ões) sem nome acessível detetável.','AVISO');
+   for(const issue of auditControlAccessibility(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    const resourceSelector='script[src],link[rel~="stylesheet"][href],link[rel~="icon"][href],link[rel="manifest"][href],link[rel~="preload"][href],link[rel~="modulepreload"][href],img[src],iframe[src],audio[src],video[src],video[poster],source[src],object[data],embed[src]';
    for(const el of doc.querySelectorAll(resourceSelector)){
     const reference=auditResourceReference(el);if(!reference)continue;
