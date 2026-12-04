@@ -464,7 +464,7 @@ function auditFragmentTarget(raw,knownIds){
  return knownIds.has(id)?null:{id,invalid:false};
 }
 function auditResolvePageTarget(fromPath,raw,knownPages){
- if(typeof raw!=='string'||!raw.trim()||/^(?:https?:|\\/\\/|mailto:|tel:|javascript:|data:|blob:)/i.test(raw.trim()))return {skip:true};
+ if(typeof raw!=='string'||!raw.trim()||/^(?:https?:|\/\/|mailto:|tel:|javascript:|data:|blob:)/i.test(raw.trim()))return {skip:true};
  let url;
  try{url=new URL(raw.trim(),'https://audit.invalid/'+fromPath);}
  catch(e){return {skip:true,invalidPath:true};}
@@ -472,10 +472,10 @@ function auditResolvePageTarget(fromPath,raw,knownPages){
  let pathname;
  try{pathname=decodeURIComponent(url.pathname);}
  catch(e){return {skip:true,invalidPath:true};}
- let target=pathname.replace(/^\\/ATINA\\//,'').replace(/^\\//,'');
+ let target=pathname.replace(/^\/ATINA\//,'').replace(/^\//,'');
  if(!target)target='index.html';
  const candidates=[target];
- if(!/\\.[a-z0-9]{1,8}$/i.test(target))candidates.push(target+'.html',target+'.htm',target+'/index.html');
+ if(!/\.[a-z0-9]{1,8}$/i.test(target))candidates.push(target+'.html',target+'.htm',target+'/index.html');
  const page=candidates.find(path=>knownPages.has(path));
  let fragment=null,invalidFragment=false;
  if(url.hash){try{fragment=decodeURIComponent(url.hash.slice(1));}catch(e){invalidFragment=true;fragment=url.hash.slice(1);}}
@@ -537,6 +537,8 @@ async function runFunctionalAudit(){
    setStatus('functionalAuditStatus','A testar páginas publicadas… '+pageResults.length+'/'+selected.length);
   }
   const assetQueue=new Map();
+  const knownPages=new Set(htmlFiles.map(file=>file.path));
+  const pageIdsByPath=new Map(pageResults.filter(result=>result.ok).map(result=>[result.file.path,new Set([...result.doc.querySelectorAll('[id]')].map(el=>el.id))]));
   for(const page of pageResults){
    if(!page.ok){add('pages',page.file.path,page.detail,'ERRO');continue;}
    add('pages',page.file.path,page.detail,'OK');
@@ -555,8 +557,6 @@ async function runFunctionalAudit(){
     catch(e){}
    }
    const knownIds=new Set(ids);
-   const knownPages=new Set(htmlFiles.map(file=>file.path));
-   const pageIdsByPath=new Map(pageResults.filter(result=>result.ok).map(result=>[result.file.path,new Set([...result.doc.querySelectorAll('[id]')].map(el=>el.id))]));
    for(const a of doc.querySelectorAll('a[href]')){
     const raw=a.getAttribute('href');if(!raw)continue;
     const target=auditResolvePageTarget(page.file.path,raw,knownPages);
