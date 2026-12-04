@@ -1217,6 +1217,7 @@ function updateCorrectionReviewSummary(){
 }
 function renderCorrectionSuggestions(items,contents){
  const root=$('correctionSuggestions');root.replaceChildren();
+ $('prepareAllCorrections').disabled=!items.length;
  const sourceByPath=new Map(contents.map(file=>[file.path,file]));
  if(!items.length){root.textContent='A auditoria não encontrou sinais que justifiquem sugestões automáticas. Isto não prova ausência de defeitos.';updateCorrectionReviewSummary();return;}
  for(const [index,item] of items.slice(0,250).entries()){
@@ -1228,7 +1229,7 @@ function renderCorrectionSuggestions(items,contents){
   advice.textContent='Proposta: '+correctionAdvice(item);
   details.append(title,meta,advice);
   const controls=document.createElement('div');controls.className='actions';
-  const selectItem=document.createElement('input');selectItem.type='checkbox';selectItem.dataset.correctionSelect='true';selectItem.setAttribute('aria-label','Selecionar '+item.kind+' em '+item.file);
+  const selectItem=document.createElement('input');selectItem.type='checkbox';selectItem.dataset.correctionSelect='true';selectItem.dataset.correctionKey=key;selectItem.setAttribute('aria-label','Selecionar '+item.kind+' em '+item.file);
   const status=document.createElement('select');status.setAttribute('aria-label','Estado da revisão de '+item.kind);
   for(const label of ['Por rever','Erro confirmado','Falso positivo','Aguardar evidência','Proposta preparada']){const option=document.createElement('option');option.value=label;option.textContent=label;status.append(option);}
   status.value=review.status||'Por rever';
@@ -1269,7 +1270,7 @@ async function runCodeAudit(){
  correctionSuggestions=[];window.__atinaAuditContents=[];
  correctionPromptText='';$('correctionPrompt').value='';
  $('copyCorrectionPrompt').disabled=true;$('downloadCorrectionPrompt').disabled=true;
- $('correctionSuggestions').replaceChildren();setStatus('correctionStatus','A aguardar conclusão da auditoria de código.');
+ $('correctionSuggestions').replaceChildren();$('prepareAllCorrections').disabled=true;setStatus('correctionStatus','A aguardar conclusão da auditoria de código.');
  for(const id of ['codeAuditCandidates','codeAuditDynamic','codeAuditDom','codeAuditDuplicates','codeAuditInventory','codeAuditBroken','codeAuditCycles','codeAuditStats','codeAuditSecurity','codeAuditQuality','codeAuditSql','codeAuditAccessibility','codeAuditIntegrations','codeAuditTests','codeAuditConfig'])$(id).replaceChildren();dependencyGraphData={nodes:[],edges:[]};dependencyPathData=[];$('dependencyGraph').textContent='A construir grafo…';$('dependencyGraphSummary').textContent='A recolher relações…';$('dependencyGraphDetails').replaceChildren();$('dependencyPaths').replaceChildren();$('dependencyPathsSummary').textContent='A calcular percursos…';dependencyGraphData={nodes:[],edges:[]};$('dependencyGraph').textContent='A construir grafo…';$('dependencyGraphSummary').textContent='A recolher relações…';$('dependencyGraphDetails').replaceChildren();
  $('codeAuditReport').textContent='A preparar análise…';$('copyCodeAudit').disabled=true;
  setStatus('codeAuditStatus','A identificar a branch principal e a obter a árvore completa do GitHub…');
