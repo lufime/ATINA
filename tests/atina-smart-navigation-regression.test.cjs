@@ -68,3 +68,15 @@ test('the measured panel clearance is refreshed after resize and panel mutations
   assert.match(source, /scroll-padding-top:calc\(var\(--atina-game-sticky-height,0px\) \+ 16px\)/);
   assert.match(source, /#game \.game-operation-controls button/);
 });
+
+test('a new challenge clears carousel indices and horizontal scroll from the previous round', () => {
+  assert.match(source, /if\(count===0\)\{[\s\S]*?reel\.scrollLeft=0/);
+  assert.match(source, /delete reel\.dataset\.forceSelectedIndex/);
+  assert.match(source, /delete reel\.dataset\.smartNavigationProgrammaticIndex/);
+});
+
+test('each challenge transition resets the automatic sequence and remeasures the complete panel after layout', () => {
+  assert.match(source, /window\.atinaResetSmartNavigationForChallenge=\(\)=>\{/);
+  assert.match(source, /lastResultKey='';\s*syncChallengeLayout\(\)/);
+  assert.match(source, /bindStickyHeader\(\);\s*syncCarousel\(\);\s*syncContextualControls\(\);\s*syncStickyPanelClearance\(\)/);
+});
