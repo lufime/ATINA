@@ -154,5 +154,5 @@ test('ChatGPT report sharing performs preliminary analysis before sharing analys
   assert.match(admin, /id="shareSelectedReports"/);
   assert.match(admin, /Selecionar este report/);
   assert.match(render, /Apagar report/);
-  assert.match(render, /card\\.appendChild\\(desc\\)/);
+  assert.ok(render.includes("card.appendChild(desc)"));
 });
