@@ -80,3 +80,8 @@ test('each challenge transition resets the automatic sequence and remeasures the
   assert.match(source, /resetAnswerSmartFlow=\(\)=>\{[\s\S]*?lastResultKey='';\s*\};/);
   assert.match(source, /bindStickyHeader\(\);\s*syncCarousel\(\);\s*syncContextualControls\(\);\s*syncStickyPanelClearance\(\)/);
 });
+
+test('sticky panel measurement targets the real timer stack present in the game HTML', () => {
+  assert.match(source, /const stickyHeader=\(\)=>game\.querySelector\('\.atina-timer-stack'\)/);
+  assert.match(source, /stack\.classList\.add\('atina-game-sticky-header'\)/);
+});
