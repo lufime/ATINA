@@ -4,17 +4,14 @@ const fs = require('node:fs');
 
 const html = fs.readFileSync('admin-diagnostico.html', 'utf8');
 
-test('partilha ChatGPT cria uma ligação temporária segura como os reports de erros', () => {
-  assert.ok(html.includes('async function createChatGPTReportShare(content)'));
-  assert.ok(html.includes("SUPABASE_URL+'/functions/v1/atina-chatgpt-report-share'"));
-  assert.ok(html.includes('createChatGPTReportShare(text)'));
-  assert.ok(html.includes('shared.url'));
-  assert.ok(html.includes('navigator.clipboard.writeText(prompt)'));
-  assert.ok(html.includes("$('openChatGPTManual').classList.remove('hidden')"));
-  assert.ok(html.includes('shared.expires_at'));
-  assert.ok(!html.includes('navigator.canShare({files:[file]})'));
-  assert.ok(!html.includes('navigator.share({files:[file],title:'));
-  assert.ok(!html.includes('window.open(initialUrl'));
+test('partilha ChatGPT envia o pacote como ficheiro Markdown pela partilha nativa', () => {
+  assert.ok(html.includes('function createChatGPTPackageFile()'));
+  assert.ok(html.includes("new File([content],'ATINA_pacote_analise_ChatGPT.md'"));
+  assert.ok(html.includes('navigator.share({files:[file],title:'));
+  assert.ok(html.includes('navigator.canShare({files:[file]})'));
+  assert.ok(html.includes('Escolhe ChatGPT no menu de partilha do dispositivo.'));
+  assert.ok(html.includes('O ficheiro foi descarregado; anexa-o manualmente'));
+  assert.ok(!html.includes('createChatGPTReportShare(text)'));
 });
 
 test('botão de partilha fica imediatamente abaixo de descarregar relatório', () => {
