@@ -13,7 +13,7 @@ test('partilha ChatGPT reutiliza a partilha nativa de ficheiros compatível com 
   const nativeShare = html.indexOf('await navigator.share({', downloadFirst);
   assert.ok(downloadFirst >= 0 && nativeShare > downloadFirst, 'o download deve ocorrer antes da partilha nativa');
   assert.ok(html.includes('Ficheiro descarregado. Menu de partilha aberto'));
-  assert.ok(html.includes('Escolhe ChatGPT para enviar o ficheiro.'));
+  assert.ok(html.includes('Ficheiro descarregado. Menu de partilha aberto com o mesmo pacote; escolhe ChatGPT para o enviar.'));
   assert.ok(html.includes('Ficheiro descarregado. Este dispositivo não permite abrir a partilha nativa; anexa-o manualmente à conversa do ChatGPT.'));
   assert.ok(!html.includes('createChatGPTReportShare(text)'));
 });
