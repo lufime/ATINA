@@ -29,9 +29,9 @@ test('keyboard input cancels the automatic result sequence', () => {
 
 test('all cancellation listeners are removed when the sequence finishes', () => {
   for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
-    assert.match(
-      source,
-      new RegExp('removeEventListener\\(' + event + ',')
+    assert.ok(
+      source.includes("removeEventListener('" + event + "'"),
+      'missing listener cleanup for ' + event
     );
   }
 });
