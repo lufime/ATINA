@@ -224,6 +224,12 @@ try {
       circularContainment: !!header && !!hud && (header.contains(hud) && hud.contains(header))
     };
   });
+  const hudDebug = await page.evaluate(() => Array.from(document.querySelectorAll('.atina-timer-stack')).map(el => {
+    const ancestors=[];
+    for(let node=el;node&&ancestors.length<8;node=node.parentElement)ancestors.push({tag:node.tagName,id:node.id,className:String(node.className||'')});
+    return {parent:el.parentElement?.id||String(el.parentElement?.className||el.parentElement?.tagName),ancestors};
+  }));
+  console.log('HUD_DEBUG '+JSON.stringify(hudDebug));
   assert.equal(gameHeaderStructure.headerIsDirectChild, true,
     'O cabeçalho do jogo deve permanecer diretamente dentro do cartão principal.');
   assert.equal(gameHeaderStructure.hudIsInsideHeader, true,
