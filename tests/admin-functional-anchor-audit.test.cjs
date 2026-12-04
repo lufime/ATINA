@@ -622,3 +622,93 @@ test('auditoria aceita opções e itens de menu dentro dos contentores corretos'
 test('auditoria funcional integra a verificação de relações entre componentes', () => {
   assert.ok(html.includes('auditCompositeWidgetRelationships(doc)'));
 });
+
+
+function loadCompositeWidgetKeyboardFocusAudit() {
+  const match = html.match(/function auditCompositeWidgetKeyboardFocus\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match, 'helper de teclado e foco dos componentes compostos não encontrado');
+  return new Function(match[0] + '; return auditCompositeWidgetKeyboardFocus;')();
+}
+
+test('auditoria deteta separadores sem ponto de entrada único e estado selecionado coerente', () => {
+  const audit = loadCompositeWidgetKeyboardFocusAudit();
+  const tablist = mockElement('div', {role: 'tablist'});
+  const first = mockElement('button', {role: 'tab', 'aria-selected': 'true'});
+  const second = mockElement('button', {role: 'tab', 'aria-selected': 'false'});
+  first.parentElement = tablist;
+  second.parentElement = tablist;
+  const issues = audit(compositeDoc([tablist, first, second]));
+  assert.ok(issues.some(issue => /exatamente um ponto de entrada/.test(issue.detail)));
+});
+
+test('auditoria aceita separadores com foco roving e seleção sincronizada', () => {
+  const audit = loadCompositeWidgetKeyboardFocusAudit();
+  const tablist = mockElement('div', {role: 'tablist'});
+  const first = mockElement('button', {role: 'tab', tabindex: '0', 'aria-selected': 'true'});
+  const second = mockElement('button', {role: 'tab', tabindex: '-1', 'aria-selected': 'false'});
+  first.parentElement = tablist;
+  second.parentElement = tablist;
+  assert.equal(audit(compositeDoc([tablist, first, second])).length, 0);
+});
+
+test('auditoria deteta listbox com aria-activedescendant sem foco no contentor', () => {
+  const audit = loadCompositeWidgetKeyboardFocusAudit();
+  const listbox = mockElement('div', {id: 'lista', role: 'listbox', 'aria-activedescendant': 'opcao'});
+  const option = mockElement('div', {id: 'opcao', role: 'option'});
+  option.parentElement = listbox;
+  const issues = audit(compositeDoc([listbox, option], [['opcao', option]]));
+  assert.ok(issues.some(issue => /contentor não é alcançável/.test(issue.detail)));
+});
+
+test('auditoria aceita listbox com foco roving numa única opção', () => {
+  const audit = loadCompositeWidgetKeyboardFocusAudit();
+  const listbox = mockElement('div', {role: 'listbox'});
+  const first = mockElement('div', {role: 'option', tabindex: '0'});
+  const second = mockElement('div', {role: 'option', tabindex: '-1'});
+  first.parentElement = listbox;
+  second.parentElement = listbox;
+  assert.equal(audit(compositeDoc([listbox, first, second])).length, 0);
+});
+
+test('auditoria deteta menu sem item de entrada por teclado', () => {
+  const audit = loadCompositeWidgetKeyboardFocusAudit();
+  const menu = mockElement('div', {role: 'menu'});
+  const item = mockElement('div', {role: 'menuitem', tabindex: '-1'});
+  item.parentElement = menu;
+  const issues = audit(compositeDoc([menu, item]));
+  assert.ok(issues.some(issue => /exatamente um item alcançável/.test(issue.detail)));
+});
+
+test('auditoria deteta grupos de opções com vários pontos de Tab', () => {
+  const audit = loadCompositeWidgetKeyboardFocusAudit();
+  const group = mockElement('div', {role: 'radiogroup'});
+  const first = mockElement('div', {role: 'radio', tabindex: '0'});
+  const second = mockElement('div', {role: 'radio', tabindex: '0'});
+  first.parentElement = group;
+  second.parentElement = group;
+  const issues = audit(compositeDoc([group, first, second]));
+  assert.ok(issues.some(issue => /grupo de opções deve ter exatamente uma opção/.test(issue.detail)));
+});
+
+test('auditoria deteta diálogo modal sem descendentes alcançáveis por teclado', () => {
+  const audit = loadCompositeWidgetKeyboardFocusAudit();
+  const dialog = mockElement('section', {role: 'dialog', 'aria-modal': 'true'});
+  const issues = audit(compositeDoc([dialog]));
+  assert.ok(issues.some(issue => /diálogo modal não apresenta nenhum descendente/.test(issue.detail)));
+});
+
+test('auditoria aceita diálogo modal com ação focável', () => {
+  const audit = loadCompositeWidgetKeyboardFocusAudit();
+  const dialog = mockElement('section', {role: 'dialog', 'aria-modal': 'true'});
+  const close = mockElement('button', {}, 'Fechar');
+  close.parentElement = dialog;
+  assert.equal(audit(compositeDoc([dialog, close])).length, 0);
+});
+
+test('auditoria valida aria-activedescendant e a pertença do alvo ao componente', () => {
+  const audit = loadCompositeWidgetKeyboardFocusAudit();
+  const listbox = mockElement('div', {id: 'lista', role: 'listbox', tabindex: '0', 'aria-activedescendant': 'externa'});
+  const option = mockElement('div', {id: 'externa', role: 'option'});
+  const issues = audit(compositeDoc([listbox, option], [['externa', option]]));
+  assert.ok(issues.some(issue => /não identifica uma opção pertencente/.test(issue.detail)));
+});
