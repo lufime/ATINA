@@ -712,3 +712,37 @@ test('auditoria valida aria-activedescendant e a pertença do alvo ao componente
   const issues = audit(compositeDoc([listbox, option], [['externa', option]]));
   assert.ok(issues.some(issue => /não identifica uma opção pertencente/.test(issue.detail)));
 });
+
+test('auditoria separa corretamente tablists aninhados', () => {
+  const audit = loadCompositeWidgetKeyboardFocusAudit();
+  const outer = mockElement('div', {role: 'tablist'});
+  const outerTab = mockElement('button', {role: 'tab', tabindex: '0', 'aria-selected': 'true'});
+  const inner = mockElement('div', {role: 'tablist'});
+  const innerTab = mockElement('button', {role: 'tab', tabindex: '0', 'aria-selected': 'true'});
+  outerTab.parentElement = outer;
+  inner.parentElement = outer;
+  innerTab.parentElement = inner;
+  assert.equal(audit(compositeDoc([outer, outerTab, inner, innerTab])).length, 0);
+});
+
+test('auditoria não conta contentor dentro de ancestral inert como alcançável por Tab', () => {
+  const audit = loadCompositeWidgetKeyboardFocusAudit();
+  const inert = mockElement('div', {inert: ''});
+  const listbox = mockElement('div', {role: 'listbox', tabindex: '0', 'aria-activedescendant': 'opcao'});
+  const option = mockElement('div', {id: 'opcao', role: 'option'});
+  listbox.parentElement = inert;
+  option.parentElement = listbox;
+  const issues = audit(compositeDoc([listbox, option], [['opcao', option]]));
+  assert.ok(issues.some(issue => /contentor não é alcançável/.test(issue.detail)));
+});
+
+test('auditoria não conta contentor dentro de ancestral hidden como alcançável por Tab', () => {
+  const audit = loadCompositeWidgetKeyboardFocusAudit();
+  const hidden = mockElement('div', {hidden: ''});
+  const listbox = mockElement('div', {role: 'listbox', tabindex: '0', 'aria-activedescendant': 'opcao'});
+  const option = mockElement('div', {id: 'opcao', role: 'option'});
+  listbox.parentElement = hidden;
+  option.parentElement = listbox;
+  const issues = audit(compositeDoc([listbox, option], [['opcao', option]]));
+  assert.ok(issues.some(issue => /contentor não é alcançável/.test(issue.detail)));
+});
