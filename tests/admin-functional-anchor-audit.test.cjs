@@ -360,3 +360,53 @@ test('auditoria funcional integra a validação de referências ARIA', () => {
   assert.ok(html.includes('auditAriaIdReferences(doc)'));
   assert.ok(html.includes("const attributes=['aria-labelledby','aria-describedby','aria-controls'"));
 });
+
+
+function loadLinkAccessibilityAudit() {
+  const match = html.match(/function auditLinkAccessibility\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match, 'helper de acessibilidade das ligações não encontrado');
+  return new Function(match[0] + '; return auditLinkAccessibility;')();
+}
+
+test('auditoria deteta ligações sem destino nativo e sem nome acessível', () => {
+  const audit = loadLinkAccessibilityAudit();
+  const noHref = mockElement('a', {}, '');
+  const emptyName = mockElement('a', {href: '/ajuda'}, '');
+  const placeholder = mockElement('a', {href: '#'}, 'Abrir');
+  const doc = {
+    querySelectorAll(selector) { return selector === 'a, [role="link"]' ? [noHref, emptyName, placeholder] : []; },
+    getElementById() { return null; }
+  };
+  const issues = audit(doc);
+  assert.equal(issues.length, 4);
+  assert.ok(issues.some(issue => /sem href/.test(issue.detail)));
+  assert.ok(issues.some(issue => /sem nome acessível/.test(issue.detail)));
+  assert.ok(issues.some(issue => /sem destino útil/.test(issue.detail)));
+});
+
+test('auditoria aceita ligação com nome acessível e destino real', () => {
+  const audit = loadLinkAccessibilityAudit();
+  const link = mockElement('a', {href: '/ajuda', 'aria-label': 'Abrir ajuda'});
+  const doc = {
+    querySelectorAll(selector) { return selector === 'a, [role="link"]' ? [link] : []; },
+    getElementById() { return null; }
+  };
+  assert.equal(audit(doc).length, 0);
+});
+
+test('auditoria aceita ligação nomeada por texto alternativo da imagem', () => {
+  const audit = loadLinkAccessibilityAudit();
+  const image = mockElement('img', {alt: 'Página inicial'});
+  const link = mockElement('a', {href: '/'}, '', [image]);
+  link.querySelector = selector => selector === 'img' ? image : null;
+  const doc = {
+    querySelectorAll(selector) { return selector === 'a, [role="link"]' ? [link] : []; },
+    getElementById() { return null; }
+  };
+  assert.equal(audit(doc).length, 0);
+});
+
+test('auditoria funcional integra as verificações de acessibilidade das ligações', () => {
+  assert.ok(html.includes('auditLinkAccessibility(doc)'));
+  assert.ok(html.includes('Ligação sem nome acessível detetável'));
+});
