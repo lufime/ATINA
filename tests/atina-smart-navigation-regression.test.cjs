@@ -1,0 +1,41 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const source = fs.readFileSync(
+  path.join(__dirname, '..', 'assets', 'atina-smart-navigation.js'),
+  'utf8'
+);
+
+test('manual pointer interaction cancels the automatic result sequence', () => {
+  assert.match(source, /const handlePointer\s*=\s*\(\)\s*=>\s*cancel\(\)/);
+  assert.match(source, /addEventListener\('pointerdown',\s*handlePointer,\s*true\)/);
+});
+
+test('touch browsers without Pointer Events still cancel on first touch', () => {
+  assert.match(source, /const handleTouch\s*=\s*\(\)\s*=>\s*cancel\(\)/);
+  assert.match(source, /addEventListener\('touchstart',\s*handleTouch,\s*\{capture:true,passive:true\}\)/);
+});
+
+test('wheel and trackpad input cancel the automatic result sequence', () => {
+  assert.match(source, /const handleWheel\s*=\s*\(\)\s*=>\s*cancel\(\)/);
+  assert.match(source, /addEventListener\('wheel',\s*handleWheel,\s*\{capture:true,passive:true\}\)/);
+});
+
+test('keyboard input cancels the automatic result sequence', () => {
+  assert.match(source, /addEventListener\('keydown',\s*cancel,\s*true\)/);
+});
+
+test('all cancellation listeners are removed when the sequence finishes', () => {
+  for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
+    assert.match(
+      source,
+      new RegExp('removeEventListener\\(' + event + ',')
+    );
+  }
+});
+
+test('the previous double-touch-only cancellation logic is absent', () => {
+  assert.doesNotMatch(source, /lastTouchAt|<=\s*450/);
+});
