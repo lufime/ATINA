@@ -49,7 +49,7 @@ test('fluxo de revisão permite classificar, selecionar, exportar e retomar', ()
     'Aguardar evidência',
     'Proposta preparada',
     'data-correction-select',
-    'data-correction-key',
+    'selectItem.dataset.correctionKey=key;',
     'function exportCorrectionReview',
     'function importCorrectionReviewFile',
     'atina-correction-review-v1',
