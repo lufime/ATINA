@@ -15,7 +15,7 @@ test('menu móvel recolhe após a navegação aceite e pode voltar a abrir', () 
 });
 
 test('área de diagnóstico fica visível após autenticação administrativa', () => {
-  assert.match(admin, /id="diagnosticsPanel"[^>]*class="panel hidden tab-panel"/);
+  assert.match(admin, /<section class="panel hidden tab-panel" id="diagnosticsPanel"/);
   assert.match(admin, /\$\("diagnosticsPanel"\)\.classList\.toggle\("hidden", !session\)/);
 });
 
