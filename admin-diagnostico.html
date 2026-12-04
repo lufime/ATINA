@@ -495,7 +495,7 @@ function auditControlAccessibility(doc){
  const hasReferencedName=el=>{
   const labelledBy=(el.getAttribute('aria-labelledby')||'').trim();
   if(labelledBy){
-   named=labelledBy.split(/\s+/).some(id=>hasText(doc.getElementById(id)?.textContent||''));
+   const names=labelledBy.split(/\s+/).map(id=>doc.getElementById(id)?.textContent||'');
    if(names.some(hasText))return true;
   }
   if(hasText(el.getAttribute('aria-label'))||hasText(el.getAttribute('title')))return true;
