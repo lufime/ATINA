@@ -1,0 +1,75 @@
+name: ATINA — Suite completa de testes
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atina-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression-suite:
+    name: Testes automatizados e análise estática
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Executar todos os testes Node.js
+        shell: bash
+        run: |
+          shopt -s nullglob
+          tests=(tests/*.test.cjs tests/*.test.mjs tests/*.test.js)
+          if (( ${#tests[@]} == 0 )); then
+            echo "::error::Não foram encontrados testes em tests/."
+            exit 1
+          fi
+          printf 'A executar %s ficheiros de teste.\n' "${#tests[@]}"
+          node --test "${tests[@]}"
+
+      - name: Validar catálogo público e cliente seguro
+        run: |
+          node scripts/validate-public-challenges.mjs
+          node scripts/validate-server-client.mjs
+
+      - name: Validar motores e progressão
+        run: |
+          node scripts/validate-detective-engine.mjs
+          node scripts/validate-cloud-progression.mjs
+          node scripts/validate-global-challenge-animation.mjs
+          node scripts/validate-daily-progression.mjs
+
+      - name: Verificar sintaxe dos scripts Node.js
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(git ls-files -z -- '*.mjs' '*.cjs')
+
+      - name: Executar análise profunda
+        run: |
+          node scripts/atina-ci-analysis.mjs
+          node scripts/ci-deep-audit.mjs --output artifacts/atina-ci-analysis/complementary
+
+      - name: Guardar relatórios CI
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atina-regression-reports-${{ github.run_number }}
+          path: artifacts/atina-ci-analysis/
+          if-no-files-found: warn
+          retention-days: 30
