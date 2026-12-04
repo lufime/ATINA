@@ -12,18 +12,20 @@ const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const imageAdmin = fs.readFileSync(path.join(root, 'comparar-imagens.html'), 'utf8');
 const securityDoc = fs.readFileSync(path.join(root, 'SECURITY-DESIGN.md'), 'utf8');
 
-test('ranking match details cannot be executed by public client roles', () => {
-  assert.match(migration, /REVOKE ALL ON FUNCTION public\.atina_points_ranking_match_details\(bigint\)\s+FROM PUBLIC, anon, authenticated/i);
-  assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.atina_points_ranking_match_details\(bigint\)\s+TO service_role/i);
+test('ranking match details permissions are restricted when the legacy RPC exists', () => {
+  assert.match(migration, /to_regprocedure\('public\.atina_points_ranking_match_details\(bigint\)'\) IS NOT NULL/i);
+  assert.match(migration, /EXECUTE 'REVOKE ALL ON FUNCTION public\.atina_points_ranking_match_details\(bigint\) FROM PUBLIC, anon, authenticated'/i);
+  assert.match(migration, /EXECUTE 'GRANT EXECUTE ON FUNCTION public\.atina_points_ranking_match_details\(bigint\) TO service_role'/i);
   assert.doesNotMatch(migration, /GRANT EXECUTE ON FUNCTION public\.atina_points_ranking_match_details\(bigint\)[\s\S]{0,120}TO[^;]*\b(anon|authenticated)\b/i);
 });
 
-test('public image credits exclude pending assets while retaining approved and published assets', () => {
+test('public image credits are hardened only when the optional assets table exists', () => {
+  assert.match(migration, /to_regclass\('private\.atina_image_assets'\) IS NOT NULL/i);
   assert.match(migration, /CREATE OR REPLACE FUNCTION public\.atina_image_credit\(p_challenge_id integer\)/i);
   assert.match(migration, /SET search_path TO ''/i);
   assert.match(migration, /a\.status IN \('approved', 'published'\)/i);
   assert.doesNotMatch(migration, /a\.status IN \([^)]*'pending'/i);
-  assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.atina_image_credit\(integer\)\s+TO anon, authenticated, service_role/i);
+  assert.match(migration, /EXECUTE 'GRANT EXECUTE ON FUNCTION public\.atina_image_credit\(integer\) TO anon, authenticated, service_role'/i);
 });
 
 test('game settings selects have accessible names associated with their headings', () => {
