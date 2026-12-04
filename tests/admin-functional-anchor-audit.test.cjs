@@ -363,7 +363,7 @@ test('auditoria funcional integra a validação de referências ARIA', () => {
 
 
 function loadLinkAccessibilityAudit() {
-  const match = html.match(/function auditLinkAccessibility\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  const match = html.match(/function auditLinkAccessibility\(doc\)\{[\s\S]*?\n\}/);
   assert.ok(match, 'helper de acessibilidade das ligações não encontrado');
   return new Function(match[0] + '; return auditLinkAccessibility;')();
 }
