@@ -28,7 +28,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <header><div><h1>ATINA · Análise e manutenção</h1><p style="margin:4px 0 0">Área única de análise técnica, erros, cópias e melhorias</p></div><button id="logout" class="secondary hidden" type="button">Terminar sessão</button></header>
 <section class="panel" id="loginPanel"><h2>Acesso administrativo</h2><p>Entra com a conta autorizada para consultar dados de produção.</p><label for="email">Email</label><input id="email" type="email" autocomplete="username"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password"><button id="login" type="button">Entrar</button><p id="loginStatus" class="status" role="status">Aguardando autenticação.</p></section>
 <div id="workspace" class="hidden">
-<nav class="tabs" aria-label="Áreas da ferramenta"><button data-tab="diagnosis" aria-selected="true">Diagnóstico</button><button data-tab="errors" aria-selected="false">Erros</button><button data-tab="backup" aria-selected="false">Cópias</button><button data-tab="actions" aria-selected="false">Correções e melhorias</button><button data-tab="codeAudit" aria-selected="false">Auditoria de código</button><button data-tab="functionalAudit" aria-selected="false">Auditoria funcional</button></nav>
+<nav class="tabs" aria-label="Áreas da ferramenta"><button data-tab="diagnosis" aria-selected="true">Diagnóstico</button><button data-tab="errors" aria-selected="false">Erros</button><button data-tab="backup" aria-selected="false">Cópias</button><button data-tab="actions" aria-selected="false">Correções e melhorias</button><button data-tab="codeAudit" aria-selected="false">Auditoria de código</button><button data-tab="functionalAudit" aria-selected="false">Auditoria funcional</button><button data-tab="securityAudit" aria-selected="false">Segurança Supabase</button></nav>
 <section class="panel" data-panel="diagnosis"><h2>Diagnóstico completo</h2><p>Verificações de ficheiros publicados, scripts, estilos, ligações, interface móvel, armazenamento e conectividade com a base de dados. As verificações são de leitura.</p><div class="actions"><button id="runDiagnosis" type="button">Executar diagnóstico</button><button id="copyReport" class="secondary" type="button" disabled>Copiar relatório</button></div><p id="diagStatus" class="status" role="status">Ainda não foi executado.</p><div class="grid" id="diagStats"></div><div id="diagItems"></div><h2 style="margin-top:16px">Relatório técnico</h2><pre id="diagReport">Sem relatório.</pre></section>
 <section class="panel hidden" data-panel="errors"><h2>Gestão de erros</h2><p>Consulta os reports submetidos e acompanha o estado. Esta área não altera nem elimina reports.</p><button id="loadErrors" type="button">Atualizar reports</button><p id="errorsStatus" class="status">Ainda não foram consultados.</p><div id="errorsList"></div></section>
 <section class="panel hidden" data-panel="backup"><h2>Cópias de segurança</h2><p>A exportação desta ferramenta inclui apenas configurações operacionais autorizadas. Não é uma cópia integral da base de dados nem substitui as cópias geridas pelo Supabase.</p><div class="actions"><button id="exportBackup" type="button">Exportar configurações</button><button id="validateBackup" class="secondary" type="button">Validar ficheiro</button></div><label for="backupFile">Ficheiro de cópia para validar</label><input id="backupFile" type="file" accept="application/json,.json"><p id="backupStatus" class="status">Nenhuma cópia exportada ou validada nesta sessão.</p><p><a class="action secondary" href="https://supabase.com/dashboard/project/qvvlqrgbtjujsejvenld" target="_blank" rel="noopener">Abrir painel de produção do Supabase</a></p><p class="muted">Para recuperação integral, usar a funcionalidade de backups geridos do projeto e testar a restauração. A importação de ficheiros nesta ferramenta está deliberadamente desativada para proteger os dados.</p></section>
@@ -57,6 +57,83 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <h2 style="margin-top:16px">Testes e cobertura estrutural</h2><div id="codeAuditTests"></div>
 <h2 style="margin-top:16px">Configuração e dependências</h2><div id="codeAuditConfig"></div>
 <h2 style="margin-top:16px">Relatório técnico completo</h2><pre id="codeAuditReport">Sem relatório.</pre>
+</section>
+<section class="panel hidden" data-panel="securityAudit">
+<h2>Auditoria de segurança Supabase</h2>
+<p>Triagem das funções <code>SECURITY DEFINER</code> do schema <code>public</code>. Esta área apresenta a última observação documentada e disponibiliza uma consulta SQL exclusivamente de leitura. Não executa SQL, não altera permissões, funções, políticas, configurações Auth ou dados de produção.</p>
+<div class="grid">
+<div class="stat"><strong>137</strong><span>Funções SECURITY DEFINER observadas</span></div>
+<div class="stat"><strong>137/137</strong><span>Com search_path explícito</span></div>
+<div class="stat"><strong>123</strong><span>Executáveis por anon</span></div>
+<div class="stat"><strong>125</strong><span>Executáveis por authenticated</span></div>
+</div>
+<p class="status">Última observação documentada: 03/12/2026 · Projeto atina-development (PRODUÇÃO). Estes valores são um retrato dessa consulta, não resultados em tempo real.</p>
+<h2 style="margin-top:16px">Interpretação</h2>
+<div class="item"><div><strong>search_path</strong><small>137/137 funções tinham configuração explícita; a configuração observada era SET search_path TO ''.</small></div><strong class="ok">OK</strong></div>
+<div class="item"><div><strong>Privilégios EXECUTE</strong><small>123 funções eram executáveis por anon e 125 por authenticated. Isto, isoladamente, não confirma uma vulnerabilidade: as RPCs podem validar sessão/token internamente.</small></div><strong class="warn">Rever</strong></div>
+<div class="item"><div><strong>Marcadores de autenticação</strong><small>94 definições mencionavam session_token_hash ou token_hash; 3 mencionavam auth.uid(). São indicadores heurísticos, não prova de autorização correta.</small></div><strong class="muted">Informativo</strong></div>
+<div class="item"><div><strong>Outros avisos observados</strong><small>Proteção de palavras-passe comprometidas desativada e extensão pg_net no schema public. Exigem análise/configuração próprias; não são corrigidos por esta ferramenta.</small></div><strong class="warn">Rever</strong></div>
+<h2 style="margin-top:16px">Consulta SQL de inventário (apenas leitura)</h2>
+<p>Copia a consulta e executa-a manualmente no SQL Editor do projeto, apenas se estiveres autorizado. A consulta lê os catálogos PostgreSQL e não modifica dados, schema, grants ou políticas.</p>
+<div class="actions"><button id="copySecurityAuditSql" type="button">Copiar consulta SQL</button><button id="copySecurityAuditReport" class="secondary" type="button">Copiar relatório</button></div>
+<p id="securityAuditStatus" class="status" role="status">Consulta não executada nesta sessão. Os indicadores acima são históricos.</p>
+<textarea id="securityAuditSql" rows="18" readonly spellcheck="false" aria-label="Consulta SQL de auditoria read-only">-- ATINA: inventário read-only de funções SECURITY DEFINER no schema public.
+-- Não altera schema, dados, grants ou políticas.
+-- Os indicadores sobre o corpo são heurísticos e exigem revisão manual.
+
+select
+  p.oid::regprocedure::text as function_signature,
+  pg_get_userbyid(p.proowner) as function_owner,
+  p.proconfig as function_settings,
+  (
+    p.proconfig is not null
+    and exists (
+      select 1
+      from unnest(p.proconfig) as settings(setting)
+      where setting like 'search_path=%'
+    )
+  ) as has_explicit_search_path,
+  has_function_privilege('anon', p.oid, 'EXECUTE') as executable_by_anon,
+  has_function_privilege('authenticated', p.oid, 'EXECUTE') as executable_by_authenticated,
+  has_function_privilege('service_role', p.oid, 'EXECUTE') as executable_by_service_role,
+  (
+    pg_get_functiondef(p.oid) ~* 'auth[.]uid[[:space:]]*[(]'
+  ) as body_mentions_auth_uid,
+  (
+    pg_get_functiondef(p.oid) ~* '(session_token_hash|token_hash)'
+  ) as body_mentions_session_token_hash,
+  (
+    pg_get_functiondef(p.oid) ~* '(auth[.]jwt|auth[.]uid|session_token_hash|token_hash)'
+  ) as body_contains_known_auth_marker
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public'
+  and p.prosecdef
+order by
+  has_explicit_search_path asc,
+  executable_by_anon desc,
+  function_signature;</textarea>
+<h2 style="margin-top:16px">Relatório da triagem</h2>
+<pre id="securityAuditReport">ATINA — TRIAGEM DE SEGURANÇA SUPABASE
+Data da observação: 03/12/2026
+Projeto: atina-development (PRODUÇÃO)
+
+137 funções SECURITY DEFINER no schema public.
+137/137 com search_path explicitamente configurado.
+0 sem configuração explícita.
+123 executáveis por anon.
+125 executáveis por authenticated.
+94 definições mencionam session_token_hash ou token_hash.
+3 definições mencionam auth.uid().
+
+A configuração observada era SET search_path TO ''.
+Os marcadores de texto são heurísticos e não provam autorização correta.
+Não revogar EXECUTE em massa: as RPCs públicas podem ser necessárias aos fluxos de conta, progressão, salas, convites e partidas.
+Não mover pg_net sem verificar dependências e tarefas agendadas.
+A proteção de palavras-passe comprometidas deve ser configurada e testada no Supabase Auth.
+
+Esta ferramenta não executa a consulta nem altera a produção.</pre>
+<p class="muted">Documentação técnica e consulta de origem: PR #794 — Auditar avisos SECURITY DEFINER do Supabase sem alterar produção. A PR continua separada desta interface até ser integrada.</p>
 </section>
 <section class="panel hidden" data-panel="functionalAudit">
 <h2>Auditoria funcional do site publicado</h2>
@@ -349,6 +426,10 @@ async function runFunctionalAudit(){
 }
 $('runFunctionalAudit').addEventListener('click',runFunctionalAudit);
 $('copyFunctionalAudit').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(functionalAuditText);setStatus('functionalAuditStatus','Relatório funcional copiado.');}catch(e){setStatus('functionalAuditStatus','Não foi possível copiar automaticamente; seleciona o relatório.');}});
+const securityAuditSqlText=$('securityAuditSql').value;
+const securityAuditReportText=$('securityAuditReport').textContent;
+$('copySecurityAuditSql').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(securityAuditSqlText);setStatus('securityAuditStatus','Consulta SQL copiada. Não foi executada.');}catch(e){$('securityAuditSql').focus();$('securityAuditSql').select();setStatus('securityAuditStatus','Cópia automática indisponível. A consulta ficou selecionada para cópia manual.');}});
+$('copySecurityAuditReport').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(securityAuditReportText);setStatus('securityAuditStatus','Relatório copiado. Os valores apresentados são históricos.');}catch(e){setStatus('securityAuditStatus','Não foi possível copiar automaticamente; seleciona o relatório.');}});
 
 let dependencyGraphData={nodes:[],edges:[]},dependencyPathData=[];
 function renderDependencyPaths(){
