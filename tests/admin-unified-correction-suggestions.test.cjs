@@ -24,6 +24,7 @@ test('auditoria apresenta sugestões concretas com ficheiro, evidência e excert
   for (const term of [
     'function correctionAdvice',
     'function buildCorrectionPrompt',
+    "correctionPromptText=redactSecrets(String(value||''));",
     'function renderCorrectionSuggestions',
     "correctionSuggestions=[];",
     'hasLine?\'Excerto junto à linha identificada:\':\'Excerto inicial (sem linha determinada):\'',
