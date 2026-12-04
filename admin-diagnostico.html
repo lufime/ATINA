@@ -89,7 +89,7 @@ select
     p.proconfig is not null
     and exists (
       select 1
-      from unnest(p.proconfig) as setting
+      from unnest(p.proconfig) as settings(setting)
       where setting like 'search_path=%'
     )
   ) as has_explicit_search_path,
