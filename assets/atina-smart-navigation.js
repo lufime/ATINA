@@ -127,6 +127,7 @@
  responsiveStyle.id='atina-smart-navigation-responsive';
  responsiveStyle.textContent=[
  '#game .atina-game-sticky-header{width:100%;min-width:0;scroll-margin-top:8px}',
+ 'html{scroll-padding-top:calc(var(--atina-game-sticky-height,0px) + 16px)!important}',
  '#game{scroll-padding-top:calc(var(--atina-game-sticky-height,0px) + 16px)!important}',
  '#game label[for="answer"],#game #answer,#game .game-operation-controls,#game .game-operation-controls>div,#game .game-operation-controls button,#game #feedback,#game #solutionImage{scroll-margin-top:calc(var(--atina-game-sticky-height,0px) + 16px)!important}',
  '#game .atina-game-sticky-header,#game .card>.row:has(#timerDisplay),#game .card>.row:has(#clueProgress){position:static!important;top:auto!important;z-index:auto!important;isolation:auto!important}',
@@ -309,7 +310,7 @@
   if(!visible(el))return false;
   const rect=el.getBoundingClientRect();
   const visibleTop=readingAreaTop();
-  // Basta que o início da etapa esteja visível abaixo das pistas; não voltar
+  // Basta que o início da etapa esteja visível abaixo do painel completo; não voltar
   // a alinhar o mesmo elemento em cada atualização do DOM.
   return rect.top>=visibleTop&&rect.top<=window.innerHeight-48;
  };
