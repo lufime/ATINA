@@ -25,6 +25,8 @@ test('auditoria apresenta sugestões concretas com ficheiro, evidência e excert
     'function correctionAdvice',
     'function buildCorrectionPrompt',
     'function renderCorrectionSuggestions',
+    "correctionSuggestions=[];",
+    'hasLine?\'Excerto junto à linha identificada:\':\'Excerto inicial (sem linha determinada):\'',
     'renderCorrectionSuggestions(correctionSuggestions,contents)',
     'SUGESTÕES DE CORREÇÃO BASEADAS EM EVIDÊNCIAS',
     'source.text.split',
