@@ -3,14 +3,16 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 const html = fs.readFileSync('admin-diagnostico.html', 'utf8');
+const inlineScripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
 
-test('centro de análise contém um único documento sem código residual', () => {
+test('centro de análise preserva o documento completo e não contém código residual', () => {
   assert.equal((html.match(/<!doctype html/gi) || []).length, 1);
-  assert.equal((html.match(/<\/html>/gi) || []).length, 1);
+  assert.equal((html.match(/<\\/html>/gi) || []).length, 1);
   const end = html.toLowerCase().lastIndexOf('</html>');
   assert.ok(end >= 0);
   assert.equal(html.slice(end + 7).trim(), '');
-  assert.equal((html.match(/async function runCodeAudit\s*\(/g) || []).length, 1);
+  assert.equal((html.match(/async function runCodeAudit\\s*\\(/g) || []).length, 1);
+  assert.equal((html.match(/async function runFunctionalAudit\\s*\\(/g) || []).length, 1);
 });
 
 test('auditoria apresenta sugestões concretas com ficheiro, evidência e excerto', () => {
@@ -18,6 +20,7 @@ test('auditoria apresenta sugestões concretas com ficheiro, evidência e excert
     'correctionSuggestions',
     'correctionPrompt',
     'prepareAllCorrections',
+    'prepareSelectedCorrections',
     'copyCorrectionPrompt',
     'downloadCorrectionPrompt'
   ]) assert.ok(html.includes('id="' + id + '"'), 'Elemento em falta: ' + id);
@@ -26,8 +29,6 @@ test('auditoria apresenta sugestões concretas com ficheiro, evidência e excert
     'function buildCorrectionPrompt',
     "correctionPromptText=redactSecrets(String(value||''));",
     'function renderCorrectionSuggestions',
-    "correctionSuggestions=[];",
-    'hasLine?\'Excerto junto à linha identificada:\':\'Excerto inicial (sem linha determinada):\'',
     'renderCorrectionSuggestions(correctionSuggestions,contents)',
     'SUGESTÕES DE CORREÇÃO BASEADAS EM EVIDÊNCIAS',
     'source.text.split',
@@ -35,22 +36,43 @@ test('auditoria apresenta sugestões concretas com ficheiro, evidência e excert
   ]) assert.ok(html.includes(term), 'Funcionalidade em falta: ' + term);
 });
 
+test('fluxo de revisão permite classificar, selecionar, exportar e retomar', () => {
+  for (const id of [
+    'correctionReviewSummary',
+    'exportCorrectionReview',
+    'importCorrectionReview',
+    'correctionReviewFile'
+  ]) assert.ok(html.includes('id="' + id + '"'), 'Elemento em falta: ' + id);
+  for (const term of [
+    'Erro confirmado',
+    'Falso positivo',
+    'Aguardar evidência',
+    'Proposta preparada',
+    'data-correction-select',
+    'data-correction-key',
+    'function exportCorrectionReview',
+    'function importCorrectionReviewFile',
+    'atina-correction-review-v1',
+    "item=>correctionStatus(item)!=='Falso positivo'"
+  ]) assert.ok(html.includes(term), 'Etapa de revisão em falta: ' + term);
+});
+
 test('propostas de correção protegem produção e não iniciam publicação', () => {
   for (const term of [
     'Supabase atina-development é PRODUÇÃO',
     'Não utilizar Render.',
-    'Não fazer merge, publicar ou iniciar deploy.',
+    'Não fazer merge, publicar ou iniciar deploy sem a autorização aplicável.',
     'Não alterar index.html sem autorização explícita específica.',
     'patch completo e testes de regressão'
   ]) assert.ok(html.includes(term), 'Regra em falta: ' + term);
 });
 
-test('o pacote de partilha inclui a proposta de correção preparada', () => {
-  assert.ok(html.includes("['Proposta concreta de correção', $('correctionPrompt')?.value]"));
+test('o pacote de partilha inclui a proposta e o registo de revisão', () => {
+  assert.ok(html.includes("['Proposta concreta de correção',$('correctionPrompt')?.value]"));
+  assert.ok(html.includes("['Registo de revisão das sugestões',JSON.stringify(correctionReviewState,null,2)]"));
 });
 
 test('script principal mantém sintaxe JavaScript válida', () => {
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-  assert.equal(scripts.length, 1);
-  assert.doesNotThrow(() => new Function(scripts[0][1]));
+  assert.equal(inlineScripts.length, 1);
+  assert.doesNotThrow(() => new Function(inlineScripts[0][1]));
 });
