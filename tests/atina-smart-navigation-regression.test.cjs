@@ -77,6 +77,6 @@ test('a new challenge clears carousel indices and horizontal scroll from the pre
 
 test('each challenge transition resets the automatic sequence and remeasures the complete panel after layout', () => {
   assert.match(source, /window\.atinaResetSmartNavigationForChallenge=\(\)=>\{/);
-  assert.match(source, /lastResultKey='';\s*syncChallengeLayout\(\)/);
+  assert.match(source, /resetAnswerSmartFlow=\(\)=>\{[\s\S]*?lastResultKey='';\s*\};/);
   assert.match(source, /bindStickyHeader\(\);\s*syncCarousel\(\);\s*syncContextualControls\(\);\s*syncStickyPanelClearance\(\)/);
 });
