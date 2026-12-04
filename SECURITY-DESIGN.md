@@ -37,6 +37,8 @@ As RPCs de respostas, propostas e votos validam o token da sala, o jogador/equip
 - Rate limiting está implementado no acesso RPC do ATINA. Não substitui WAF/DDoS nem limites por conta/token; utilizadores atrás do mesmo NAT podem partilhar quota.
 - O frontend não deve publicar estados arbitrários de jogo. As operações de Mímicas são limitadas às transições previstas pelo fluxo.
 - O cliente não decide se uma resposta textual está correta nem calcula pontuação.
+- `atina_points_ranking_match_details(bigint)` não é uma RPC pública: a execução fica reservada a `service_role`, porque devolve o histórico detalhado de respostas e pontuação de uma partida.
+- `atina_image_credit(integer)` continua disponível para apresentar créditos, mas devolve metadados apenas quando a imagem está nos estados `approved` ou `published`; registos `pending` não são expostos.
 
 ### Notas de auditoria
 
