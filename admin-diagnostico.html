@@ -1849,15 +1849,15 @@ $('prepareSelectedCorrections').addEventListener('click',()=>{
  if(selectedItems.some(item=>correctionStatus(item)!=='Erro confirmado')){setStatus('correctionStatus','Confirma como erro todos os sinais selecionados antes de preparar a proposta.');return;}
  if(selectedItems.length>40){setStatus('correctionStatus','Limite de 40 sinais por proposta. Divide a seleção em lotes mais pequenos.');return;}
  const items=selectedItems;
- setCorrectionPrompt(buildCorrectionPrompt(items,new Map((window.__atinaAuditContents||[]).map(file=>[file.path,file]))));
  for(const item of items)correctionReviewState[correctionKey(item)]={...(correctionReviewState[correctionKey(item)]||{}),status:'Erro confirmado',proposalPrepared:true};
+ setCorrectionPrompt(buildCorrectionPrompt(items,new Map((window.__atinaAuditContents||[]).map(file=>[file.path,file]))));
  renderCorrectionSuggestions(correctionSuggestions,window.__atinaAuditContents||[]);
 });
 $('prepareAllCorrections').addEventListener('click',()=>{
  const items=correctionSuggestions.filter(item=>correctionStatus(item)==='Erro confirmado').slice(0,40);
  if(!items.length){setStatus('correctionStatus','Não há erros confirmados para preparar. Classifica primeiro os sinais.');return;}
- setCorrectionPrompt(buildCorrectionPrompt(items,new Map((window.__atinaAuditContents||[]).map(file=>[file.path,file]))));
  for(const item of items)correctionReviewState[correctionKey(item)]={...(correctionReviewState[correctionKey(item)]||{}),status:'Erro confirmado',proposalPrepared:true};
+ setCorrectionPrompt(buildCorrectionPrompt(items,new Map((window.__atinaAuditContents||[]).map(file=>[file.path,file]))));
  renderCorrectionSuggestions(correctionSuggestions,window.__atinaAuditContents||[]);
 });
 $('exportCorrectionReview').addEventListener('click',exportCorrectionReview);
