@@ -4,16 +4,15 @@ const fs = require('node:fs');
 
 const html = fs.readFileSync('admin-diagnostico.html', 'utf8');
 
-test('administração disponibiliza partilha, cópia e exportação do pacote ChatGPT', () => {
-  assert.ok(html.includes('id="shareChatGPT"'));
+test('partilha ChatGPT cria uma ligação temporária em vez de exigir anexos manuais', () => {
+  assert.ok(html.includes("'/functions/v1/atina-chatgpt-report-share'"));
+  assert.ok(html.includes('createChatGPTReportShare(text)'));
+  assert.ok(html.includes("navigator.clipboard.writeText(prompt)"));
+  assert.ok(html.includes("window.open('https://chatgpt.com/'"));
+  assert.ok(html.includes('não é necessário anexar ficheiros'));
+  assert.ok(html.includes('share.expires_at'));
   assert.ok(html.includes('id="copyChatGPTPackage"'));
   assert.ok(html.includes('id="downloadChatGPTPackage"'));
-  assert.ok(html.includes('navigator.share'));
-  assert.ok(html.includes('navigator.clipboard?.writeText'));
-  assert.ok(html.includes("new File([text],'ATINA_analise_completa_ChatGPT.txt'"));
-  assert.ok(html.includes('navigator.canShare?.({files})'));
-  assert.ok(html.includes("navigator.share({title:'ATINA — Análise completa',text:'Análise e relatórios ATINA em anexo.',files})"));
-  assert.ok(html.includes('anexa-o manualmente no ChatGPT'));
 });
 
 test('pacote inclui ligações oficiais do GitHub, Supabase, jogo, administração e regras', () => {
