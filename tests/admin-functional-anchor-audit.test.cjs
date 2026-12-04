@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const html = fs.readFileSync('admin-diagnostico.html', 'utf8');
 
 function loadAuditPageTarget() {
-  const match = html.match(/function auditResolvePageTarget\\(fromPath,raw,knownPages,siteOrigin,siteBasePath\\)\\{[\\s\\S]*?\\n\\}/);
+  const match = html.match(/function auditResolvePageTarget\(fromPath,raw,knownPages,siteOrigin,siteBasePath\)\{[\s\S]*?\n\}/);
   assert.ok(match, 'helper de resolução de ligações entre páginas não encontrado');
   return new Function(match[0] + '; return auditResolvePageTarget;')();
 }
