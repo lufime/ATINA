@@ -149,7 +149,7 @@ Esta ferramenta não executa a consulta nem altera a produção.</pre>
 <h2 style="margin-top:16px">Execuções reais de integração contínua</h2><div id="functionalAuditCI"></div>
 <h2 style="margin-top:16px">Relatório funcional completo</h2><pre id="functionalAuditReport">Sem relatório.</pre>
 </section>
-<section class="panel hidden" data-panel="actions"><h2>Plano unificado de análise e correção</h2><p>Consolida os resultados do diagnóstico do jogo, auditoria de código, auditoria funcional e reports carregados. Distingue erros e avisos detetados de sinais heurísticos que exigem confirmação. As correções de código são preparadas no repositório, revistas e validadas por testes/CI; esta página não escreve diretamente nos ficheiros publicados nem altera a produção.</p><button id="makePlan" type="button">Gerar plano unificado de correção</button><div id="planList" class="status" aria-live="polite"></div><button id="downloadPlan" class="secondary" type="button" disabled>Descarregar plano completo</button><h2 style="margin-top:18px">Revisão e aplicação controlada</h2><p>Revê cada sinal antes de o transformar numa alteração. Seleciona apenas os casos confirmados, prepara uma proposta com evidências e excertos, e acompanha a revisão. A aplicação do código é feita numa branch e numa pull request, com testes e CI; esta página não escreve no repositório nem na produção.</p><div class="actions"><button id="prepareSelectedCorrections" type="button" disabled>Preparar propostas selecionadas</button><button id="exportCorrectionReview" class="secondary" type="button" disabled>Exportar registo de revisão</button><button id="importCorrectionReview" class="secondary" type="button">Importar registo de revisão</button><input id="correctionReviewFile" type="file" accept="application/json,.json" hidden></div><p id="correctionReviewSummary" class="status" role="status">Executa primeiro a auditoria profunda de código.</p><div class="actions"><button id="prepareAllCorrections" class="secondary" type="button" disabled>Preparar proposta para todos os sinais</button><button id="copyCorrectionPrompt" class="secondary" type="button" disabled>Copiar proposta</button><button id="downloadCorrectionPrompt" class="secondary" type="button" disabled>Descarregar proposta</button></div><p id="correctionStatus" class="status" role="status">As propostas não alteram ficheiros nem dados automaticamente.</p><div id="correctionSuggestions"></div><label for="correctionPrompt">Proposta de correção com evidências e código</label><textarea id="correctionPrompt" rows="14" readonly spellcheck="false" placeholder="Seleciona sinais confirmados e prepara a proposta."></textarea></section>
+<section class="panel hidden" data-panel="actions"><h2>Plano unificado de análise e correção</h2><p>Consolida os resultados do diagnóstico do jogo, auditoria de código, auditoria funcional e reports carregados. Distingue erros e avisos detetados de sinais heurísticos que exigem confirmação. As correções de código são preparadas no repositório, revistas e validadas por testes/CI; esta página não escreve diretamente nos ficheiros publicados nem altera a produção.</p><button id="makePlan" type="button">Gerar plano unificado de correção</button><div id="planList" class="status" aria-live="polite"></div><button id="downloadPlan" class="secondary" type="button" disabled>Descarregar plano completo</button><h2 style="margin-top:18px">Revisão e aplicação controlada</h2><p>Revê cada sinal antes de o transformar numa alteração. Seleciona apenas os casos confirmados, prepara uma proposta com evidências e excertos, e acompanha a revisão. A aplicação do código é feita numa branch e numa pull request, com testes e CI; esta página não escreve no repositório nem na produção.</p><div class="actions"><button id="prepareSelectedCorrections" type="button" disabled>Preparar propostas selecionadas</button><button id="exportCorrectionReview" class="secondary" type="button" disabled>Exportar registo de revisão</button><button id="importCorrectionReview" class="secondary" type="button">Importar registo de revisão</button><input id="correctionReviewFile" type="file" accept="application/json,.json" hidden></div><p id="correctionReviewSummary" class="status" role="status">Executa primeiro a auditoria profunda de código.</p><div class="actions"><button id="prepareAllCorrections" class="secondary" type="button" disabled>Preparar propostas de todos os erros confirmados</button><button id="copyCorrectionPrompt" class="secondary" type="button" disabled>Copiar proposta</button><button id="downloadCorrectionPrompt" class="secondary" type="button" disabled>Descarregar proposta</button></div><p id="correctionStatus" class="status" role="status">As propostas não alteram ficheiros nem dados automaticamente.</p><div id="correctionSuggestions"></div><label for="correctionPrompt">Proposta de correção com evidências e código</label><textarea id="correctionPrompt" rows="14" readonly spellcheck="false" placeholder="Seleciona sinais confirmados e prepara a proposta."></textarea></section>
 </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1176,7 +1176,7 @@ function buildCorrectionPrompt(items,sourceByPath){
   const hasLine=Number(item.line)>0,line=Math.max(1,Number(item.line)||1);
   const excerpt=source?(hasLine?allLines.slice(Math.max(0,line-5),Math.min(allLines.length,line+4)):allLines.slice(0,10)).map((value,i)=>(hasLine?Math.max(0,line-5)+i+1:i+1)+': '+value).join('\n'):'Excerto indisponível nesta auditoria.';
   const review=correctionReviewState[correctionKey(item)]||{};
-  return ['### '+(index+1)+'. '+(item.kind||'Sinal para rever'),'Ficheiro: '+(item.file||'não identificado'),'Linha: '+(item.line||'não determinada'),'Confiança: '+(item.confidence||'Não classificada'),'Estado da revisão: '+(review.status||'Por rever'),'Notas da revisão: '+(review.note||'Sem notas'),'Evidência: '+(item.detail||'Sem detalhe adicional'),'Abordagem recomendada: '+correctionAdvice(item),hasLine?'Excerto junto à linha identificada:':'Excerto inicial (sem linha determinada):',fence+'text',excerpt,fence].join('\n');
+  return ['### '+(index+1)+'. '+(item.kind||'Sinal para rever'),'Ficheiro: '+(item.file||'não identificado'),'Linha: '+(item.line||'não determinada'),'Confiança: '+(item.confidence||'Não classificada'),'Estado da revisão: '+(review.status||'Por rever'),'Proposta preparada anteriormente: '+(review.proposalPrepared?'Sim':'Não'),'Notas da revisão: '+(review.note||'Sem notas'),'Evidência: '+(item.detail||'Sem detalhe adicional'),'Abordagem recomendada: '+correctionAdvice(item),hasLine?'Excerto junto à linha identificada:':'Excerto inicial (sem linha determinada):',fence+'text',excerpt,fence].join('\n');
  });
  return [
   '# ATINA — Proposta de correção baseada em evidências',
@@ -1208,11 +1208,12 @@ function setCorrectionPrompt(value){
  setStatus('correctionStatus',correctionPromptText?'Proposta preparada com evidências e excertos. Revê-a antes de a partilhar.':'Não foi possível preparar a proposta.');
 }
 function updateCorrectionReviewSummary(){
- const counts={ 'Por rever':0,'Erro confirmado':0,'Falso positivo':0,'Aguardar evidência':0,'Proposta preparada':0 };
+ const counts={ 'Por rever':0,'Erro confirmado':0,'Falso positivo':0,'Aguardar evidência':0 },prepared=correctionSuggestions.filter(item=>correctionReviewState[correctionKey(item)]?.proposalPrepared).length;
  for(const item of correctionSuggestions)counts[correctionStatus(item)]=(counts[correctionStatus(item)]||0)+1;
  const selected=$('correctionSuggestions').querySelectorAll('input[data-correction-select]:checked').length;
- $('correctionReviewSummary').textContent='Sinais: '+correctionSuggestions.length+' · Confirmados: '+counts['Erro confirmado']+' · Falsos positivos: '+counts['Falso positivo']+' · A aguardar evidência: '+counts['Aguardar evidência']+' · Propostas preparadas: '+counts['Proposta preparada']+' · Selecionados: '+selected+'. O estado é um registo de revisão, não prova de correção ou publicação.';
+ $('correctionReviewSummary').textContent='Sinais: '+correctionSuggestions.length+' · Confirmados: '+counts['Erro confirmado']+' · Falsos positivos: '+counts['Falso positivo']+' · A aguardar evidência: '+counts['Aguardar evidência']+' · Propostas preparadas: '+prepared+' · Selecionados: '+selected+'. O estado é um registo de revisão, não prova de correção ou publicação.';
  $('prepareSelectedCorrections').disabled=selected===0;
+ $('prepareAllCorrections').disabled=counts['Erro confirmado']===0;
  $('exportCorrectionReview').disabled=correctionSuggestions.length===0;
 }
 function renderCorrectionSuggestions(items,contents){
@@ -1231,14 +1232,14 @@ function renderCorrectionSuggestions(items,contents){
   const controls=document.createElement('div');controls.className='actions';
   const selectItem=document.createElement('input');selectItem.type='checkbox';selectItem.dataset.correctionSelect='true';selectItem.dataset.correctionKey=key;selectItem.setAttribute('aria-label','Selecionar '+item.kind+' em '+item.file);
   const status=document.createElement('select');status.setAttribute('aria-label','Estado da revisão de '+item.kind);
-  for(const label of ['Por rever','Erro confirmado','Falso positivo','Aguardar evidência','Proposta preparada']){const option=document.createElement('option');option.value=label;option.textContent=label;status.append(option);}
+  for(const label of ['Por rever','Erro confirmado','Falso positivo','Aguardar evidência']){const option=document.createElement('option');option.value=label;option.textContent=label;status.append(option);}
   status.value=review.status||'Por rever';
   const note=document.createElement('input');note.type='text';note.maxLength=500;note.placeholder='Nota de revisão (opcional)';note.setAttribute('aria-label','Nota de revisão de '+item.kind);note.value=review.note||'';
-  const prepare=document.createElement('button');prepare.type='button';prepare.className='secondary';prepare.textContent='Preparar correção';
+  const prepare=document.createElement('button');prepare.type='button';prepare.className='secondary';prepare.textContent='Preparar correção';prepare.disabled=status.value!=='Erro confirmado';
   selectItem.addEventListener('change',updateCorrectionReviewSummary);
-  status.addEventListener('change',()=>{correctionReviewState[key]={...(correctionReviewState[key]||{}),status:status.value};updateCorrectionReviewSummary();});
+  status.addEventListener('change',()=>{correctionReviewState[key]={...(correctionReviewState[key]||{}),status:status.value};prepare.disabled=status.value!=='Erro confirmado';updateCorrectionReviewSummary();});
   note.addEventListener('change',()=>{correctionReviewState[key]={...(correctionReviewState[key]||{}),status:status.value,note:note.value.trim()};updateCorrectionReviewSummary();});
-  prepare.addEventListener('click',()=>{correctionReviewState[key]={...(correctionReviewState[key]||{}),status:'Proposta preparada',note:note.value.trim()};status.value='Proposta preparada';setCorrectionPrompt(buildCorrectionPrompt([item],sourceByPath));updateCorrectionReviewSummary();});
+  prepare.addEventListener('click',()=>{if(status.value!=='Erro confirmado')return;correctionReviewState[key]={...(correctionReviewState[key]||{}),status:'Erro confirmado',proposalPrepared:true,note:note.value.trim()};setCorrectionPrompt(buildCorrectionPrompt([item],sourceByPath));updateCorrectionReviewSummary();});
   controls.append(selectItem,status,note,prepare);card.append(details,controls);root.append(card);
  }
  if(items.length>250){const note=document.createElement('p');note.className='muted';note.textContent=(items.length-250)+' sinais adicionais constam do relatório completo e não estão individualizados neste painel.';root.append(note);}
@@ -1254,11 +1255,11 @@ async function importCorrectionReviewFile(file){
  try{
   const payload=JSON.parse(await file.text());
   if(payload?.format!=='atina-correction-review-v1'||!Array.isArray(payload.items))throw new Error('Formato de registo não reconhecido.');
-  const allowed=new Set(['Por rever','Erro confirmado','Falso positivo','Aguardar evidência','Proposta preparada']);
+  const allowed=new Set(['Por rever','Erro confirmado','Falso positivo','Aguardar evidência']);
   let imported=0;
   for(const entry of payload.items){
    if(!entry||typeof entry.key!=='string'||!allowed.has(entry.status))continue;
-   correctionReviewState[entry.key]={status:entry.status,note:String(entry.note||'').slice(0,500)};imported++;
+   correctionReviewState[entry.key]={status:entry.status,proposalPrepared:entry.proposalPrepared===true,note:String(entry.note||'').slice(0,500)};imported++;
   }
   renderCorrectionSuggestions(correctionSuggestions,window.__atinaAuditContents||[]);
   setStatus('correctionReviewSummary','Registo importado: '+imported+' estado(s) recuperado(s). Confirma se os sinais continuam atuais executando novamente a auditoria.');
@@ -1842,17 +1843,19 @@ $('downloadPlan').addEventListener('click',()=>{if(!planText)return;const url=UR
 
 $('prepareSelectedCorrections').addEventListener('click',()=>{
  const selectedKeys=new Set([...$('correctionSuggestions').querySelectorAll('input[data-correction-select]:checked')].map(input=>input.dataset.correctionKey));
- const items=correctionSuggestions.filter(item=>selectedKeys.has(correctionKey(item)));
- if(!items.length){setStatus('correctionStatus','Seleciona pelo menos um sinal.');return;}
+ const selectedItems=correctionSuggestions.filter(item=>selectedKeys.has(correctionKey(item)));
+ if(!selectedItems.length){setStatus('correctionStatus','Seleciona pelo menos um sinal.');return;}
+ if(selectedItems.some(item=>correctionStatus(item)!=='Erro confirmado')){setStatus('correctionStatus','Confirma como erro todos os sinais selecionados antes de preparar a proposta.');return;}
+ const items=selectedItems;
  setCorrectionPrompt(buildCorrectionPrompt(items,new Map((window.__atinaAuditContents||[]).map(file=>[file.path,file]))));
- for(const item of items)correctionReviewState[correctionKey(item)]={...(correctionReviewState[correctionKey(item)]||{}),status:'Proposta preparada'};
+ for(const item of items)correctionReviewState[correctionKey(item)]={...(correctionReviewState[correctionKey(item)]||{}),status:'Erro confirmado',proposalPrepared:true};
  renderCorrectionSuggestions(correctionSuggestions,window.__atinaAuditContents||[]);
 });
 $('prepareAllCorrections').addEventListener('click',()=>{
- const items=correctionSuggestions.filter(item=>correctionStatus(item)!=='Falso positivo').slice(0,40);
- if(!items.length){setStatus('correctionStatus','Não há sinais elegíveis para preparar.');return;}
+ const items=correctionSuggestions.filter(item=>correctionStatus(item)==='Erro confirmado').slice(0,40);
+ if(!items.length){setStatus('correctionStatus','Não há erros confirmados para preparar. Classifica primeiro os sinais.');return;}
  setCorrectionPrompt(buildCorrectionPrompt(items,new Map((window.__atinaAuditContents||[]).map(file=>[file.path,file]))));
- for(const item of items)correctionReviewState[correctionKey(item)]={...(correctionReviewState[correctionKey(item)]||{}),status:'Proposta preparada'};
+ for(const item of items)correctionReviewState[correctionKey(item)]={...(correctionReviewState[correctionKey(item)]||{}),status:'Erro confirmado',proposalPrepared:true};
  renderCorrectionSuggestions(correctionSuggestions,window.__atinaAuditContents||[]);
 });
 $('exportCorrectionReview').addEventListener('click',exportCorrectionReview);
