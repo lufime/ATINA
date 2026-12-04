@@ -738,6 +738,71 @@ function auditInteractiveAriaSemantics(doc){
  return issues;
 }
 
+
+function auditCompositeWidgetRelationships(doc){
+ const issues=[];
+ const describe=el=>{
+  const tag=String(el.tagName||'elemento').toLowerCase();
+  const id=el.getAttribute('id');
+  const role=(el.getAttribute('role')||'').trim().toLowerCase();
+  return tag+(id?'#'+id:'')+(role?'[role='+role+']':'');
+ };
+ const roleOf=el=>(el&&el.getAttribute?el.getAttribute('role')||'':'').trim().toLowerCase();
+ const hasAncestorRole=(el,roles)=>{
+  let parent=el&&el.parentElement;
+  while(parent){
+   if(roles.includes(roleOf(parent)))return true;
+   parent=parent.parentElement;
+  }
+  return false;
+ };
+ const roleElements=[...doc.querySelectorAll('[role]')];
+ const byRole=role=>roleElements.filter(el=>roleOf(el)===role);
+ for(const tab of byRole('tab')){
+  if(!hasAncestorRole(tab,['tablist'])){
+   issues.push({status:'AVISO',element:describe(tab),detail:'role="tab" não está dentro de um role="tablist" detetável; confirmar a estrutura do conjunto de separadores.'});
+  }
+  const controls=(tab.getAttribute('aria-controls')||'').trim().split(/\\s+/).filter(Boolean);
+  for(const id of controls){
+   const target=doc.getElementById(id);
+   if(target&&roleOf(target)!=='tabpanel'){
+    issues.push({status:'AVISO',element:describe(tab),detail:'aria-controls aponta para "'+id+'", mas o destino não tem role="tabpanel"; confirmar a relação entre separador e painel.'});
+   }
+  }
+ }
+ for(const panel of byRole('tabpanel')){
+  const labelledBy=(panel.getAttribute('aria-labelledby')||'').trim().split(/\\s+/).filter(Boolean);
+  if(!labelledBy.length){
+   issues.push({status:'AVISO',element:describe(panel),detail:'role="tabpanel" não apresenta aria-labelledby; o painel pode ficar sem associação acessível ao respetivo separador.'});
+   continue;
+  }
+  if(!labelledBy.some(id=>{const target=doc.getElementById(id);return target&&roleOf(target)==='tab';})){
+   issues.push({status:'AVISO',element:describe(panel),detail:'aria-labelledby de role="tabpanel" não referencia um elemento role="tab" detetável.'});
+  }
+ }
+ for(const option of byRole('option')){
+  if(!hasAncestorRole(option,['listbox','group'])){
+   issues.push({status:'AVISO',element:describe(option),detail:'role="option" não está dentro de um role="listbox" ou grupo detetável; confirmar a estrutura do controlo de opções.'});
+  }
+ }
+ for(const item of [...byRole('menuitem'),...byRole('menuitemcheckbox'),...byRole('menuitemradio')]){
+  if(!hasAncestorRole(item,['menu','menubar','group'])){
+   issues.push({status:'AVISO',element:describe(item),detail:'Item de menu sem role="menu", "menubar" ou "group" ancestral detetável.'});
+  }
+ }
+ for(const item of byRole('treeitem')){
+  if(!hasAncestorRole(item,['tree','group','treeitem'])){
+   issues.push({status:'AVISO',element:describe(item),detail:'role="treeitem" não está dentro de uma árvore, grupo ou item de árvore detetável.'});
+  }
+ }
+ for(const list of byRole('tablist')){
+  if(!hasAncestorRole(list,['presentation','none'])&& !list.querySelectorAll('[role="tab"]').length){
+   issues.push({status:'AVISO',element:describe(list),detail:'role="tablist" não contém separadores role="tab" detetáveis.'});
+  }
+ }
+ return issues;
+}
+
 function auditAccesskeyConflicts(doc){
  const issues=[];
  const groups=new Map();
@@ -843,6 +908,7 @@ async function runFunctionalAudit(){
    for(const issue of auditAriaIdReferences(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditAriaStatesAndHiddenFocus(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditInteractiveAriaSemantics(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
+   for(const issue of auditCompositeWidgetRelationships(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    for(const issue of auditLinkAccessibility(doc))add('accessibility',page.file.path+' · '+issue.element,issue.detail,issue.status);
    const resourceSelector='script[src],link[rel~="stylesheet"][href],link[rel~="icon"][href],link[rel="manifest"][href],link[rel~="preload"][href],link[rel~="modulepreload"][href],img[src],iframe[src],audio[src],video[src],video[poster],source[src],object[data],embed[src]';
    for(const el of doc.querySelectorAll(resourceSelector)){
