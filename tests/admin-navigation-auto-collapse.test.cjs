@@ -14,6 +14,11 @@ test('menu móvel recolhe após a navegação aceite e pode voltar a abrir', () 
   assert.match(admin, /adminMenuToggle\?\.addEventListener\("click"/);
 });
 
+test('área de diagnóstico fica visível após autenticação administrativa', () => {
+  assert.match(admin, /id="diagnosticsPanel"[^>]*class="panel hidden tab-panel"/);
+  assert.match(admin, /\$\("diagnosticsPanel"\)\.classList\.toggle\("hidden", !session\)/);
+});
+
 test('estado recolhido prevalece sobre a grelha móvel com seletor de ID', () => {
   assert.match(admin, /#adminNavigation\.admin-nav\.is-collapsed \.submenu\{display:none !important;\}/);
   assert.ok(admin.indexOf('#adminNavigation.admin-nav.is-collapsed .submenu') > admin.indexOf('#adminNavigation .submenu{grid-template-columns:1fr !important}'));
