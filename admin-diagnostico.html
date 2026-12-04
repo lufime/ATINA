@@ -463,6 +463,24 @@ function auditFragmentTarget(raw,knownIds){
  catch(e){return {id:raw.slice(1),invalid:true};}
  return knownIds.has(id)?null:{id,invalid:false};
 }
+function auditResolvePageTarget(fromPath,raw,knownPages){
+ if(typeof raw!=='string'||!raw.trim()||/^(?:https?:|\\/\\/|mailto:|tel:|javascript:|data:|blob:)/i.test(raw.trim()))return {skip:true};
+ let url;
+ try{url=new URL(raw.trim(),'https://audit.invalid/'+fromPath);}
+ catch(e){return {skip:true,invalidPath:true};}
+ if(url.origin!=='https://audit.invalid')return {skip:true};
+ let pathname;
+ try{pathname=decodeURIComponent(url.pathname);}
+ catch(e){return {skip:true,invalidPath:true};}
+ let target=pathname.replace(/^\\/ATINA\\//,'').replace(/^\\//,'');
+ if(!target)target='index.html';
+ const candidates=[target];
+ if(!/\\.[a-z0-9]{1,8}$/i.test(target))candidates.push(target+'.html',target+'.htm',target+'/index.html');
+ const page=candidates.find(path=>knownPages.has(path));
+ let fragment=null,invalidFragment=false;
+ if(url.hash){try{fragment=decodeURIComponent(url.hash.slice(1));}catch(e){invalidFragment=true;fragment=url.hash.slice(1);}}
+ return {skip:false,target:page||target,missingPage:!page,fragment,invalidFragment};
+}
 async function runFunctionalAudit(){
  const button=$('runFunctionalAudit');button.disabled=true;functionalAuditText='';
  const roots=['functionalAuditPages','functionalAuditAssets','functionalAuditAccessibility','functionalAuditSuites','functionalAuditCI','functionalAuditStats'];
@@ -537,22 +555,20 @@ async function runFunctionalAudit(){
     catch(e){}
    }
    const knownIds=new Set(ids);
+   const knownPages=new Set(htmlFiles.map(file=>file.path));
+   const pageIdsByPath=new Map(pageResults.filter(result=>result.ok).map(result=>[result.file.path,new Set([...result.doc.querySelectorAll('[id]')].map(el=>el.id))]));
    for(const a of doc.querySelectorAll('a[href]')){
     const raw=a.getAttribute('href');if(!raw)continue;
-    if(raw.startsWith('#')){
-     const missing=auditFragmentTarget(raw,knownIds);
-     if(missing)add('pages',page.file.path,missing.invalid?'Ligação interna contém uma âncora com codificação inválida: '+raw:'Ligação interna aponta para uma âncora inexistente: '+raw,'ERRO');
-     continue;
+    const target=auditResolvePageTarget(page.file.path,raw,knownPages);
+    if(target.skip)continue;
+    if(target.invalidPath){add('pages',page.file.path,'Ligação interna contém um endereço com codificação inválida: '+raw,'ERRO');continue;}
+    if(target.missingPage){add('pages',page.file.path,'Ligação interna aponta para uma página inexistente: '+raw,'ERRO');continue;}
+    if(target.invalidFragment){add('pages',page.file.path,'Ligação interna contém uma âncora com codificação inválida: '+raw,'ERRO');continue;}
+    if(target.fragment!==null){
+     const targetIds=pageIdsByPath.get(target.target);
+     if(!targetIds){add('pages',page.file.path,'Não foi possível validar a âncora porque a página de destino não foi analisada nesta execução: '+raw,'AVISO');continue;}
+     if(!targetIds.has(target.fragment))add('pages',page.file.path,'Ligação interna aponta para uma âncora inexistente em '+target.target+': '+raw,'ERRO');
     }
-    if(/^(?:https?:|\/\/|mailto:|tel:|javascript:)/i.test(raw))continue;
-    try{
-     const u=new URL(raw,page.url);if(u.origin!==location.origin)continue;
-     const path=decodeURIComponent(u.pathname.split('/').filter(Boolean).slice(-1)[0]||'');
-     if(/\.html?$/i.test(path)){
-      const repoPath=decodeURIComponent(u.pathname).replace(/^\/ATINA\//,'').replace(/^\//,'');
-      if(!known.has(repoPath)&&!known.has(path))add('pages',page.file.path,'Ligação interna não corresponde a ficheiro HTML conhecido: '+raw,'AVISO');
-     }
-    }catch(e){}
    }
   }
   const assetList=[...assetQueue.values()].slice(0,300);
