@@ -63,7 +63,8 @@ test('the complete clue panel height is measured and reserved in the reading are
 
 test('the measured panel clearance is refreshed after resize and panel mutations', () => {
   assert.match(source, /new ResizeObserver\(syncStickyPanelClearance\)/);
-  assert.match(source, /stickyHeaderBinder\.observe\(stickyHeaderHost,\{childList:true\}\)/);
+  assert.match(source, /stickyHeaderBinder\.observe\(stickyHeaderHost,\{childList:true,subtree:true\}\)/);
+  assert.match(source, /observedHeaderContent\.observe\(header,\{childList:true,subtree:true,characterData:true,attributes:true\}\)/);
   assert.match(source, /scroll-padding-top:calc\(var\(--atina-game-sticky-height,0px\) \+ 16px\)/);
   assert.match(source, /#game \.game-operation-controls button/);
 });
