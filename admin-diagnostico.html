@@ -29,6 +29,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <section class="panel" id="loginPanel"><h2>Acesso administrativo</h2><p>Entra com a conta autorizada para consultar dados de produção.</p><label for="email">Email</label><input id="email" type="email" autocomplete="username"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password"><button id="login" type="button">Entrar</button><p id="loginStatus" class="status" role="status">Aguardando autenticação.</p></section>
 <div id="workspace" class="hidden">
 <nav class="tabs" aria-label="Áreas da ferramenta"><button data-tab="diagnosis" aria-selected="true">Diagnóstico</button><button data-tab="errors" aria-selected="false">Erros</button><button data-tab="backup" aria-selected="false">Cópias</button><button data-tab="actions" aria-selected="false">Plano de correção</button><button data-tab="codeAudit" aria-selected="false">Auditoria de código</button><button data-tab="functionalAudit" aria-selected="false">Auditoria funcional</button><button data-tab="securityAudit" aria-selected="false">Segurança Supabase</button></nav>
+<section class="panel" id="chatgptSharePanel">
+<h2>Partilha de análise com ChatGPT</h2>
+<p>Reúne relatórios disponíveis, contexto técnico e ligações oficiais do ATINA. Partilha pelo menu do dispositivo, copia ou descarrega o pacote.</p>
+<div class="actions"><button id="shareChatGPT" type="button">Partilhar análise com ChatGPT</button><button id="copyChatGPTPackage" class="secondary" type="button">Copiar pacote</button><button id="downloadChatGPTPackage" class="secondary" type="button">Descarregar pacote</button></div>
+<p id="chatgptShareStatus" class="status" role="status">Os relatórios disponíveis serão reunidos no momento da partilha. Não são incluídas cópias de segurança, credenciais ou chaves secretas.</p>
+</section>
 <section class="panel" data-panel="diagnosis"><h2>Diagnóstico completo</h2><p>Verificações de ficheiros publicados, scripts, estilos, ligações, interface móvel, armazenamento e conectividade com a base de dados. As verificações são de leitura.</p><div class="actions"><button id="runDiagnosis" type="button">Executar diagnóstico</button><button id="copyReport" class="secondary" type="button" disabled>Copiar relatório</button><button id="downloadDiagReport" class="secondary" type="button" disabled>Descarregar relatório</button></div><p id="diagStatus" class="status" role="status">Ainda não foi executado.</p><div class="grid" id="diagStats"></div><div id="diagItems"></div><h2 style="margin-top:16px">Relatório técnico</h2><pre id="diagReport">Sem relatório.</pre></section>
 <section class="panel hidden" data-panel="errors"><h2>Gestão de erros</h2><p>Consulta os reports submetidos e acompanha o estado. Esta área não altera nem elimina reports.</p><button id="loadErrors" type="button">Atualizar reports</button><p id="errorsStatus" class="status">Ainda não foram consultados.</p><div id="errorsList"></div></section>
 <section class="panel hidden" data-panel="backup"><h2>Cópias de segurança</h2><p>A exportação desta ferramenta inclui apenas configurações operacionais autorizadas. Não é uma cópia integral da base de dados nem substitui as cópias geridas pelo Supabase.</p><div class="actions"><button id="exportBackup" type="button">Exportar configurações</button><button id="validateBackup" class="secondary" type="button">Validar ficheiro</button></div><label for="backupFile">Ficheiro de cópia para validar</label><input id="backupFile" type="file" accept="application/json,.json"><p id="backupStatus" class="status">Nenhuma cópia exportada ou validada nesta sessão.</p><p><a class="action secondary" href="https://supabase.com/dashboard/project/qvvlqrgbtjujsejvenld" target="_blank" rel="noopener">Abrir painel de produção do Supabase</a></p><p class="muted">Para recuperação integral, usar a funcionalidade de backups geridos do projeto e testar a restauração. A importação de ficheiros nesta ferramenta está deliberadamente desativada para proteger os dados.</p></section>
@@ -175,6 +181,88 @@ function downloadReport(elementId,filename,statusId){
  if(statusId)setStatus(statusId,'Relatório descarregado em formato Markdown (.md).');
 }
 function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+const ATINA_LINKS=[
+ ['Repositório GitHub','https://github.com/lufime/ATINA'],
+ ['Código principal no GitHub','https://github.com/lufime/ATINA/tree/main'],
+ ['Pull requests','https://github.com/lufime/ATINA/pulls'],
+ ['CI e publicação','https://github.com/lufime/ATINA/actions'],
+ ['Supabase atina-development (PRODUÇÃO)','https://supabase.com/dashboard/project/qvvlqrgbtjujsejvenld'],
+ ['Jogo ATINA','https://lufime.github.io/ATINA/index.html#dashboard'],
+ ['Administração','https://lufime.github.io/ATINA/administrator.html'],
+ ['Diagnóstico e análise','https://lufime.github.io/ATINA/admin-diagnostico.html'],
+ ['Gestão de imagens','https://lufime.github.io/ATINA/comparar-imagens.html'],
+ ['Regras internas','https://github.com/lufime/ATINA/blob/9da8ff7fb96cacb886433b41caef42721261ccc6/.atina-interno/instrucoes-imagens.md']
+];
+function redactSecrets(value){
+ return String(value??'')
+  .replace(/Bearer\s+[A-Za-z0-9._~+\/-]+=*/gi,'Bearer [REDACTED]')
+  .replace(/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g,'[JWT REDACTED]')
+  .replace(/(?:sb_secret_|service_role[_-]?key|secret[_-]?key|api[_-]?key)(?:\s*[:=]\s*)[A-Za-z0-9._~+\/-]{12,}/gi,'[SECRET REDACTED]')
+  .replace(/((?:password|passwd|access_token|refresh_token|authorization)\s*[:=]\s*)[^\s,;]+/gi,'$1[REDACTED]');
+}
+function buildChatGPTPackage(){
+ const candidates=[
+  ['Diagnóstico do jogo e ambiente',$('diagReport')?.textContent],
+  ['Auditoria de código e arquitetura',$('codeAuditReport')?.textContent],
+  ['Auditoria funcional do site publicado',$('functionalAuditReport')?.textContent],
+  ['Auditoria de segurança Supabase',$('securityAuditReport')?.textContent],
+  ['Reports de erros carregados',$('errorsList')?.innerText],
+  ['Plano unificado de análise e correção',planText]
+ ];
+ const sections=candidates.map(([name,value])=>({name,text:redactSecrets(value).trim()}))
+  .filter(x=>x.text&&!['Sem relatório.','Ainda não foram consultados.'].includes(x.text));
+ const lines=[
+  '# ATINA — Pacote de contexto para análise e correção com ChatGPT','',
+  'Gerado em: '+new Date().toLocaleString('pt-PT'),
+  'Objetivo: analisar evidências, identificar causas raiz, propor correções concretas e testes de regressão.','',
+  '## Contexto e regras de trabalho',
+  '- Supabase atina-development é PRODUÇÃO. Qualquer escrita ou alteração de dados, schema, Auth, Storage ou funções exige autorização explícita.',
+  '- Não utilizar Render.',
+  '- Não integrar alterações nem publicar sem autorização explícita e CI aprovada.',
+  '- Trabalhar no GitHub em branches e pull requests, preservando funcionalidades existentes.',
+  '- Não pedir, expor ou incluir palavras-passe, tokens, chaves secretas ou credenciais.',
+  '- Ler e cumprir o documento de regras internas ligado abaixo.','',
+  '## Ligações oficiais',...ATINA_LINKS.map(([label,url])=>'- '+label+': '+url),'',
+  '## Relatórios e evidências disponíveis',
+  sections.length?sections.map(x=>'### '+x.name+'\n\n'+x.text).join('\n\n---\n\n'):'Ainda não existem relatórios disponíveis. Executa primeiro os diagnósticos relevantes.','',
+  '## Instruções para a análise',
+  '1. Ler as regras internas e consultar os ficheiros relevantes do repositório.',
+  '2. Distinguir factos observados, avisos heurísticos e hipóteses.',
+  '3. Identificar ficheiro, função/linha, causa raiz, impacto e reprodução.',
+  '4. Preparar correções mínimas numa branch e testes de regressão.',
+  '5. Executar testes, auditorias e CI; apresentar resultados reais e links para commits/PRs.',
+  '6. Não escrever no Supabase de produção nem publicar sem autorização explícita.','',
+  'Pacote limitado aos relatórios visíveis nesta sessão e às ligações públicas. Não inclui cópias de segurança nem credenciais.'
+ ];
+ return lines.join('\n');
+}
+async function copyChatGPTPackage(){
+ const text=buildChatGPTPackage();
+ if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return;}
+ const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();
+ const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('A cópia automática não está disponível.');
+}
+$('copyChatGPTPackage').addEventListener('click',async()=>{
+ try{await copyChatGPTPackage();setStatus('chatgptShareStatus','Pacote copiado. Abre o ChatGPT e cola o conteúdo na conversa.');}
+ catch(e){setStatus('chatgptShareStatus','Não foi possível copiar: '+e.message);}
+});
+$('downloadChatGPTPackage').addEventListener('click',()=>{
+ downloadTextFile(buildChatGPTPackage(),'ATINA_pacote_analise_ChatGPT.md');
+ setStatus('chatgptShareStatus','Pacote de análise descarregado em Markdown.');
+});
+$('shareChatGPT').addEventListener('click',async()=>{
+ const text=buildChatGPTPackage();
+ if(navigator.share){
+  try{await navigator.share({title:'ATINA — Análise e correção',text});setStatus('chatgptShareStatus','Menu de partilha aberto. Escolhe ChatGPT para enviar o pacote.');return;}
+  catch(e){if(e?.name==='AbortError'){setStatus('chatgptShareStatus','Partilha cancelada. Podes copiar ou descarregar o pacote.');return;}}
+ }
+ try{
+  await copyChatGPTPackage();window.open('https://chatgpt.com/','_blank','noopener');
+  setStatus('chatgptShareStatus','Pacote copiado e ChatGPT aberto. Cola o conteúdo para iniciar a análise.');
+ }catch(e){setStatus('chatgptShareStatus','Partilha indisponível: '+e.message+'. Usa «Descarregar pacote».');}
+});
+
 async function request(action){
  const {data:{session}}=await client.auth.getSession();
  if(!session)throw new Error('Sessão expirada. Entra novamente.');
