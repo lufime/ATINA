@@ -78,3 +78,10 @@ test('auditoria sinaliza ligações internas que saem da base do projeto', () =>
   assert.equal(result.skip, true);
   assert.equal(result.outsideBase, true);
 });
+
+test('auditoria resolve ligações para diretórios através do index.html', () => {
+  const resolve = loadAuditPageTarget();
+  const result = resolve('index.html', 'ajuda/', new Set(['ajuda/index.html']));
+  assert.equal(result.target, 'ajuda/index.html');
+  assert.equal(result.missingPage, false);
+});
