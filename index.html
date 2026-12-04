@@ -3617,6 +3617,9 @@ function screen(id){
   // Fixar em conjunto o painel de pontuação/cronómetro e a identificação do desafio.
   if(gameCard){
    let stickyHeader=gameCard.querySelector(':scope > .atina-game-sticky-header');
+   // A navegação inteligente também marca o próprio painel do relógio com esta classe.
+   // Nesse caso é necessário criar um contentor distinto, nunca anexar o elemento a si próprio.
+   if(stickyHeader===gameHud)stickyHeader=null;
    if(!stickyHeader){
     stickyHeader=document.createElement('div');
     stickyHeader.className='atina-game-sticky-header';
