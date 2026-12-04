@@ -27,6 +27,7 @@ test('partilha nativa ocorre num segundo gesto, depois de o pacote estar pronto'
   const nativeButton = html.indexOf("$('shareChatGPTNative').addEventListener('click'");
   assert.ok(upload >= 0 && nativeButton > upload, 'a partilha nativa só deve ser disponibilizada depois do envio');
   assert.ok(html.includes('O relatório continua guardado no Supabase'));
+  assert.ok(html.includes("].join('\\n\\n');"), 'a instrução deve usar quebras de linha reais');
 });
 
 test('botão de partilha fica imediatamente abaixo de descarregar relatório', () => {
