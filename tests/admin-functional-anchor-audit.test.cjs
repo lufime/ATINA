@@ -625,7 +625,7 @@ test('auditoria funcional integra a verificação de relações entre componente
 
 
 function loadCompositeWidgetKeyboardFocusAudit() {
-  const match = html.match(/function auditCompositeWidgetKeyboardFocus\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  const match = html.match(/function auditCompositeWidgetKeyboardFocus\(doc\)\{[\s\S]*?\n\}/);
   assert.ok(match, 'helper de teclado e foco dos componentes compostos não encontrado');
   return new Function(match[0] + '; return auditCompositeWidgetKeyboardFocus;')();
 }
