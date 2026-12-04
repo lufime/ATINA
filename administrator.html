@@ -642,6 +642,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     $("challengesPanel").classList.toggle("hidden", !session);
     $("reportsPanel").classList.toggle("hidden", !session);
     $("databasePanel").classList.toggle("hidden", !session);
+    $("diagnosticsPanel").classList.toggle("hidden", !session);
     const diagnostic = $("reportsAdminDiagnostic");
     if (diagnostic) diagnostic.textContent = session ? "UUID da conta autenticada: " + session.user.id : "Diagnóstico de autenticação: sessão não iniciada.";
     if (session && location.hash === "#challenges") loadChallenges();
