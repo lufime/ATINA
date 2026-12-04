@@ -4,13 +4,13 @@ const fs = require('node:fs');
 
 const html = fs.readFileSync('admin-diagnostico.html', 'utf8');
 
-test('partilha ChatGPT envia o pacote como ficheiro Markdown pela partilha nativa', () => {
+test('partilha ChatGPT reutiliza a partilha nativa de ficheiros compatível com Android', () => {
   assert.ok(html.includes('function createChatGPTPackageFile()'));
-  assert.ok(html.includes("new File([content],'ATINA_pacote_analise_ChatGPT.md'"));
-  assert.ok(html.includes('navigator.share({files:[file],title:'));
-  assert.ok(html.includes('navigator.canShare({files:[file]})'));
-  assert.ok(html.includes('Escolhe ChatGPT no menu de partilha do dispositivo.'));
-  assert.ok(html.includes('O ficheiro foi descarregado; anexa-o manualmente'));
+  assert.ok(html.includes("new File([content],'ATINA_pacote_analise_ChatGPT.txt',{type:'text/plain;charset=utf-8'"));
+  assert.ok(html.includes('navigator.share({\n     title:'));
+  assert.ok(html.includes('navigator.canShare({files})'));
+  assert.ok(html.includes('Escolhe ChatGPT para enviar o ficheiro.'));
+  assert.ok(html.includes('O pacote foi descarregado; anexa-o manualmente à conversa do ChatGPT.'));
   assert.ok(!html.includes('createChatGPTReportShare(text)'));
 });
 
