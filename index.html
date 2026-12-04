@@ -3609,7 +3609,8 @@ function screen(id){
  const gameHud=document.querySelector('body > .atina-timer-stack')||gameSection?.querySelector('.atina-timer-stack');
  if(gameHud&&gameSection){
   const gameCard=gameSection.querySelector(':scope > .card');
-  if(gameCard&&gameHud.parentElement!==gameCard)gameCard.insertBefore(gameHud,gameCard.firstChild);
+  // Não tentar mover um contentor para dentro de um dos seus descendentes.
+  if(gameCard&&gameHud.parentElement!==gameCard&&!gameHud.contains(gameCard))gameCard.insertBefore(gameHud,gameCard.firstChild);
   gameHud.hidden=false;
   gameHud.removeAttribute('aria-hidden');
   gameHud.style.setProperty('display','flex','important');
@@ -3622,7 +3623,10 @@ function screen(id){
     stickyHeader.setAttribute('aria-label','Estado e identificação do desafio');
     gameCard.insertBefore(stickyHeader,gameHud);
    }
-   if(gameHud.parentElement!==stickyHeader)stickyHeader.appendChild(gameHud);
+   // O cabeçalho pode ter ficado dentro do próprio contentor do relógio após uma navegação anterior.
+   if(gameHud.contains(stickyHeader))gameCard.insertBefore(stickyHeader,gameCard.firstChild);
+   // Nunca inserir um antepassado dentro de um descendente: isso provoca HierarchyRequestError.
+   if(gameHud.parentElement!==stickyHeader&&!gameHud.contains(stickyHeader)&&!gameHud.contains(gameCard))stickyHeader.appendChild(gameHud);
    // O painel único é criado e posicionado por atinaSyncClueVisibility().
    const categoryRow=Array.from(gameCard.children).find(el=>el!==stickyHeader&&el.matches('.row')&&el.querySelector('#category'));
    if(categoryRow&&categoryRow.parentElement!==stickyHeader)stickyHeader.appendChild(categoryRow);
