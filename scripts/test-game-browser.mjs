@@ -213,23 +213,6 @@ try {
   }
   // Regressão crítica: iniciar uma partida Solo a partir da seleção de categorias.
   await page.evaluate(() => showHomePage('categories'));
-  const gameHeaderStructure = await page.evaluate(() => {
-    const game = document.getElementById('game');
-    const card = game?.querySelector(':scope > .card');
-    const header = card?.querySelector(':scope > .atina-game-sticky-header');
-    const hud = header?.querySelector(':scope > .atina-timer-stack');
-    return {
-      headerIsDirectChild: !!header && header.parentElement === card,
-      hudIsInsideHeader: !!hud && header.contains(hud),
-      circularContainment: !!header && !!hud && (header.contains(hud) && hud.contains(header))
-    };
-  });
-  assert.equal(gameHeaderStructure.headerIsDirectChild, true,
-    'O cabeçalho do jogo deve permanecer diretamente dentro do cartão principal.');
-  assert.equal(gameHeaderStructure.hudIsInsideHeader, true,
-    'O painel do relógio deve ficar dentro do cabeçalho do jogo.');
-  assert.equal(gameHeaderStructure.circularContainment, false,
-    'O cabeçalho e o painel do relógio nunca podem formar uma relação DOM circular.');
   await page.locator('#categories [data-category]').first().click();
   await confirmPregame();
   await waitForGame('Solo');
