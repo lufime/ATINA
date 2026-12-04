@@ -131,8 +131,8 @@ test('ChatGPT report sharing performs preliminary analysis before sharing analys
   const shareEnd = admin.indexOf('function updateReportSelectionUI', shareStart);
   assert.ok(shareStart >= 0 && shareEnd > shareStart);
   const share = admin.slice(shareStart, shareEnd);
+  assert.match(render, /Partilhar com ChatGPT/);
   for (const expected of [
-    'Partilhar com ChatGPT',
     'ATINA-analise-preliminar-reports.txt',
     'Resumo por categoria',
     'Triagem individual',
