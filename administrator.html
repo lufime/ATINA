@@ -347,6 +347,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   #adminNavigation .submenu{grid-template-columns:1fr !important}
   #adminNavigation .submenu a{font-size:11px !important;min-height:34px !important;padding:5px !important}
 }
+/* O estado recolhido tem de prevalecer sobre a grelha móvel com seletor por ID. */
+#adminNavigation.admin-nav.is-collapsed .submenu{display:none !important;}
 
 </style>
 <link rel="stylesheet" href="assets/atina-ui-system.css?v=1"> 
@@ -1817,9 +1819,11 @@ const statusLabel=document.createElement("label");statusLabel.textContent="Estad
     adminMenuToggle.textContent=expanded?"Administração · Ocultar áreas":"Administração · Mostrar áreas";
   }
   adminMenuToggle?.addEventListener("click",()=>setAdminMenuExpanded(adminNav.classList.contains("is-collapsed")));
-  document.querySelectorAll("[data-admin-tab]").forEach(link=>link.addEventListener("click",()=>{
-    if(window.matchMedia("(max-width: 600px)").matches)setAdminMenuExpanded(false);
-  }));
+  window.addEventListener("hashchange",()=>{
+    if(window.matchMedia("(max-width: 600px)").matches && /^[#](home|images|upload|logo|players|challenges|reports|database|diagnostics)$/.test(location.hash)){
+      setAdminMenuExpanded(false);
+    }
+  });
   document.querySelectorAll("[data-admin-tab]").forEach(link=>link.addEventListener("click",event=>{if(challengeFormDirty&&!confirm("Existem alterações por guardar. Queres sair sem guardar?")){event.preventDefault();return;}setFormDirty(false);}));
 
   $("imageScrollTop").addEventListener("click",()=>{const frame=$("imageManagerFrame");if(!frame)return;window.scrollTo({top:frame.getBoundingClientRect().top+window.scrollY-8,behavior:"smooth"});});
