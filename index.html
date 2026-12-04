@@ -4608,18 +4608,19 @@ async function atinaShowSolutionImage(answer,category,targetId,hiddenTags=[],pre
  const requestToken=String((Number(target.dataset.solutionRequest)||0)+1);
  target.dataset.solutionRequest=requestToken;
  target.dataset.solutionKey=key;
+ const isCurrentRequest=()=>target.dataset.solutionRequest===requestToken&&target.dataset.solutionKey===key;
  const prepared=atinaSolutionImageReady.get(key);
  if(prepared&&prepared.id!==targetId){
   const pending=atinaSolutionImagePreloads.get(key);
   if(pending)await pending;
-  if(target.dataset.solutionRequest!==requestToken||target.dataset.solutionKey!==key)return;
+  if(!isCurrentRequest())return;
   const ready=atinaSolutionImageReady.get(key);
   if(ready&&ready.id!==targetId){
    target.replaceChildren(...Array.from(ready.childNodes));target.dataset.solutionKey=key;
    target.classList.remove('hidden');ready.remove();atinaSolutionImageReady.delete(key);return;
   }
  }
- if(target.dataset.solutionRequest!==requestToken)return;
+ if(!isCurrentRequest())return;
  target.dataset.solutionKey=key;target.replaceChildren();target.classList.add('hidden');
  if(!cleanAnswer)return;
  const isNumericSolution=/^[+-]?(?:\d+|\d{1,3}(?:[ .\u00a0]\d{3})+)(?:[,.]\d+)?$/.test(cleanAnswer);
@@ -4682,7 +4683,7 @@ async function atinaShowSolutionImage(answer,category,targetId,hiddenTags=[],pre
    // Só usar imagens locais curadas ou imagens ATINA alojadas no Supabase, verificadas acima.
    atinaSolutionImageCache.set(cacheKey,item||null);
   }
-  if(target.dataset.solutionRequest!==requestToken||target.dataset.solutionKey!==key)return;
+  if(!isCurrentRequest())return;
   if(!item){
    status.textContent='Ainda não existe uma imagem verificada para esta resposta. Não vamos mostrar uma imagem potencialmente errada.';return;
   }
@@ -4692,7 +4693,7 @@ async function atinaShowSolutionImage(answer,category,targetId,hiddenTags=[],pre
   image.alt='Imagem ilustrativa da solução: '+cleanAnswer;image.loading='eager';
   image.referrerPolicy='no-referrer';image.style.cssText='display:block;width:100%;max-height:300px;object-fit:contain;background:#091827';
   image.onerror=()=>{
-   if(target.dataset.solutionRequest!==requestToken)return;
+   if(!isCurrentRequest())return;
    frame.remove();status.textContent='A imagem não está disponível. Não vamos substituí-la por outra sem verificar a resposta.';
    const retry=document.createElement('button');retry.type='button';retry.className='btn secondary';retry.textContent='Tentar novamente';
    retry.onclick=()=>{atinaSolutionImageCache.delete(cacheKey);delete target.dataset.solutionKey;atinaShowSolutionImage(cleanAnswer,cleanCategory,targetId,hiddenTags,preGeneratedUrl,visualDescription,solutionCredit);};
@@ -4710,8 +4711,8 @@ async function atinaShowSolutionImage(answer,category,targetId,hiddenTags=[],pre
   if(/^https:\/\//i.test(licenseUrl)){const link=document.createElement('a');link.href=licenseUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Consultar licença';provenance.append(document.createTextNode(' · '),link);}
   status.textContent='Solução: '+cleanAnswer;
   target.append(frame);
-  if(target.dataset.solutionKey===key)target.append(provenance);
- }catch(error){if(target.dataset.solutionRequest===requestToken&&target.dataset.solutionKey===key)status.textContent='Não foi possível carregar uma imagem neste momento.';}
+  if(isCurrentRequest())target.append(provenance);
+ }catch(error){if(isCurrentRequest())status.textContent='Não foi possível carregar uma imagem neste momento.';}
 }
 
 </script><script src="./atina-server-client.js?v=20261201-2"></script>
