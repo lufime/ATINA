@@ -455,7 +455,7 @@ test('ligação pode obter o nome acessível através de aria-labelledby', () =>
 
 
 function loadAriaStatesAndHiddenFocusAudit() {
-  const match = html.match(/function auditAriaStatesAndHiddenFocus\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  const match = html.match(/function auditAriaStatesAndHiddenFocus\(doc\)\{[\s\S]*?\n\}/);
   assert.ok(match, 'helper de estados ARIA e foco oculto não encontrado');
   return new Function(match[0] + '; return auditAriaStatesAndHiddenFocus;')();
 }
