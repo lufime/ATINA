@@ -15,6 +15,9 @@ test('partilha ChatGPT tenta enviar um ficheiro real e disponibiliza alternativa
   assert.ok(html.includes("A ligação temporária é uma alternativa, não um anexo."));
   assert.ok(!/não é necessário anexar ficheiros/i.test(html));
   assert.ok(html.includes('share.expires_at'));
+  assert.ok(html.includes("const chatWindow=window.open(initialUrl,'_blank')"));
+  assert.ok(html.indexOf("const chatWindow=window.open(initialUrl,'_blank')") < html.indexOf('const share=await createChatGPTReportShare(text)'));
+  assert.ok(html.includes('O browser bloqueou a abertura automática.'));
   assert.ok(html.includes('id="copyChatGPTPackage"'));
   assert.ok(html.includes('id="downloadChatGPTPackage"'));
 });
