@@ -557,7 +557,7 @@ async function runFunctionalAudit(){
    for(const a of doc.querySelectorAll('a[href]')){
     const raw=a.getAttribute('href');if(!raw)continue;
     const target=auditResolvePageTarget(page.file.path,raw,knownPages,location.origin,location.pathname.slice(0,location.pathname.lastIndexOf('/')+1));
-    if(target.skip)continue;
+    if(target.skip){if(target.outsideBase)add('pages',page.file.path,'Ligação interna sai da base do projeto: '+raw,'AVISO');continue;}
     if(target.invalidPath){add('pages',page.file.path,'Ligação interna contém um endereço com codificação inválida: '+raw,'ERRO');continue;}
     if(target.missingPage){add('pages',page.file.path,'Ligação interna aponta para uma página inexistente: '+raw,'ERRO');continue;}
     if(target.invalidFragment){add('pages',page.file.path,'Ligação interna contém uma âncora com codificação inválida: '+raw,'ERRO');continue;}
