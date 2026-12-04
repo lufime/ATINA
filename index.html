@@ -3609,13 +3609,14 @@ function screen(id){
  const gameHud=document.querySelector('body > .atina-timer-stack')||gameSection?.querySelector('.atina-timer-stack');
  if(gameHud&&gameSection){
   const gameCard=gameSection.querySelector(':scope > .card');
-  if(gameCard&&gameHud.parentElement!==gameCard)gameCard.insertBefore(gameHud,gameCard.firstChild);
+  let stickyHeader=gameCard?.querySelector(':scope > .atina-game-sticky-header:not(.atina-timer-stack)');
+  if(gameCard&&gameHud.parentElement!==gameCard&&(!stickyHeader||!stickyHeader.contains(gameHud)))gameCard.insertBefore(gameHud,gameCard.firstChild);
   gameHud.hidden=false;
   gameHud.removeAttribute('aria-hidden');
   gameHud.style.setProperty('display','flex','important');
   // Fixar em conjunto o painel de pontuação/cronómetro e a identificação do desafio.
   if(gameCard){
-   let stickyHeader=gameCard.querySelector(':scope > .atina-game-sticky-header');
+   stickyHeader=gameCard.querySelector(':scope > .atina-game-sticky-header:not(.atina-timer-stack)');
    if(!stickyHeader){
     stickyHeader=document.createElement('div');
     stickyHeader.className='atina-game-sticky-header';
