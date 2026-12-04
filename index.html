@@ -3606,30 +3606,23 @@ function screen(id){
  // Retirá-lo para o body separava o HUD do conteúdo e podia deixar o ecrã
  // individual aparentemente vazio em navegadores móveis.
  const gameSection=$('game');
- const gameHud=gameSection?.querySelector('.atina-timer-stack')||document.querySelector('body > .atina-timer-stack');
+ const gameHud=document.querySelector('body > .atina-timer-stack')||gameSection?.querySelector('.atina-timer-stack');
  if(gameHud&&gameSection){
   const gameCard=gameSection.querySelector(':scope > .card');
-  // Não tentar mover um contentor para dentro de um dos seus descendentes.
-  if(gameCard&&gameHud.parentElement!==gameCard&&!gameHud.contains(gameCard))gameCard.insertBefore(gameHud,gameCard.firstChild);
+  if(gameCard&&gameHud.parentElement!==gameCard)gameCard.insertBefore(gameHud,gameCard.firstChild);
   gameHud.hidden=false;
   gameHud.removeAttribute('aria-hidden');
   gameHud.style.setProperty('display','flex','important');
   // Fixar em conjunto o painel de pontuação/cronómetro e a identificação do desafio.
   if(gameCard){
    let stickyHeader=gameCard.querySelector(':scope > .atina-game-sticky-header');
-   // A navegação inteligente também marca o próprio painel do relógio com esta classe.
-   // Nesse caso é necessário criar um contentor distinto, nunca anexar o elemento a si próprio.
-   if(stickyHeader===gameHud)stickyHeader=null;
    if(!stickyHeader){
     stickyHeader=document.createElement('div');
     stickyHeader.className='atina-game-sticky-header';
     stickyHeader.setAttribute('aria-label','Estado e identificação do desafio');
     gameCard.insertBefore(stickyHeader,gameHud);
    }
-   // O cabeçalho pode ter ficado dentro do próprio contentor do relógio após uma navegação anterior.
-   if(gameHud.contains(stickyHeader))gameCard.insertBefore(stickyHeader,gameCard.firstChild);
-   // Nunca inserir um antepassado dentro de um descendente: isso provoca HierarchyRequestError.
-   if(gameHud.parentElement!==stickyHeader&&!gameHud.contains(stickyHeader)&&!gameHud.contains(gameCard))stickyHeader.appendChild(gameHud);
+   if(gameHud.parentElement!==stickyHeader)stickyHeader.appendChild(gameHud);
    // O painel único é criado e posicionado por atinaSyncClueVisibility().
    const categoryRow=Array.from(gameCard.children).find(el=>el!==stickyHeader&&el.matches('.row')&&el.querySelector('#category'));
    if(categoryRow&&categoryRow.parentElement!==stickyHeader)stickyHeader.appendChild(categoryRow);
@@ -3650,7 +3643,7 @@ function screen(id){
     topLine=document.createElement('div');
     topLine.className='atina-hud-topline';
     topLine.setAttribute('aria-label','Modo e estatísticas da partida');
-    if(gameHud.parentElement===stickyHeader)stickyHeader.insertBefore(topLine,gameHud);else stickyHeader.prepend(topLine);
+    stickyHeader.insertBefore(topLine,gameHud);
    }
    const answerLabel=gameCard.querySelector('label[for="answer"]');
    if(mode==='mix'&&answerLabel)answerLabel.appendChild(modeBadge);
@@ -3660,7 +3653,7 @@ function screen(id){
     if(completedCount){completedCount.hidden=true;completedCount.style.setProperty('display','none','important');}
     if(liveStats.parentElement!==topLine)topLine.appendChild(liveStats);
    }
-   if(gameHud.parentElement===stickyHeader)stickyHeader.insertBefore(topLine,gameHud);else stickyHeader.prepend(topLine);
+   stickyHeader.insertBefore(topLine,gameHud);
    // O indicador visual de progresso da partida foi removido; a contagem interna mantém-se.
    gameCard.classList.toggle('atina-mode-mix',mode==='mix');
    gameSection.classList.toggle('atina-mode-mix',mode==='mix');
