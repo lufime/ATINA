@@ -121,8 +121,8 @@ test('global report explains native screenshot attachment on mobile browsers', (
   assert.match(globalReport, /anexa-a através de Escolher ficheiro/i);
 });
 
-test('ChatGPT report sharing supports individual and multiple reports only in administration', () => {
-  assert.doesNotMatch(globalReport, /atinaGlobalReportShare|Partilhar com o ChatGPT|navigator\.share|shareData\.files/);
+test('ChatGPT report sharing performs preliminary analysis before sharing analysis and source files', () => {
+  assert.doesNotMatch(globalReport, /atinaGlobalReportShare|Partilhar com o ChatGPT|navigator\\.share|shareData\\.files/);
   const start = admin.indexOf('function renderReports()');
   const end = admin.indexOf('function messageStatus', start);
   assert.ok(start >= 0 && end > start);
@@ -132,20 +132,27 @@ test('ChatGPT report sharing supports individual and multiple reports only in ad
   assert.ok(shareStart >= 0 && shareEnd > shareStart);
   const share = admin.slice(shareStart, shareEnd);
   assert.match(render, /Partilhar com ChatGPT/);
-  assert.match(share, /navigator\.share/);
-  assert.match(share, /navigator\.clipboard\.writeText/);
-  assert.match(share, /chatgpt\.com/);
+  for (const expected of [
+    'ATINA-analise-preliminar-reports.txt',
+    'Resumo por categoria',
+    'Triagem individual',
+    'Esta é uma triagem automática',
+    'A análise preliminar já foi realizada',
+    'navigator.canShare({ files })',
+    'new File([analysisText]',
+    'new File([reportText]',
+    'type: "text/plain"',
+    'navigator.share({',
+    'text: context,',
+    'files',
+    'Stage 2: invoke native file sharing synchronously',
+    'files.forEach(file =>',
+    'anexa primeiro ATINA-analise-preliminar-reports.txt'
+  ]) assert.ok(share.includes(expected), 'missing share behavior: ' + expected);
+  assert.doesNotMatch(share, /await\\s+fetch/);
   assert.match(admin, /id="reportsSelectVisible"/);
   assert.match(admin, /id="shareSelectedReports"/);
   assert.match(admin, /Selecionar este report/);
-  assert.match(share, /Analisa os ficheiros de relatório ATINA anexados/);
-  assert.match(share, /navigator\.canShare\(\{files\}\)/);
-  assert.match(share, /new File\(\[reportMarkdown\], "ATINA-report-" \+ reportId \+ "\.md"/);
-  assert.match(share, /type:"text\/markdown;charset=utf-8"/);
-  assert.match(share, /navigator\.share\(\{title:[\s\S]*?text:context, files\}/);
-  assert.match(share, /files\.forEach\(file =>/);
-  assert.doesNotMatch(share, /blocks\.join|Descrição:.*r\.description/);
-  assert.match(share, /Usa o conteúdo dos anexos como fonte principal/);
   assert.match(render, /Apagar report/);
-  assert.match(render, /card\.appendChild\(desc\)/);
+  assert.ok(render.includes("card.appendChild(desc)"));
 });
