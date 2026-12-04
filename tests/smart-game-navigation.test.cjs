@@ -55,11 +55,12 @@ test('clue carousel stays horizontal and answer flow scrolls smoothly between st
   assert.match(navigation, /const passed=feedback\.classList\.contains\('is-pass'\)\|\|/);
   assert.match(navigation, /const passState=feedback\.classList\.contains\('is-pass'\)\|\|/);
   assert.match(navigation, /normalizedFeedback=feedbackText\.normalize\('NFD'\)/);
-  assert.match(navigation, /function handlePointer\(event\)/);
-  assert.match(navigation, /event\.pointerType==='touch'/);
-  assert.match(navigation, /now-lastTouchAt<=450/);
-  assert.match(navigation, /document\.addEventListener\('pointerdown',handlePointer,true\)/);
-  assert.match(navigation, /document\.addEventListener\('touchstart',handleTouch/);
+  assert.match(navigation, /const handlePointer=\(\)=>cancel\(\)/);
+  assert.match(navigation, /const handleTouch=\(\)=>cancel\(\)/);
+  assert.match(navigation, /const handleWheel=\(\)=>cancel\(\)/);
+  assert.match(navigation, /if\('PointerEvent' in window\)document\.addEventListener\('pointerdown',handlePointer,true\)/);
+  assert.match(navigation, /else document\.addEventListener\('touchstart',handleTouch/);
+  assert.match(navigation, /document\.addEventListener\('wheel',handleWheel/);
   assert.match(navigation, /document\.addEventListener\('keydown',cancel,true\)/);
   assert.doesNotMatch(navigation, /document\.addEventListener\('click',cancel,true\)/);
   assert.match(navigation, /ArrowLeft/);
@@ -118,10 +119,14 @@ test('a new challenge resets the interrupted smart navigation flow', () => {
   assert.match(navigation, /challengeObserver\.observe\(question,\{childList:true,subtree:true,characterData:true\}\)/);
 });
 
-test('touch cancels smart navigation only after a double tap', () => {
-  assert.match(navigation, /let lastTouchAt=0/);
-  assert.match(navigation, /if\(now-lastTouchAt<=450\)\{lastTouchAt=0;cancel\(\);return;\}/);
+test('the first manual interaction immediately cancels smart navigation', () => {
+  assert.match(navigation, /const handlePointer=\(\)=>cancel\(\)/);
+  assert.match(navigation, /const handleTouch=\(\)=>cancel\(\)/);
+  assert.match(navigation, /const handleWheel=\(\)=>cancel\(\)/);
   assert.match(navigation, /if\('PointerEvent' in window\)document\.addEventListener\('pointerdown',handlePointer,true\)/);
+  assert.match(navigation, /else document\.addEventListener\('touchstart',handleTouch/);
+  assert.match(navigation, /document\.addEventListener\('wheel',handleWheel/);
+  assert.doesNotMatch(navigation, /lastTouchAt|<=\s*450/);
 });
 
 test('network game pass and timeout results enter the shared smart navigation flow', () => {

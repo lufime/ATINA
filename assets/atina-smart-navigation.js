@@ -258,26 +258,15 @@
  };
  const wait=(fn,ms)=>{const id=setTimeout(fn,ms);timers.push(id);};
  const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];if(scrollFrame){cancelAnimationFrame(scrollFrame);scrollFrame=0;}};
- let lastTouchAt=0;
+ const handlePointer=()=>cancel();
+ const handleTouch=()=>cancel();
+ const handleWheel=()=>cancel();
  const removeCancelListeners=()=>{
   document.removeEventListener('pointerdown',handlePointer,true);
   document.removeEventListener('touchstart',handleTouch,true);
+  document.removeEventListener('wheel',handleWheel,true);
   document.removeEventListener('keydown',cancel,true);
  };
- function handlePointer(event){
-  if(event.pointerType==='touch'){
-   const now=Date.now();
-   if(now-lastTouchAt<=450){lastTouchAt=0;cancel();return;}
-   lastTouchAt=now;
-   return;
-  }
-  return;
- }
- function handleTouch(){
-  const now=Date.now();
-  if(now-lastTouchAt<=450){lastTouchAt=0;cancel();return;}
-  lastTouchAt=now;
- }
  const destinationFor=el=>{
   const targetRect=el.getBoundingClientRect();
   const cluePanel=game.querySelector('#atinaClueCarousel');
@@ -336,8 +325,13 @@
   active=true;
   const current=++sequence;
   clearTimers();
+  // Qualquer interação manual interrompe imediatamente a sequência automática.
+  // Pointerdown cobre rato, caneta, toque e arrasto da barra de deslocamento.
+  // Touchstart é a alternativa para navegadores sem Pointer Events.
   if('PointerEvent' in window)document.addEventListener('pointerdown',handlePointer,true);
   else document.addEventListener('touchstart',handleTouch,{capture:true,passive:true});
+  // A roda e o trackpad também devolvem imediatamente o controlo ao jogador.
+  document.addEventListener('wheel',handleWheel,{capture:true,passive:true});
   document.addEventListener('keydown',cancel,true);
   scrollTo(feedback);
   if(resultClass==='errada'){
