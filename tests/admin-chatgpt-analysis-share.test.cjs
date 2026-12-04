@@ -6,11 +6,11 @@ const html = fs.readFileSync('admin-diagnostico.html', 'utf8');
 
 test('partilha ChatGPT reutiliza a partilha nativa de ficheiros compatível com Android', () => {
   assert.ok(html.includes('function createChatGPTPackageFile()'));
-  assert.ok(html.includes("new File([content],'ATINA_pacote_analise_ChatGPT.txt'"));
+  assert.ok(html.includes("new File([content],'ATINA_pacote_analise_ChatGPT.txt',{type:'text/plain;charset=utf-8'"));
   assert.ok(html.includes('navigator.share({\n     title:'));
   assert.ok(html.includes('navigator.canShare({files})'));
   assert.ok(html.includes('Escolhe ChatGPT para enviar o ficheiro.'));
-  assert.ok(html.includes('O ficheiro foi descarregado; anexa-o manualmente'));
+  assert.ok(html.includes('O pacote foi descarregado; anexa-o manualmente à conversa do ChatGPT.'));
   assert.ok(!html.includes('createChatGPTReportShare(text)'));
 });
 
