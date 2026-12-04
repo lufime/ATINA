@@ -314,26 +314,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* Navegação administrativa acessível em ecrãs móveis: mostrar todas as opções sem corte horizontal. */
 @media(max-width:600px){
+  /* Grelha compacta: manter as áreas de trabalho visíveis sem menu vertical excessivo. */
   #adminNavigation .submenu{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    overflow:visible;
-    scroll-snap-type:none;
-    padding:0 2px 4px;
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:5px !important;
+    overflow:visible !important;
+    scroll-snap-type:none !important;
+    padding:2px 0 4px !important;
+    align-items:stretch;
   }
   #adminNavigation .submenu a{
-    display:flex;
+    display:flex !important;
     align-items:center;
     justify-content:center;
+    box-sizing:border-box;
     min-width:0;
-    min-height:40px;
-    white-space:normal;
+    min-height:36px !important;
+    margin:0 !important;
+    padding:6px 7px !important;
+    white-space:normal !important;
     overflow-wrap:anywhere;
     text-align:center;
+    line-height:1.2 !important;
+    font-size:12px !important;
+    border-radius:8px;
   }
 }
 @media(max-width:360px){
-  #adminNavigation .submenu{grid-template-columns:1fr}
+  #adminNavigation .submenu a{font-size:11px !important;min-height:34px !important;padding:5px !important}
 }
 
 </style>
