@@ -456,13 +456,6 @@ function auditCard(root,title,detail,kind){
  d.append(left,status);root.append(d);
 }
 let functionalAuditText='';
-function auditFragmentTarget(raw,knownIds){
- if(typeof raw!=='string'||!raw.startsWith('#')||raw==='#')return null;
- let id;
- try{id=decodeURIComponent(raw.slice(1));}
- catch(e){return {id:raw.slice(1),invalid:true};}
- return knownIds.has(id)?null:{id,invalid:false};
-}
 function auditResolvePageTarget(fromPath,raw,knownPages,siteOrigin,siteBasePath){
  if(typeof raw!=='string'||!raw.trim()||/^(?:mailto:|tel:|javascript:|data:|blob:)/i.test(raw.trim()))return {skip:true};
  let url;
@@ -559,7 +552,6 @@ async function runFunctionalAudit(){
     try{const u=new URL(raw,page.url);if(u.origin!==location.origin)continue;const key=u.href;if(!assetQueue.has(key))assetQueue.set(key,{url:key,from:page.file.path,kind:el.tagName.toLowerCase()});}
     catch(e){}
    }
-   const knownIds=new Set(ids);
    for(const a of doc.querySelectorAll('a[href]')){
     const raw=a.getAttribute('href');if(!raw)continue;
     const target=auditResolvePageTarget(page.file.path,raw,knownPages,location.origin,location.pathname.slice(0,location.pathname.lastIndexOf('/')+1));
