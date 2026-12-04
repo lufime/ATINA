@@ -160,17 +160,23 @@
 
  const stickyHeaderObserver=typeof ResizeObserver==='function'?new ResizeObserver(syncStickyPanelClearance):null;
  let observedStickyHeader=null;
+ let observedHeaderContent=null;
  const bindStickyHeader=()=>{
   const header=stickyHeader();
   if(header&&header!==observedStickyHeader){
    observedStickyHeader=header;
    stickyHeaderObserver?.observe(header);
+   if(observedHeaderContent)observedHeaderContent.disconnect();
+   observedHeaderContent=new MutationObserver(syncStickyPanelClearance);
+   // As pistas podem mudar de texto/linhas sem substituir o painel.
+   // Observar o conteúdo garante nova medição mesmo em alterações internas.
+   observedHeaderContent.observe(header,{childList:true,subtree:true,characterData:true,attributes:true});
   }
   syncStickyPanelClearance();
  };
  const stickyHeaderBinder=new MutationObserver(bindStickyHeader);
  const stickyHeaderHost=game.querySelector(':scope > .card')||game;
- stickyHeaderBinder.observe(stickyHeaderHost,{childList:true});
+ stickyHeaderBinder.observe(stickyHeaderHost,{childList:true,subtree:true});
  bindStickyHeader();
 
  const originalClueSync=window.atinaSyncClueVisibility;
