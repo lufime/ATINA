@@ -41,7 +41,9 @@ test('the active clue carousel stays directly below the game clock', () => {
 test('clue carousel stays horizontal and answer flow scrolls smoothly between stages', () => {
   assert.match(navigation, /reel\.scrollTo\(\{left,behavior:/);
   assert.match(navigation, /const cluePanel=game\.querySelector\('#atinaClueCarousel'\)/);
-  assert.match(navigation, /const visibleTop=clueRect\?Math\.max\(0,clueRect\.bottom\)\+12:12/);
+  assert.match(navigation, /const readingAreaTop=\(\)=>\{/);
+  assert.match(navigation, /header\.getBoundingClientRect\(\)\.bottom\)\+12/);
+  assert.match(navigation, /const visibleTop=readingAreaTop\(\)/);
   assert.doesNotMatch(navigation, /const clock=game\.querySelector\('\.atina-clock-face'\)/);
   assert.match(navigation, /if\(active\|\|!visible\(game\)\)return/);
   assert.match(navigation, /scrollTo\(feedback\)/);
