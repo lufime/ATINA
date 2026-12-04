@@ -507,3 +507,50 @@ test('auditoria aceita estados ARIA válidos sem regiões ocultas problemáticas
 test('auditoria funcional integra a validação de estados ARIA e foco oculto', () => {
   assert.ok(html.includes('auditAriaStatesAndHiddenFocus(doc)'));
 });
+
+
+function loadInteractiveAriaSemanticsAudit() {
+  const match = html.match(/function auditInteractiveAriaSemantics\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match, 'helper de semântica dos estados ARIA interativos não encontrado');
+  return new Function(match[0] + '; return auditInteractiveAriaSemantics;')();
+}
+
+test('auditoria deteta estados ARIA aplicados a roles incompatíveis', () => {
+  const audit = loadInteractiveAriaSemanticsAudit();
+  const invalidPressed = mockElement('div', {'aria-pressed': 'true'});
+  const invalidChecked = mockElement('div', {'aria-checked': 'true', role: 'button'});
+  const invalidSelected = mockElement('button', {'aria-selected': 'true'});
+  const doc = {querySelectorAll(selector) { return selector.includes('aria-pressed') ? [invalidPressed, invalidChecked, invalidSelected] : []; }};
+  const issues = audit(doc);
+  assert.equal(issues.length, 3);
+  assert.ok(issues.every(issue => issue.status === 'AVISO'));
+  assert.ok(issues.some(issue => /aria-pressed/.test(issue.detail)));
+  assert.ok(issues.some(issue => /aria-checked/.test(issue.detail)));
+  assert.ok(issues.some(issue => /aria-selected/.test(issue.detail)));
+});
+
+test('auditoria reconhece semântica nativa e roles ARIA compatíveis', () => {
+  const audit = loadInteractiveAriaSemanticsAudit();
+  const button = mockElement('button', {'aria-pressed': 'true'});
+  const checkbox = mockElement('div', {role: 'checkbox', 'aria-checked': 'true'});
+  const tab = mockElement('div', {role: 'tab', 'aria-selected': 'true'});
+  const disclosure = mockElement('button', {'aria-expanded': 'false'});
+  const doc = {querySelectorAll(selector) { return selector.includes('aria-pressed') ? [button, checkbox, tab, disclosure] : []; }};
+  assert.equal(audit(doc).length, 0);
+});
+
+test('auditoria alerta quando aria-disabled não corresponde ao estado nativo', () => {
+  const audit = loadInteractiveAriaSemanticsAudit();
+  const ariaOnly = mockElement('button', {'aria-disabled': 'true'});
+  const contradictory = mockElement('input', {type: 'text', disabled: '', 'aria-disabled': 'false'});
+  const doc = {querySelectorAll(selector) { return selector.includes('aria-disabled') ? [ariaOnly, contradictory] : []; }};
+  const issues = audit(doc);
+  assert.equal(issues.length, 2);
+  assert.ok(issues.every(issue => issue.status === 'AVISO'));
+  assert.ok(issues.some(issue => /não desativa por si só/.test(issue.detail)));
+  assert.ok(issues.some(issue => /continua desativado/.test(issue.detail)));
+});
+
+test('auditoria funcional integra a semântica dos estados ARIA interativos', () => {
+  assert.ok(html.includes('auditInteractiveAriaSemantics(doc)'));
+});
