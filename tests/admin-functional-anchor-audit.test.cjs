@@ -708,8 +708,10 @@ test('auditoria aceita diálogo modal com ação focável', () => {
 test('auditoria valida aria-activedescendant e a pertença do alvo ao componente', () => {
   const audit = loadCompositeWidgetKeyboardFocusAudit();
   const listbox = mockElement('div', {id: 'lista', role: 'listbox', tabindex: '0', 'aria-activedescendant': 'externa'});
-  const option = mockElement('div', {id: 'externa', role: 'option'});
-  const issues = audit(compositeDoc([listbox, option], [['externa', option]]));
+  const internal = mockElement('div', {id: 'interna', role: 'option'});
+  const external = mockElement('div', {id: 'externa', role: 'option'});
+  internal.parentElement = listbox;
+  const issues = audit(compositeDoc([listbox, internal, external], [['interna', internal], ['externa', external]]));
   assert.ok(issues.some(issue => /não identifica uma opção pertencente/.test(issue.detail)));
 });
 
