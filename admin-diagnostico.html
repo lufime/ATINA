@@ -1197,7 +1197,7 @@ function buildCorrectionPrompt(items,sourceByPath){
  ].join('\n');
 }
 function setCorrectionPrompt(value){
- correctionPromptText=String(value||'');
+ correctionPromptText=redactSecrets(String(value||''));
  $('correctionPrompt').value=correctionPromptText;
  $('copyCorrectionPrompt').disabled=!correctionPromptText;
  $('downloadCorrectionPrompt').disabled=!correctionPromptText;
