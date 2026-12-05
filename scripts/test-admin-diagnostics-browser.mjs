@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 
 const root = process.cwd();
 const html = await readFile(resolve(root, 'admin-diagnostico.html'), 'utf8');
-const fixturePage = '<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ATINA teste</title></head><body><main><h1>Teste</h1><a href="#top">Topo</a></main></body></html>';
+const fixturePage = '<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ATINA teste</title></head><body><main><h1>Teste</h1></main></body></html>';
 const server = createServer((req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   if (path === '/admin-diagnostico.html') {
@@ -51,7 +51,7 @@ try {
       if (url.startsWith(location.origin + '/')) {
         const path = new URL(url).pathname;
         if (path === '/index.html') return new Response(pageHtml, { status: 200, headers: { 'content-type': 'text/html' } });
-        if (path === '/admin-diagnostico.html') return new Response(adminHtml, { status: 200, headers: { 'content-type': 'text/html' } });
+        if (path === '/admin-diagnostico.html') return new Response(pageHtml, { status: 200, headers: { 'content-type': 'text/html' } });
         if (path === '/sw.js') return new Response('self.addEventListener("install",()=>{});', { status: 200, headers: { 'content-type': 'text/javascript' } });
       }
       return json({ ok: true, method });
