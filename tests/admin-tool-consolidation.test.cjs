@@ -14,6 +14,7 @@ test('centro de diagnóstico concentra consulta, filtros, seleção e partilha d
   for (const id of ['reportStats', 'reportNicknameFilter', 'reportStatusFilter', 'reportCategoryFilter', 'reportsSelectVisible', 'shareSelectedReports', 'loadErrors', 'reportsList']) {
     assert.match(diagnostic, new RegExp('id="' + id + '"'));
   }
+  assert.match(diagnostic, /id="errors" data-panel="errors"/);
   assert.match(diagnostic, /function loadReports\(\)/);
   assert.match(diagnostic, /function renderReports\(\)/);
   assert.match(diagnostic, /shareReportsWithChatGPT\(reports\)/);
