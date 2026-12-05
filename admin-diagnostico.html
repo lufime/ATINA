@@ -1684,7 +1684,7 @@ async function runFullAudit(){
    setStatus('fullAuditStatus',stage.label+' em execução…');
    await stage.run();
    const result=$(stage.status).textContent||'';
-   if(/não concluída|interrompida|falha|não foi possível/i.test(result))failures.push(stage.label+': '+result);
+   if(/não concluída|interrompida|falha (?:ao|na|no)|não foi possível/i.test(result))failures.push(stage.label+': '+result);
   }
   $('makePlan').click();
   if(failures.length){
