@@ -6,31 +6,157 @@
 <meta name="theme-color" content="#14243a">
 <title>ATINA · Centro de diagnóstico, análise e correção</title>
 <style>
-:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#0b1421;color:#f3f0e8;--panel:#14243a;--line:#36516e;--gold:#d3ad68;--muted:#aab6c5}
-*{box-sizing:border-box}body{margin:0;padding:14px 10px 32px;background:radial-gradient(ellipse at top,#1b3049,#0b1421 65%)}main{max-width:900px;margin:auto}
-header,.panel{background:#122238;border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:21px;margin:0}h2{font-size:17px;color:var(--gold);margin:0 0 10px}p,.muted{color:var(--muted);font-size:13px;line-height:1.45}
-button,a.action{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 12px;border:1px solid var(--gold);border-radius:10px;background:var(--gold);color:#18212c;font-weight:800;font-size:13px;text-decoration:none;cursor:pointer}
-button.secondary,a.secondary{background:#20374f;color:#f3f0e8;border-color:#456078}button:disabled{opacity:.5;cursor:wait}
-input{display:block;width:100%;min-height:43px;padding:10px;border:1px solid #456078;border-radius:9px;background:#0b1d2d;color:white;font:inherit;margin:6px 0 12px}
-label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.stat,.item{background:#0b1d2d;border:1px solid #36516e;border-radius:10px;padding:10px}.stat strong{display:block;color:var(--gold);font-size:22px}.stat span{font-size:12px;color:var(--muted)}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:3px 0 8px}.tabs button{flex:0 0 auto;background:#20374f;color:#f3f0e8;border-color:#456078}.tabs button[aria-selected=true]{background:var(--gold);color:#18212c;border-color:var(--gold)}
-.hidden{display:none!important}.status{padding:10px;border:1px solid #456078;border-radius:9px;background:#0b1d2d;font-size:13px;white-space:pre-wrap}
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;margin:7px 0}.item small{display:block;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}.ok{color:#70d6a2}.warn{color:#f0c36b}.fail{color:#ff8e8e}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;background:#081522;border:1px solid #36516e;border-radius:9px;padding:10px;font:12px/1.5 ui-monospace,monospace}
-.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{flex:1 1 160px}
-@media(max-width:520px){body{padding:7px 6px 24px}header,.panel{padding:11px 9px;margin:7px 0}h1{font-size:18px}.item{grid-template-columns:1fr}.actions button{flex:1 1 100%}}
-.graph-tools{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,220px) auto;gap:8px;align-items:end;margin:10px 0}.graph-tools input,.graph-tools select{margin:0;min-width:0}.graph-wrap{overflow:auto;background:#081522;border:1px solid #36516e;border-radius:10px;padding:8px;min-height:220px}.dependency-graph{display:block;min-width:680px;width:100%;height:auto}.dependency-graph text{font:11px system-ui;fill:#f3f0e8}.dependency-graph .edge{stroke:#7890a8;stroke-width:1.4;opacity:.72}.dependency-graph .edge.import{stroke:#70b7ff}.dependency-graph .edge.dynamic{stroke:#d3ad68;stroke-dasharray:5 4}.dependency-graph .edge.event{stroke:#70d6a2}.dependency-graph .edge.asset{stroke:#aab6c5}.dependency-graph .node rect{fill:#142b43;stroke:#58728e;stroke-width:1.2;rx:7}.dependency-graph .node.entry rect{stroke:#d3ad68;stroke-width:2}.dependency-graph .node.event rect{stroke:#70d6a2}.dependency-graph .node text{pointer-events:none}.dependency-paths{display:grid;gap:8px;margin-top:8px}.dependency-path{border:1px solid var(--border);border-radius:8px;padding:9px;background:var(--panel)}.dependency-path strong{display:block}.dependency-path small{display:block;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.dependency-paths-controls{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,220px);gap:8px;margin:10px 0}.dependency-paths-controls select{margin:0;min-width:0}@media(max-width:650px){.dependency-paths-controls{grid-template-columns:1fr}}.graph-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}.graph-legend span:before{content:'';display:inline-block;width:17px;border-top:3px solid currentColor;margin:0 5px 3px 0}.graph-detail{max-height:260px;overflow:auto;margin-top:8px}@media(max-width:650px){.graph-tools{grid-template-columns:1fr}.graph-tools button{width:100%}}
-.challenge-item{background:#0b1d2d;border:1px solid #36516e;border-radius:10px;padding:12px;margin:9px 0}.challenge-meta{font-size:12px;color:var(--muted);line-height:1.45;margin:7px 0}.challenge-item label{margin:10px 0 5px}.challenge-item input,.challenge-item select,.challenge-item textarea{margin:5px 0 10px}.challenge-item button{width:100%;margin:7px 0}.danger{background:#9d3434!important;color:#fff!important;border-color:#c45a5a!important}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.form-grid input,.form-grid select{margin:5px 0}.form-grid label{margin:5px 0}</style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#08111f;color:#edf3fb;--bg:#08111f;--surface:#101e31;--surface-2:#15263c;--surface-3:#1b304a;--line:#263d58;--line-soft:#1d3048;--gold:#e5b968;--gold-strong:#f0c979;--muted:#9aabc0;--muted-2:#71859e;--green:#62d5a0;--red:#ff8585;--blue:#79baff}
+*{box-sizing:border-box}
+body{margin:0;padding:22px clamp(12px,2.4vw,34px) 48px;background:radial-gradient(ellipse at 12% -10%,#1d3858 0,transparent 36%),radial-gradient(ellipse at 100% 0,#182a43 0,transparent 30%),var(--bg);min-height:100vh}
+main{max-width:1600px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 2px 22px;border-bottom:1px solid var(--line-soft);margin-bottom:22px}
+header h1{font-size:20px;letter-spacing:-.035em;margin:0;font-weight:800}
+header p{margin:5px 0 0;color:var(--muted);font-size:12px}
+header>div:first-child{display:flex;align-items:center;gap:12px}
+header>div:first-child:before{content:"A";display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#f2d18a,#bb8740);color:#182438;font-size:21px;font-weight:900;box-shadow:0 7px 22px #d4a85830}
+h2{font-size:16px;letter-spacing:-.02em;color:#f1d49a;margin:0 0 10px}
+h3{font-size:13px;color:#dce7f5}
+p,.muted{color:var(--muted);font-size:13px;line-height:1.55}
+button,a.action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:10px 14px;border:1px solid #d5ac64;border-radius:10px;background:linear-gradient(135deg,#edca83,#d6a957);color:#1b2635;font-weight:800;font-size:12px;text-decoration:none;cursor:pointer;transition:transform .16s ease,filter .16s ease,border-color .16s ease}
+button:hover,a.action:hover{filter:brightness(1.07);transform:translateY(-1px)}
+button.secondary,a.secondary{background:#1b3049;color:#dce8f6;border-color:#36516e}
+button:disabled{opacity:.48;cursor:wait;transform:none}
+input,select,textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid #344d6a;border-radius:9px;background:#0a1728;color:#edf3fb;font:inherit;margin:6px 0 12px;accent-color:var(--gold)}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--gold-strong);outline-offset:2px}
+label{display:block;font-size:12px;font-weight:700;color:#d7e2ef;margin:10px 0 5px}
+.hidden{display:none!important}
+.status{padding:12px 14px;border:1px solid #2d4562;border-radius:10px;background:#0b192a;font-size:12px;line-height:1.55;white-space:pre-wrap;color:#c5d3e4}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.stat,.item{background:linear-gradient(145deg,#13253b,#0d1a2b);border:1px solid var(--line);border-radius:12px;padding:13px}
+.stat strong{display:block;color:var(--gold-strong);font-size:23px;letter-spacing:-.04em}
+.stat span{font-size:11px;color:var(--muted)}
+.tabs{display:grid;gap:5px;padding:0}
+.tabs button{width:100%;justify-content:flex-start;text-align:left;min-height:43px;padding:10px 12px;background:transparent;color:#aebed1;border:1px solid transparent;border-radius:9px;font-size:12px;font-weight:650}
+.tabs button:before{content:attr(data-symbol);display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border-radius:7px;background:#1a3049;color:#d5b675;font-size:13px}
+.tabs button:hover{background:#152840;color:#fff;transform:none}
+.tabs button[aria-selected=true]{background:linear-gradient(90deg,#2c3b4e,#1a2b40);border-color:#6d5b3b;color:#ffe0a2;box-shadow:inset 3px 0 #e5b968}
+.tabs button[aria-selected=true]:before{background:#e5b968;color:#1a2636}
+.workspace-shell{display:grid;grid-template-columns:238px minmax(0,1fr);gap:22px;align-items:start}
+.sidebar{position:sticky;top:18px;display:flex;flex-direction:column;gap:14px;padding:14px;background:rgba(13,26,43,.9);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 48px #0002}
+.sidebar-brand{padding:5px 7px 12px;border-bottom:1px solid var(--line-soft)}
+.sidebar-brand strong{display:block;font-size:12px;letter-spacing:.08em;color:#f1d49a;text-transform:uppercase}
+.sidebar-brand span{display:block;color:var(--muted-2);font-size:10px;margin-top:5px}
+.sidebar-label{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#71869f;padding:0 8px;margin-bottom:-7px}
+.sidebar-note{border:1px solid #5b4b32;background:#2b261f;border-radius:10px;padding:11px;color:#d9c49e;font-size:10px;line-height:1.5}
+.workspace-main{min-width:0}
+.workspace-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:2px 0 17px;padding:4px 2px}
+.eyebrow{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#c6a76c;font-weight:800;margin:0 0 7px}
+.workspace-intro h2{font-size:25px;line-height:1.15;letter-spacing:-.045em;color:#f2f6fb;margin:0}
+.workspace-intro p{max-width:690px;margin:7px 0 0;font-size:12px}
+.workspace-pills{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:#102239;color:#b9c9dc;font-size:10px;white-space:nowrap}
+.pill:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+.overview-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:15px}
+.overview-card{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#142941,#0d1b2c)}
+.overview-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#263b52;color:#f0ca80;font-size:15px}
+.overview-card strong{display:block;font-size:11px;color:#e5edf7}
+.overview-card span{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+.panel{background:linear-gradient(155deg,rgba(18,34,54,.98),rgba(12,25,42,.98));border:1px solid var(--line);border-radius:15px;padding:clamp(15px,2vw,24px);margin:0 0 14px;box-shadow:0 14px 40px #00000017;min-width:0}
+.panel>p:first-of-type{max-width:980px}
+.panel h2:not(:first-child){margin-top:22px;padding-top:16px;border-top:1px solid var(--line-soft)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.actions button{flex:1 1 155px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:start;margin:8px 0}
+.item small{display:block;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.ok{color:var(--green)}.warn{color:#f0c36b}.fail{color:var(--red)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;background:#081421;border:1px solid #2b425d;border-radius:10px;padding:14px;font:11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:#c8d6e7}
+.run-hero{position:relative;overflow:hidden;padding:18px;border:1px solid #78613d;border-radius:13px;background:radial-gradient(ellipse at 100% 0,#66502b55,transparent 45%),linear-gradient(120deg,#26354a,#17283d 65%,#202c3b);margin:14px 0}
+.run-hero:after{content:"";position:absolute;right:-30px;top:-60px;width:180px;height:180px;border:1px solid #e6bd7140;border-radius:50%;box-shadow:0 0 0 22px #e6bd7109,0 0 0 44px #e6bd7107;pointer-events:none}
+.run-hero-head{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.run-hero h3{margin:0 0 5px;font-size:15px;color:#fff0d0}
+.run-hero p{margin:0;font-size:11px;max-width:640px}
+.run-hero #runFullAudit{min-width:245px;position:relative;z-index:2}
+.audit-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px;position:relative;z-index:1}
+.audit-stage{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #536078;border-radius:9px;background:#0d1b2dcc;min-width:0}
+.audit-stage-index{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:8px;background:#263a51;color:#d4b77f;font-size:10px;font-weight:800}
+.audit-stage strong{display:block;font-size:10px;color:#cbd8e7}
+.audit-stage small{display:block;font-size:9px;color:#8498b0;margin-top:3px}
+.audit-stage[data-stage-state=running]{border-color:#d7ad61;background:#3b3225}
+.audit-stage[data-stage-state=running] .audit-stage-index{background:#e4ba6c;color:#172334}
+.audit-stage[data-stage-state=done]{border-color:#39775f}
+.audit-stage[data-stage-state=done] .audit-stage-index{background:#27644d;color:#d9ffed}
+.audit-stage[data-stage-state=failed]{border-color:#8b4848}
+.audit-stage[data-stage-state=failed] .audit-stage-index{background:#873f3f;color:#fff}
+#fullAuditStatus{margin-top:10px}
+.graph-tools{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,220px) auto;gap:8px;align-items:end;margin:10px 0}
+.graph-tools input,.graph-tools select{margin:0;min-width:0}
+.graph-wrap{overflow:auto;background:#081522;border:1px solid #36516e;border-radius:10px;padding:8px;min-height:220px}
+.dependency-graph{display:block;min-width:680px;width:100%;height:auto}
+.dependency-graph text{font:11px system-ui;fill:#f3f0e8}
+.dependency-graph .edge{stroke:#7890a8;stroke-width:1.4;opacity:.72}
+.dependency-graph .edge.import{stroke:#70b7ff}.dependency-graph .edge.dynamic{stroke:#d3ad68;stroke-dasharray:5 4}.dependency-graph .edge.event{stroke:#70d6a2}.dependency-graph .edge.asset{stroke:#aab6c5}
+.dependency-graph .node rect{fill:#142b43;stroke:#58728e;stroke-width:1.2;rx:7}
+.dependency-graph .node.entry rect{stroke:#d3ad68;stroke-width:2}.dependency-graph .node.event rect{stroke:#70d6a2}.dependency-graph .node text{pointer-events:none}
+.dependency-paths{display:grid;gap:8px;margin-top:8px}
+.dependency-path{border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--surface)}
+.dependency-path strong{display:block}.dependency-path small{display:block;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.dependency-paths-controls{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,220px);gap:8px;margin:10px 0}
+.dependency-paths-controls select{margin:0;min-width:0}
+.graph-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}
+.graph-legend span:before{content:"";display:inline-block;width:17px;border-top:3px solid currentColor;margin:0 5px 3px 0}
+.graph-detail{max-height:260px;overflow:auto;margin-top:8px}
+.challenge-item{background:#0b1d2d;border:1px solid #36516e;border-radius:10px;padding:12px;margin:9px 0}
+.challenge-meta{font-size:12px;color:var(--muted);line-height:1.45;margin:7px 0}
+.challenge-item label{margin:10px 0 5px}
+.challenge-item input,.challenge-item select,.challenge-item textarea{margin:5px 0 10px}
+.challenge-item button{width:100%;margin:7px 0}
+.danger{background:#9d3434!important;color:#fff!important;border-color:#c45a5a!important}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.form-grid input,.form-grid select{margin:5px 0}
+.form-grid label{margin:5px 0}
+@media(max-width:980px){.workspace-shell{grid-template-columns:190px minmax(0,1fr);gap:14px}.workspace-intro h2{font-size:22px}}
+@media(max-width:720px){body{padding:12px 10px 32px}header{margin-bottom:15px;padding-bottom:15px}.workspace-shell{grid-template-columns:1fr;gap:12px}.sidebar{position:static;padding:10px;gap:9px}.sidebar-brand{display:none}.sidebar-label,.sidebar-note{display:none}.tabs{display:flex;overflow-x:auto;gap:6px;padding:0 0 3px}.tabs button{width:auto;flex:0 0 auto;min-height:39px;padding:8px 10px}.tabs button:before{display:none}.workspace-intro{display:block;margin:4px 0 12px}.workspace-pills{justify-content:flex-start;margin-top:10px}.overview-strip{grid-template-columns:1fr 1fr}.overview-card:last-child{grid-column:1/-1}.run-hero-head{display:block}.run-hero #runFullAudit{width:100%;margin-top:12px;min-width:0}.audit-stages{grid-template-columns:1fr}.graph-tools,.dependency-paths-controls{grid-template-columns:1fr}.graph-tools button{width:100%}.panel{padding:14px 12px}.item{grid-template-columns:1fr}}
+@media(max-width:420px){.overview-strip{grid-template-columns:1fr}.overview-card:last-child{grid-column:auto}.workspace-intro h2{font-size:21px}header h1{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body><main>
-<header><div><h1>ATINA · Análise e manutenção</h1><p style="margin:4px 0 0">Área única de análise técnica, erros, cópias e melhorias</p></div><button id="logout" class="secondary hidden" type="button">Terminar sessão</button></header>
+<header><div><div><h1>ATINA · Centro de inteligência técnica</h1><p>Diagnóstico, qualidade, segurança e plano de melhoria do projeto</p></div></div><button id="logout" class="secondary hidden" type="button">Terminar sessão</button></header>
 <section class="panel" id="loginPanel"><h2>Acesso administrativo</h2><p>Entra com a conta autorizada para consultar dados de produção.</p><label for="email">Email</label><input id="email" type="email" autocomplete="username"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password"><button id="login" type="button">Entrar</button><p id="loginStatus" class="status" role="status">Aguardando autenticação.</p></section>
 <div id="workspace" class="hidden">
-<nav class="tabs" aria-label="Áreas da ferramenta"><button data-tab="diagnosis" aria-selected="true">Diagnóstico</button><button data-tab="errors" aria-selected="false">Erros</button><button data-tab="backup" aria-selected="false">Cópias</button><button data-tab="actions" aria-selected="false">Plano de correção</button><button data-tab="codeAudit" aria-selected="false">Auditoria de código</button><button data-tab="functionalAudit" aria-selected="false">Auditoria funcional</button><button data-tab="securityAudit" aria-selected="false">Segurança Supabase</button></nav>
+<div class="workspace-shell">
+<aside class="sidebar" aria-label="Navegação do centro de análise">
+<div class="sidebar-brand"><strong>ATINA · Control room</strong><span>Centro de análise e manutenção</span></div>
+<div class="sidebar-label">Áreas de trabalho</div>
+<nav class="tabs" aria-label="Áreas da ferramenta">
+<button data-tab="diagnosis" data-symbol="◉" aria-selected="true">Visão geral</button>
+<button data-tab="codeAudit" data-symbol="⌘" aria-selected="false">Código e arquitetura</button>
+<button data-tab="functionalAudit" data-symbol="↗" aria-selected="false">Auditoria funcional</button>
+<button data-tab="errors" data-symbol="!" aria-selected="false">Reports de erros</button>
+<button data-tab="actions" data-symbol="✓" aria-selected="false">Plano de correção</button>
+<button data-tab="backup" data-symbol="▣" aria-selected="false">Cópias e exportação</button>
+<button data-tab="securityAudit" data-symbol="◇" aria-selected="false">Segurança Supabase</button>
+</nav>
+<div class="sidebar-note"><strong>AMBIENTE DE PRODUÇÃO</strong><br>As análises são de leitura. Alterações no Supabase exigem autorização explícita.</div>
+</aside>
+<div class="workspace-main">
+<div class="workspace-intro">
+<div><p class="eyebrow">Painel de controlo · ATINA</p><h2>Centro de análise e melhoria</h2><p>Uma visão central para avaliar o estado técnico, encontrar problemas e preparar correções verificáveis.</p></div>
+<div class="workspace-pills"><span class="pill">Análise read-only</span><span class="pill">GitHub · main</span></div>
+</div>
+<div class="overview-strip" aria-label="Capacidades principais">
+<div class="overview-card"><span class="overview-icon">◉</span><div><strong>Diagnóstico integral</strong><span>3 etapas encadeadas</span></div></div>
+<div class="overview-card"><span class="overview-icon">⌘</span><div><strong>Análise estrutural</strong><span>Código, dependências e qualidade</span></div></div>
+<div class="overview-card"><span class="overview-icon">↗</span><div><strong>Relatórios acionáveis</strong><span>Plano, exportação e partilha</span></div></div>
+</div>
 
-<section class="panel" data-panel="diagnosis"><h2>Diagnóstico completo</h2><p>Executa uma análise integral do jogo: diagnóstico do ambiente, auditoria profunda do código e auditoria funcional do site. As verificações são de leitura. A secção de segurança Supabase mantém indicadores históricos e uma consulta SQL manual; não é executada automaticamente.</p><button id="runFullAudit" type="button" style="width:100%;margin:8px 0">Executar análise integral e gerar plano</button><p id="fullAuditStatus" class="status" role="status">A análise integral executa as três auditorias por ordem e prepara automaticamente o plano unificado. Não altera código, dados ou publicação.</p><div class="actions"><button id="runDiagnosis" type="button">Executar apenas diagnóstico</button><button id="copyReport" class="secondary" type="button" disabled>Copiar relatório</button><button id="downloadDiagReport" class="secondary" type="button" disabled>Descarregar relatório</button></div><button id="shareChatGPT" type="button" style="width:100%;margin-top:8px">Partilhar análise com ChatGPT</button><p id="chatgptShareStatus" class="status" role="status">Cria uma ligação temporária segura para o relatório. Depois copia a instrução e cola-a numa conversa do ChatGPT.</p><a id="openChatGPTManual" class="action secondary hidden" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir ChatGPT</a><textarea id="chatGPTSharePrompt" class="hidden" rows="6" readonly spellcheck="false" aria-label="Instrução com ligação segura para o ChatGPT" style="width:100%;margin-top:8px"></textarea><button id="copyChatGPTSharePrompt" class="secondary hidden" type="button" style="width:100%;margin-top:8px">Copiar instrução para ChatGPT</button><div class="actions" style="margin-top:8px"><button id="copyChatGPTPackage" class="secondary" type="button">Copiar pacote</button><button id="downloadChatGPTPackage" class="secondary" type="button">Descarregar pacote</button></div><p id="diagStatus" class="status" role="status">Ainda não foi executado.</p><div class="grid" id="diagStats"></div><div id="diagItems"></div><h2 style="margin-top:16px">Relatório técnico</h2><pre id="diagReport">Sem relatório.</pre></section>
+<section class="panel" data-panel="diagnosis">
+<div class="run-hero">
+<div class="run-hero-head"><div><p class="eyebrow">Execução principal</p><h3>Análise integral do projeto</h3><p>Executa as três auditorias em sequência, acompanha cada etapa e gera automaticamente um plano unificado de correção.</p></div><button id="runFullAudit" type="button">▶ Executar análise integral</button></div>
+<div class="audit-stages" id="fullAuditStages" aria-label="Etapas da análise integral">
+<div class="audit-stage" data-stage="diagnosis" data-stage-state="idle"><span class="audit-stage-index">01</span><div><strong>Ambiente e diagnóstico</strong><small>A aguardar execução</small></div></div>
+<div class="audit-stage" data-stage="code" data-stage-state="idle"><span class="audit-stage-index">02</span><div><strong>Código e arquitetura</strong><small>A aguardar execução</small></div></div>
+<div class="audit-stage" data-stage="functional" data-stage-state="idle"><span class="audit-stage-index">03</span><div><strong>Validação funcional</strong><small>A aguardar execução</small></div></div>
+</div>
+</div>
+<h2>Estado da execução</h2>
+<p id="fullAuditStatus" class="status" role="status">A análise integral executa as três auditorias por ordem e prepara automaticamente o plano unificado. Não altera código, dados ou publicação.</p><div class="actions"><button id="runDiagnosis" type="button">Executar apenas diagnóstico</button><button id="copyReport" class="secondary" type="button" disabled>Copiar relatório</button><button id="downloadDiagReport" class="secondary" type="button" disabled>Descarregar relatório</button></div><button id="shareChatGPT" type="button" style="width:100%;margin-top:8px">Partilhar análise com ChatGPT</button><p id="chatgptShareStatus" class="status" role="status">Cria uma ligação temporária segura para o relatório. Depois copia a instrução e cola-a numa conversa do ChatGPT.</p><a id="openChatGPTManual" class="action secondary hidden" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir ChatGPT</a><textarea id="chatGPTSharePrompt" class="hidden" rows="6" readonly spellcheck="false" aria-label="Instrução com ligação segura para o ChatGPT" style="width:100%;margin-top:8px"></textarea><button id="copyChatGPTSharePrompt" class="secondary hidden" type="button" style="width:100%;margin-top:8px">Copiar instrução para ChatGPT</button><div class="actions" style="margin-top:8px"><button id="copyChatGPTPackage" class="secondary" type="button">Copiar pacote</button><button id="downloadChatGPTPackage" class="secondary" type="button">Descarregar pacote</button></div><p id="diagStatus" class="status" role="status">Ainda não foi executado.</p><div class="grid" id="diagStats"></div><div id="diagItems"></div><h2 style="margin-top:16px">Relatório técnico</h2><pre id="diagReport">Sem relatório.</pre></section>
 <section class="panel hidden" id="errors" data-panel="errors">
 <h2>Reports de erros e triagem</h2>
 <p>Consulta, filtra e acompanha reports submetidos. Permite atualizar o estado e a nota interna, partilhar evidências com ChatGPT e, quando necessário, apagar um report após confirmação explícita.</p>
@@ -162,6 +288,8 @@ Esta ferramenta não executa a consulta nem altera a produção.</pre>
 <h2 style="margin-top:16px">Relatório funcional completo</h2><pre id="functionalAuditReport">Sem relatório.</pre>
 </section>
 <section class="panel hidden" data-panel="actions"><h2>Plano unificado de análise e correção</h2><p>Consolida os resultados do diagnóstico do jogo, auditoria de código, auditoria funcional e reports carregados. Distingue erros e avisos detetados de sinais heurísticos que exigem confirmação. As correções de código são preparadas no repositório, revistas e validadas por testes/CI; esta página não escreve diretamente nos ficheiros publicados nem altera a produção.</p><button id="makePlan" type="button">Gerar plano unificado de correção</button><div id="planList" class="status" aria-live="polite"></div><button id="downloadPlan" class="secondary" type="button" disabled>Descarregar plano completo</button></section>
+</div>
+</div>
 </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1683,22 +1811,33 @@ async function runCodeAudit(){
 $('runCodeAudit').addEventListener('click',runCodeAudit);
 $('copyCodeAudit').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(codeAuditText);setStatus('codeAuditStatus','Relatório copiado.');}catch(e){setStatus('codeAuditStatus','Não foi possível copiar automaticamente; seleciona o relatório.');}});
 
+function setFullAuditStage(id,state,message){
+ const node=document.querySelector('[data-stage="'+id+'"]');
+ if(!node)return;
+ node.dataset.stageState=state;
+ const label=node.querySelector('small');
+ if(label)label.textContent=message;
+}
 async function runFullAudit(){
  const button=$('runFullAudit');
  if(button.disabled)return;
  button.disabled=true;
  const stages=[
-  {label:'Diagnóstico do ambiente',run:runDiagnosis,status:'diagStatus'},
-  {label:'Auditoria profunda de código',run:runCodeAudit,status:'codeAuditStatus'},
-  {label:'Auditoria funcional do site',run:runFunctionalAudit,status:'functionalAuditStatus'}
+  {id:'diagnosis',label:'Diagnóstico do ambiente',run:runDiagnosis,status:'diagStatus'},
+  {id:'code',label:'Auditoria profunda de código',run:runCodeAudit,status:'codeAuditStatus'},
+  {id:'functional',label:'Auditoria funcional do site',run:runFunctionalAudit,status:'functionalAuditStatus'}
  ];
  const failures=[];
+ stages.forEach(stage=>setFullAuditStage(stage.id,'idle','A aguardar execução'));
  try{
   for(const stage of stages){
+   setFullAuditStage(stage.id,'running','Em execução…');
    setStatus('fullAuditStatus',stage.label+' em execução…');
    await stage.run();
    const result=$(stage.status).textContent||'';
-   if(/não concluída|interrompida|falha (?:ao|na|no)|não foi possível/i.test(result))failures.push(stage.label+': '+result);
+   const failed=/não concluída|interrompida|falha (?:ao|na|no)|não foi possível/i.test(result);
+   if(failed){failures.push(stage.label+': '+result);setFullAuditStage(stage.id,'failed','Execução por concluir');}
+   else setFullAuditStage(stage.id,'done','Concluída');
   }
   $('makePlan').click();
   if(failures.length){
@@ -1707,6 +1846,8 @@ async function runFullAudit(){
    setStatus('fullAuditStatus','Análise integral concluída: diagnóstico, auditoria de código e auditoria funcional executados. O plano unificado foi gerado automaticamente. Revê os resultados e confirma os sinais heurísticos antes de corrigir.');
   }
  }catch(error){
+  const active=document.querySelector('.audit-stage[data-stage-state="running"]');
+  if(active)setFullAuditStage(active.dataset.stage,'failed','Interrompida');
   setStatus('fullAuditStatus','A análise integral foi interrompida: '+error.message+'. Os relatórios já concluídos foram preservados; não foram feitas alterações.');
  }finally{
   button.disabled=false;
