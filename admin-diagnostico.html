@@ -621,6 +621,13 @@ function auditResolvePageTarget(fromPath,raw,knownPages,siteOrigin,siteBasePath)
  if(url.hash){try{fragment=decodeURIComponent(url.hash.slice(1));}catch(e){invalidFragment=true;fragment=url.hash.slice(1);}}
  return {skip:false,target:page||target,missingPage:!page,fragment,invalidFragment};
 }
+function auditPageFragments(doc){
+ const fragments=new Set([...doc.querySelectorAll('[id]')].map(el=>el.id).filter(Boolean));
+ const tabs=new Set([...doc.querySelectorAll('[data-admin-tab]')].map(el=>el.getAttribute('data-admin-tab')).filter(Boolean));
+ const panels=new Set([...doc.querySelectorAll('[data-tab-panel]')].map(el=>el.getAttribute('data-tab-panel')).filter(Boolean));
+ for(const tab of tabs)if(panels.has(tab))fragments.add(tab);
+ return fragments;
+}
 function auditControlAccessibility(doc){
  const issues=[];
  const controls=[...doc.querySelectorAll('input,select,textarea,button')];
@@ -808,8 +815,19 @@ function auditAriaStatesAndHiddenFocus(doc){
   }
  }
  const focusableSelector='a[href],area[href],button,input:not([type="hidden"]),select,textarea,iframe,[tabindex]';
+ const isHiddenByLayout=el=>{
+  let current=el;
+  while(current){
+   const classes=String(current.getAttribute('class')||'').split(/\\s+/);
+   if(current.getAttribute('hidden')!==null||current.getAttribute('inert')!==null||classes.includes('hidden'))return true;
+   current=current.parentElement||null;
+  }
+  return false;
+ };
  const isFocusable=el=>{
-  if(!el)return false;
+  if(!el||isHiddenByLayout(el))return false;
+  const tabindex=el.getAttribute('tabindex');
+  if(tabindex!==null&&Number.isFinite(Number(tabindex))&&Number(tabindex)<0)return false;
   const tag=String(el.tagName||'').toLowerCase();
   if(['button','input','select','textarea','a','area','iframe'].includes(tag)){
    if(el.getAttribute('disabled')!==null)return false;
@@ -817,7 +835,6 @@ function auditAriaStatesAndHiddenFocus(doc){
    if((tag==='a'||tag==='area')&&el.getAttribute('href')===null)return false;
    return true;
   }
-  const tabindex=el.getAttribute('tabindex');
   return tabindex!==null&&Number.isFinite(Number(tabindex))&&Number(tabindex)>=0;
  };
  for(const hidden of doc.querySelectorAll('[aria-hidden="true"]')){
@@ -1160,7 +1177,7 @@ async function runFunctionalAudit(){
   }
   const assetQueue=new Map();
   const knownPages=new Set(htmlFiles.map(file=>file.path));
-  const pageIdsByPath=new Map(pageResults.filter(result=>result.ok).map(result=>[result.file.path,new Set([...result.doc.querySelectorAll('[id]')].map(el=>el.id))]));
+  const pageIdsByPath=new Map(pageResults.filter(result=>result.ok).map(result=>[result.file.path,auditPageFragments(result.doc)]));
   for(const page of pageResults){
    if(!page.ok){add('pages',page.file.path,page.detail,'ERRO');continue;}
    add('pages',page.file.path,page.detail,'OK');
