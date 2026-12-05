@@ -364,7 +364,7 @@ test('auditoria não assinala controlos dentro de painéis ocultos pela classe h
   const hidden = mockElement('section', {'aria-hidden': 'true', class: 'panel hidden'});
   const select = mockElement('select', {});
   select.parentElement = hidden;
-  hidden.querySelectorAll = () => [select];
+  hidden.querySelectorAll = selector => selector === 'a[href],area[href],button,input:not([type="hidden"]),select,textarea,iframe,[tabindex]' ? [select] : [];
   const doc = {
     querySelectorAll(selector) {
       if (selector === '[aria-hidden="true"]') return [hidden];
@@ -379,7 +379,7 @@ test('auditoria não considera tabindex negativo um ponto de foco por teclado', 
   const region = mockElement('section', {'aria-hidden': 'true'});
   const select = mockElement('select', {tabindex: '-1'});
   select.parentElement = region;
-  region.querySelectorAll = () => [select];
+  region.querySelectorAll = selector => selector === 'a[href],area[href],button,input:not([type="hidden"]),select,textarea,iframe,[tabindex]' ? [select] : [];
   const doc = {
     querySelectorAll(selector) {
       if (selector === '[aria-hidden="true"]') return [region];
@@ -394,7 +394,7 @@ test('auditoria mantém aviso para controlos visíveis e alcançáveis dentro de
   const region = mockElement('section', {'aria-hidden': 'true'});
   const button = mockElement('button', {});
   button.parentElement = region;
-  region.querySelectorAll = () => [button];
+  region.querySelectorAll = selector => selector === 'a[href],area[href],button,input:not([type="hidden"]),select,textarea,iframe,[tabindex]' ? [button] : [];
   const doc = {
     querySelectorAll(selector) {
       if (selector === '[aria-hidden="true"]') return [region];
