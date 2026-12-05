@@ -40,6 +40,13 @@ try {
     window.fetch = async (input, init = {}) => {
       const url = String(input);
       const method = String(init.method || 'GET').toUpperCase();
+      if (url.includes('/functions/v1/atina-error-reports-admin') && method === 'GET') return json({ reports: [{
+        report_id: 'report-fixture-1', category: 'technical', status: 'new', nickname: 'Teste',
+        created_at: '2026-12-05T00:00:00.000Z', description: 'Erro simulado para validação do centro',
+        screenshot_url: null, game_version: 'fixture', game_area: 'admin', internal_note: ''
+      }] });
+      if (url.includes('/functions/v1/atina-error-reports-admin') && method === 'PATCH') return json({ report: { updated_at: '2026-12-05T00:01:00.000Z' } });
+      if (url.includes('/functions/v1/atina-error-reports-admin') && method === 'DELETE') return json({ screenshot_cleanup_warning: false });
       if (url.includes('/functions/v1/atina-admin-db-explorer')) return json({ tables: [], checked_at: '2026-12-05T00:00:00.000Z' });
       if (url === 'https://api.github.com/repos/lufime/ATINA') return json({ default_branch: 'main' });
       if (url.includes('/git/trees/')) return json(tree);
@@ -72,7 +79,15 @@ try {
   assert.match(await page.locator('#functionalAuditStatus').innerText(), /Auditoria concluída/);
   assert.match(await page.locator('#planList').innerText(), /Plano criado/);
   assert.equal(await page.locator('#runFullAudit').isDisabled(), false, 'o botão deve ser reativado no fim');
-  console.log('PASS: login simulado, navegação, três auditorias, plano unificado e estado final.');
+  await page.getByRole('button', { name: 'Erros', exact: true }).click();
+  await page.waitForFunction(() => /1 report\(s\) carregados/.test(document.getElementById('reportsStatus').textContent));
+  assert.match(await page.locator('#reportsList').innerText(), /Erro simulado para validação do centro/);
+  await page.locator('#reportsList article select').selectOption('resolved');
+  await page.getByRole('button', { name: 'Guardar alterações' }).click();
+  await page.waitForFunction(() => /Report atualizado/.test(document.getElementById('reportsStatus').textContent));
+  assert.match(await page.locator('#reportsList').innerText(), /Resolvido/);
+  console.log('PASS: login, auditorias, plano, gestão de reports e atualização simulada sem acesso à produção.');
+
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
