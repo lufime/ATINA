@@ -12,7 +12,7 @@ function loadAuditPageTarget() {
 
 
 function loadAuditPageFragments() {
-  const match = html.match(/function auditPageFragments\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  const match = html.match(/function auditPageFragments\(doc\)\{[\s\S]*?\n\}/);
   assert.ok(match, 'helper de fragmentos HTML e separadores SPA não encontrado');
   return new Function(match[0] + '; return auditPageFragments;')();
 }
@@ -354,7 +354,7 @@ test('auditoria funcional integra verificações de teclado, viewport e restriç
 
 
 function loadHiddenFocusAudit() {
-  const match = html.match(/function auditAriaStatesAndHiddenFocus\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  const match = html.match(/function auditAriaStatesAndHiddenFocus\(doc\)\{[\s\S]*?\n\}/);
   assert.ok(match, 'helper de foco em regiões aria-hidden não encontrado');
   return new Function(match[0] + '; return auditAriaStatesAndHiddenFocus;')();
 }
