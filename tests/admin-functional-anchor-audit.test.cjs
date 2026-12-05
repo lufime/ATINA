@@ -19,7 +19,7 @@ function loadAuditPageFragments() {
 
 test('auditoria reconhece separadores SPA apenas quando existe painel correspondente', () => {
   const collect = loadAuditPageFragments();
-  const id = mockElement('section', {id: 'contacto'});
+  const id = Object.assign(mockElement('section', {id: 'contacto'}), {id: 'contacto'});
   const validTab = mockElement('a', {'data-admin-tab': 'images'});
   const orphanTab = mockElement('a', {'data-admin-tab': 'orphan'});
   const validPanel = mockElement('section', {'data-tab-panel': 'images'});
