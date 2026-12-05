@@ -20,6 +20,7 @@ test('análise integral executa diagnóstico, código e funcional por esta ordem
   assert.match(runner, /label:'Auditoria profunda de código',run:runCodeAudit/);
   assert.match(runner, /label:'Auditoria funcional do site',run:runFunctionalAudit/);
   assert.ok(runner.indexOf("$('makePlan').click()") > diagnosis, 'o plano é gerado depois das auditorias');
+  assert.ok(runner.includes("if(/não concluída|interrompida|falha (?:ao|na|no)|não foi possível/i.test(result))"), 'resumos com zero falhas não devem ser tratados como interrupção');
   assert.match(runner, /finally\s*\{\s*button\.disabled=false;/);
 });
 
