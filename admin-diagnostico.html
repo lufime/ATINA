@@ -299,8 +299,8 @@ $('shareChatGPT').addEventListener('click',async()=>{
  const button=$('shareChatGPT');
  button.disabled=true;
  try{
-  // Reutilizar o fluxo comprovado em administrator.html: validar ficheiros e abrir
-  // a partilha nativa diretamente no gesto do utilizador, sem pedidos de rede prévios.
+  // Validar o pacote e abrir a partilha nativa diretamente no gesto do utilizador,
+  // sem pedidos de rede prévios.
   const {content:packageText,file}=createChatGPTPackageFile();
   // Primeiro descarregar o ficheiro no dispositivo; depois abrir a partilha nativa
   // com o mesmo anexo, ainda dentro do gesto original do utilizador.
