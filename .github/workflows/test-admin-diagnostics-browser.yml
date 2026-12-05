@@ -1,0 +1,30 @@
+name: Testar centro de diagnóstico no browser
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'admin-diagnostico.html'
+      - 'scripts/test-admin-diagnostics-browser.mjs'
+      - 'tests/admin-full-audit-runner.test.cjs'
+      - '.github/workflows/test-admin-diagnostics-browser.yml'
+
+jobs:
+  admin-diagnostics-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Obter o repositório
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar Playwright e Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Testar interface administrativa em ambiente isolado
+        run: node scripts/test-admin-diagnostics-browser.mjs
+      - name: Testar estrutura e segurança da execução integral
+        run: node --test tests/admin-full-audit-runner.test.cjs
