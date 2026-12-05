@@ -82,23 +82,25 @@ test('clock resumes only after successful report and failed submission keeps des
   assert.match(submitFlow,/finally\{submit\.disabled=false;/);
 });
 test('embedded JavaScript scripts parse without syntax errors', () => {
-  const scripts = [];
-  let cursor = 0;
-  while (true) {
-    const opening = admin.indexOf('<script', cursor);
-    if (opening < 0) break;
-    const tagEnd = admin.indexOf('>', opening);
-    const closing = admin.indexOf('</script>', tagEnd + 1);
-    assert.ok(tagEnd >= 0 && closing > tagEnd, 'script tags should be well formed');
-    const attributes = admin.slice(opening, tagEnd + 1).toLowerCase();
-    const source = admin.slice(tagEnd + 1, closing);
-    cursor = closing + 9;
-    if (attributes.includes(' src=') || attributes.includes(' type="application/json"') || attributes.includes(" type='application/json'")) continue;
-    if (!source.trim()) continue;
-    assert.doesNotThrow(() => new vm.Script(source, { filename: 'admin-images-inline-script.js' }), 'inline script should parse');
-    scripts.push(source);
+  for (const [html, filename] of [[admin, 'administrator-inline.js'], [diagnostics, 'diagnostics-inline.js']]) {
+    let cursor = 0;
+    let parsed = 0;
+    while (true) {
+      const opening = html.indexOf('<script', cursor);
+      if (opening < 0) break;
+      const tagEnd = html.indexOf('>', opening);
+      const closing = html.indexOf('</script>', tagEnd + 1);
+      assert.ok(tagEnd >= 0 && closing > tagEnd, 'script tags should be well formed');
+      const attributes = html.slice(opening, tagEnd + 1).toLowerCase();
+      const source = html.slice(tagEnd + 1, closing);
+      cursor = closing + 9;
+      if (attributes.includes(' src=') || attributes.includes(' type="application/json"') || attributes.includes(" type='application/json'")) continue;
+      if (!source.trim()) continue;
+      assert.doesNotThrow(() => new vm.Script(source, { filename }), 'inline script should parse');
+      parsed++;
+    }
+    assert.ok(parsed > 0, 'expected inline JavaScript in ' + filename);
   }
-  assert.ok(scripts.length > 0, 'expected at least one inline JavaScript block to parse');
 });
 
 
@@ -153,7 +155,7 @@ test('ChatGPT report sharing performs preliminary analysis before sharing analys
   assert.doesNotMatch(share, /await\\s+fetch/);
   assert.match(diagnostics, /id="reportsSelectVisible"/);
   assert.match(diagnostics, /id="shareSelectedReports"/);
-  assert.match(admin, /Selecionar este report/);
+  assert.match(diagnostics, /Selecionar este report/);
   assert.match(render, /Apagar report/);
   assert.ok(render.includes("card.appendChild(desc)"));
 });
