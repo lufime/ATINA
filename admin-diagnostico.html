@@ -35,8 +35,8 @@ label{display:block;font-size:12px;font-weight:700;color:#d7e2ef;margin:10px 0 5
 .tabs button{width:100%;justify-content:flex-start;text-align:left;min-height:43px;padding:10px 12px;background:transparent;color:#aebed1;border:1px solid transparent;border-radius:9px;font-size:12px;font-weight:650}
 .tabs button:before{content:attr(data-symbol);display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border-radius:7px;background:#1a3049;color:#d5b675;font-size:13px}
 .tabs button:hover{background:#152840;color:#fff;transform:none}
-.tabs button[aria-selected=true]{background:linear-gradient(90deg,#2c3b4e,#1a2b40);border-color:#6d5b3b;color:#ffe0a2;box-shadow:inset 3px 0 #e5b968}
-.tabs button[aria-selected=true]:before{background:#e5b968;color:#1a2636}
+.tabs button[aria-current=page]{background:linear-gradient(90deg,#2c3b4e,#1a2b40);border-color:#6d5b3b;color:#ffe0a2;box-shadow:inset 3px 0 #e5b968}
+.tabs button[aria-current=page]:before{background:#e5b968;color:#1a2636}
 .workspace-shell{display:grid;grid-template-columns:238px minmax(0,1fr);gap:22px;align-items:start}
 .sidebar{position:sticky;top:18px;display:flex;flex-direction:column;gap:14px;padding:14px;background:rgba(13,26,43,.9);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 48px #0002}
 .sidebar-brand{padding:5px 7px 12px;border-bottom:1px solid var(--line-soft)}
@@ -125,8 +125,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <div class="sidebar-brand"><strong>ATINA · Control room</strong><span>Centro de análise e manutenção</span></div>
 <div class="sidebar-label">Áreas de trabalho</div>
 <nav class="tabs" aria-label="Áreas da ferramenta">
-<button data-tab="diagnosis" data-symbol="◉" aria-selected="true">Visão geral</button>
-<button data-tab="codeAudit" data-symbol="⌘" aria-selected="false">Código e arquitetura</button>
+<button data-tab="diagnosis" data-symbol="◉" aria-current="page">Visão geral</button>
+<button data-tab="codeAudit" data-symbol="⌘" >Código e arquitetura</button>
 <button data-tab="functionalAudit" data-symbol="↗" aria-selected="false">Auditoria funcional</button>
 <button data-tab="errors" data-symbol="!" aria-selected="false">Reports de erros</button>
 <button data-tab="actions" data-symbol="✓" aria-selected="false">Plano de correção</button>
@@ -488,7 +488,7 @@ $('login').addEventListener('click',async()=>{
 });
 $('logout').addEventListener('click',async()=>{await client.auth.signOut();await verifySession();});
 document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
- document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b===button)));
+ document.querySelectorAll('[data-tab]').forEach(b=>{if(b===button)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==button.dataset.tab));
  if(button.dataset.tab==='errors')loadReports();
 }));
@@ -628,6 +628,15 @@ function auditPageFragments(doc){
  for(const tab of tabs)if(panels.has(tab))fragments.add(tab);
  return fragments;
 }
+function auditIsHiddenByLayout(el){
+ let current=el;
+ while(current){
+  const classes=String(current.getAttribute('class')||'').split(/\s+/);
+  if(current.getAttribute('hidden')!==null||current.getAttribute('inert')!==null||classes.includes('hidden'))return true;
+  current=current.parentElement||null;
+ }
+ return false;
+}
 function auditControlAccessibility(doc){
  const issues=[];
  const controls=[...doc.querySelectorAll('input,select,textarea,button')];
@@ -670,6 +679,7 @@ function auditControlAccessibility(doc){
   const tag=String(control.tagName||'').toLowerCase();
   const type=(control.getAttribute('type')||'text').toLowerCase();
   if(tag==='input'&&type==='hidden')continue;
+  if(auditIsHiddenByLayout(control))continue;
   const associated=labels.filter(label=>(label.control===control)||(control.getAttribute('id')&&label.getAttribute('for')===control.getAttribute('id'))||label.contains(control));
   const namedByLabel=associated.some(label=>hasText(label.textContent));
   if(!namedByLabel&&!hasReferencedName(control)){
@@ -815,17 +825,8 @@ function auditAriaStatesAndHiddenFocus(doc){
   }
  }
  const focusableSelector='a[href],area[href],button,input:not([type="hidden"]),select,textarea,iframe,[tabindex]';
- const isHiddenByLayout=el=>{
-  let current=el;
-  while(current){
-   const classes=String(current.getAttribute('class')||'').split(/\s+/);
-   if(current.getAttribute('hidden')!==null||current.getAttribute('inert')!==null||classes.includes('hidden'))return true;
-   current=current.parentElement||null;
-  }
-  return false;
- };
  const isFocusable=el=>{
-  if(!el||isHiddenByLayout(el))return false;
+  if(!el||auditIsHiddenByLayout(el))return false;
   const tabindex=el.getAttribute('tabindex');
   if(tabindex!==null&&Number.isFinite(Number(tabindex))&&Number(tabindex)<0)return false;
   const tag=String(el.tagName||'').toLowerCase();
