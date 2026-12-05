@@ -4,19 +4,21 @@ SELECT plan(11);
 -- The retired local-card endpoint must not be callable by browser roles,
 -- regardless of which historical argument type exists in the database.
 SELECT ok(
-  to_regprocedure('public.atina_v2_local_mime_card(integer[])') IS NULL
-  OR (
-    NOT has_function_privilege('anon', 'public.atina_v2_local_mime_card(integer[])', 'EXECUTE')
-    AND NOT has_function_privilege('authenticated', 'public.atina_v2_local_mime_card(integer[])', 'EXECUTE')
-  ),
+  coalesce((
+    SELECT NOT has_function_privilege('anon', p.oid, 'EXECUTE')
+       AND NOT has_function_privilege('authenticated', p.oid, 'EXECUTE')
+    FROM pg_proc p
+    WHERE p.oid = to_regprocedure('public.atina_v2_local_mime_card(integer[])')
+  ), true),
   'integer[] local Mímicas card endpoint is not executable by client roles'
 );
 SELECT ok(
-  to_regprocedure('public.atina_v2_local_mime_card(bigint[])') IS NULL
-  OR (
-    NOT has_function_privilege('anon', 'public.atina_v2_local_mime_card(bigint[])', 'EXECUTE')
-    AND NOT has_function_privilege('authenticated', 'public.atina_v2_local_mime_card(bigint[])', 'EXECUTE')
-  ),
+  coalesce((
+    SELECT NOT has_function_privilege('anon', p.oid, 'EXECUTE')
+       AND NOT has_function_privilege('authenticated', p.oid, 'EXECUTE')
+    FROM pg_proc p
+    WHERE p.oid = to_regprocedure('public.atina_v2_local_mime_card(bigint[])')
+  ), true),
   'bigint[] local Mímicas card endpoint is not executable by client roles'
 );
 
