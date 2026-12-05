@@ -1425,6 +1425,7 @@ async function runCodeAudit(){
    }
   }
   dependencyGraphData={nodes:[...graphNodes.values()],edges:graphEdges};
+  renderDependencyGraph();
   const adjacency=new Map();
   for(const edge of graphEdges){if(!['entry','import','dynamic','event','operation'].includes(edge.type))continue;if(!adjacency.has(edge.from))adjacency.set(edge.from,[]);adjacency.get(edge.from).push(edge);}
   const htmlEntries=contents.filter(f=>/\.html?$/i.test(f.path)).map(f=>f.path);
