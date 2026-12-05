@@ -818,7 +818,7 @@ function auditAriaStatesAndHiddenFocus(doc){
  const isHiddenByLayout=el=>{
   let current=el;
   while(current){
-   const classes=String(current.getAttribute('class')||'').split(/\\s+/);
+   const classes=String(current.getAttribute('class')||'').split(/\s+/);
    if(current.getAttribute('hidden')!==null||current.getAttribute('inert')!==null||classes.includes('hidden'))return true;
    current=current.parentElement||null;
   }
