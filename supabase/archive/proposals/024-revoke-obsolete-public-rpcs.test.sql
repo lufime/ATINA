@@ -34,14 +34,34 @@ SELECT ok(coalesce((SELECT NOT has_function_privilege('authenticated', p.oid, 'E
 SELECT ok(
   to_regprocedure('public.atina_notification_friend_event()') IS NULL
   OR to_regclass('public.atina_friend_requests') IS NULL
-  OR EXISTS (SELECT 1 FROM pg_trigger WHERE tgfoid=to_regprocedure('public.atina_notification_friend_event()') AND NOT tgisinternal),
-  'friend notification trigger remains installed when its source table exists'
+  OR EXISTS (
+    SELECT 1
+    FROM pg_trigger t
+    JOIN pg_class c ON c.oid=t.tgrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE t.tgname='atina_notification_friend_event_trigger'
+      AND n.nspname='public'
+      AND c.relname='atina_friend_requests'
+      AND t.tgfoid=to_regprocedure('public.atina_notification_friend_event()')
+      AND NOT t.tgisinternal
+  ),
+  'friend notification trigger remains installed on its source table when present'
 );
 SELECT ok(
   to_regprocedure('public.atina_notification_game_invite_event()') IS NULL
   OR to_regclass('public.atina_game_invites') IS NULL
-  OR EXISTS (SELECT 1 FROM pg_trigger WHERE tgfoid=to_regprocedure('public.atina_notification_game_invite_event()') AND NOT tgisinternal),
-  'game invite notification trigger remains installed when its source table exists'
+  OR EXISTS (
+    SELECT 1
+    FROM pg_trigger t
+    JOIN pg_class c ON c.oid=t.tgrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE t.tgname='atina_notification_game_invite_event_trigger'
+      AND n.nspname='public'
+      AND c.relname='atina_game_invites'
+      AND t.tgfoid=to_regprocedure('public.atina_notification_game_invite_event()')
+      AND NOT t.tgisinternal
+  ),
+  'game invite notification trigger remains installed on its source table when present'
 );
 SELECT ok(
   to_regprocedure('public.atina_notifications_keep_latest_10()') IS NULL
