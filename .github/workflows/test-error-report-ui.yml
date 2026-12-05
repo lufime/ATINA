@@ -6,7 +6,9 @@ on:
       - .atina-interno/classificacao-tematica-desafios.csv
       - supabase/migrations/20261125120000_atina_challenge_geographic_scope.sql
       - administrator.html
+      - admin-diagnostico.html
       - tests/error-report-ui.test.cjs
+      - tests/admin-tool-consolidation.test.cjs
       - tests/atina-home-history-community.test.cjs
       - assets/atina-history.js
       - assets/atina-history.json
@@ -26,7 +28,9 @@ on:
       - .atina-interno/classificacao-tematica-desafios.csv
       - supabase/migrations/20261125120000_atina_challenge_geographic_scope.sql
       - administrator.html
+      - admin-diagnostico.html
       - tests/error-report-ui.test.cjs
+      - tests/admin-tool-consolidation.test.cjs
       - tests/atina-home-history-community.test.cjs
       - assets/atina-history.js
       - assets/atina-history.json
