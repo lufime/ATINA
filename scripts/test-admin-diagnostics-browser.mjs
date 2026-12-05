@@ -68,7 +68,7 @@ try {
   const result = await page.locator('#fullAuditStatus').innerText();
   assert.match(result, /Análise integral concluída/, 'as três auditorias devem terminar no ambiente isolado');
   assert.match(await page.locator('#diagStatus').innerText(), /Concluído/);
-  assert.match(await page.locator('#codeAuditStatus').innerText(), /Concluída/);
+  assert.match(await page.locator('#codeAuditStatus').innerText(), /Auditoria concluída/);
   assert.match(await page.locator('#functionalAuditStatus').innerText(), /Auditoria concluída/);
   assert.match(await page.locator('#planList').innerText(), /Plano criado/);
   assert.equal(await page.locator('#runFullAudit').isDisabled(), false, 'o botão deve ser reativado no fim');
