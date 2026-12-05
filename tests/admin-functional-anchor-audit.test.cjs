@@ -10,6 +10,33 @@ function loadAuditPageTarget() {
   return new Function(match[0] + '; return auditResolvePageTarget;')();
 }
 
+
+function loadAuditPageFragments() {
+  const match = html.match(/function auditPageFragments\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match, 'helper de fragmentos HTML e separadores SPA não encontrado');
+  return new Function(match[0] + '; return auditPageFragments;')();
+}
+
+test('auditoria reconhece separadores SPA apenas quando existe painel correspondente', () => {
+  const collect = loadAuditPageFragments();
+  const id = mockElement('section', {id: 'contacto'});
+  const validTab = mockElement('a', {'data-admin-tab': 'images'});
+  const orphanTab = mockElement('a', {'data-admin-tab': 'orphan'});
+  const validPanel = mockElement('section', {'data-tab-panel': 'images'});
+  const doc = {
+    querySelectorAll(selector) {
+      if (selector === '[id]') return [id];
+      if (selector === '[data-admin-tab]') return [validTab, orphanTab];
+      if (selector === '[data-tab-panel]') return [validPanel];
+      return [];
+    }
+  };
+  const fragments = collect(doc);
+  assert.equal(fragments.has('contacto'), true);
+  assert.equal(fragments.has('images'), true);
+  assert.equal(fragments.has('orphan'), false);
+});
+
 test('auditoria resolve âncoras da própria página', () => {
   const resolve = loadAuditPageTarget();
   const result = resolve('pages/inicio.html', '#contacto', new Set(['pages/inicio.html']));
@@ -60,6 +87,7 @@ test('auditoria deteta codificação inválida na âncora de destino', () => {
 
 test('a auditoria funcional integra a resolução de páginas e validação de âncoras cruzadas', () => {
   assert.ok(html.includes('auditResolvePageTarget(page.file.path,raw,knownPages,location.origin,location.pathname.slice'));
+  assert.ok(html.includes('auditPageFragments(result.doc)'));
   assert.ok(html.includes('Ligação interna aponta para uma página inexistente: '));
   assert.ok(html.includes('Ligação interna aponta para uma âncora inexistente em '));
   assert.ok(html.includes('Não foi possível validar a âncora porque a página de destino não foi analisada nesta execução: '));
@@ -323,6 +351,60 @@ test('auditoria funcional integra verificações de teclado, viewport e restriç
   assert.ok(html.includes('expressão regular inválida'));
 });
 
+
+
+function loadHiddenFocusAudit() {
+  const match = html.match(/function auditAriaStatesAndHiddenFocus\\(doc\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match, 'helper de foco em regiões aria-hidden não encontrado');
+  return new Function(match[0] + '; return auditAriaStatesAndHiddenFocus;')();
+}
+
+test('auditoria não assinala controlos dentro de painéis ocultos pela classe hidden', () => {
+  const audit = loadHiddenFocusAudit();
+  const hidden = mockElement('section', {'aria-hidden': 'true', class: 'panel hidden'});
+  const select = mockElement('select', {});
+  select.parentElement = hidden;
+  hidden.querySelectorAll = () => [select];
+  const doc = {
+    querySelectorAll(selector) {
+      if (selector === '[aria-hidden="true"]') return [hidden];
+      return [];
+    }
+  };
+  assert.deepEqual(audit(doc), []);
+});
+
+test('auditoria não considera tabindex negativo um ponto de foco por teclado', () => {
+  const audit = loadHiddenFocusAudit();
+  const region = mockElement('section', {'aria-hidden': 'true'});
+  const select = mockElement('select', {tabindex: '-1'});
+  select.parentElement = region;
+  region.querySelectorAll = () => [select];
+  const doc = {
+    querySelectorAll(selector) {
+      if (selector === '[aria-hidden="true"]') return [region];
+      return [];
+    }
+  };
+  assert.deepEqual(audit(doc), []);
+});
+
+test('auditoria mantém aviso para controlos visíveis e alcançáveis dentro de aria-hidden', () => {
+  const audit = loadHiddenFocusAudit();
+  const region = mockElement('section', {'aria-hidden': 'true'});
+  const button = mockElement('button', {});
+  button.parentElement = region;
+  region.querySelectorAll = () => [button];
+  const doc = {
+    querySelectorAll(selector) {
+      if (selector === '[aria-hidden="true"]') return [region];
+      return [];
+    }
+  };
+  const issues = audit(doc);
+  assert.equal(issues.length, 1);
+  assert.match(issues[0].detail, /potencialmente focável/);
+});
 
 function loadAriaIdReferenceAudit() {
   const match = html.match(/function auditAriaIdReferences\(doc\)\{[\s\S]*?\n\}/);
