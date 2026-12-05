@@ -159,9 +159,10 @@ test('auditoria inclui manifestos, ícones, preload e recursos multimédia no se
 
 
 function loadControlAccessibilityAudit() {
+  const helper = html.match(/function auditIsHiddenByLayout\(el\)\{[\s\S]*?\n\}/);
   const match = html.match(/function auditControlAccessibility\(doc\)\{[\s\S]*?\n\}/);
-  assert.ok(match, 'helper de auditoria de nomes acessíveis dos controlos não encontrado');
-  return new Function(match[0] + '; return auditControlAccessibility;')();
+  assert.ok(helper && match, 'helpers de auditoria de nomes acessíveis dos controlos não encontrados');
+  return new Function(helper[0] + ';' + match[0] + '; return auditControlAccessibility;')();
 }
 
 function mockElement(tagName, attributes = {}, textContent = '', children = []) {
@@ -189,6 +190,16 @@ function mockAccessibilityDocument({controls = [], labels = [], fieldsets = [], 
     getElementById(id) { return byId.get(id) || null; }
   };
 }
+
+
+test('auditoria ignora controlos sem nome quando estão ocultos por CSS', () => {
+  const audit = loadControlAccessibilityAudit();
+  const hidden = mockElement('section', {class: 'panel hidden'});
+  const select = mockElement('select', {id: 'dbTable'});
+  select.parentElement = hidden;
+  const doc = mockAccessibilityDocument({controls: [select]});
+  assert.deepEqual(audit(doc), []);
+});
 
 test('auditoria deteta controlos de formulário sem nome acessível', () => {
   const audit = loadControlAccessibilityAudit();
@@ -354,9 +365,10 @@ test('auditoria funcional integra verificações de teclado, viewport e restriç
 
 
 function loadHiddenFocusAudit() {
+  const helper = html.match(/function auditIsHiddenByLayout\(el\)\{[\s\S]*?\n\}/);
   const match = html.match(/function auditAriaStatesAndHiddenFocus\(doc\)\{[\s\S]*?\n\}/);
-  assert.ok(match, 'helper de foco em regiões aria-hidden não encontrado');
-  return new Function(match[0] + '; return auditAriaStatesAndHiddenFocus;')();
+  assert.ok(helper && match, 'helpers de foco em regiões aria-hidden não encontrados');
+  return new Function(helper[0] + ';' + match[0] + '; return auditAriaStatesAndHiddenFocus;')();
 }
 
 test('auditoria não assinala controlos dentro de painéis ocultos pela classe hidden', () => {
