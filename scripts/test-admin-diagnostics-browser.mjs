@@ -102,7 +102,7 @@ try {
   await page.waitForFunction(() => /Grafo filtrado|Nenhuma ligação corresponde|Sem resultados/.test(document.getElementById('dependencyGraphSummary').textContent));
   await page.getByRole('button', { name: 'Limpar filtros' }).click();
 
-  await page.getByRole('button', { name: 'Reports de erros', exact: true }).click();
+  await page.locator('.tabs [data-tab="errors"]').click();
   await page.waitForFunction(() => /1 report\(s\) carregados/.test(document.getElementById('reportsStatus').textContent));
   assert.match(await page.locator('#reportsList').innerText(), /Erro simulado para validação do centro/);
   await page.getByRole('button', { name: 'Partilhar com ChatGPT', exact: true }).click();
