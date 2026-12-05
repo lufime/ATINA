@@ -152,7 +152,12 @@ try {
   assert.match(await page.locator('#reportsList').innerText(), /Não existem reports/);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'o centro deve evitar overflow horizontal na largura móvel');
+  const mobileOverflow = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    offenders: [...document.querySelectorAll('body *')].map(el => ({ tag: el.tagName, id: el.id, className: String(el.className || '').slice(0, 80), right: Math.round(el.getBoundingClientRect().right), width: Math.round(el.getBoundingClientRect().width) })).filter(el => el.right > window.innerWidth + 1).slice(0, 12)
+  }));
+  assert.equal(mobileOverflow.documentWidth <= mobileOverflow.viewport, true, 'o centro deve evitar overflow horizontal na largura móvel: ' + JSON.stringify(mobileOverflow));
   console.log('PASS: auditorias, grafo/filtros, reports (partilha, atualização, remoção), plano, exportação/validação de cópias e layout móvel — tudo com APIs simuladas.');
 
 
