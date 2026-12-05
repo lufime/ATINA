@@ -38,7 +38,7 @@ test('pacote inclui ligações oficiais do GitHub, Supabase, jogo, administraç�
 });
 
 test('pacote reúne os relatórios disponíveis e protege credenciais comuns', () => {
-  for (const term of ['diagReport','codeAuditReport','functionalAuditReport','securityAuditReport','errorsList','redactSecrets','JWT REDACTED','Não inclui cópias de segurança nem credenciais']) {
+  for (const term of ['diagReport','codeAuditReport','functionalAuditReport','securityAuditReport','reportsList','redactSecrets','JWT REDACTED','Não inclui cópias de segurança nem credenciais']) {
     assert.ok(html.includes(term), 'Conteúdo em falta: ' + term);
   }
 });
