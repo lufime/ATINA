@@ -145,7 +145,7 @@ try {
   await page.getByRole('button', { name: 'Validar ficheiro' }).click();
   await page.waitForFunction(() => /Ficheiro válido/.test(document.getElementById('backupStatus').textContent));
 
-  await page.getByRole('button', { name: 'Reports de erros', exact: true }).click();
+  await page.locator('.tabs [data-tab="errors"]').click();
   page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Apagar report' }).click();
   await page.waitForFunction(() => /Report apagado/.test(document.getElementById('reportsStatus').textContent));
