@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - main
+    # Ignore workflow-only commits so restoring this file cannot itself deploy.
+    paths-ignore:
+      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +16,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -29,6 +33,7 @@ jobs:
         with:
           path: ./_site
   deploy:
+    if: github.event_name == 'workflow_dispatch'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
