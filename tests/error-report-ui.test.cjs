@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const game = fs.readFileSync('index.html', 'utf8');
 const admin = fs.readFileSync('administrator.html', 'utf8');
+const diagnostics = fs.readFileSync('admin-diagnostico.html', 'utf8');
 const globalReport = fs.readFileSync('assets/atina-global-error-report.js', 'utf8');
 
 test('game report supports optional uploaded or directly captured screenshots', () => {
@@ -27,22 +28,22 @@ test('successful Solo report automatically resumes the paused clock', () => {
 });
 
 test('admin report UI previews screenshots and provides guarded deletion', () => {
-  assert.match(admin, /data-admin-tab="reports"/);
-  assert.match(admin, /id="reportsPanel"/);
-  assert.match(admin, /atina-error-reports-admin/);
-  assert.match(admin, /reportNicknameFilter/);
-  assert.match(admin, /Guardar alterações/);
-  assert.match(admin, /Abrir screenshot em tamanho completo/);
-  assert.match(admin, /Apagar report/);
-  assert.match(admin, /method:"DELETE"/);
-  assert.match(admin, /report\.screenshot_url/);
+  assert.match(diagnostics, /data-tab="errors"/);
+  assert.match(diagnostics, /id="errors" data-panel="errors"/);
+  assert.match(diagnostics, /atina-error-reports-admin/);
+  assert.match(diagnostics, /reportNicknameFilter/);
+  assert.match(diagnostics, /Guardar alterações/);
+  assert.match(diagnostics, /Abrir screenshot em tamanho completo/);
+  assert.match(diagnostics, /Apagar report/);
+  assert.match(diagnostics, /method:"DELETE"/);
+  assert.match(diagnostics, /report\.screenshot_url/);
 });
 
 test('admin renders screenshots from signed URLs without requiring the hidden storage path', () => {
-  const start = admin.indexOf('function renderReports()');
-  const end = admin.indexOf('function messageStatus', start);
+  const start = diagnostics.indexOf('function renderReports()');
+  const end = diagnostics.indexOf('function messageStatus', start);
   assert.ok(start >= 0 && end > start);
-  const render = admin.slice(start, end);
+  const render = diagnostics.slice(start, end);
   assert.match(render, /if\(report\.screenshot_url\)/);
   assert.match(render, /else if\(report\.screenshot_error\)/);
   assert.doesNotMatch(render, /report\.screenshot_path/);
@@ -50,10 +51,10 @@ test('admin renders screenshots from signed URLs without requiring the hidden st
 });
 
 test('report contents are rendered through textContent and DOM nodes', () => {
-  const start = admin.indexOf('function renderReports()');
-  const end = admin.indexOf('function messageStatus', start);
+  const start = diagnostics.indexOf('function renderReports()');
+  const end = diagnostics.indexOf('function messageStatus', start);
   assert.ok(start >= 0 && end > start);
-  const render = admin.slice(start, end);
+  const render = diagnostics.slice(start, end);
   assert.match(render, /desc\.textContent=report\.description/);
   assert.match(render, /title\.textContent=/);
   assert.match(render, /image\.src=report\.screenshot_url/);
@@ -81,23 +82,25 @@ test('clock resumes only after successful report and failed submission keeps des
   assert.match(submitFlow,/finally\{submit\.disabled=false;/);
 });
 test('embedded JavaScript scripts parse without syntax errors', () => {
-  const scripts = [];
-  let cursor = 0;
-  while (true) {
-    const opening = admin.indexOf('<script', cursor);
-    if (opening < 0) break;
-    const tagEnd = admin.indexOf('>', opening);
-    const closing = admin.indexOf('</script>', tagEnd + 1);
-    assert.ok(tagEnd >= 0 && closing > tagEnd, 'script tags should be well formed');
-    const attributes = admin.slice(opening, tagEnd + 1).toLowerCase();
-    const source = admin.slice(tagEnd + 1, closing);
-    cursor = closing + 9;
-    if (attributes.includes(' src=') || attributes.includes(' type="application/json"') || attributes.includes(" type='application/json'")) continue;
-    if (!source.trim()) continue;
-    assert.doesNotThrow(() => new vm.Script(source, { filename: 'admin-images-inline-script.js' }), 'inline script should parse');
-    scripts.push(source);
+  for (const [html, filename] of [[admin, 'administrator-inline.js'], [diagnostics, 'diagnostics-inline.js']]) {
+    let cursor = 0;
+    let parsed = 0;
+    while (true) {
+      const opening = html.indexOf('<script', cursor);
+      if (opening < 0) break;
+      const tagEnd = html.indexOf('>', opening);
+      const closing = html.indexOf('</script>', tagEnd + 1);
+      assert.ok(tagEnd >= 0 && closing > tagEnd, 'script tags should be well formed');
+      const attributes = html.slice(opening, tagEnd + 1).toLowerCase();
+      const source = html.slice(tagEnd + 1, closing);
+      cursor = closing + 9;
+      if (attributes.includes(' src=') || attributes.includes(' type="application/json"') || attributes.includes(" type='application/json'")) continue;
+      if (!source.trim()) continue;
+      assert.doesNotThrow(() => new vm.Script(source, { filename }), 'inline script should parse');
+      parsed++;
+    }
+    assert.ok(parsed > 0, 'expected inline JavaScript in ' + filename);
   }
-  assert.ok(scripts.length > 0, 'expected at least one inline JavaScript block to parse');
 });
 
 
@@ -123,14 +126,14 @@ test('global report explains native screenshot attachment on mobile browsers', (
 
 test('ChatGPT report sharing performs preliminary analysis before sharing analysis and source files', () => {
   assert.doesNotMatch(globalReport, /atinaGlobalReportShare|Partilhar com o ChatGPT|navigator\\.share|shareData\\.files/);
-  const start = admin.indexOf('function renderReports()');
-  const end = admin.indexOf('function messageStatus', start);
+  const start = diagnostics.indexOf('function renderReports()');
+  const end = diagnostics.indexOf('function messageStatus', start);
   assert.ok(start >= 0 && end > start);
-  const render = admin.slice(start, end);
-  const shareStart = admin.indexOf('async function shareReportsWithChatGPT');
-  const shareEnd = admin.indexOf('function updateReportSelectionUI', shareStart);
+  const render = diagnostics.slice(start, end);
+  const shareStart = diagnostics.indexOf('async function shareReportsWithChatGPT');
+  const shareEnd = diagnostics.indexOf('function updateReportSelectionUI', shareStart);
   assert.ok(shareStart >= 0 && shareEnd > shareStart);
-  const share = admin.slice(shareStart, shareEnd);
+  const share = diagnostics.slice(shareStart, shareEnd);
   assert.match(render, /Partilhar com ChatGPT/);
   for (const expected of [
     'ATINA-analise-preliminar-reports.txt',
@@ -150,9 +153,9 @@ test('ChatGPT report sharing performs preliminary analysis before sharing analys
     'anexa primeiro ATINA-analise-preliminar-reports.txt'
   ]) assert.ok(share.includes(expected), 'missing share behavior: ' + expected);
   assert.doesNotMatch(share, /await\\s+fetch/);
-  assert.match(admin, /id="reportsSelectVisible"/);
-  assert.match(admin, /id="shareSelectedReports"/);
-  assert.match(admin, /Selecionar este report/);
+  assert.match(diagnostics, /id="reportsSelectVisible"/);
+  assert.match(diagnostics, /id="shareSelectedReports"/);
+  assert.match(diagnostics, /Selecionar este report/);
   assert.match(render, /Apagar report/);
   assert.ok(render.includes("card.appendChild(desc)"));
 });

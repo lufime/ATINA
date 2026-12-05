@@ -22,7 +22,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 .actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{flex:1 1 160px}
 @media(max-width:520px){body{padding:7px 6px 24px}header,.panel{padding:11px 9px;margin:7px 0}h1{font-size:18px}.item{grid-template-columns:1fr}.actions button{flex:1 1 100%}}
 .graph-tools{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,220px) auto;gap:8px;align-items:end;margin:10px 0}.graph-tools input,.graph-tools select{margin:0;min-width:0}.graph-wrap{overflow:auto;background:#081522;border:1px solid #36516e;border-radius:10px;padding:8px;min-height:220px}.dependency-graph{display:block;min-width:680px;width:100%;height:auto}.dependency-graph text{font:11px system-ui;fill:#f3f0e8}.dependency-graph .edge{stroke:#7890a8;stroke-width:1.4;opacity:.72}.dependency-graph .edge.import{stroke:#70b7ff}.dependency-graph .edge.dynamic{stroke:#d3ad68;stroke-dasharray:5 4}.dependency-graph .edge.event{stroke:#70d6a2}.dependency-graph .edge.asset{stroke:#aab6c5}.dependency-graph .node rect{fill:#142b43;stroke:#58728e;stroke-width:1.2;rx:7}.dependency-graph .node.entry rect{stroke:#d3ad68;stroke-width:2}.dependency-graph .node.event rect{stroke:#70d6a2}.dependency-graph .node text{pointer-events:none}.dependency-paths{display:grid;gap:8px;margin-top:8px}.dependency-path{border:1px solid var(--border);border-radius:8px;padding:9px;background:var(--panel)}.dependency-path strong{display:block}.dependency-path small{display:block;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.dependency-paths-controls{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,220px);gap:8px;margin:10px 0}.dependency-paths-controls select{margin:0;min-width:0}@media(max-width:650px){.dependency-paths-controls{grid-template-columns:1fr}}.graph-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}.graph-legend span:before{content:'';display:inline-block;width:17px;border-top:3px solid currentColor;margin:0 5px 3px 0}.graph-detail{max-height:260px;overflow:auto;margin-top:8px}@media(max-width:650px){.graph-tools{grid-template-columns:1fr}.graph-tools button{width:100%}}
-</style>
+.challenge-item{background:#0b1d2d;border:1px solid #36516e;border-radius:10px;padding:12px;margin:9px 0}.challenge-meta{font-size:12px;color:var(--muted);line-height:1.45;margin:7px 0}.challenge-item label{margin:10px 0 5px}.challenge-item input,.challenge-item select,.challenge-item textarea{margin:5px 0 10px}.challenge-item button{width:100%;margin:7px 0}.danger{background:#9d3434!important;color:#fff!important;border-color:#c45a5a!important}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.form-grid input,.form-grid select{margin:5px 0}.form-grid label{margin:5px 0}</style>
 </head>
 <body><main>
 <header><div><h1>ATINA · Análise e manutenção</h1><p style="margin:4px 0 0">Área única de análise técnica, erros, cópias e melhorias</p></div><button id="logout" class="secondary hidden" type="button">Terminar sessão</button></header>
@@ -31,7 +31,19 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <nav class="tabs" aria-label="Áreas da ferramenta"><button data-tab="diagnosis" aria-selected="true">Diagnóstico</button><button data-tab="errors" aria-selected="false">Erros</button><button data-tab="backup" aria-selected="false">Cópias</button><button data-tab="actions" aria-selected="false">Plano de correção</button><button data-tab="codeAudit" aria-selected="false">Auditoria de código</button><button data-tab="functionalAudit" aria-selected="false">Auditoria funcional</button><button data-tab="securityAudit" aria-selected="false">Segurança Supabase</button></nav>
 
 <section class="panel" data-panel="diagnosis"><h2>Diagnóstico completo</h2><p>Executa uma análise integral do jogo: diagnóstico do ambiente, auditoria profunda do código e auditoria funcional do site. As verificações são de leitura. A secção de segurança Supabase mantém indicadores históricos e uma consulta SQL manual; não é executada automaticamente.</p><button id="runFullAudit" type="button" style="width:100%;margin:8px 0">Executar análise integral e gerar plano</button><p id="fullAuditStatus" class="status" role="status">A análise integral executa as três auditorias por ordem e prepara automaticamente o plano unificado. Não altera código, dados ou publicação.</p><div class="actions"><button id="runDiagnosis" type="button">Executar apenas diagnóstico</button><button id="copyReport" class="secondary" type="button" disabled>Copiar relatório</button><button id="downloadDiagReport" class="secondary" type="button" disabled>Descarregar relatório</button></div><button id="shareChatGPT" type="button" style="width:100%;margin-top:8px">Partilhar análise com ChatGPT</button><p id="chatgptShareStatus" class="status" role="status">Cria uma ligação temporária segura para o relatório. Depois copia a instrução e cola-a numa conversa do ChatGPT.</p><a id="openChatGPTManual" class="action secondary hidden" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir ChatGPT</a><textarea id="chatGPTSharePrompt" class="hidden" rows="6" readonly spellcheck="false" aria-label="Instrução com ligação segura para o ChatGPT" style="width:100%;margin-top:8px"></textarea><button id="copyChatGPTSharePrompt" class="secondary hidden" type="button" style="width:100%;margin-top:8px">Copiar instrução para ChatGPT</button><div class="actions" style="margin-top:8px"><button id="copyChatGPTPackage" class="secondary" type="button">Copiar pacote</button><button id="downloadChatGPTPackage" class="secondary" type="button">Descarregar pacote</button></div><p id="diagStatus" class="status" role="status">Ainda não foi executado.</p><div class="grid" id="diagStats"></div><div id="diagItems"></div><h2 style="margin-top:16px">Relatório técnico</h2><pre id="diagReport">Sem relatório.</pre></section>
-<section class="panel hidden" data-panel="errors"><h2>Gestão de erros</h2><p>Consulta os reports submetidos e acompanha o estado. Esta área não altera nem elimina reports.</p><button id="loadErrors" type="button">Atualizar reports</button><p id="errorsStatus" class="status">Ainda não foram consultados.</p><div id="errorsList"></div></section>
+<section class="panel hidden" id="errors" data-panel="errors">
+<h2>Reports de erros e triagem</h2>
+<p>Consulta, filtra e acompanha reports submetidos. Permite atualizar o estado e a nota interna, partilhar evidências com ChatGPT e, quando necessário, apagar um report após confirmação explícita.</p>
+<div class="grid" id="reportStats"><div class="stat"><strong>—</strong><span>Novos</span></div><div class="stat"><strong>—</strong><span>Em análise</span></div><div class="stat"><strong>—</strong><span>Em correção</span></div><div class="stat"><strong>—</strong><span>Resolvidos</span></div></div>
+<div class="form-grid">
+<div><label for="reportNicknameFilter">Pseudónimo</label><input id="reportNicknameFilter" type="search" placeholder="Pesquisar pseudónimo"></div>
+<div><label for="reportStatusFilter">Estado</label><select id="reportStatusFilter"><option value="">Todos os estados</option><option value="new">Novo</option><option value="in_review">Em análise</option><option value="fixing">Em correção</option><option value="resolved">Resolvido</option><option value="archived">Arquivado</option></select></div>
+<div><label for="reportCategoryFilter">Categoria</label><select id="reportCategoryFilter"><option value="">Todas as categorias</option><option value="visual">Visual</option><option value="game">Jogo</option><option value="points_xp">Pontuação / XP</option><option value="technical">Técnico</option><option value="other">Outro</option></select></div>
+</div>
+<div class="actions"><label><input id="reportsSelectVisible" type="checkbox"> Selecionar todos os reports deste filtro</label><span id="reportsSelectedCount" class="muted">0 selecionados</span><button id="shareSelectedReports" class="secondary" type="button" disabled>Partilhar selecionados com ChatGPT</button><button id="loadErrors" type="button">Atualizar reports</button></div>
+<p id="reportsStatus" class="status" role="status" aria-live="polite">Reports ainda não carregados.</p>
+<div id="reportsList"></div>
+</section>
 <section class="panel hidden" data-panel="backup"><h2>Cópias de segurança</h2><p>A exportação desta ferramenta inclui apenas configurações operacionais autorizadas. Não é uma cópia integral da base de dados nem substitui as cópias geridas pelo Supabase.</p><div class="actions"><button id="exportBackup" type="button">Exportar configurações</button><button id="validateBackup" class="secondary" type="button">Validar ficheiro</button></div><label for="backupFile">Ficheiro de cópia para validar</label><input id="backupFile" type="file" accept="application/json,.json"><p id="backupStatus" class="status">Nenhuma cópia exportada ou validada nesta sessão.</p><p><a class="action secondary" href="https://supabase.com/dashboard/project/qvvlqrgbtjujsejvenld" target="_blank" rel="noopener">Abrir painel de produção do Supabase</a></p><p class="muted">Para recuperação integral, usar a funcionalidade de backups geridos do projeto e testar a restauração. A importação de ficheiros nesta ferramenta está deliberadamente desativada para proteger os dados.</p></section>
 <section class="panel hidden" data-panel="codeAudit">
 <h2>Auditoria profunda de código e arquitetura</h2>
@@ -202,7 +214,7 @@ function buildChatGPTPackage(){
   ['Auditoria de código e arquitetura',$('codeAuditReport')?.textContent],
   ['Auditoria funcional do site publicado',$('functionalAuditReport')?.textContent],
   ['Auditoria de segurança Supabase',$('securityAuditReport')?.textContent],
-  ['Reports de erros carregados',$('errorsList')?.innerText],
+  ['Reports de erros carregados',$('reportsList')?.innerText],
   ['Plano unificado de análise e correção',planText]
  ];
  const sections=candidates.map(([name,value])=>({name,text:redactSecrets(value).trim()}))
@@ -287,8 +299,8 @@ $('shareChatGPT').addEventListener('click',async()=>{
  const button=$('shareChatGPT');
  button.disabled=true;
  try{
-  // Reutilizar o fluxo comprovado em administrator.html: validar ficheiros e abrir
-  // a partilha nativa diretamente no gesto do utilizador, sem pedidos de rede prévios.
+  // Validar o pacote e abrir a partilha nativa diretamente no gesto do utilizador,
+  // sem pedidos de rede prévios.
   const {content:packageText,file}=createChatGPTPackageFile();
   // Primeiro descarregar o ficheiro no dispositivo; depois abrir a partilha nativa
   // com o mesmo anexo, ainda dentro do gesto original do utilizador.
@@ -350,6 +362,7 @@ $('logout').addEventListener('click',async()=>{await client.auth.signOut();await
 document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b===button)));
  document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==button.dataset.tab));
+ if(button.dataset.tab==='errors')loadReports();
 }));
 function addResult(category,label,detail,status){
  report.push({category,label,detail,status});
@@ -1412,6 +1425,7 @@ async function runCodeAudit(){
    }
   }
   dependencyGraphData={nodes:[...graphNodes.values()],edges:graphEdges};
+  renderDependencyGraph();
   const adjacency=new Map();
   for(const edge of graphEdges){if(!['entry','import','dynamic','event','operation'].includes(edge.type))continue;if(!adjacency.has(edge.from))adjacency.set(edge.from,[]);adjacency.get(edge.from).push(edge);}
   const htmlEntries=contents.filter(f=>/\.html?$/i.test(f.path)).map(f=>f.path);
@@ -1704,16 +1718,253 @@ $('downloadDiagReport').addEventListener('click',()=>downloadReport('diagReport'
 $('downloadCodeAudit').addEventListener('click',()=>downloadReport('codeAuditReport','ATINA_auditoria_codigo.md','codeAuditStatus'));
 $('downloadFunctionalAudit').addEventListener('click',()=>downloadReport('functionalAuditReport','ATINA_auditoria_funcional.md','functionalAuditStatus'));
 $('copyReport').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('diagReport').textContent);setStatus('diagStatus','Relatório copiado.');}catch(e){setStatus('diagStatus','Não foi possível copiar automaticamente. Seleciona o relatório.');}});
-$('loadErrors').addEventListener('click',async()=>{
- $('loadErrors').disabled=true;setStatus('errorsStatus','A consultar reports…');$('errorsList').replaceChildren();
- try{const {data:{session}}=await client.auth.getSession();if(!session)throw new Error('Sessão expirada.');const res=await fetch(SUPABASE_URL+'/functions/v1/atina-error-reports-admin',{headers:{Authorization:'Bearer '+session.access_token,apikey:KEY}});const data=await res.json();if(!res.ok)throw new Error(data.error||'Falha ao consultar reports.');
- const rows=data.reports||[];setStatus('errorsStatus',rows.length+' reports encontrados · '+new Date().toLocaleString('pt-PT'));
- const counts={new:0,in_review:0,fixing:0,resolved:0,archived:0};rows.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
- const summary=document.createElement('div');summary.className='grid';Object.entries(counts).forEach(([k,v])=>{const d=document.createElement('div');d.className='stat';d.innerHTML='<strong>'+v+'</strong><span>'+safe(k)+'</span>';summary.append(d);});$('errorsList').append(summary);
- rows.forEach(r=>{const d=document.createElement('div');d.className='item';const left=document.createElement('div');const title=document.createElement('strong');title.textContent=(r.category||'Sem categoria')+' · '+(r.status||'sem estado');const detail=document.createElement('small');detail.textContent=(r.created_at?new Date(r.created_at).toLocaleString('pt-PT'):'Data indisponível')+' · '+(r.game_area||'Área não indicada')+' · '+(r.description||'Sem descrição');left.append(title,detail);const right=document.createElement('strong');right.textContent=r.report_id||'';d.append(left,right);$('errorsList').append(d);});
- }catch(e){setStatus('errorsStatus','Não foi possível carregar: '+e.message);}
- finally{$('loadErrors').disabled=false;}
-});
+  const reportLabels = {new:"Novo",in_review:"Em análise",fixing:"Em correção",resolved:"Resolvido",archived:"Arquivado"};
+  const reportCategoryLabels = {visual:"Visual",game:"Jogo",points_xp:"Pontuação / XP",technical:"Técnico",other:"Outro"};
+  let reportCache = [];
+  async function loadReports() {
+    const list = $("reportsList"), message = $("reportsStatus");
+    if (!list || !$("errors") || $("errors").classList.contains("hidden")) return;
+    list.textContent = "A carregar reports…"; message.textContent = "A consultar reports…";
+    try {
+      const {data:{session}} = await client.auth.getSession();
+      if (!session) throw new Error("Sessão de administrador não encontrada.");
+      const response = await fetch(SUPABASE_URL + "/functions/v1/atina-error-reports-admin", {
+        method:"GET", headers:{"Authorization":"Bearer "+session.access_token,"apikey":KEY}
+      });
+      const data = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(data.error || (response.status===404 ? "A função de reports ainda não está publicada no Supabase de produção." : "Não foi possível carregar reports."));
+      reportCache = Array.isArray(data.reports) ? data.reports : [];
+      renderReports();
+      message.textContent = reportCache.length + " report(s) carregados · " + new Date().toLocaleString("pt-PT");
+    } catch(error) {
+      // Preserve reports already displayed; a temporary fetch failure must not hide them.
+      if (!reportCache.length) list.textContent = "";
+      renderReports();
+      message.textContent = "Falha ao atualizar reports: " + (error instanceof TypeError ? "não foi possível contactar a API (verifica ligação/CORS)." : error.message) + " Os reports existentes foram preservados.";
+    }
+  }
+  const selectedReportIds = new Set();
+  async function shareReportsWithChatGPT(reports) {
+    if (!reports.length) return;
+    // Stage 1: produce a preliminary analysis before preparing any share action.
+    const categoryCounts = {};
+    const statusCounts = {};
+    const reportAnalyses = reports.map((r, i) => {
+      const category = reportCategoryLabels[r.category] || r.category || "Não indicada";
+      const status = reportLabels[r.status] || r.status || "Não indicado";
+      categoryCounts[category] = (categoryCounts[category] || 0) + 1;
+      statusCounts[status] = (statusCounts[status] || 0) + 1;
+      const description = String(r.description || "").trim();
+      const text = description.toLocaleLowerCase("pt-PT");
+      const clues = [];
+      if (/erro|falha|não funciona|nao funciona|crash|bloque|exception|undefined|500|404/.test(text)) clues.push("A descrição contém indicadores de falha funcional/técnica");
+      if (/lento|demora|carrega|loading|tempo/.test(text)) clues.push("A descrição menciona desempenho ou carregamento");
+      if (/imagem|imagem|screenshot|visual|ecrã|ecra|layout|botão|botao/.test(text)) clues.push("A descrição menciona elementos visuais ou de interface");
+      if (/ponto|pontuação|pontuacao|xp|classifica|ranking/.test(text)) clues.push("A descrição menciona pontuação ou classificação");
+      const priority = /technical|game|points_xp/.test(String(r.category || "")) ? "Alta — validar primeiro" :
+        /visual/.test(String(r.category || "")) ? "Média — validar interface" : "Por determinar — requer triagem";
+      return {
+        report: r,
+        number: i + 1,
+        category,
+        status,
+        priority,
+        clues: clues.length ? clues : ["Descrição sem palavras-chave suficientes para classificar automaticamente"]
+      };
+    });
+    const categorySummary = Object.entries(categoryCounts).map(([k,v]) => "- " + k + ": " + v).join("\n") || "- Sem categorias";
+    const statusSummary = Object.entries(statusCounts).map(([k,v]) => "- " + k + ": " + v).join("\n") || "- Sem estados";
+    const analysisText = [
+      "# ATINA — Análise preliminar de reports",
+      "",
+      "Data da análise: " + new Date().toLocaleString("pt-PT"),
+      "Reports analisados: " + reports.length,
+      "",
+      "## Resumo por categoria",
+      categorySummary,
+      "",
+      "## Resumo por estado",
+      statusSummary,
+      "",
+      "## Triagem individual",
+      ...reportAnalyses.flatMap(item => [
+        "### Report " + (item.report.report_id || item.number),
+        "- Categoria: " + item.category,
+        "- Estado: " + item.status,
+        "- Prioridade de validação sugerida: " + item.priority,
+        "- Pistas identificadas: " + item.clues.join("; "),
+        "- Descrição: " + (String(item.report.description || "").trim() || "(sem descrição)"),
+        "- Screenshot: " + (item.report.screenshot_url || "Não anexada"),
+        ""
+      ]),
+      "## Conclusões e limites",
+      "- Esta é uma triagem automática baseada nos campos e palavras-chave dos reports; não confirma a causa técnica.",
+      "- Não foram executados testes no jogo nem inspeção do código nesta etapa.",
+      "- Os itens classificados como prioridade alta devem ser reproduzidos e confrontados com logs, código e testes antes de qualquer correção.",
+      "- Validar duplicados, impacto, passos de reprodução, versão do jogo e evidências visuais.",
+      "",
+      "## Próxima etapa",
+      "Aprofundar a análise dos reports anexados, confirmar causas no repositório ATINA e propor correções verificáveis."
+    ].join("\n");
+    const analysisFile = new File([analysisText], "ATINA-analise-preliminar-reports.txt", {
+      type: "text/plain",
+      lastModified: Date.now()
+    });
+
+    // Keep source reports attached alongside the analysis for traceability.
+    const sourceFiles = reports.map((r, i) => {
+      const reportId = String(r.report_id || i + 1).replace(/[^a-zA-Z0-9_-]/g, "-");
+      const reportText = [
+        "REPORT DE ERRO ATINA",
+        "",
+        "ID: " + (r.report_id || "Não indicado"),
+        "Categoria: " + (reportCategoryLabels[r.category] || r.category || "Não indicada"),
+        "Pseudónimo: " + (r.nickname || "Não indicado"),
+        "Data: " + (r.created_at ? new Date(r.created_at).toLocaleString("pt-PT") : "Não indicada"),
+        "Estado: " + (reportLabels[r.status] || r.status || "Não indicado"),
+        r.game_version ? "Versão do jogo: " + r.game_version : "",
+        r.game_area ? "Área do jogo: " + r.game_area : "",
+        "",
+        "DESCRIÇÃO",
+        r.description || "(sem descrição)",
+        "",
+        "SCREENSHOT",
+        r.screenshot_url || "Não anexada",
+        "",
+        "NOTA INTERNA",
+        r.internal_note || "Sem nota interna."
+      ].filter(Boolean).join("\n");
+      return new File([reportText], "ATINA-report-" + reportId + ".txt", {
+        type: "text/plain",
+        lastModified: Date.now()
+      });
+    });
+    const files = [analysisFile, ...sourceFiles];
+    const context = [
+      "A análise preliminar já foi realizada e está no primeiro anexo.",
+      "Agora aprofunda e valida essa análise usando os reports originais anexados. Confirma causas no código e nos testes antes de propor correções.",
+      "Administração: https://lufime.github.io/ATINA/administrator.html#home",
+      "Jogo: https://lufime.github.io/ATINA/#dashboard",
+      "GitHub: https://github.com/lufime/ATINA",
+      "Supabase: https://supabase.com/dashboard/project/qvvlqrgbtjujsejvenld",
+      "Regras: https://github.com/lufime/ATINA/blob/9da8ff7fb96cacb886433b41caef42721261ccc6/.atina-interno/instrucoes-imagens.md"
+    ].join("\n\n");
+
+    // Stage 2: invoke native file sharing synchronously while click activation is valid.
+    let nativeShareAvailable = false;
+    try {
+      nativeShareAvailable = typeof navigator.share === "function" &&
+        typeof navigator.canShare === "function" &&
+        navigator.canShare({ files });
+    } catch (error) {
+      console.warn("Este navegador não permite validar a partilha de ficheiros.", error);
+    }
+    if (nativeShareAvailable) {
+      try {
+        await navigator.share({
+          title: "ATINA — Análise e reports (" + reports.length + ")",
+          text: context,
+          files
+        });
+        messageStatus("Análise preliminar concluída. Janela de partilha aberta com o relatório de análise e " + sourceFiles.length + " report(s) original(is). Escolhe ChatGPT para enviar os anexos.");
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+        console.warn("A partilha nativa de ficheiros falhou; serão preparados downloads individuais.", error);
+      }
+    }
+
+    files.forEach(file => {
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+    try { await navigator.clipboard.writeText(context); }
+    catch (error) { messageStatus("A análise e os ficheiros foram preparados. Copia manualmente os links de contexto: " + context); }
+    const opened = window.open("https://chatgpt.com/", "_blank", "noopener,noreferrer");
+    messageStatus("Análise preliminar concluída. " + files.length + " ficheiros descarregados: anexa primeiro ATINA-analise-preliminar-reports.txt e depois os reports originais na conversa do ChatGPT." + (opened ? "" : " Abre o ChatGPT para continuar."));
+  }
+  function updateReportSelectionUI(rows) {
+    const ids = rows.map(r => String(r.report_id));
+    const n = ids.filter(id => selectedReportIds.has(id)).length;
+    const all = $("reportsSelectVisible"), count = $("reportsSelectedCount"), share = $("shareSelectedReports");
+    if (all) { all.checked = ids.length > 0 && n === ids.length; all.indeterminate = n > 0 && n < ids.length; all.disabled = !ids.length; }
+    if (count) count.textContent = selectedReportIds.size + " selecionado(s)";
+    if (share) share.disabled = selectedReportIds.size === 0;
+  }
+  function renderReports() {
+    const list=$("reportsList"), statusFilter=$("reportStatusFilter").value, categoryFilter=$("reportCategoryFilter").value;
+    const nicknameFilter=$("reportNicknameFilter").value.trim().toLocaleLowerCase("pt-PT");
+    const rows=reportCache.filter(r=>(!statusFilter||r.status===statusFilter)&&(!categoryFilter||r.category===categoryFilter)&&(!nicknameFilter||String(r.nickname||"").toLocaleLowerCase("pt-PT").includes(nicknameFilter)));
+    const counts={new:0,in_review:0,fixing:0,resolved:0,archived:0};
+    reportCache.forEach(r=>{if(counts[r.status]!==undefined)counts[r.status]++;});
+    $("reportStats").innerHTML=Object.entries(counts).map(([key,count])=>'<div class="stat"><strong>'+count+'</strong><span>'+reportLabels[key]+'</span></div>').join("");
+    list.replaceChildren();
+    updateReportSelectionUI(rows);
+    if(!rows.length){list.textContent="Não existem reports para este filtro.";return;}
+    rows.forEach(report=>{
+      const card=document.createElement("article");card.className="challenge-item";
+      const selectLabel=document.createElement("label");selectLabel.style.cssText="display:flex;gap:8px;align-items:center;margin-bottom:8px";
+      const selectBox=document.createElement("input");selectBox.type="checkbox";selectBox.checked=selectedReportIds.has(String(report.report_id));
+      selectBox.addEventListener("change",()=>{const id=String(report.report_id);if(selectBox.checked)selectedReportIds.add(id);else selectedReportIds.delete(id);updateReportSelectionUI(rows);});
+      selectLabel.append(selectBox,document.createTextNode("Selecionar este report"));card.appendChild(selectLabel);
+      const title=document.createElement("strong");title.textContent=(reportCategoryLabels[report.category]||report.category)+" · "+(report.nickname||"Pseudónimo não indicado");card.appendChild(title);
+      const meta=document.createElement("div");meta.className="challenge-meta";meta.textContent=(report.created_at?new Date(report.created_at).toLocaleString("pt-PT"):"Data não indicada")+" · Estado: "+(reportLabels[report.status]||report.status);card.appendChild(meta);
+      const desc=document.createElement("p");desc.style.whiteSpace="pre-wrap";desc.textContent=report.description||"";card.appendChild(desc);
+      const shareButton=document.createElement("button");
+      shareButton.type="button";shareButton.className="secondary";shareButton.textContent="Partilhar com ChatGPT";
+      shareButton.addEventListener("click",()=>shareReportsWithChatGPT([report]));
+      card.appendChild(shareButton);
+            {
+        const screenshotBox=document.createElement("div");screenshotBox.style.cssText="margin:12px 0;padding:12px;border:1px solid #36516e;border-radius:12px;background:#0b1d2d";
+        const screenshotTitle=document.createElement("strong");screenshotTitle.textContent="Screenshot";screenshotTitle.style.cssText="display:block;margin-bottom:8px;color:#d3ad68";screenshotBox.appendChild(screenshotTitle);
+        if(report.screenshot_url){
+          const image=document.createElement("img");image.src=report.screenshot_url;image.alt="Screenshot do report";image.loading="lazy";image.style.cssText="display:block;width:100%;max-height:360px;object-fit:contain;border:1px solid #36516e;border-radius:12px;background:#08121d;margin:10px 0";
+          image.onerror=()=>{image.remove();const brokenLink=screenshotBox.querySelector("a");if(brokenLink)brokenLink.remove();const fallback=document.createElement("p");fallback.className="challenge-meta";fallback.textContent="Screenshot registada, mas não foi possível carregar a imagem. Atualiza os reports para renovar o acesso.";screenshotBox.appendChild(fallback);};
+          screenshotBox.appendChild(image);
+          const shot=document.createElement("a");shot.href=report.screenshot_url;shot.target="_blank";shot.rel="noopener noreferrer";shot.className="btn secondary full";shot.textContent="Abrir screenshot em tamanho completo";screenshotBox.appendChild(shot);
+        }else if(report.screenshot_error){const fallback=document.createElement("p");fallback.className="challenge-meta";fallback.textContent="Screenshot registada, mas não foi possível gerar um acesso temporário. Atualiza os reports para renovar o acesso.";fallback.style.cssText="margin:0;padding:14px 10px;border:1px dashed #36516e;border-radius:9px;text-align:center;color:#aab6c5";screenshotBox.appendChild(fallback);}else{const fallback=document.createElement("div");fallback.style.cssText="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 10px;border:1px dashed #36516e;border-radius:9px;color:#aab6c5";fallback.innerHTML='<svg role="img" aria-label="Ilustração de screenshot em falta" viewBox="0 0 160 100" width="128" height="96" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="20" width="124" height="64" rx="10" stroke="#6685a4" stroke-width="3"/><path d="M55 20l8-10h34l8 10" stroke="#6685a4" stroke-width="3" stroke-linecap="round"/><circle cx="80" cy="51" r="19" stroke="#d3ad68" stroke-width="4"/><circle cx="80" cy="51" r="9" fill="#d3ad68" opacity=".45"/><path d="M30 69l22-19 17 13 13-10 28 20" stroke="#6685a4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sem screenshot anexada</span>';screenshotBox.appendChild(fallback);}
+        card.appendChild(screenshotBox);
+      }      if(report.game_version||report.game_area){const extra=document.createElement("p");extra.className="challenge-meta";extra.textContent=[report.game_version&&("Versão: "+report.game_version),report.game_area&&("Área: "+report.game_area)].filter(Boolean).join(" · ");card.appendChild(extra);}
+const statusLabel=document.createElement("label");statusLabel.textContent="Estado";card.appendChild(statusLabel);
+      const select=document.createElement("select");Object.entries(reportLabels).forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;select.appendChild(option);});select.value=report.status||"new";card.appendChild(select);
+      const noteLabel=document.createElement("label");noteLabel.textContent="Nota interna (apenas administração)";card.appendChild(noteLabel);
+      const note=document.createElement("textarea");note.maxLength=2000;note.placeholder="Notas de análise ou resolução…";note.value=report.internal_note||"";card.appendChild(note);
+      const save=document.createElement("button");save.type="button";save.textContent="Guardar alterações";card.appendChild(save);
+      save.addEventListener("click",async()=>{
+        save.disabled=true;messageStatus("A guardar alterações…");
+        try{const {data:{session}}=await client.auth.getSession();if(!session)throw new Error("Sessão expirada.");
+          const response=await fetch(SUPABASE_URL+"/functions/v1/atina-error-reports-admin",{method:"PATCH",headers:{"Authorization":"Bearer "+session.access_token,"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify({report_id:report.report_id,status:select.value,internal_note:note.value})});
+          const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Não foi possível guardar.");
+          report.status=select.value;report.internal_note=note.value;report.updated_at=result.report?.updated_at||new Date().toISOString();messageStatus("Report atualizado.");
+          renderReports();
+        }catch(error){messageStatus("Falha ao guardar: "+error.message);}
+        finally{save.disabled=false;}
+      });
+      const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Apagar report";remove.style.marginTop="8px";remove.addEventListener("click",async()=>{if(!confirm("Apagar este report e a screenshot associada? Esta ação é irreversível."))return;remove.disabled=true;const deleteStatus=document.createElement("p");deleteStatus.className="challenge-meta";deleteStatus.setAttribute("role","status");deleteStatus.setAttribute("aria-live","polite");deleteStatus.textContent="A apagar report…";card.appendChild(deleteStatus);messageStatus("A apagar report…");try{const {data:{session}}=await client.auth.getSession();if(!session)throw new Error("Sessão expirada.");const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);let response;try{response=await fetch(SUPABASE_URL+"/functions/v1/atina-error-reports-admin",{method:"DELETE",headers:{"Authorization":"Bearer "+session.access_token,"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify({report_id:report.report_id}),signal:controller.signal});}finally{clearTimeout(timeout);}const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error((result.error||"Pedido falhou")+" (HTTP "+response.status+(result.error_code?"; código "+result.error_code:"")+").");reportCache=reportCache.filter(r=>r.report_id!==report.report_id);messageStatus(result.screenshot_cleanup_warning?"Report apagado, mas a screenshot não foi removida do Storage.":"Report apagado.");renderReports();}catch(error){const detail=error.name==="AbortError"?"Tempo limite: a API não respondeu em 20 segundos.":error instanceof TypeError?"Não foi possível contactar a API (ligação/CORS).":error.message;deleteStatus.textContent="Falha ao apagar: "+detail+" O report foi preservado (confirma o estado e tenta novamente).";messageStatus("Falha ao apagar: "+detail+" O report foi preservado.");remove.disabled=false;}});card.appendChild(remove);list.appendChild(card);
+    });
+  }
+  function messageStatus(text){const target=$("reportsStatus");if(target)target.textContent=text;}
+  $("loadErrors").addEventListener("click",loadReports);
+  $("reportsSelectVisible").addEventListener("change",event=>{
+    const status=$("reportStatusFilter").value,category=$("reportCategoryFilter").value,nickname=$("reportNicknameFilter").value.trim().toLocaleLowerCase("pt-PT");
+    const visible=reportCache.filter(r=>(!status||r.status===status)&&(!category||r.category===category)&&(!nickname||String(r.nickname||"").toLocaleLowerCase("pt-PT").includes(nickname)));
+    visible.forEach(r=>{const id=String(r.report_id);if(event.target.checked)selectedReportIds.add(id);else selectedReportIds.delete(id);});
+    renderReports();
+  });
+  $("shareSelectedReports").addEventListener("click",()=>{
+    const reports=reportCache.filter(r=>selectedReportIds.has(String(r.report_id)));
+    shareReportsWithChatGPT(reports);
+  });
+  $("reportStatusFilter").addEventListener("change",renderReports);
+  $("reportCategoryFilter").addEventListener("change",renderReports);
+  $("reportNicknameFilter").addEventListener("input",renderReports);
+
 $('exportBackup').addEventListener('click',async()=>{
  $('exportBackup').disabled=true;setStatus('backupStatus','A preparar exportação…');
  try{const data=await request('backup-config');lastBackup=data;const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ATINA_configuracoes_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();URL.revokeObjectURL(url);setStatus('backupStatus','Exportação concluída: '+Object.keys(data.tables||{}).join(', ')+'. Cópia parcial de configurações; não contém os dados integrais do jogo.');}
@@ -1730,7 +1981,7 @@ $('makePlan').addEventListener('click',()=>{
   {name:'Diagnóstico do jogo e ambiente',text:$('diagReport').textContent.trim()},
   {name:'Auditoria de código e arquitetura',text:$('codeAuditReport').textContent.trim()},
   {name:'Auditoria funcional do site publicado',text:$('functionalAuditReport').textContent.trim()},
-  {name:'Reports de erros carregados',text:$('errorsList').innerText.trim()}
+  {name:'Reports de erros carregados',text:$('reportsList').innerText.trim()}
  ].filter(x=>x.text&&x.text!=='Sem relatório.'&&x.text!=='Ainda não foram consultados.');
  const issues=report.filter(x=>x.status==='ERRO'||x.status==='AVISO');
  if(!sources.length&&!issues.length){$('planList').textContent='Executa pelo menos um diagnóstico, auditoria ou carrega os reports antes de gerar o plano.';return;}
