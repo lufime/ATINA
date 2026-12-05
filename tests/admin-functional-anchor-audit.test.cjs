@@ -10,6 +10,41 @@ function loadAuditPageTarget() {
   return new Function(match[0] + '; return auditResolvePageTarget;')();
 }
 
+
+
+test('navegação do diagnóstico marca a vista atual com aria-current', () => {
+  const buttons = [...html.matchAll(/<button[^>]*data-tab="[^"]+"[^>]*>/g)].map(match => match[0]);
+  assert.equal(buttons.length, 7);
+  assert.equal(buttons.filter(button => button.includes('aria-selected')).length, 0);
+  assert.equal(buttons.filter(button => button.includes('aria-current="page"')).length, 1);
+});
+
+function loadAuditPageFragments() {
+  const match = html.match(/function auditPageFragments\(doc\)\{[\s\S]*?\n\}/);
+  assert.ok(match, 'helper de fragmentos HTML e separadores SPA não encontrado');
+  return new Function(match[0] + '; return auditPageFragments;')();
+}
+
+test('auditoria reconhece separadores SPA apenas quando existe painel correspondente', () => {
+  const collect = loadAuditPageFragments();
+  const id = Object.assign(mockElement('section', {id: 'contacto'}), {id: 'contacto'});
+  const validTab = mockElement('a', {'data-admin-tab': 'images'});
+  const orphanTab = mockElement('a', {'data-admin-tab': 'orphan'});
+  const validPanel = mockElement('section', {'data-tab-panel': 'images'});
+  const doc = {
+    querySelectorAll(selector) {
+      if (selector === '[id]') return [id];
+      if (selector === '[data-admin-tab]') return [validTab, orphanTab];
+      if (selector === '[data-tab-panel]') return [validPanel];
+      return [];
+    }
+  };
+  const fragments = collect(doc);
+  assert.equal(fragments.has('contacto'), true);
+  assert.equal(fragments.has('images'), true);
+  assert.equal(fragments.has('orphan'), false);
+});
+
 test('auditoria resolve âncoras da própria página', () => {
   const resolve = loadAuditPageTarget();
   const result = resolve('pages/inicio.html', '#contacto', new Set(['pages/inicio.html']));
@@ -60,6 +95,7 @@ test('auditoria deteta codificação inválida na âncora de destino', () => {
 
 test('a auditoria funcional integra a resolução de páginas e validação de âncoras cruzadas', () => {
   assert.ok(html.includes('auditResolvePageTarget(page.file.path,raw,knownPages,location.origin,location.pathname.slice'));
+  assert.ok(html.includes('auditPageFragments(result.doc)'));
   assert.ok(html.includes('Ligação interna aponta para uma página inexistente: '));
   assert.ok(html.includes('Ligação interna aponta para uma âncora inexistente em '));
   assert.ok(html.includes('Não foi possível validar a âncora porque a página de destino não foi analisada nesta execução: '));
@@ -131,9 +167,10 @@ test('auditoria inclui manifestos, ícones, preload e recursos multimédia no se
 
 
 function loadControlAccessibilityAudit() {
+  const helper = html.match(/function auditIsHiddenByLayout\(el\)\{[\s\S]*?\n\}/);
   const match = html.match(/function auditControlAccessibility\(doc\)\{[\s\S]*?\n\}/);
-  assert.ok(match, 'helper de auditoria de nomes acessíveis dos controlos não encontrado');
-  return new Function(match[0] + '; return auditControlAccessibility;')();
+  assert.ok(helper && match, 'helpers de auditoria de nomes acessíveis dos controlos não encontrados');
+  return new Function(helper[0] + ';' + match[0] + '; return auditControlAccessibility;')();
 }
 
 function mockElement(tagName, attributes = {}, textContent = '', children = []) {
@@ -161,6 +198,16 @@ function mockAccessibilityDocument({controls = [], labels = [], fieldsets = [], 
     getElementById(id) { return byId.get(id) || null; }
   };
 }
+
+
+test('auditoria ignora controlos sem nome quando estão ocultos por CSS', () => {
+  const audit = loadControlAccessibilityAudit();
+  const hidden = mockElement('section', {class: 'panel hidden'});
+  const select = mockElement('select', {id: 'dbTable'});
+  select.parentElement = hidden;
+  const doc = mockAccessibilityDocument({controls: [select]});
+  assert.deepEqual(audit(doc), []);
+});
 
 test('auditoria deteta controlos de formulário sem nome acessível', () => {
   const audit = loadControlAccessibilityAudit();
@@ -324,6 +371,61 @@ test('auditoria funcional integra verificações de teclado, viewport e restriç
 });
 
 
+
+function loadHiddenFocusAudit() {
+  const helper = html.match(/function auditIsHiddenByLayout\(el\)\{[\s\S]*?\n\}/);
+  const match = html.match(/function auditAriaStatesAndHiddenFocus\(doc\)\{[\s\S]*?\n\}/);
+  assert.ok(helper && match, 'helpers de foco em regiões aria-hidden não encontrados');
+  return new Function(helper[0] + ';' + match[0] + '; return auditAriaStatesAndHiddenFocus;')();
+}
+
+test('auditoria não assinala controlos dentro de painéis ocultos pela classe hidden', () => {
+  const audit = loadHiddenFocusAudit();
+  const hidden = mockElement('section', {'aria-hidden': 'true', class: 'panel hidden'});
+  const select = mockElement('select', {});
+  select.parentElement = hidden;
+  hidden.querySelectorAll = selector => selector === 'a[href],area[href],button,input:not([type="hidden"]),select,textarea,iframe,[tabindex]' ? [select] : [];
+  const doc = {
+    querySelectorAll(selector) {
+      if (selector === '[aria-hidden="true"]') return [hidden];
+      return [];
+    }
+  };
+  assert.deepEqual(audit(doc), []);
+});
+
+test('auditoria não considera tabindex negativo um ponto de foco por teclado', () => {
+  const audit = loadHiddenFocusAudit();
+  const region = mockElement('section', {'aria-hidden': 'true'});
+  const select = mockElement('select', {tabindex: '-1'});
+  select.parentElement = region;
+  region.querySelectorAll = selector => selector === 'a[href],area[href],button,input:not([type="hidden"]),select,textarea,iframe,[tabindex]' ? [select] : [];
+  const doc = {
+    querySelectorAll(selector) {
+      if (selector === '[aria-hidden="true"]') return [region];
+      return [];
+    }
+  };
+  assert.deepEqual(audit(doc), []);
+});
+
+test('auditoria mantém aviso para controlos visíveis e alcançáveis dentro de aria-hidden', () => {
+  const audit = loadHiddenFocusAudit();
+  const region = mockElement('section', {'aria-hidden': 'true'});
+  const button = mockElement('button', {});
+  button.parentElement = region;
+  region.querySelectorAll = selector => selector === 'a[href],area[href],button,input:not([type="hidden"]),select,textarea,iframe,[tabindex]' ? [button] : [];
+  const doc = {
+    querySelectorAll(selector) {
+      if (selector === '[aria-hidden="true"]') return [region];
+      return [];
+    }
+  };
+  const issues = audit(doc);
+  assert.equal(issues.length, 1);
+  assert.match(issues[0].detail, /potencialmente focável/);
+});
+
 function loadAriaIdReferenceAudit() {
   const match = html.match(/function auditAriaIdReferences\(doc\)\{[\s\S]*?\n\}/);
   assert.ok(match, 'helper de validação de referências ARIA não encontrado');
@@ -466,9 +568,10 @@ test('ligação resolve nomes acessíveis com vários IDs em aria-labelledby', (
 
 
 function loadAriaStatesAndHiddenFocusAudit() {
+  const helper = html.match(/function auditIsHiddenByLayout\(el\)\{[\s\S]*?\n\}/);
   const match = html.match(/function auditAriaStatesAndHiddenFocus\(doc\)\{[\s\S]*?\n\}/);
-  assert.ok(match, 'helper de estados ARIA e foco oculto não encontrado');
-  return new Function(match[0] + '; return auditAriaStatesAndHiddenFocus;')();
+  assert.ok(helper && match, 'helpers de estados ARIA e foco oculto não encontrados');
+  return new Function(helper[0] + ';' + match[0] + '; return auditAriaStatesAndHiddenFocus;')();
 }
 
 test('auditoria valida os valores booleanos e mistos dos estados ARIA', () => {
