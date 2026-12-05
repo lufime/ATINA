@@ -11,6 +11,14 @@ function loadAuditPageTarget() {
 }
 
 
+
+test('navegação do diagnóstico marca a vista atual com aria-current', () => {
+  const buttons = [...html.matchAll(/<button[^>]*data-tab="[^"]+"[^>]*>/g)].map(match => match[0]);
+  assert.equal(buttons.length, 7);
+  assert.equal(buttons.filter(button => button.includes('aria-selected')).length, 0);
+  assert.equal(buttons.filter(button => button.includes('aria-current="page"')).length, 1);
+});
+
 function loadAuditPageFragments() {
   const match = html.match(/function auditPageFragments\(doc\)\{[\s\S]*?\n\}/);
   assert.ok(match, 'helper de fragmentos HTML e separadores SPA não encontrado');
