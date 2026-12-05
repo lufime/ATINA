@@ -149,7 +149,7 @@ Esta ferramenta não executa a consulta nem altera a produção.</pre>
 <h2 style="margin-top:16px">Execuções reais de integração contínua</h2><div id="functionalAuditCI"></div>
 <h2 style="margin-top:16px">Relatório funcional completo</h2><pre id="functionalAuditReport">Sem relatório.</pre>
 </section>
-<section class="panel hidden" data-panel="actions"><h2>Plano unificado de análise e correção</h2><p>Consolida os resultados do diagnóstico do jogo, auditoria de código, auditoria funcional e reports carregados. Distingue erros e avisos detetados de sinais heurísticos que exigem confirmação. As correções de código são preparadas no repositório, revistas e validadas por testes/CI; esta página não escreve diretamente nos ficheiros publicados nem altera a produção.</p><button id="makePlan" type="button">Gerar plano unificado de correção</button><div id="planList" class="status" aria-live="polite"></div><button id="downloadPlan" class="secondary" type="button" disabled>Descarregar plano completo</button></section>
+<section class="panel hidden" data-panel="actions"><h2>Plano unificado de análise e correção</h2><p>Consolida os resultados do diagnóstico do jogo, auditoria de código, auditoria funcional e reports carregados. Distingue erros e avisos detetados de sinais heurísticos que exigem confirmação. As correções de código são preparadas no repositório, revistas e validadas por testes/CI; esta página não escreve diretamente nos ficheiros publicados nem altera a produção.</p><button id="makePlan" type="button">Gerar plano unificado de correção</button><div id="planList" class="status" aria-live="polite"></div><button id="downloadPlan" class="secondary" type="button" disabled>Descarregar plano completo</button><h2 style="margin-top:18px">Revisão e aplicação controlada</h2><p>Revê cada sinal antes de o transformar numa alteração. Seleciona apenas os casos confirmados, prepara uma proposta com evidências e excertos, e acompanha a revisão. A aplicação do código é feita numa branch e numa pull request, com testes e CI; esta página não escreve no repositório nem na produção.</p><div class="actions"><button id="prepareSelectedCorrections" type="button" disabled>Preparar propostas selecionadas</button><button id="exportCorrectionReview" class="secondary" type="button" disabled>Exportar registo de revisão</button><button id="importCorrectionReview" class="secondary" type="button">Importar registo de revisão</button><input id="correctionReviewFile" type="file" accept="application/json,.json" hidden></div><p id="correctionReviewSummary" class="status" role="status">Executa primeiro a auditoria profunda de código.</p><div class="actions"><button id="prepareAllCorrections" class="secondary" type="button" disabled disabled>Preparar lote (até 40 erros confirmados)</button><button id="copyCorrectionPrompt" class="secondary" type="button" disabled>Copiar proposta</button><button id="downloadCorrectionPrompt" class="secondary" type="button" disabled>Descarregar proposta</button></div><p id="correctionStatus" class="status" role="status">As propostas não alteram ficheiros nem dados automaticamente.</p><div id="correctionSuggestions"></div><label for="correctionPrompt">Proposta de correção com evidências e código</label><textarea id="correctionPrompt" rows="14" readonly spellcheck="false" placeholder="Seleciona sinais confirmados e prepara a proposta."></textarea></section>
 </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -160,7 +160,7 @@ const SUPABASE_URL='https://qvvlqrgbtjujsejvenld.supabase.co';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF2dmxxcmdidGp1anNlanZlbmxkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0ODMzMDksImV4cCI6MjEwOTA1OTMwOX0.k_3Q05KxqmAByJgPxDyWeWPnYYfkrPxkRjd60Bntn6w';
 const client=window.supabase.createClient(SUPABASE_URL,KEY);
 const $=id=>document.getElementById(id);
-let report=[],planText='',lastBackup=null;
+let report=[],planText='',lastBackup=null,correctionPromptText='',correctionSuggestions=[],correctionReviewState={};
 function setStatus(id,text){$(id).textContent=text;}
 function downloadTextFile(text,filename,mime='text/markdown;charset=utf-8'){
  const blob=new Blob(['\\uFEFF',String(text??'')],{type:mime});
@@ -203,7 +203,9 @@ function buildChatGPTPackage(){
   ['Auditoria funcional do site publicado',$('functionalAuditReport')?.textContent],
   ['Auditoria de segurança Supabase',$('securityAuditReport')?.textContent],
   ['Reports de erros carregados',$('errorsList')?.innerText],
-  ['Plano unificado de análise e correção',planText]
+  ['Plano unificado de análise e correção',planText],
+  ['Proposta concreta de correção',$('correctionPrompt')?.value],
+  ['Registo de revisão das sugestões',JSON.stringify(correctionReviewState,null,2)]
  ];
  const sections=candidates.map(([name,value])=>({name,text:redactSecrets(value).trim()}))
   .filter(x=>x.text&&!['Sem relatório.','Ainda não foram consultados.'].includes(x.text));
@@ -1154,8 +1156,123 @@ function renderDependencyGraph(){
 $('dependencySearch').addEventListener('input',renderDependencyGraph);
 $('dependencyType').addEventListener('change',renderDependencyGraph);
 $('dependencyReset').addEventListener('click',()=>{$('dependencySearch').value='';$('dependencyType').value='all';renderDependencyGraph();});
+
+function correctionAdvice(item){
+ const kind=String(item.kind||'').toLowerCase();
+ if(/segurança|rls|privilégio|grant|policy|security definer|sql|supabase/.test(kind))return 'Rever primeiro o contexto de autorização e os papéis envolvidos. Propor a alteração mínima e testes que demonstrem acesso permitido e negado. Não executar alterações na produção.';
+ if(/referência|import|ciclo|dependência|isolado|duplicado|ficheiro/.test(kind))return 'Confirmar o caminho, a capitalização, o ponto de entrada e os carregamentos dinâmicos. Corrigir apenas a referência comprovadamente errada; não apagar nem fundir ficheiros com base numa suspeita estática.';
+ if(/acessibilidade|aria|teclado|foco|label|imagem/.test(kind))return 'Corrigir sem alterar o fluxo funcional: nome acessível, associação de etiquetas, semântica ARIA e navegação por teclado. Acrescentar um teste de regressão.';
+ if(/todo|debugger|logging|console|linha extensa|volumoso|evento inline/.test(kind))return 'Confirmar se o sinal afeta produção. Fazer uma alteração pequena, preservar logs úteis e comportamento existente, e acrescentar teste apenas quando existir risco funcional demonstrável.';
+ if(/configuração|config|dependência|versão/.test(kind))return 'Confirmar a configuração efetiva e a compatibilidade das versões antes de alterar. Propor a alteração mínima e validar o arranque, os testes e os workflows relevantes.';
+ return 'Reproduzir e confirmar o problema antes de alterar. Identificar a causa raiz, propor a menor correção segura e acrescentar um teste de regressão que falhe antes da correção e passe depois.';
+}
+function correctionKey(item){return [item.file||'',item.line||0,item.kind||'',item.detail||''].join('|');}
+function correctionStatus(item){return correctionReviewState[correctionKey(item)]?.status||'Por rever';}
+function buildCorrectionPrompt(items,sourceByPath){
+ const fence=String.fromCharCode(96).repeat(3);
+ const blocks=items.map((item,index)=>{
+  const source=sourceByPath.get(item.file);
+  const allLines=source?source.text.split(/\r?\n/):[];
+  const hasLine=Number(item.line)>0,line=Math.max(1,Number(item.line)||1);
+  const excerpt=source?(hasLine?allLines.slice(Math.max(0,line-5),Math.min(allLines.length,line+4)):allLines.slice(0,10)).map((value,i)=>(hasLine?Math.max(0,line-5)+i+1:i+1)+': '+value).join('\n'):'Excerto indisponível nesta auditoria.';
+  const review=correctionReviewState[correctionKey(item)]||{};
+  return ['### '+(index+1)+'. '+(item.kind||'Sinal para rever'),'Ficheiro: '+(item.file||'não identificado'),'Linha: '+(item.line||'não determinada'),'Confiança: '+(item.confidence||'Não classificada'),'Estado da revisão: '+(review.status||'Por rever'),'Proposta preparada anteriormente: '+(review.proposalPrepared?'Sim':'Não'),'Notas da revisão: '+(review.note||'Sem notas'),'Evidência: '+(item.detail||'Sem detalhe adicional'),'Abordagem recomendada: '+correctionAdvice(item),hasLine?'Excerto junto à linha identificada:':'Excerto inicial (sem linha determinada):',fence+'text',excerpt,fence].join('\n');
+ });
+ return [
+  '# ATINA — Proposta de correção baseada em evidências',
+  'Gerado em: '+new Date().toLocaleString('pt-PT'),
+  'Objetivo: confirmar os sinais, corrigir apenas erros reais e produzir alterações concretas por ficheiro.',
+  '',
+  '## Regras obrigatórias',
+  '- Supabase atina-development é PRODUÇÃO: não executar escritas, migrations, alterações de Auth, Storage, políticas ou dados.',
+  '- Não utilizar Render.',
+  '- Não fazer merge, publicar ou iniciar deploy sem a autorização aplicável.',
+  '- Não alterar index.html sem autorização explícita específica.',
+  '- Trabalhar numa branch isolada e propor alterações mínimas, sem remover funcionalidades existentes.',
+  '- Não tratar heurísticas como erros confirmados; indicar o que foi confirmado e o que precisa de reprodução.',
+  '- Para cada correção, indicar causa raiz, impacto, ficheiros, patch completo e testes de regressão.',
+  '- Executar os testes relevantes e apresentar apenas resultados realmente verificados.',
+  '',
+  '## Sinais selecionados',
+  blocks.join('\n\n---\n\n'),
+  '',
+  '## Resultado esperado',
+  'Devolver uma proposta de alteração por ficheiro, com código pronto a rever, riscos, plano de validação e testes. Se a evidência for insuficiente, pedir a verificação concreta em vez de inventar uma correção.'
+ ].join('\n');
+}
+function setCorrectionPrompt(value){
+ correctionPromptText=redactSecrets(String(value||''));
+ $('correctionPrompt').value=correctionPromptText;
+ $('copyCorrectionPrompt').disabled=!correctionPromptText;
+ $('downloadCorrectionPrompt').disabled=!correctionPromptText;
+ setStatus('correctionStatus',correctionPromptText?'Proposta preparada com evidências e excertos. Revê-a antes de a partilhar.':'Não foi possível preparar a proposta.');
+}
+function updateCorrectionReviewSummary(){
+ const counts={ 'Por rever':0,'Erro confirmado':0,'Falso positivo':0,'Aguardar evidência':0 },prepared=correctionSuggestions.filter(item=>correctionReviewState[correctionKey(item)]?.proposalPrepared).length;
+ for(const item of correctionSuggestions)counts[correctionStatus(item)]=(counts[correctionStatus(item)]||0)+1;
+ const selected=$('correctionSuggestions').querySelectorAll('input[data-correction-select]:checked').length;
+ $('correctionReviewSummary').textContent='Sinais: '+correctionSuggestions.length+' · Confirmados: '+counts['Erro confirmado']+' · Falsos positivos: '+counts['Falso positivo']+' · A aguardar evidência: '+counts['Aguardar evidência']+' · Propostas preparadas: '+prepared+' · Selecionados: '+selected+'. O estado é um registo de revisão, não prova de correção ou publicação.';
+ $('prepareSelectedCorrections').disabled=selected===0;
+ $('prepareAllCorrections').disabled=counts['Erro confirmado']===0;
+ $('exportCorrectionReview').disabled=correctionSuggestions.length===0;
+}
+function renderCorrectionSuggestions(items,contents){
+ const root=$('correctionSuggestions');root.replaceChildren();
+ $('prepareAllCorrections').disabled=!items.length;
+ const sourceByPath=new Map(contents.map(file=>[file.path,file]));
+ if(!items.length){root.textContent='A auditoria não encontrou sinais que justifiquem sugestões automáticas. Isto não prova ausência de defeitos.';updateCorrectionReviewSummary();return;}
+ for(const [index,item] of items.slice(0,250).entries()){
+  const key=correctionKey(item),review=correctionReviewState[key]||{};
+  const card=document.createElement('div');card.className='item';
+  const details=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small'),advice=document.createElement('small');
+  title.textContent=(index+1)+'. '+item.kind+' · '+item.file+(item.line?' · linha '+item.line:'');
+  meta.textContent='Confiança '+(item.confidence||'não classificada')+' · '+item.detail;
+  advice.textContent='Proposta: '+correctionAdvice(item);
+  details.append(title,meta,advice);
+  const controls=document.createElement('div');controls.className='actions';
+  const selectItem=document.createElement('input');selectItem.type='checkbox';selectItem.dataset.correctionSelect='true';selectItem.dataset.correctionKey=key;selectItem.setAttribute('aria-label','Selecionar '+item.kind+' em '+item.file);
+  const status=document.createElement('select');status.setAttribute('aria-label','Estado da revisão de '+item.kind);
+  for(const label of ['Por rever','Erro confirmado','Falso positivo','Aguardar evidência']){const option=document.createElement('option');option.value=label;option.textContent=label;status.append(option);}
+  status.value=review.status||'Por rever';
+  const note=document.createElement('input');note.type='text';note.maxLength=500;note.placeholder='Nota de revisão (opcional)';note.setAttribute('aria-label','Nota de revisão de '+item.kind);note.value=review.note||'';
+  const prepare=document.createElement('button');prepare.type='button';prepare.className='secondary';prepare.textContent='Preparar correção';prepare.disabled=status.value!=='Erro confirmado';
+  selectItem.addEventListener('change',updateCorrectionReviewSummary);
+  status.addEventListener('change',()=>{correctionReviewState[key]={...(correctionReviewState[key]||{}),status:status.value};prepare.disabled=status.value!=='Erro confirmado';updateCorrectionReviewSummary();});
+  note.addEventListener('change',()=>{correctionReviewState[key]={...(correctionReviewState[key]||{}),status:status.value,note:note.value.trim()};updateCorrectionReviewSummary();});
+  prepare.addEventListener('click',()=>{if(status.value!=='Erro confirmado')return;correctionReviewState[key]={...(correctionReviewState[key]||{}),status:'Erro confirmado',proposalPrepared:true,note:note.value.trim()};setCorrectionPrompt(buildCorrectionPrompt([item],sourceByPath));updateCorrectionReviewSummary();});
+  controls.append(selectItem,status,note,prepare);card.append(details,controls);root.append(card);
+ }
+ if(items.length>250){const note=document.createElement('p');note.className='muted';note.textContent=(items.length-250)+' sinais adicionais constam do relatório completo e não estão individualizados neste painel.';root.append(note);}
+ updateCorrectionReviewSummary();
+}
+function exportCorrectionReview(){
+ const payload={format:'atina-correction-review-v1',exported_at:new Date().toISOString(),items:correctionSuggestions.map(item=>({key:correctionKey(item),file:item.file,line:item.line,kind:item.kind,detail:item.detail,confidence:item.confidence,...(correctionReviewState[correctionKey(item)]||{status:'Por rever'})}))};
+ downloadTextFile(JSON.stringify(payload,null,2),'ATINA_registo_revisao_correcoes.json','application/json;charset=utf-8');
+ setStatus('correctionReviewSummary','Registo de revisão exportado. Guarda-o para retomar a classificação noutra sessão.');
+}
+async function importCorrectionReviewFile(file){
+ if(!file)return;
+ try{
+  if(file.size>2*1024*1024)throw new Error('O ficheiro excede o limite de 2 MB.');
+  const payload=JSON.parse(await file.text());
+  if(payload?.format!=='atina-correction-review-v1'||!Array.isArray(payload.items)||payload.items.length>5000)throw new Error('Formato inválido ou número de entradas acima do limite.');
+  const allowed=new Set(['Por rever','Erro confirmado','Falso positivo','Aguardar evidência']);
+  let imported=0;
+  for(const entry of payload.items){
+   if(!entry||typeof entry.key!=='string'||entry.key.length>2000||!allowed.has(entry.status))continue;
+   correctionReviewState[entry.key]={status:entry.status,proposalPrepared:entry.proposalPrepared===true,note:String(entry.note||'').slice(0,500)};imported++;
+  }
+  renderCorrectionSuggestions(correctionSuggestions,window.__atinaAuditContents||[]);
+  setStatus('correctionReviewSummary','Registo importado: '+imported+' estado(s) recuperado(s). Confirma se os sinais continuam atuais executando novamente a auditoria.');
+ }catch(error){setStatus('correctionReviewSummary','Não foi possível importar o registo: '+error.message);}
+}
+
 async function runCodeAudit(){
  const button=$('runCodeAudit');button.disabled=true;
+ correctionSuggestions=[];window.__atinaAuditContents=[];
+ correctionPromptText='';$('correctionPrompt').value='';
+ $('copyCorrectionPrompt').disabled=true;$('downloadCorrectionPrompt').disabled=true;
+ $('correctionSuggestions').replaceChildren();$('prepareAllCorrections').disabled=true;setStatus('correctionStatus','A aguardar conclusão da auditoria de código.');
  for(const id of ['codeAuditCandidates','codeAuditDynamic','codeAuditDom','codeAuditDuplicates','codeAuditInventory','codeAuditBroken','codeAuditCycles','codeAuditStats','codeAuditSecurity','codeAuditQuality','codeAuditSql','codeAuditAccessibility','codeAuditIntegrations','codeAuditTests','codeAuditConfig'])$(id).replaceChildren();dependencyGraphData={nodes:[],edges:[]};dependencyPathData=[];$('dependencyGraph').textContent='A construir grafo…';$('dependencyGraphSummary').textContent='A recolher relações…';$('dependencyGraphDetails').replaceChildren();$('dependencyPaths').replaceChildren();$('dependencyPathsSummary').textContent='A calcular percursos…';dependencyGraphData={nodes:[],edges:[]};$('dependencyGraph').textContent='A construir grafo…';$('dependencyGraphSummary').textContent='A recolher relações…';$('dependencyGraphDetails').replaceChildren();
  $('codeAuditReport').textContent='A preparar análise…';$('copyCodeAudit').disabled=true;
  setStatus('codeAuditStatus','A identificar a branch principal e a obter a árvore completa do GitHub…');
@@ -1595,6 +1712,16 @@ async function runCodeAudit(){
   renderFindings('codeAuditIntegrations',integrations);
   renderFindings('codeAuditTests',testFindings);
   renderFindings('codeAuditConfig',configFindings);
+  correctionSuggestions=[
+   ...security,...quality,...sqlFindings,...accessibility,...integrations,...testFindings,...configFindings,
+   ...broken.map(x=>({file:x.from,line:0,kind:'Referência local não resolvida',detail:'A referência '+x.raw+' não foi resolvida como '+x.target+'. Confirmar aliases, rotas e caminhos relativos.',confidence:x.kind==='import'?'Alta':'Média'})),
+   ...cycles.map(x=>({file:'Grafo de dependências',line:0,kind:'Ciclo de importação',detail:x,confidence:'Média'})),
+   ...isolated.map(x=>({file:x.path,line:0,kind:'Possível ficheiro isolado',detail:'Não foram encontradas referências estáticas de entrada; confirmar carregamento dinâmico, configuração ou utilização externa.',confidence:'Baixa'})),
+   ...duplicates.flatMap(group=>group.map(file=>({file,line:0,kind:'Possível duplicado exato',detail:'O ficheiro partilha o mesmo blob SHA com: '+group.filter(other=>other!==file).join(', ')+'. Confirmar se a duplicação é intencional antes de consolidar.',confidence:'Baixa'})))
+  ];
+  correctionSuggestions.sort((a,b)=>({Alta:0,Média:1,Baixa:2}[a.confidence]??3)-({Alta:0,Média:1,Baixa:2}[b.confidence]??3));
+  window.__atinaAuditContents=contents;
+  renderCorrectionSuggestions(correctionSuggestions,contents);
   const lines=[
    'ATINA — AUDITORIA PROFUNDA DE CÓDIGO E ARQUITETURA',
    'Data: '+new Date().toLocaleString('pt-PT'),'Branch principal: '+ref,'Commit da árvore: '+tree.sha,
@@ -1661,6 +1788,7 @@ async function runCodeAudit(){
    '- Ficheiros acima de 1 MB são inventariados mas não descarregados para análise textual.',
    '- A auditoria não substitui testes funcionais, análise semântica, revisão humana nem validação no ambiente publicado.'
   ];
+  if(correctionSuggestions.length)lines.push('','SUGESTÕES DE CORREÇÃO BASEADAS EM EVIDÊNCIAS',...correctionSuggestions.slice(0,250).map((item,i)=>'- '+(i+1)+'. '+item.file+(item.line?' linha '+item.line:'')+' · '+item.kind+' · confiança '+item.confidence+' · '+item.detail+' · proposta: '+correctionAdvice(item)));
   codeAuditText=lines.join('\n');$('codeAuditReport').textContent=codeAuditText;$('copyCodeAudit').disabled=false;$('downloadCodeAudit').disabled=false;
   setStatus('codeAuditStatus','Auditoria concluída: '+all.length+' ficheiros inventariados, '+contents.length+' analisados, '+broken.length+' referências por confirmar, '+cycles.length+' ciclos, '+isolated.length+' potenciais isolados, '+duplicates.length+' grupos duplicados e '+findingTotal+' sinais adicionais. Nenhuma alteração foi feita.');
  }catch(e){setStatus('codeAuditStatus','Auditoria não concluída: '+e.message+' Não foram feitas alterações.');$('codeAuditReport').textContent='A execução foi interrompida. Não apresentar resultados parciais como auditoria concluída.\nMotivo: '+e.message;}
@@ -1743,6 +1871,39 @@ $('makePlan').addEventListener('click',()=>{
  $('downloadPlan').disabled=false;
 });
 $('downloadPlan').addEventListener('click',()=>{if(!planText)return;const url=URL.createObjectURL(new Blob([planText],{type:'text/markdown;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='ATINA_plano_manutencao.md';a.click();URL.revokeObjectURL(url);});
+
+$('prepareSelectedCorrections').addEventListener('click',()=>{
+ const selectedKeys=new Set([...$('correctionSuggestions').querySelectorAll('input[data-correction-select]:checked')].map(input=>input.dataset.correctionKey));
+ const selectedItems=correctionSuggestions.filter(item=>selectedKeys.has(correctionKey(item)));
+ if(!selectedItems.length){setStatus('correctionStatus','Seleciona pelo menos um sinal.');return;}
+ if(selectedItems.some(item=>correctionStatus(item)!=='Erro confirmado')){setStatus('correctionStatus','Confirma como erro todos os sinais selecionados antes de preparar a proposta.');return;}
+ if(selectedItems.length>40){setStatus('correctionStatus','Limite de 40 sinais por proposta. Divide a seleção em lotes mais pequenos.');return;}
+ const items=selectedItems;
+ for(const item of items)correctionReviewState[correctionKey(item)]={...(correctionReviewState[correctionKey(item)]||{}),status:'Erro confirmado',proposalPrepared:true};
+ setCorrectionPrompt(buildCorrectionPrompt(items,new Map((window.__atinaAuditContents||[]).map(file=>[file.path,file]))));
+ renderCorrectionSuggestions(correctionSuggestions,window.__atinaAuditContents||[]);
+});
+$('prepareAllCorrections').addEventListener('click',()=>{
+ const items=correctionSuggestions.filter(item=>correctionStatus(item)==='Erro confirmado').slice(0,40);
+ if(!items.length){setStatus('correctionStatus','Não há erros confirmados para preparar. Classifica primeiro os sinais.');return;}
+ for(const item of items)correctionReviewState[correctionKey(item)]={...(correctionReviewState[correctionKey(item)]||{}),status:'Erro confirmado',proposalPrepared:true};
+ setCorrectionPrompt(buildCorrectionPrompt(items,new Map((window.__atinaAuditContents||[]).map(file=>[file.path,file]))));
+ renderCorrectionSuggestions(correctionSuggestions,window.__atinaAuditContents||[]);
+});
+$('exportCorrectionReview').addEventListener('click',exportCorrectionReview);
+$('importCorrectionReview').addEventListener('click',()=>$('correctionReviewFile').click());
+$('correctionReviewFile').addEventListener('change',event=>{importCorrectionReviewFile(event.target.files?.[0]);event.target.value='';});
+$('copyCorrectionPrompt').addEventListener('click',async()=>{
+ if(!correctionPromptText)return;
+ try{await navigator.clipboard.writeText(correctionPromptText);setStatus('correctionStatus','Proposta copiada.');}
+ catch(e){$('correctionPrompt').focus();$('correctionPrompt').select();setStatus('correctionStatus','Cópia automática indisponível. O texto ficou selecionado para cópia manual.');}
+});
+$('downloadCorrectionPrompt').addEventListener('click',()=>{
+ if(!correctionPromptText)return;
+ downloadTextFile(correctionPromptText,'ATINA_proposta_correcoes_codigo.md');
+ setStatus('correctionStatus','Proposta descarregada em Markdown.');
+});
+
 verifySession();
 })();
 </script>
