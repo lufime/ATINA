@@ -20,6 +20,13 @@ test('centro de diagnóstico concentra consulta, filtros, seleção e partilha d
   assert.match(diagnostic, /shareReportsWithChatGPT\(reports\)/);
 });
 
+test('auditoria de código renderiza o grafo depois de construir nós e ligações', () => {
+  const built = diagnostic.indexOf('dependencyGraphData={nodes:[...graphNodes.values()],edges:graphEdges};');
+  const adjacency = diagnostic.indexOf('const adjacency=new Map();', built);
+  const rendered = diagnostic.indexOf('renderDependencyGraph();', built);
+  assert.ok(built >= 0 && rendered > built && adjacency > rendered, 'o grafo deve ser desenhado com os dados recém-construídos');
+});
+
 test('gestão de reports preserva atualização de estado/notas e remoção confirmada', () => {
   assert.match(diagnostic, /method:"PATCH"/);
   assert.match(diagnostic, /method:"DELETE"/);
