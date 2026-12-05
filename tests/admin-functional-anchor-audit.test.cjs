@@ -568,9 +568,10 @@ test('ligação resolve nomes acessíveis com vários IDs em aria-labelledby', (
 
 
 function loadAriaStatesAndHiddenFocusAudit() {
+  const helper = html.match(/function auditIsHiddenByLayout\(el\)\{[\s\S]*?\n\}/);
   const match = html.match(/function auditAriaStatesAndHiddenFocus\(doc\)\{[\s\S]*?\n\}/);
-  assert.ok(match, 'helper de estados ARIA e foco oculto não encontrado');
-  return new Function(match[0] + '; return auditAriaStatesAndHiddenFocus;')();
+  assert.ok(helper && match, 'helpers de estados ARIA e foco oculto não encontrados');
+  return new Function(helper[0] + ';' + match[0] + '; return auditAriaStatesAndHiddenFocus;')();
 }
 
 test('auditoria valida os valores booleanos e mistos dos estados ARIA', () => {
