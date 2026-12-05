@@ -30,7 +30,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;ba
 <div id="workspace" class="hidden">
 <nav class="tabs" aria-label="Áreas da ferramenta"><button data-tab="diagnosis" aria-selected="true">Diagnóstico</button><button data-tab="errors" aria-selected="false">Erros</button><button data-tab="backup" aria-selected="false">Cópias</button><button data-tab="actions" aria-selected="false">Plano de correção</button><button data-tab="codeAudit" aria-selected="false">Auditoria de código</button><button data-tab="functionalAudit" aria-selected="false">Auditoria funcional</button><button data-tab="securityAudit" aria-selected="false">Segurança Supabase</button></nav>
 
-<section class="panel" data-panel="diagnosis"><h2>Diagnóstico completo</h2><p>Verificações de ficheiros publicados, scripts, estilos, ligações, interface móvel, armazenamento e conectividade com a base de dados. As verificações são de leitura.</p><div class="actions"><button id="runDiagnosis" type="button">Executar diagnóstico</button><button id="copyReport" class="secondary" type="button" disabled>Copiar relatório</button><button id="downloadDiagReport" class="secondary" type="button" disabled>Descarregar relatório</button></div><button id="shareChatGPT" type="button" style="width:100%;margin-top:8px">Partilhar análise com ChatGPT</button><p id="chatgptShareStatus" class="status" role="status">Cria uma ligação temporária segura para o relatório. Depois copia a instrução e cola-a numa conversa do ChatGPT.</p><a id="openChatGPTManual" class="action secondary hidden" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir ChatGPT</a><textarea id="chatGPTSharePrompt" class="hidden" rows="6" readonly spellcheck="false" aria-label="Instrução com ligação segura para o ChatGPT" style="width:100%;margin-top:8px"></textarea><button id="copyChatGPTSharePrompt" class="secondary hidden" type="button" style="width:100%;margin-top:8px">Copiar instrução para ChatGPT</button><div class="actions" style="margin-top:8px"><button id="copyChatGPTPackage" class="secondary" type="button">Copiar pacote</button><button id="downloadChatGPTPackage" class="secondary" type="button">Descarregar pacote</button></div><p id="diagStatus" class="status" role="status">Ainda não foi executado.</p><div class="grid" id="diagStats"></div><div id="diagItems"></div><h2 style="margin-top:16px">Relatório técnico</h2><pre id="diagReport">Sem relatório.</pre></section>
+<section class="panel" data-panel="diagnosis"><h2>Diagnóstico completo</h2><p>Executa uma análise integral do jogo: diagnóstico do ambiente, auditoria profunda do código e auditoria funcional do site. As verificações são de leitura. A secção de segurança Supabase mantém indicadores históricos e uma consulta SQL manual; não é executada automaticamente.</p><button id="runFullAudit" type="button" style="width:100%;margin:8px 0">Executar análise integral e gerar plano</button><p id="fullAuditStatus" class="status" role="status">A análise integral executa as três auditorias por ordem e prepara automaticamente o plano unificado. Não altera código, dados ou publicação.</p><div class="actions"><button id="runDiagnosis" type="button">Executar apenas diagnóstico</button><button id="copyReport" class="secondary" type="button" disabled>Copiar relatório</button><button id="downloadDiagReport" class="secondary" type="button" disabled>Descarregar relatório</button></div><button id="shareChatGPT" type="button" style="width:100%;margin-top:8px">Partilhar análise com ChatGPT</button><p id="chatgptShareStatus" class="status" role="status">Cria uma ligação temporária segura para o relatório. Depois copia a instrução e cola-a numa conversa do ChatGPT.</p><a id="openChatGPTManual" class="action secondary hidden" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir ChatGPT</a><textarea id="chatGPTSharePrompt" class="hidden" rows="6" readonly spellcheck="false" aria-label="Instrução com ligação segura para o ChatGPT" style="width:100%;margin-top:8px"></textarea><button id="copyChatGPTSharePrompt" class="secondary hidden" type="button" style="width:100%;margin-top:8px">Copiar instrução para ChatGPT</button><div class="actions" style="margin-top:8px"><button id="copyChatGPTPackage" class="secondary" type="button">Copiar pacote</button><button id="downloadChatGPTPackage" class="secondary" type="button">Descarregar pacote</button></div><p id="diagStatus" class="status" role="status">Ainda não foi executado.</p><div class="grid" id="diagStats"></div><div id="diagItems"></div><h2 style="margin-top:16px">Relatório técnico</h2><pre id="diagReport">Sem relatório.</pre></section>
 <section class="panel hidden" data-panel="errors"><h2>Gestão de erros</h2><p>Consulta os reports submetidos e acompanha o estado. Esta área não altera nem elimina reports.</p><button id="loadErrors" type="button">Atualizar reports</button><p id="errorsStatus" class="status">Ainda não foram consultados.</p><div id="errorsList"></div></section>
 <section class="panel hidden" data-panel="backup"><h2>Cópias de segurança</h2><p>A exportação desta ferramenta inclui apenas configurações operacionais autorizadas. Não é uma cópia integral da base de dados nem substitui as cópias geridas pelo Supabase.</p><div class="actions"><button id="exportBackup" type="button">Exportar configurações</button><button id="validateBackup" class="secondary" type="button">Validar ficheiro</button></div><label for="backupFile">Ficheiro de cópia para validar</label><input id="backupFile" type="file" accept="application/json,.json"><p id="backupStatus" class="status">Nenhuma cópia exportada ou validada nesta sessão.</p><p><a class="action secondary" href="https://supabase.com/dashboard/project/qvvlqrgbtjujsejvenld" target="_blank" rel="noopener">Abrir painel de produção do Supabase</a></p><p class="muted">Para recuperação integral, usar a funcionalidade de backups geridos do projeto e testar a restauração. A importação de ficheiros nesta ferramenta está deliberadamente desativada para proteger os dados.</p></section>
 <section class="panel hidden" data-panel="codeAudit">
@@ -1669,6 +1669,36 @@ async function runCodeAudit(){
 $('runCodeAudit').addEventListener('click',runCodeAudit);
 $('copyCodeAudit').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(codeAuditText);setStatus('codeAuditStatus','Relatório copiado.');}catch(e){setStatus('codeAuditStatus','Não foi possível copiar automaticamente; seleciona o relatório.');}});
 
+async function runFullAudit(){
+ const button=$('runFullAudit');
+ if(button.disabled)return;
+ button.disabled=true;
+ const stages=[
+  {label:'Diagnóstico do ambiente',run:runDiagnosis,status:'diagStatus'},
+  {label:'Auditoria profunda de código',run:runCodeAudit,status:'codeAuditStatus'},
+  {label:'Auditoria funcional do site',run:runFunctionalAudit,status:'functionalAuditStatus'}
+ ];
+ const failures=[];
+ try{
+  for(const stage of stages){
+   setStatus('fullAuditStatus',stage.label+' em execução…');
+   await stage.run();
+   const result=$(stage.status).textContent||'';
+   if(/não concluída|interrompida|falha (?:ao|na|no)|não foi possível/i.test(result))failures.push(stage.label+': '+result);
+  }
+  $('makePlan').click();
+  if(failures.length){
+   setStatus('fullAuditStatus','Análise integral terminada com '+failures.length+' etapa(s) por concluir. O plano foi preparado com os resultados disponíveis.\n'+failures.join('\n'));
+  }else{
+   setStatus('fullAuditStatus','Análise integral concluída: diagnóstico, auditoria de código e auditoria funcional executados. O plano unificado foi gerado automaticamente. Revê os resultados e confirma os sinais heurísticos antes de corrigir.');
+  }
+ }catch(error){
+  setStatus('fullAuditStatus','A análise integral foi interrompida: '+error.message+'. Os relatórios já concluídos foram preservados; não foram feitas alterações.');
+ }finally{
+  button.disabled=false;
+ }
+}
+$('runFullAudit').addEventListener('click',runFullAudit);
 $('runDiagnosis').addEventListener('click',runDiagnosis);
 $('downloadDiagReport').addEventListener('click',()=>downloadReport('diagReport','ATINA_diagnostico_tecnico.md','diagStatus'));
 $('downloadCodeAudit').addEventListener('click',()=>downloadReport('codeAuditReport','ATINA_auditoria_codigo.md','codeAuditStatus'));
