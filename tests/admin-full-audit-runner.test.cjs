@@ -39,7 +39,7 @@ test('a análise integral não executa SQL nem operações de escrita', () => {
   const end = html.indexOf("$('runFullAudit').addEventListener", start);
   const runner = html.slice(start, end);
   assert.doesNotMatch(runner, /fetch\s*\(|\.insert\s*\(|\.update\s*\(|\.delete\s*\(|runSecurityAudit/);
-  assert.match(html, /consulta SQL manual; não é executada automaticamente/);
+  assert.match(html, /consulta SQL exclusivamente de leitura\. Não executa SQL, não altera permissões, funções, políticas, configurações Auth ou dados de produção/);
 });
 
 test('script principal mantém sintaxe JavaScript válida', () => {
