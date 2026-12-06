@@ -31,18 +31,23 @@ test('auditoria reconhece separadores SPA apenas quando existe painel correspond
   const validTab = mockElement('a', {'data-admin-tab': 'images'});
   const orphanTab = mockElement('a', {'data-admin-tab': 'orphan'});
   const validPanel = mockElement('section', {'data-tab-panel': 'images'});
+  const homePanel = mockElement('section', {'data-tab-panel': 'home', 'data-tab-aliases': 'players'});
+  const orphanAliasPanel = mockElement('section', {'data-tab-aliases': 'orphan-alias'});
   const doc = {
     querySelectorAll(selector) {
       if (selector === '[id]') return [id];
       if (selector === '[data-admin-tab]') return [validTab, orphanTab];
-      if (selector === '[data-tab-panel]') return [validPanel];
+      if (selector === '[data-tab-panel]') return [validPanel, homePanel];
+      if (selector === '[data-tab-aliases]') return [homePanel, orphanAliasPanel];
       return [];
     }
   };
   const fragments = collect(doc);
   assert.equal(fragments.has('contacto'), true);
   assert.equal(fragments.has('images'), true);
+  assert.equal(fragments.has('players'), true);
   assert.equal(fragments.has('orphan'), false);
+  assert.equal(fragments.has('orphan-alias'), false);
 });
 
 test('auditoria resolve âncoras da própria página', () => {
@@ -889,4 +894,12 @@ test('auditoria não conta contentor dentro de ancestral hidden como alcançáve
   option.parentElement = listbox;
   const issues = audit(compositeDoc([listbox, option], [['opcao', option]]));
   assert.ok(issues.some(issue => /contentor não é alcançável/.test(issue.detail)));
+});
+
+
+test('a página administrativa declara a rota players como alias do painel home', () => {
+  const page = fs.readFileSync('administrator.html', 'utf8');
+  assert.match(page, /data-tab-panel="home"[^>]*data-tab-aliases="players"/);
+  assert.match(page, /const tabNames = \[[^\]]*"players"/);
+  assert.match(page, /tab === "players" && panel\.dataset\.tabPanel === "home"/);
 });
