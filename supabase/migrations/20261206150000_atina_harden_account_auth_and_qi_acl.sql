@@ -185,7 +185,7 @@ END;
 $function$;
 
 -- Public leaderboard access is intentional, but never implicit through PUBLIC.
-REVOKE ALL ON FUNCTION public.atina_qi_leaderboard(integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.atina_qi_leaderboard(integer) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.atina_qi_leaderboard(integer) TO anon,authenticated,service_role;
 
 COMMIT;
