@@ -54,6 +54,7 @@ test('valid account credentials bypass failed-attempt cooldowns without exposing
   const recover = authMigration.match(/CREATE OR REPLACE FUNCTION public\.atina_account_recover[\s\S]*?\$function\$;/i)?.[0] || '';
   assert.ok(login, 'login replacement is present');
   assert.ok(recover, 'recovery replacement is present');
+  assert.match(login, /IF NOT FOUND THEN[\\s\\S]*?PERFORM extensions\\.crypt\\(p_password,extensions\\.gen_salt\\('bf',12\\)\\)/i);
   assert.ok(login.indexOf('v_account.password_hash <> extensions.crypt') < login.indexOf('coalesce(v_failure.locked_until > v_now,false)'));
   assert.ok(recover.indexOf('v_account.recovery_key_hash <>') < recover.indexOf('coalesce(v_failure.locked_until > v_now,false)'));
   assert.doesNotMatch(login, /aguarda 15 minutos/i);
