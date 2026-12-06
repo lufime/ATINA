@@ -50,8 +50,8 @@ const authMigration = fs.readFileSync(
 );
 
 test('valid account credentials bypass failed-attempt cooldowns without exposing lock state', () => {
-  const login = authMigration.match(/CREATE OR REPLACE FUNCTION public\\.atina_account_login[\\s\\S]*?\\$function\\$;/i)?.[0] || '';
-  const recover = authMigration.match(/CREATE OR REPLACE FUNCTION public\\.atina_account_recover[\\s\\S]*?\\$function\\$;/i)?.[0] || '';
+  const login = authMigration.match(/CREATE OR REPLACE FUNCTION public\.atina_account_login[\s\S]*?\$function\$;/i)?.[0] || '';
+  const recover = authMigration.match(/CREATE OR REPLACE FUNCTION public\.atina_account_recover[\s\S]*?\$function\$;/i)?.[0] || '';
   assert.ok(login, 'login replacement is present');
   assert.ok(recover, 'recovery replacement is present');
   assert.ok(login.indexOf('v_account.password_hash <> extensions.crypt') < login.indexOf('coalesce(v_failure.locked_until > v_now,false)'));
@@ -61,6 +61,6 @@ test('valid account credentials bypass failed-attempt cooldowns without exposing
 });
 
 test('QI leaderboard permissions are explicit for client roles and service role', () => {
-  assert.match(authMigration, /REVOKE ALL ON FUNCTION public\\.atina_qi_leaderboard\\(integer\\) FROM PUBLIC,anon,authenticated/i);
-  assert.match(authMigration, /GRANT EXECUTE ON FUNCTION public\\.atina_qi_leaderboard\\(integer\\) TO anon,authenticated,service_role/i);
+  assert.match(authMigration, /REVOKE ALL ON FUNCTION public\.atina_qi_leaderboard\(integer\) FROM PUBLIC,anon,authenticated/i);
+  assert.match(authMigration, /GRANT EXECUTE ON FUNCTION public\.atina_qi_leaderboard\(integer\) TO anon,authenticated,service_role/i);
 });
