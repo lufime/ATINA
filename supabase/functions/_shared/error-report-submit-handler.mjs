@@ -12,10 +12,10 @@ export function getTrustedClientIp(req) {
  if (!value || value.length > 64 || /[,\s]/.test(value)) return null;
  if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(value)) {
   const octets = value.split(".").map(Number);
-  return octets.every(n => n >= 0 && n <= 255) ? value : null;
+  return octets.every(n => n >= 0 && n <= 255) ? octets.join(".") : null;
  }
  if (/^[0-9a-f:.]+$/i.test(value) && value.includes(":")) {
-  try { new URL(`http://[${value}]/`); return value.toLowerCase(); } catch { return null; }
+  try { return new URL(`http://[${value}]/`).hostname.slice(1, -1).toLowerCase(); } catch { return null; }
  }
  return null;
 }
