@@ -9,8 +9,8 @@ const json = (req, body, status = 200) => new Response(JSON.stringify(body), { s
 // Do not use the first X-Forwarded-For element: callers can prepend spoofed values.
 export function getTrustedClientIp(req) {
  const value = req.headers.get("cf-connecting-ip")?.trim() ?? "";
- if (!value || value.length > 64 || /[,\\s]/.test(value)) return null;
- if (/^(?:\\d{1,3}\\.){3}\\d{1,3}$/.test(value)) {
+ if (!value || value.length > 64 || /[,\s]/.test(value)) return null;
+ if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(value)) {
   const octets = value.split(".").map(Number);
   return octets.every(n => n >= 0 && n <= 255) ? value : null;
  }
