@@ -17,9 +17,12 @@ const handler = createSubmitHandler({
   consumeClientRateLimit: async ({ nickname, clientIp }: { nickname: string; clientIp: string }) => {
     if (!url || !key) throw new Error("Backend configuration unavailable");
     // HMAC keys are derived server-side; raw IP and nickname values are never persisted.
+    const normalizedNickname = nickname.normalize("NFKC").trim().toLocaleLowerCase("en-US");
+    // Common guest labels are shared by unrelated players and must not share one nickname quota.
+    const genericNicknames = new Set(["visitante", "guest", "anonymous", "anonimo", "anónimo", "jogador", "player"]);
     const [ipHash, nicknameHash] = await Promise.all([
       keyedHash("report-ip", clientIp),
-      keyedHash("report-nickname", nickname.normalize("NFKC").trim().toLocaleLowerCase("en-US")),
+      genericNicknames.has(normalizedNickname) ? Promise.resolve(null) : keyedHash("report-nickname", normalizedNickname),
     ]);
     const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data, error } = await db.rpc("atina_error_report_consume_client_limit", {
