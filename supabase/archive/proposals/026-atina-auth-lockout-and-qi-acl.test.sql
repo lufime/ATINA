@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(8);
+SELECT plan(9);
 
 SELECT has_function(
   'public','atina_account_login',ARRAY['text','text'],
@@ -34,6 +34,10 @@ SELECT ok(
 SELECT ok(
   has_function_privilege('authenticated','public.atina_qi_leaderboard(integer)','EXECUTE'),
   'authenticated can execute the public QI leaderboard'
+);
+SELECT ok(
+  has_function_privilege('service_role','public.atina_qi_leaderboard(integer)','EXECUTE'),
+  'service_role can execute the public QI leaderboard'
 );
 SELECT ok(
   NOT EXISTS (
