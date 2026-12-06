@@ -622,18 +622,17 @@ function auditResolvePageTarget(fromPath,raw,knownPages,siteOrigin,siteBasePath)
  return {skip:false,target:page||target,missingPage:!page,fragment,invalidFragment};
 }
 function auditPageFragments(doc){
- const fragments=new Set([...doc.querySelectorAll('[id]')].map(el=>el.id).filter(Boolean));
- const tabs=new Set([...doc.querySelectorAll('[data-admin-tab]')].map(el=>el.getAttribute('data-admin-tab')).filter(Boolean));
- const panels=new Set([...doc.querySelectorAll('[data-tab-panel]')].map(el=>el.getAttribute('data-tab-panel')).filter(Boolean));
- for(const tab of tabs)if(panels.has(tab))fragments.add(tab);
- return fragments;
-}
-function auditIsHiddenByLayout(el){
- let current=el;
- while(current){
-  const classes=String(current.getAttribute('class')||'').split(/\s+/);
-  if(current.getAttribute('hidden')!==null||current.getAttribute('inert')!==null||classes.includes('hidden'))return true;
-  current=current.parentElement||null;
+  const fragments=new Set([...doc.querySelectorAll('[id]')].map(el=>el.id).filter(Boolean));
+  const tabs=new Set([...doc.querySelectorAll('[data-admin-tab]')].map(el=>el.getAttribute('data-admin-tab')).filter(Boolean));
+  const panels=new Set([...doc.querySelectorAll('[data-tab-panel]')].map(el=>el.getAttribute('data-tab-panel')).filter(Boolean));
+  for(const tab of tabs)if(panels.has(tab))fragments.add(tab);
+  for(const panel of doc.querySelectorAll('[data-tab-aliases]')){
+   const panelName=panel.getAttribute('data-tab-panel');
+   if(!panelName||!panels.has(panelName))continue;
+   const aliases=(panel.getAttribute('data-tab-aliases')||'').split(/[\\s,]+/).filter(Boolean);
+   for(const alias of aliases)fragments.add(alias);
+  }
+  return fragments;
  }
  return false;
 }
