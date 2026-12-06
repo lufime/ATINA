@@ -42,3 +42,25 @@ test('security documentation describes the restricted RPC contracts', () => {
   assert.match(securityDoc, /atina_points_ranking_match_details\(bigint\)[\s\S]*?service_role/);
   assert.match(securityDoc, /atina_image_credit\(integer\)[\s\S]*?approved[\s\S]*?published/);
 });
+
+
+const authMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261206150000_atina_harden_account_auth_and_qi_acl.sql'),
+  'utf8'
+);
+
+test('valid account credentials bypass failed-attempt cooldowns without exposing lock state', () => {
+  const login = authMigration.match(/CREATE OR REPLACE FUNCTION public\\.atina_account_login[\\s\\S]*?\\$function\\$;/i)?.[0] || '';
+  const recover = authMigration.match(/CREATE OR REPLACE FUNCTION public\\.atina_account_recover[\\s\\S]*?\\$function\\$;/i)?.[0] || '';
+  assert.ok(login, 'login replacement is present');
+  assert.ok(recover, 'recovery replacement is present');
+  assert.ok(login.indexOf('v_account.password_hash <> extensions.crypt') < login.indexOf('coalesce(v_failure.locked_until > v_now,false)'));
+  assert.ok(recover.indexOf('v_account.recovery_key_hash <>') < recover.indexOf('coalesce(v_failure.locked_until > v_now,false)'));
+  assert.doesNotMatch(login, /aguarda 15 minutos/i);
+  assert.doesNotMatch(recover, /aguarda 15 minutos/i);
+});
+
+test('QI leaderboard permissions are explicit for client roles and service role', () => {
+  assert.match(authMigration, /REVOKE ALL ON FUNCTION public\\.atina_qi_leaderboard\\(integer\\) FROM PUBLIC,anon,authenticated/i);
+  assert.match(authMigration, /GRANT EXECUTE ON FUNCTION public\\.atina_qi_leaderboard\\(integer\\) TO anon,authenticated,service_role/i);
+});
