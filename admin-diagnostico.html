@@ -629,14 +629,21 @@ function auditPageFragments(doc){
   for(const panel of doc.querySelectorAll('[data-tab-aliases]')){
    const panelName=panel.getAttribute('data-tab-panel');
    if(!panelName||!panels.has(panelName))continue;
-   const aliases=(panel.getAttribute('data-tab-aliases')||'').split(/[\\s,]+/).filter(Boolean);
+   const aliases=(panel.getAttribute('data-tab-aliases')||'').split(/[\s,]+/).filter(Boolean);
    for(const alias of aliases)fragments.add(alias);
   }
   return fragments;
  }
- return false;
-}
-function auditControlAccessibility(doc){
+ function auditIsHiddenByLayout(el){
+  let current=el;
+  while(current){
+   const classes=String(current.getAttribute('class')||'').split(/\s+/);
+   if(current.getAttribute('hidden')!==null||current.getAttribute('inert')!==null||classes.includes('hidden'))return true;
+   current=current.parentElement||null;
+  }
+  return false;
+ }
+ function auditControlAccessibility(doc){
  const issues=[];
  const controls=[...doc.querySelectorAll('input,select,textarea,button')];
  const labels=[...doc.querySelectorAll('label')];
