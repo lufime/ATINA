@@ -1513,7 +1513,7 @@ async function runCodeAudit(){
    else if(exported)classification='Export sem consumidor estático detetado';
    symbolUsage.push({name,declarations,mentions,calls,files:externalFiles.size,entry,exported,imported,globalExposure,eventBound:eventRefs.length>0,eventRefs,classification});
   }
-  const obsoleteCode=symbolUsage.filter(x=>!x.entry&&!x.eventBound&&x.mentions===0&&x.calls===0&&!x.imported&&!x.globalExposure&&(x.exported||!x.exported));
+  const obsoleteCode=symbolUsage.filter(x=>!x.entry&&!x.eventBound&&x.mentions===0&&x.calls===0&&!x.imported&&!x.globalExposure);
   const symbolTotals={
    declarations:symbolUsage.length,
    exported:symbolUsage.filter(x=>x.exported).length,
