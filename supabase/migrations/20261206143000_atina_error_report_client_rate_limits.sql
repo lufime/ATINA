@@ -33,7 +33,9 @@ DECLARE
   v_nickname_count integer;
 BEGIN
   IF p_ip_hash IS NULL OR p_ip_hash !~ '^[0-9a-f]{64}$'
-     OR (p_nickname_hash IS NOT NULL AND p_nickname_hash !~ '^[0-9a-f]{64}
+     OR (p_nickname_hash IS NOT NULL AND p_nickname_hash !~ '^[0-9a-f]{64}$')
+     OR p_ip_limit IS NULL OR p_ip_limit < 1 OR p_ip_limit > 100
+     OR p_nickname_limit IS NULL OR p_nickname_limit < 1 OR p_nickname_limit > 50 THEN
     RETURN false;
   END IF;
 
@@ -59,41 +61,8 @@ BEGIN
   DELETE FROM private.atina_error_report_client_rate_limits
   WHERE window_start < v_window_start - interval '1 day';
 
-  RETURN v_ip_count <= p_ip_limit AND (p_nickname_hash IS NULL OR v_nickname_count <= p_nickname_limit);
-END;
-$$;
-
-REVOKE ALL ON FUNCTION public.atina_error_report_consume_client_limit(text, text, integer, integer)
-  FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.atina_error_report_consume_client_limit(text, text, integer, integer)
-  TO service_role;
-)
-     OR p_ip_limit IS NULL OR p_ip_limit < 1 OR p_ip_limit > 100
-     OR p_nickname_limit IS NULL OR p_nickname_limit < 1 OR p_nickname_limit > 50 THEN
-    RETURN false;
-  END IF;
-
-  -- Fixed ten-minute windows keep the table bounded and make concurrent increments atomic.
-  v_window_start := to_timestamp(floor(extract(epoch FROM v_now) / 600) * 600);
-
-  INSERT INTO private.atina_error_report_client_rate_limits AS limits
-    (subject_type, subject_hash, window_start, request_count)
-  VALUES ('ip', p_ip_hash, v_window_start, 1)
-  ON CONFLICT (subject_type, subject_hash, window_start)
-  DO UPDATE SET request_count = limits.request_count + 1
-  RETURNING request_count INTO v_ip_count;
-
-  INSERT INTO private.atina_error_report_client_rate_limits AS limits
-    (subject_type, subject_hash, window_start, request_count)
-  VALUES ('nickname', p_nickname_hash, v_window_start, 1)
-  ON CONFLICT (subject_type, subject_hash, window_start)
-  DO UPDATE SET request_count = limits.request_count + 1
-  RETURNING request_count INTO v_nickname_count;
-
-  DELETE FROM private.atina_error_report_client_rate_limits
-  WHERE window_start < v_window_start - interval '1 day';
-
-  RETURN v_ip_count <= p_ip_limit AND v_nickname_count <= p_nickname_limit;
+  RETURN v_ip_count <= p_ip_limit
+    AND (p_nickname_hash IS NULL OR v_nickname_count <= p_nickname_limit);
 END;
 $$;
 
