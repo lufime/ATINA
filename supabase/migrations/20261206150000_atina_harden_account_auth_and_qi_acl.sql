@@ -29,6 +29,9 @@ BEGIN
    FOR UPDATE;
 
   IF NOT FOUND THEN
+    -- Perform a bcrypt operation for unknown nicknames too, reducing timing
+    -- differences between an unknown account and an incorrect password.
+    PERFORM extensions.crypt(p_password,extensions.gen_salt('bf',12));
     RETURN jsonb_build_object('ok',false,'message','Pseudónimo ou palavra-passe incorretos.');
   END IF;
 
