@@ -97,6 +97,10 @@ try {
   assert.equal(await page.locator('#runFullAudit').isDisabled(), false, 'o botão deve ser reativado no fim');
   assert.equal(await page.locator('#fullAuditStages [data-stage-state="done"]').count(), 3, 'as três etapas devem ficar assinaladas como concluídas');
   await page.getByRole('button', { name: 'Código e arquitetura' }).click();
+  assert.equal(await page.locator('#codeAuditObsoleteCode').count(), 1, 'a auditoria deve apresentar uma secção dedicada a código potencialmente obsoleto');
+  assert.equal(await page.locator('#codeAuditCandidates').count(), 1, 'a auditoria deve apresentar a lista de ficheiros potencialmente obsoletos');
+  assert.match(await page.locator('#codeAuditReport').innerText(), /CÓDIGO POTENCIALMENTE OBSOLETO/);
+  assert.match(await page.locator('#codeAuditReport').innerText(), /FICHEIROS POTENCIALMENTE OBSOLETOS/);
   await page.waitForSelector('#dependencyGraph svg', { timeout: 30000 });
   await page.locator('#dependencySearch').fill('index.html');
   await page.waitForFunction(() => /Grafo filtrado|Nenhuma ligação corresponde|Sem resultados/.test(document.getElementById('dependencyGraphSummary').textContent));
