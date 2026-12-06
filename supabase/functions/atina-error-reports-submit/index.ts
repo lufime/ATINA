@@ -3,7 +3,34 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { allowedOrigins, createSubmitHandler, headersFor } from "../_shared/error-report-submit-handler.mjs";
 const url = Deno.env.get("SUPABASE_URL");
 const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY");
+
+async function keyedHash(namespace: string, value: string): Promise<string> {
+  if (!key) throw new Error("Backend configuration unavailable");
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(`${namespace}:${value}`));
+  return Array.from(new Uint8Array(signature), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 const handler = createSubmitHandler({
+  consumeClientRateLimit: async ({ nickname, clientIp }: { nickname: string; clientIp: string }) => {
+    if (!url || !key) throw new Error("Backend configuration unavailable");
+    // HMAC keys are derived server-side; raw IP and nickname values are never persisted.
+    const [ipHash, nicknameHash] = await Promise.all([
+      keyedHash("report-ip", clientIp),
+      keyedHash("report-nickname", nickname.normalize("NFKC").trim().toLocaleLowerCase("en-US")),
+    ]);
+    const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await db.rpc("atina_error_report_consume_client_limit", {
+      p_ip_hash: ipHash,
+      p_nickname_hash: nicknameHash,
+      p_ip_limit: 10,
+      p_nickname_limit: 3,
+    });
+    if (error) throw error;
+    return data === true;
+  },
   submitReport: async (fields: { nickname: string; category: string; description: string; game_version: string | null; game_area: string | null; screenshot: { content_type: string; base64: string } | null }) => {
     if (!url || !key) throw new Error("Backend configuration unavailable");
     const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
