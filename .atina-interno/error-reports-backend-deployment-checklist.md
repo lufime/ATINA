@@ -12,7 +12,7 @@ This validation is fully offline/local: no GitHub Secrets, JWTs, Supabase creden
 
 ## Rate-limit policy
 - 10 submissions per client IP per fixed 10-minute window.
-- 3 submissions per normalized pseudonym per fixed 10-minute window.
+- 3 submissions per normalized pseudonym per fixed 10-minute window; generic shared labels such as `Visitante` and `Guest` are exempt from the nickname bucket so unrelated guests do not share one quota.
 - 50 submissions globally per minute (existing control).
 - The IP is read from `CF-Connecting-IP`; the handler deliberately does not trust caller-supplied `X-Forwarded-For`.
 - HMAC uses the server-only Supabase service key. Raw IP addresses and pseudonyms are not added to rate-limit storage or logs.
