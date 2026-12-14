@@ -19,7 +19,7 @@
   return score;
  }
  const MIN_MAJOR_SCORE=5;
- const STORAGE_KEY='atina-history-major-last-good-pt-v2',HOUR=60*60*1000,TWO_HOURS=2*HOUR;
+ const STORAGE_KEY='atina-history-major-last-good-pt-v3',HOUR=60*60*1000;
  const localDate=()=>{
   const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const get=t=>parts.find(p=>p.type===t).value;
@@ -33,10 +33,10 @@
   return {year:event.year,title,text,portugal:PORTUGAL_TERMS.test(searchable)&&!BRAZIL_TERMS.test(searchable),sports:SPORTS_TERMS.test(searchable)};
  }).filter(e=>e.text&&Number.isInteger(Number(e.year))&&!e.sports);
  function render(card,selection,today){
-  if(!selection||!selection.portugal||!selection.international)return false;
+  if(!selection||(!selection.portugal&&!selection.international))return false;
   card.replaceChildren();
   const h=document.createElement('h3');h.textContent='📜 Neste dia na História · '+today.label;card.appendChild(h);
-  [['🇵🇹 Portugal',selection.portugal],['🌍 Internacional',selection.international]].forEach(([label,event])=>{
+  [['🇵🇹 Portugal',selection.portugal],['🌍 Internacional',selection.international]].filter(([,event])=>event).forEach(([label,event])=>{
    const article=document.createElement('article');article.className='atina-history-event';
    const category=document.createElement('strong');category.textContent=label;article.appendChild(category);
    const title=document.createElement('p');title.style.fontWeight='700';title.textContent=event.year+' · '+(event.title||event.text);article.appendChild(title);
@@ -53,8 +53,13 @@
   }catch(_){return [];}finally{clearTimeout(timeout);}
  }
  async function fetchLanguage(language,today){
-  const events=await fetchFeed(language,'events',today);
-  return events.length?events:fetchFeed(language,'all',today);
+  const [events,all]=await Promise.all([fetchFeed(language,'events',today),fetchFeed(language,'all',today)]);
+  const seen=new Set();
+  return [...events,...all].filter(event=>{
+   const key=String(event.year)+'|'+String(event.text||'');
+   if(seen.has(key))return false;
+   seen.add(key);return true;
+  });
  }
  function readLast(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');}catch(_){return null;}}
  function writeLast(value){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(value));}catch(_){}}
@@ -64,19 +69,23 @@
  let refreshing=false,lastRefresh=0,lastRefreshDate='';
  async function refresh(card,force){
   const today=localDate();
-  if(refreshing||(!force&&today.key===lastRefreshDate&&Date.now()-lastRefresh<TWO_HOURS))return;
+  if(refreshing||(!force&&today.key===lastRefreshDate&&Date.now()-lastRefresh<HOUR))return;
   refreshing=true;lastRefresh=Date.now();lastRefreshDate=today.key;
   const stored=readLast(),last=stored&&stored.date===today.key&&stored.selection?stored:null;
   try{
    // A secção é integralmente em português de Portugal: não misturar resultados do feed inglês.
    const pt=await fetchLanguage('pt',today);
    const all=prepare(pt);
-   const portugal=all.filter(e=>e.portugal).map(e=>({...e,score:majorScore(e)})).filter(e=>e.score>=MIN_MAJOR_SCORE).sort((a,b)=>b.score-a.score);
-   const international=all.filter(e=>!e.portugal).map(e=>({...e,score:majorScore(e)})).filter(e=>e.score>=MIN_MAJOR_SCORE).sort((a,b)=>b.score-a.score);
-   const nextPT=nextDifferent(portugal,last&&last.selection&&last.selection.portugal);
-   const nextWorld=nextDifferent(international,last&&last.selection&&last.selection.international);
-   if(nextPT&&nextWorld){
-    const selection={portugal:nextPT,international:nextWorld};
+   const portugal=all.filter(e=>e.portugal).map(e=>({...e,score:majorScore(e)})).sort((a,b)=>b.score-a.score);
+   const international=all.filter(e=>!e.portugal).map(e=>({...e,score:majorScore(e)})).sort((a,b)=>b.score-a.score);
+   const majorPT=portugal.filter(e=>e.score>=MIN_MAJOR_SCORE);
+   const majorWorld=international.filter(e=>e.score>=MIN_MAJOR_SCORE);
+   const previousPT=last&&last.selection&&last.selection.portugal;
+   const previousWorld=last&&last.selection&&last.selection.international;
+   const nextPT=nextDifferent(majorPT,previousPT)||nextDifferent(portugal,previousPT);
+   const nextWorld=nextDifferent(majorWorld,previousWorld)||nextDifferent(international,previousWorld);
+   if(nextPT||nextWorld){
+    const selection={portugal:nextPT||previousPT||null,international:nextWorld||previousWorld||null};
     render(card,selection,today);
     writeLast({selection,savedAt:Date.now(),date:today.key});
    }else if(last&&last.selection){
