@@ -67,3 +67,10 @@ test('daily history keeps available events, combines feeds and retries hourly', 
   ]) assert.ok(historyClient.includes(fragment), 'missing daily history fallback: ' + fragment);
   assert.ok(!historyClient.includes('TWO_HOURS'), 'daily history must not be throttled for two hours');
 });
+
+
+test('daily history script cache key changes with the published fix', () => {
+  const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(page.includes('./assets/atina-history.js?v=20261214-1'), 'history client must use a fresh cache key');
+  assert.ok(!page.includes('./assets/atina-history.js?v=20261202-2'), 'stale history client cache key must not remain');
+});
