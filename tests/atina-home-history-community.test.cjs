@@ -53,3 +53,17 @@ test('community count is a keyboard-operable button that opens friends and combi
     'onlineCount.textContent='
   ]) assert.ok(social.includes(fragment), 'missing friends counter behavior: ' + fragment);
 });
+
+test('daily history keeps available events, combines feeds and retries hourly', () => {
+  for (const fragment of [
+    "HOUR=60*60*1000",
+    "fetchFeed(language,'events',today),fetchFeed(language,'all',today)",
+    "if(!selection||(!selection.portugal&&!selection.international))return false;",
+    ".filter(([,event])=>event)",
+    "const majorPT=portugal.filter(e=>e.score>=MIN_MAJOR_SCORE)",
+    "const majorWorld=international.filter(e=>e.score>=MIN_MAJOR_SCORE)",
+    "nextDifferent(portugal,previousPT)",
+    "nextDifferent(international,previousWorld)"
+  ]) assert.ok(historyClient.includes(fragment), 'missing daily history fallback: ' + fragment);
+  assert.ok(!historyClient.includes('TWO_HOURS'), 'daily history must not be throttled for two hours');
+});
